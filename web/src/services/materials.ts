@@ -48,6 +48,9 @@ export interface LibraryMaterialItem {
   index_status: "draft" | "published" | "retired";
   job_status: "queued" | "running" | "completed" | "failed" | null;
   index_error: string | null;
+  parser_version?: string | null;
+  rebuild_status?: "queued" | "running" | "completed" | "failed" | null;
+  rebuild_error?: string | null;
   size_bytes: number;
 }
 

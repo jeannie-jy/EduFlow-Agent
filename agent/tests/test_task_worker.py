@@ -151,6 +151,39 @@ async def test_material_parse_endpoint_is_idempotent_while_queued():
 
 
 @pytest.mark.asyncio
+async def test_failed_material_parse_retry_creates_new_job_without_reusing_attempt_numbers():
+    from api.materials import parse_material
+    from db.models import BackgroundJob, Material
+
+    material_id = uuid.uuid4()
+    owner_id = uuid.uuid4()
+    material = Material(
+        id=material_id, owner_id=owner_id, original_filename="lesson.md",
+        stored_filename="uploaded.md", media_type="text/markdown", size_bytes=10,
+        status="parse_failed", parsed_result=None,
+    )
+    failed = BackgroundJob(
+        id=uuid.uuid4(), owner_id=owner_id, project_id=None,
+        kind="material_parse", idempotency_key=f"{material_id}:unstructured-v1",
+        payload={"material_id": str(material_id), "parser_version": "unstructured-v1"},
+        status="failed", attempt_count=3,
+    )
+    session = MagicMock()
+    session.get = AsyncMock(return_value=material)
+    session.scalar = AsyncMock(return_value=failed)
+    session.flush = AsyncMock()
+    user = SimpleNamespace(id=owner_id)
+
+    result = await parse_material(str(material_id), session, user, user)
+
+    assert failed.status == "failed" and failed.attempt_count == 3
+    retry = session.add.call_args.args[0]
+    assert retry.id != failed.id
+    assert retry.idempotency_key.startswith(f"{material_id}:unstructured-v1:retry:")
+    assert result["job_id"] == str(retry.id)
+
+
+@pytest.mark.asyncio
 async def test_material_worker_parses_and_commits_only_while_holding_lease():
     from services.task_worker import TASK_WORKER_ID, _execute_material_parse
 

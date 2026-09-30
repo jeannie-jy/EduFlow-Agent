@@ -1,7 +1,7 @@
 FROM python:3.12-slim AS builder
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=3 update \
+    && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
         build-essential \
         libpq-dev \
         libcairo2-dev \
@@ -20,10 +20,15 @@ FROM python:3.12-slim AS runtime
 LABEL description="EduFlow-Agent API Service"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    AUTO_DOWNLOAD_NLTK=false \
+    NLTK_DATA=/usr/local/share/nltk_data \
+    NUMBA_CACHE_DIR=/tmp/numba-cache \
+    MPLCONFIGDIR=/tmp/matplotlib \
+    XDG_CACHE_HOME=/tmp/cache
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=3 update \
+    && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
         ffmpeg \
         fontconfig \
         fonts-noto-cjk \
@@ -31,12 +36,22 @@ RUN apt-get update \
         libpango-1.0-0 \
         libpangocairo-1.0-0 \
         libpq5 \
+        poppler-utils \
+        tesseract-ocr \
+        tesseract-ocr-chi-sim \
+        tesseract-ocr-eng \
     && fc-cache -f \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /wheels /wheels
 RUN pip install --no-cache-dir /wheels/* \
     && rm -rf /wheels
+RUN python -m nltk.downloader -d /usr/local/share/nltk_data punkt_tab averaged_perceptron_tagger_eng \
+    && python -c "import nltk; nltk.data.find('tokenizers/punkt_tab'); nltk.data.find('taggers/averaged_perceptron_tagger_eng')"
+RUN python -c "from unstructured.partition.pdf import partition_pdf; from unstructured.partition.pptx import partition_pptx; from unstructured.partition.docx import partition_docx; from pypdf import PdfReader" \
+    && command -v pdfinfo \
+    && tesseract --list-langs | grep chi_sim \
+    && tesseract --list-langs | grep eng
 
 WORKDIR /app
 

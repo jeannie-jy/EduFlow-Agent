@@ -174,7 +174,7 @@ class Settings(BaseSettings):
     material_cleanup_interval_seconds: int = Field(default=21600, ge=60, le=604800)
     material_parse_execution_mode: Literal["inline", "sandbox"] = "inline"
     material_sandbox_dir: Path = Path("data/material-sandbox")
-    material_parse_timeout_seconds: int = Field(default=120, ge=5, le=1800)
+    material_parse_timeout_seconds: int = Field(default=600, ge=5, le=1800)
     material_parse_result_max_bytes: int = Field(
         default=2 * 1024 * 1024, ge=1024, le=20 * 1024 * 1024
     )

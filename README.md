@@ -173,7 +173,7 @@ cp .env.example .env
 | `minio` | 9000/9001 | S3 兼容对象存储（持久化导出产物与上传素材） |
 | `task-worker` | 无 | 持久化反馈 Reflection 与材料解析准备器 |
 | `maintenance` | 无 | 单实例素材保留、账户删除冷静期与运行时状态清理 |
-| `material-sandbox` | 无 | 无网络、无服务凭据的 PDF/PPTX/文本解析器 |
+| `material-sandbox` | 无 | 无网络、无服务凭据的本地 Unstructured 文档解析及中英 OCR 沙箱 |
 | `render-worker` | 无 | 有凭据的任务领取与 Manim 脚本准备器（`video` profile） |
 | `render-sandbox` | 无 | 无网络、无服务凭据的 Manim 执行器（`video` profile） |
 

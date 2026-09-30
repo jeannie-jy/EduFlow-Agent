@@ -283,6 +283,9 @@ class Material(Base):
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[str] = mapped_column(String(50), default="uploaded", nullable=False)
     parsed_result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    extraction_key: Mapped[str | None] = mapped_column(String(1000))
+    extraction_sha256: Mapped[str | None] = mapped_column(String(64))
+    parser_version: Mapped[str | None] = mapped_column(String(50))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     is_library: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(

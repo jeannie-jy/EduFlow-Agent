@@ -1,0 +1,237 @@
+"""Local, credential-free document partitioning shared by preview and indexing."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import tempfile
+import zipfile
+from pathlib import Path
+
+from services.knowledge_library import split_text
+from services.material_indexing import MAX_INDEX_CHARS, MAX_INDEX_CHUNKS, validate_index_result
+
+PARSER_VERSION = "unstructured-v1"
+INDEXABLE = frozenset({".pdf", ".pptx", ".docx", ".md", ".txt"})
+
+
+class ParserDependencyError(RuntimeError):
+    pass
+
+
+class ExtractionTooLargeError(ValueError):
+    pass
+
+
+def _partition(path: Path, *, strategy: str | None = None):
+    try:
+        suffix = path.suffix.lower()
+        if suffix in {".docx", ".pptx"}:
+            from api.materials import _pptx_archive_is_safe
+
+            with zipfile.ZipFile(path) as archive:
+                if not _pptx_archive_is_safe(archive):
+                    raise ValueError("Office archive failed safety validation")
+                if suffix == ".docx":
+                    info = archive.getinfo("word/document.xml")
+                    if info.file_size > 20 * 1024 * 1024:
+                        raise ValueError("DOCX document XML exceeds the indexing limit")
+                    payload = archive.read(info).upper()
+                    if b"<!DOCTYPE" in payload or b"<!ENTITY" in payload:
+                        raise ValueError("DOCX document XML declarations are not allowed")
+        if suffix == ".pdf":
+            from unstructured.partition.pdf import partition_pdf
+
+            return partition_pdf(filename=str(path), strategy=strategy or "fast", languages=["chi_sim", "eng"])
+        if suffix == ".pptx":
+            from unstructured.partition.pptx import partition_pptx
+
+            return partition_pptx(filename=str(path))
+        if suffix == ".docx":
+            from unstructured.partition.docx import partition_docx
+
+            return partition_docx(filename=str(path))
+        if suffix == ".md":
+            from unstructured.partition.md import partition_md
+
+            return partition_md(filename=str(path))
+        if suffix == ".txt":
+            from unstructured.partition.text import partition_text
+
+            return partition_text(filename=str(path))
+    except (ImportError, ModuleNotFoundError) as exc:
+        raise ParserDependencyError(f"Missing local document parser dependency: {exc.name}") from exc
+    raise ValueError(f"unsupported indexable material type: {path.suffix}")
+
+
+def _element_text(element: object) -> str:
+    return str(getattr(element, "text", "") or "").strip()
+
+
+def _element_page(element: object) -> int | None:
+    value = getattr(getattr(element, "metadata", None), "page_number", None)
+    return value if isinstance(value, int) and value > 0 else None
+
+
+def _pdf_sections(path: Path) -> tuple[list[dict[str, str]], list[str]]:
+    try:
+        from pypdf import PdfReader, PdfWriter
+    except ImportError as exc:
+        raise ParserDependencyError("Missing pypdf") from exc
+    reader = PdfReader(str(path))
+    if reader.is_encrypted:
+        raise ValueError("Encrypted PDF is not supported")
+    page_count = len(reader.pages)
+    by_page: dict[int, list[str]] = {page: [] for page in range(1, page_count + 1)}
+    warnings: list[str] = []
+    for element in _partition(path, strategy="fast"):
+        text = _element_text(element)
+        page = _element_page(element)
+        if text and page is not None and page in by_page:
+            by_page[page].append(text)
+        elif text:
+            warnings.append("pdf:unlocated_element_dropped")
+    sections: list[dict[str, str]] = []
+    for page in range(1, page_count + 1):
+        content = "\n".join(by_page[page]).strip()
+        if len("".join(content.split())) < 40:
+            writer = PdfWriter()
+            writer.add_page(reader.pages[page - 1])
+            single = io.BytesIO()
+            writer.write(single)
+            single.seek(0)
+            try:
+                from unstructured.partition.pdf import partition_pdf
+
+                ocr = partition_pdf(file=single, strategy="ocr_only", languages=["chi_sim", "eng"])
+                ocr_content = "\n".join(filter(None, (_element_text(item) for item in ocr))).strip()
+                if ocr_content:
+                    content = ocr_content
+            except (ImportError, ModuleNotFoundError) as exc:
+                raise ParserDependencyError(f"Missing OCR dependency: {exc.name}") from exc
+        if content:
+            sections.append({"section": f"第 {page} 页", "locator": f"page:{page}", "content": content})
+        else:
+            warnings.append(f"page:{page}:ocr_no_text")
+    return sections, warnings
+
+
+def extract_document(path: Path) -> dict:
+    """Return a complete bounded, located extraction; never invoke a remote API."""
+    suffix = path.suffix.lower()
+    if suffix not in INDEXABLE:
+        raise ValueError(f"unsupported indexable material type: {suffix}")
+    if suffix == ".pdf":
+        sections, warnings = _pdf_sections(path)
+    else:
+        sections, warnings = [], []
+        heading = "正文"
+        ordinal = 0
+        current: dict[str, str] | None = None
+        heading_pending = True
+        pending_heading: str | None = None
+        for element in _partition(path):
+            content = _element_text(element)
+            if not content:
+                continue
+            category = getattr(element, "category", type(element).__name__)
+            page = _element_page(element)
+            if suffix == ".pptx":
+                if page is None:
+                    warnings.append("slide:unknown:unlocated_element_dropped")
+                    continue
+                locator = f"slide:{page}"
+                title = f"幻灯片 {page}"
+            else:
+                if category in {"Title", "Header"}:
+                    heading = content[:500]
+                    heading_pending = True
+                    pending_heading = content
+                    continue
+                locator = f"section:{ordinal + 1}" if heading_pending or current is None else current["locator"]
+                title = heading
+            if current is None or current["locator"] != locator:
+                ordinal += 1
+                if suffix != ".pptx":
+                    locator = f"section:{ordinal}"
+                full_content = f"{pending_heading}\n{content}" if pending_heading and suffix != ".pptx" else content
+                current = {"section": title, "locator": locator, "content": full_content}
+                sections.append(current)
+                heading_pending = False
+                pending_heading = None
+            else:
+                current["content"] += "\n" + content
+        if pending_heading and suffix != ".pptx":
+            ordinal += 1
+            sections.append({"section": heading, "locator": f"section:{ordinal}", "content": pending_heading})
+    total = sum(len(section["content"]) for section in sections)
+    if total > MAX_INDEX_CHARS:
+        raise ExtractionTooLargeError("material text exceeds the indexing limit")
+    if not sections:
+        warnings.append("no_extractable_text")
+    return {"parser_version": PARSER_VERSION, "sections": sections, "warnings": warnings, "total_chars": total}
+
+
+def validate_document(value: object) -> dict:
+    if not isinstance(value, dict) or value.get("parser_version") != PARSER_VERSION:
+        raise ValueError("Invalid extraction version")
+    sections = value.get("sections")
+    warnings = value.get("warnings")
+    total = value.get("total_chars")
+    if not isinstance(sections, list) or len(sections) > MAX_INDEX_CHUNKS:
+        raise ValueError("Invalid extraction sections")
+    if not isinstance(warnings, list) or len(warnings) > 10_000 or any(
+        not isinstance(item, str) or len(item) > 200 for item in warnings
+    ):
+        raise ValueError("Invalid extraction warnings")
+    if not isinstance(total, int) or total < 0 or total > MAX_INDEX_CHARS:
+        raise ValueError("Invalid extraction length")
+    actual = 0
+    for section in sections:
+        if not isinstance(section, dict) or any(not isinstance(section.get(key), str) for key in ("section", "locator", "content")):
+            raise ValueError("Invalid extraction section")
+        if len(section["section"]) > 500 or len(section["locator"]) > 100 or not section["content"].strip():
+            raise ValueError("Invalid extraction section boundary")
+        if not (section["locator"].startswith("page:") or section["locator"].startswith("slide:") or section["locator"].startswith("section:")):
+            raise ValueError("Invalid extraction locator")
+        actual += len(section["content"])
+    if actual != total:
+        raise ValueError("Extraction character count mismatch")
+    return value
+
+
+def chunks_from_document(document: dict) -> dict:
+    chunks: list[dict[str, str]] = []
+    for section in document["sections"]:
+        for part in split_text(section["content"]):
+            if len(chunks) >= MAX_INDEX_CHUNKS:
+                raise ExtractionTooLargeError("material chunk count exceeds the indexing limit")
+            chunks.append({
+                "section": section["section"][:500],
+                "locator": f"{section['locator']};{part['locator']}",
+                "content": part["content"],
+            })
+    return validate_index_result({"chunks": chunks, "warnings": document["warnings"], "total_chars": document["total_chars"]})
+
+
+def preview_from_document(document: dict) -> dict:
+    from api.materials import _extract_topics_from_text, _validate_parsed_result
+
+    preview = "\n".join(section["content"] for section in document["sections"])[:100_000]
+    return _validate_parsed_result({"raw_text": preview, "topics": _extract_topics_from_text(preview)})
+
+
+async def load_document_artifact(key: str, expected_sha256: str, max_bytes: int) -> dict:
+    """Recheck persisted extraction integrity before using it for an index."""
+    from services.artifact_store import get_artifact_store
+
+    with tempfile.TemporaryDirectory(prefix="eduflow-index-cache-") as temp_dir:
+        path = Path(temp_dir) / "extraction.json"
+        await get_artifact_store().get_file(key, path)
+        if path.stat().st_size > max_bytes:
+            raise ValueError("Material extraction exceeds its limit")
+        encoded = path.read_bytes()
+    if hashlib.sha256(encoded).hexdigest() != expected_sha256:
+        raise ValueError("Material extraction digest mismatch")
+    return validate_document(json.loads(encoded))

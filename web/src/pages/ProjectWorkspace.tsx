@@ -72,9 +72,22 @@ import { StepIndicator, type StepId } from "@/components/workbench/StepIndicator
 
 type SSEPhase = "idle" | "connecting" | "planning" | "waiting_approval" | "generating" | "validating" | "reviewing" | "done" | "error";
 
-const MATERIAL_PARSE_POLL_INTERVAL_MS = 500;
-const MATERIAL_PARSE_MAX_POLLS = 600;
-const MATERIAL_INDEX_MAX_POLLS = 60;
+const MATERIAL_PARSE_POLL_INTERVAL_MS = 1000;
+const MATERIAL_PARSE_MAX_POLLS = 660;
+const MATERIAL_INDEX_MAX_POLLS = 660;
+
+function materialJobError(code: string | null | undefined): string {
+  const labels: Record<string, string> = {
+    material_dependency_missing: "解析组件缺失，请检查服务部署",
+    material_ocr_no_text: "OCR 未识别到文字，请检查扫描件清晰度",
+    material_no_extractable_text: "资料中没有可提取文字",
+    material_corrupt_or_oversized: "文件损坏或内容不受支持",
+    material_result_too_large: "解析结果超过支持上限",
+    material_index_too_large: "资料内容超过索引上限",
+    material_parse_timeout: "解析超时，可稍后重试",
+  };
+  return code ? labels[code] ?? code : "课件解析失败";
+}
 
 function materialStatusLabel(status: MaterialItem["status"]): string {
   if (status === "uploaded") return "待解析";
@@ -262,6 +275,8 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
   const [selectedLibraryIds, setSelectedLibraryIds] = useState<string[]>([]);
   const [linkedLibraryIds, setLinkedLibraryIds] = useState<string[]>([]);
   const [libraryIndexStatus, setLibraryIndexStatus] = useState<Record<string, string>>({});
+  const [libraryIndexErrors, setLibraryIndexErrors] = useState<Record<string, string | null>>({});
+  const [libraryRebuildStatus, setLibraryRebuildStatus] = useState<Record<string, { status: string; error: string | null }>>({});
   const [indexingMaterialId, setIndexingMaterialId] = useState<string | null>(null);
   const [materialsOnly, setMaterialsOnly] = useState(false);
   const [materialError, setMaterialError] = useState<string | null>(null);
@@ -318,6 +333,12 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
           item.index_status === "published" ? "published" : item.job_status || item.index_status,
         ]),
       ));
+      setLibraryIndexErrors(Object.fromEntries(res.items.map((item) => [
+        item.id, item.job_status === "failed" ? item.index_error : null,
+      ])));
+      setLibraryRebuildStatus(Object.fromEntries(res.items.map((item) => [
+        item.id, { status: item.rebuild_status || "not_started", error: item.rebuild_error || null },
+      ])));
     }).catch(() => { /* A missing session must not block ordinary uploads. */ });
     return () => { cancelled = true; };
   }, [projectId]);
@@ -368,6 +389,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
         item.id === id ? { ...item, is_library: true } : item
       )));
       const queued = retry ? await retryMaterialIndex(id) : await queueMaterialIndex(id);
+      setLibraryIndexErrors((current) => ({ ...current, [id]: null }));
       setLibraryIndexStatus((current) => ({ ...current, [id]: queued.status }));
       if (queued.status === "completed") {
         setLibraryIndexStatus((current) => ({ ...current, [id]: "published" }));
@@ -380,7 +402,10 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
           ...current, [id]: status.status === "completed" ? "published" : status.status,
         }));
         if (status.status === "completed") return;
-        if (status.status === "failed") throw new Error(status.error_class || "资料索引失败");
+        if (status.status === "failed") {
+          setLibraryIndexErrors((current) => ({ ...current, [id]: status.error_class }));
+          throw new Error(materialJobError(status.error_class));
+        }
       }
       setMaterialError("资料索引仍在后台运行，请稍后刷新查看状态");
     } catch (err) {
@@ -404,6 +429,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
       const parse = await parseMaterial(id);
       if (parse.status === "done" || parse.status === "completed") {
         updateMaterialStatus(id, "parsed");
+        setLibraryRebuildStatus((current) => ({ ...current, [id]: { status: "completed", error: null } }));
         return true;
       }
       if (!parse.job_id) throw new Error("课件解析任务未创建");
@@ -413,16 +439,18 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
         const job = await getBackgroundJob(parse.job_id);
         if (job.status === "completed") {
           updateMaterialStatus(id, "parsed");
+          setLibraryRebuildStatus((current) => ({ ...current, [id]: { status: "completed", error: null } }));
           return true;
         }
         if (job.status === "failed" || job.status === "cancelled") {
-          throw new Error(job.error_code || "课件解析失败");
+          throw new Error(materialJobError(job.error_code));
         }
       }
       setMaterialError("课件仍在后台解析，请稍后刷新查看状态");
       return false;
     } catch (err) {
       updateMaterialStatus(id, "parse_failed");
+      setLibraryRebuildStatus((current) => ({ ...current, [id]: { status: "failed", error: err instanceof Error ? err.message : null } }));
       setMaterialError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "课件解析失败");
       return false;
     }
@@ -1033,6 +1061,16 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
                       )}
                       {libraryIndexStatus[material.id] && libraryIndexStatus[material.id] !== "published" && (
                         <span className="text-muted-foreground">索引状态：{libraryIndexStatus[material.id]}</span>
+                      )}
+                      {libraryIndexStatus[material.id] === "published" && libraryIndexErrors[material.id] && (
+                        <Button type="button" variant="outline" size="sm" onClick={() => void handleIndexLibraryMaterial(material.id, true)}>
+                          重试新版索引：{materialJobError(libraryIndexErrors[material.id])}
+                        </Button>
+                      )}
+                      {libraryRebuildStatus[material.id]?.status === "failed" && (
+                        <Button type="button" variant="outline" size="sm" onClick={() => void handleParseMaterial(material.id)}>
+                          重试新版解析：{materialJobError(libraryRebuildStatus[material.id].error)}
+                        </Button>
                       )}
                     </div>
                     </div>

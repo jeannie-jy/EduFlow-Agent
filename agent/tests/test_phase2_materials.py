@@ -359,11 +359,14 @@ class TestUploadSecurity:
             destination.write_text("队列先进先出", encoding="utf-8")
 
         store.get_file = AsyncMock(side_effect=download)
-        with patch("api.materials.get_artifact_store", return_value=store):
+        document = {"parser_version": "unstructured-v1", "sections": [
+            {"section": "正文", "locator": "section:1", "content": "队列先进先出"}
+        ], "warnings": [], "total_chars": 6}
+        with (patch("api.materials.get_artifact_store", return_value=store),
+              patch("services.unstructured_material.extract_document", return_value=document)):
             parsed = await parse_material_record(material)
 
-        assert parsed["raw_text"] == "队列先进先出"
-        assert "队列" in parsed["topics"]
+        assert parsed == document
         store.get_file.assert_awaited_once()
 
     @pytest.mark.asyncio

@@ -42,6 +42,9 @@ pycairo>=1.26.0
 # ── Document Parsing ──────────────────────────────────────
 PyMuPDF>=1.24.0
 python-pptx>=1.0.0
+unstructured[pdf,pptx,docx,md]==0.18.32
+pypdf>=6.0.0,<7
+psutil>=7.0.0
 
 # ── Testing ───────────────────────────────────────────────
 pytest>=8.3.0

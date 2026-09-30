@@ -35,23 +35,31 @@ def _settings(**overrides):
     return MagicMock(**values)
 
 
+def _document(content: str) -> dict:
+    sections = [{"section": "第一章", "locator": "section:1", "content": content}] if content else []
+    return {"parser_version": "unstructured-v1", "sections": sections,
+            "warnings": [] if content else ["no_extractable_text"], "total_chars": len(content)}
+
+
 def test_material_sandbox_parses_signed_source_and_writes_bounded_result(tmp_path):
     from services.material_sandbox import process_one_request
 
     job_dir = tmp_path / "job-1"
     job_dir.mkdir()
     _write_request(job_dir, "队列先进先出".encode())
-    parsed = {"topics": ["队列"], "raw_text": "队列先进先出"}
+    parsed = _document("队列先进先出")
 
     with (
         patch("services.material_sandbox.get_settings", return_value=_settings()),
-        patch("services.material_sandbox._parse_material_path", return_value=parsed),
+        patch("services.unstructured_material.extract_document", return_value=parsed),
     ):
         assert process_one_request(tmp_path) is True
 
     result = json.loads((job_dir / "parse-result.json").read_text(encoding="utf-8"))
     assert result["status"] == "completed"
-    assert result["parsed_result"] == parsed
+    encoded = (job_dir / "extraction.json").read_bytes()
+    assert result["extraction_sha256"] == hashlib.sha256(encoded).hexdigest()
+    assert json.loads(encoded) == parsed
 
 
 def test_material_sandbox_rejects_source_modified_after_download(tmp_path):
@@ -63,7 +71,7 @@ def test_material_sandbox_rejects_source_modified_after_download(tmp_path):
 
     with (
         patch("services.material_sandbox.get_settings", return_value=_settings()),
-        patch("services.material_sandbox._parse_material_path") as parser,
+        patch("services.unstructured_material.extract_document") as parser,
     ):
         assert process_one_request(tmp_path) is True
 
@@ -79,19 +87,19 @@ def test_material_sandbox_rejects_oversized_parser_output(tmp_path):
     job_dir = tmp_path / "job-output"
     job_dir.mkdir()
     _write_request(job_dir, b"safe")
-    parsed = {"topics": [], "raw_text": "x" * 200}
+    parsed = _document("x" * 200)
 
     with (
         patch(
             "services.material_sandbox.get_settings",
-            return_value=_settings(material_parse_result_max_bytes=100),
+            return_value=_settings(material_index_result_max_bytes=100),
         ),
-        patch("services.material_sandbox._parse_material_path", return_value=parsed),
+        patch("services.unstructured_material.extract_document", return_value=parsed),
     ):
         assert process_one_request(tmp_path) is True
 
     result = json.loads((job_dir / "parse-result.json").read_text(encoding="utf-8"))
-    assert result["error_code"] == "material_integrity_failed"
+    assert result["error_code"] == "material_index_too_large"
     assert result["retryable"] is False
 
 
@@ -101,7 +109,11 @@ def test_material_sandbox_spools_full_index_chunks_with_digest(tmp_path):
     job_dir = tmp_path / "job-index"
     job_dir.mkdir()
     _write_request(job_dir, "# 第一章\n二分查找需要有序数组".encode(), operation="index")
-    with patch("services.material_sandbox.get_settings", return_value=_settings()):
+    with (patch("services.material_sandbox.get_settings", return_value=_settings()),
+          patch("services.material_indexing.extract_index_chunks", return_value={
+              "chunks": [{"section": "第一章", "locator": "section:1;char:0-12", "content": "二分查找需要有序数组"}],
+              "warnings": [], "total_chars": 12,
+          })):
         assert process_one_request(tmp_path) is True
     result = json.loads((job_dir / "parse-result.json").read_text(encoding="utf-8"))
     encoded = (job_dir / "index-chunks.json").read_bytes()
@@ -121,7 +133,10 @@ def test_material_sandbox_reports_missing_text_without_spooling(tmp_path):
     job_dir = tmp_path / "job-empty"
     job_dir.mkdir()
     _write_request(job_dir, b"", operation="index")
-    with patch("services.material_sandbox.get_settings", return_value=_settings()):
+    with (patch("services.material_sandbox.get_settings", return_value=_settings()),
+          patch("services.material_indexing.extract_index_chunks", return_value={
+              "chunks": [], "warnings": ["no_extractable_text"], "total_chars": 0,
+          })):
         assert process_one_request(tmp_path) is True
     result = json.loads((job_dir / "parse-result.json").read_text(encoding="utf-8"))
     assert result["error_code"] == "material_no_extractable_text"
@@ -135,10 +150,11 @@ def test_material_sandbox_rejects_oversized_index_result(tmp_path):
     job_dir = tmp_path / "job-index-large"
     job_dir.mkdir()
     _write_request(job_dir, b"x" * 500, operation="index")
-    with patch(
-        "services.material_sandbox.get_settings",
-        return_value=_settings(material_index_result_max_bytes=100),
-    ):
+    with (patch("services.material_sandbox.get_settings", return_value=_settings(material_index_result_max_bytes=100)),
+          patch("services.material_indexing.extract_index_chunks", return_value={
+              "chunks": [{"section": "第一章", "locator": "section:1;char:0-500", "content": "x" * 500}],
+              "warnings": [], "total_chars": 500,
+          })):
         assert process_one_request(tmp_path) is True
     result = json.loads((job_dir / "parse-result.json").read_text(encoding="utf-8"))
     assert result["error_code"] == "material_index_too_large"
@@ -159,6 +175,9 @@ def test_compose_material_sandbox_has_no_network_credentials_or_extra_mounts():
     assert sandbox["read_only"] is True
     assert sandbox["cap_drop"] == ["ALL"]
     assert sandbox["pids_limit"] <= 64
+    assert sandbox["mem_limit"] == "2g"
+    assert sandbox["cpus"] == 2.0
+    assert "/tmp:size=1g,mode=1777" in sandbox["tmpfs"]
     assert "API_KEY" not in environment
     assert "DATABASE_URL" not in environment
     assert "REDIS_URL" not in environment

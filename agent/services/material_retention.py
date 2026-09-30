@@ -44,6 +44,12 @@ async def cleanup_expired_materials() -> int:
                 target = (root / str(material.id)).resolve()
                 if target.is_relative_to(root) and target.exists():
                     await asyncio.to_thread(shutil.rmtree, target)
+            if getattr(material, "extraction_key", None):
+                try:
+                    await store.delete(material.extraction_key)
+                except Exception:
+                    logger.exception("expired material extraction deletion failed: material=%s", material.id)
+                    continue
             await session.delete(material)
             removed += 1
         await session.commit()

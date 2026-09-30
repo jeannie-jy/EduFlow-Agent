@@ -73,9 +73,10 @@ async def list_teacher_library(
 
     owner_id = _require_library_owner(current_user)
     rows = (await session.execute(text("""
-        SELECT m.id, m.original_filename, m.status AS parse_status,
+        SELECT m.id, m.original_filename, m.status AS parse_status, m.parser_version,
                m.size_bytes, s.status AS source_status, j.status AS job_status,
-               j.error_class AS index_error
+               j.error_class AS index_error, p.status AS rebuild_status,
+               p.error_class AS rebuild_error
         FROM materials m
         JOIN knowledge_sources s ON s.material_id = m.id
             AND s.owner_id = :owner_id AND s.scope = 'teacher'
@@ -85,6 +86,13 @@ async def list_teacher_library(
               AND payload ->> 'material_id' = m.id::text
             ORDER BY created_at DESC, id DESC LIMIT 1
         ) j ON true
+        LEFT JOIN LATERAL (
+            SELECT status, error_class FROM background_jobs
+            WHERE kind = 'material_parse' AND owner_id = :owner_id
+              AND payload ->> 'material_id' = m.id::text
+              AND payload ->> 'parser_version' = 'unstructured-v1'
+            ORDER BY created_at DESC, id DESC LIMIT 1
+        ) p ON true
         WHERE m.owner_id = :owner_id AND m.is_library
         ORDER BY m.created_at DESC
     """), {"owner_id": owner_id})).mappings().all()
@@ -94,6 +102,8 @@ async def list_teacher_library(
             "parse_status": row["parse_status"],
             "index_status": row["source_status"], "size_bytes": row["size_bytes"],
             "job_status": row["job_status"], "index_error": row["index_error"],
+            "parser_version": row["parser_version"],
+            "rebuild_status": row["rebuild_status"], "rebuild_error": row["rebuild_error"],
         }
         for row in rows
     ]}
@@ -346,24 +356,19 @@ def _parse_material_path(file_path: Path) -> dict:
     """Parse one trusted local copy of an uploaded material."""
     suffix = file_path.suffix.lower()
 
-    raw_text = ""
-    topics: list[str] = []
-    if suffix == ".pdf":
-        raw_text, topics = _parse_pdf(file_path)
-    elif suffix == ".pptx":
-        raw_text, topics = _parse_pptx(file_path)
-    elif suffix == ".docx":
-        from services.material_indexing import _docx_sections
+    if suffix in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
+        from services.unstructured_material import extract_document, preview_from_document
 
-        raw_text = "\n".join(content for _, _, content in _docx_sections(file_path))
-        topics = _extract_topics_from_text(raw_text)
-    elif suffix in (".txt", ".md", ".py", ".c", ".java", ".cpp"):
+        return preview_from_document(extract_document(file_path))
+
+    if suffix in (".py", ".c", ".java", ".cpp"):
         raw_text = file_path.read_text(encoding="utf-8")
-        topics = _extract_topics_from_text(raw_text)
     else:
-        raw_text = f"Unsupported format: {suffix}"
+        raise ValueError(f"Unsupported material format: {suffix}")
 
-    return _validate_parsed_result({"topics": topics, "raw_text": raw_text[:100000]})
+    return _validate_parsed_result({
+        "topics": _extract_topics_from_text(raw_text), "raw_text": raw_text[:100000],
+    })
 
 
 def _validate_parsed_result(value: object) -> dict[str, object]:
@@ -403,6 +408,10 @@ async def parse_material_record(material: Material) -> dict:
     with tempfile.TemporaryDirectory(prefix="eduflow-parse-") as temp_dir:
         local_path = Path(temp_dir) / f"source{suffix}"
         await _copy_material_to(material, local_path)
+        if suffix in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
+            from services.unstructured_material import extract_document
+
+            return await asyncio.to_thread(extract_document, local_path)
         return await asyncio.to_thread(_parse_material_path, local_path)
 
 
@@ -421,7 +430,11 @@ async def parse_material(
     material = await _authorize_material(material_id, current_user, session)
     if material is None:
         raise HTTPException(status_code=404, detail="Material not found")
-    if material.status == "parsed" and material.parsed_result is not None:
+    from services.unstructured_material import INDEXABLE, PARSER_VERSION
+
+    indexable = Path(getattr(material, "stored_filename", "")).suffix.lower() in INDEXABLE
+    if (material.status == "parsed" and material.parsed_result is not None
+            and (not indexable or getattr(material, "parser_version", None) == PARSER_VERSION)):
         return {
             "id": material_id,
             "status": "done",
@@ -430,24 +443,26 @@ async def parse_material(
             "parsed_result": material.parsed_result,
         }
 
-    existing = await session.scalar(
-        select(BackgroundJob).where(
-            BackgroundJob.kind == "material_parse",
-            BackgroundJob.idempotency_key == material_id,
-        )
-    )
+    parse_key = f"{material_id}:{PARSER_VERSION}" if indexable else material_id
+    existing = await session.scalar(select(BackgroundJob).where(
+        BackgroundJob.kind == "material_parse",
+        BackgroundJob.owner_id == material.owner_id,
+        BackgroundJob.payload["material_id"].as_string() == material_id,
+        BackgroundJob.idempotency_key.like(f"{parse_key}%"),
+    ).order_by(BackgroundJob.created_at.desc(), BackgroundJob.id.desc()))
     if existing is None:
         existing = BackgroundJob(
             id=uuid.uuid4(),
             project_id=None,
             owner_id=material.owner_id,
             kind="material_parse",
-            idempotency_key=material_id,
-            payload={"material_id": material_id},
+            idempotency_key=parse_key,
+            payload={"material_id": material_id, "parser_version": PARSER_VERSION if indexable else None},
             status="queued",
         )
         session.add(existing)
-        material.status = "parse_queued"
+        if material.parsed_result is None:
+            material.status = "parse_queued"
         record_audit(
             session,
             action="material.parse_queued",
@@ -465,7 +480,19 @@ async def parse_material(
         existing.completed_at = None
         existing.error_class = None
         existing.next_attempt_at = None
-        material.status = "parse_queued"
+        if material.parsed_result is None:
+            material.status = "parse_queued"
+    elif existing.status == "failed":
+        existing = BackgroundJob(
+            id=uuid.uuid4(), project_id=None, owner_id=material.owner_id,
+            kind="material_parse", idempotency_key=f"{parse_key}:retry:{uuid.uuid4().hex}",
+            payload={"material_id": material_id, "parser_version": PARSER_VERSION if indexable else None},
+            status="queued",
+        )
+        session.add(existing)
+        if material.parsed_result is None:
+            material.status = "parse_queued"
+        await session.flush()
 
     logger.info("文件解析已排队: material=%s | job=%s", material_id, existing.id)
 
@@ -475,6 +502,34 @@ async def parse_material(
         "job_id": str(existing.id),
         "status_url": f"/api/background-jobs/{existing.id}",
         "parsed_result": None,
+    }
+
+
+@router.get("/{material_id}/parse")
+async def get_material_parse_status(
+    material_id: str,
+    session: AsyncSession = Depends(get_session),
+    current_user: Annotated[User | None, Depends(get_current_user)] = None,
+) -> dict:
+    from sqlalchemy import select
+
+    from db.models import BackgroundJob
+    from services.unstructured_material import PARSER_VERSION
+
+    material = await _authorize_material(material_id, current_user, session)
+    if material is None:
+        raise HTTPException(status_code=404, detail="Material not found")
+    job = await session.scalar(select(BackgroundJob).where(
+        BackgroundJob.kind == "material_parse",
+        BackgroundJob.owner_id == material.owner_id,
+        BackgroundJob.payload["material_id"].as_string() == material_id,
+        BackgroundJob.payload["parser_version"].as_string() == PARSER_VERSION,
+    ).order_by(BackgroundJob.created_at.desc(), BackgroundJob.id.desc()))
+    return {
+        "id": material_id, "parser_version": material.parser_version,
+        "status": job.status if job else "not_started",
+        "job_id": str(job.id) if job else None,
+        "error_code": job.error_class if job and job.status == "failed" else None,
     }
 
 
@@ -647,6 +702,8 @@ async def delete_material(
             raise HTTPException(status_code=403, detail="Access denied")
         if target.exists():
             shutil.rmtree(target)
+    if material is not None and getattr(material, "extraction_key", None):
+        await get_artifact_store().delete(material.extraction_key)
     if material is not None:
         await session.delete(material)
     record_audit(
@@ -739,43 +796,6 @@ def _pptx_archive_is_safe(archive: zipfile.ZipFile) -> bool:
 # ============================================================================
 # 解析器实现
 # ============================================================================
-
-
-def _parse_pdf(file_path: Path) -> tuple[str, list[str]]:
-    """解析 PDF 文件，提取文本和候选主题。"""
-    try:
-        import fitz  # PyMuPDF
-    except ImportError:
-        return ("PDF 解析器未安装 (pip install PyMuPDF)", [])
-
-    doc = fitz.open(str(file_path))
-    pages_text = []
-    for page in doc:
-        pages_text.append(page.get_text())
-
-    full_text = "\n".join(pages_text)
-    topics = _extract_topics_from_text(full_text)
-    doc.close()
-    return full_text, topics
-
-
-def _parse_pptx(file_path: Path) -> tuple[str, list[str]]:
-    """解析 PPTX 文件。"""
-    try:
-        from pptx import Presentation
-    except ImportError:
-        return ("PPTX 解析器未安装 (pip install python-pptx)", [])
-
-    prs = Presentation(str(file_path))
-    slides_text = []
-    for slide in prs.slides:
-        for shape in slide.shapes:
-            if shape.has_text_frame:
-                slides_text.append(shape.text_frame.text)
-
-    full_text = "\n---\n".join(slides_text)
-    topics = _extract_topics_from_text(full_text)
-    return full_text, topics
 
 
 def _extract_topics_from_text(text: str) -> list[str]:

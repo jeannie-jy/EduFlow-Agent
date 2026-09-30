@@ -109,6 +109,8 @@ async def process_due_deletions() -> int:
             for material in materials:
                 if material.storage_key:
                     await store.delete(material.storage_key)
+                if getattr(material, "extraction_key", None):
+                    await store.delete(material.extraction_key)
             for job in jobs:
                 for artifact in job.artifacts or []:
                     if isinstance(artifact, dict) and artifact.get("storage_key"):

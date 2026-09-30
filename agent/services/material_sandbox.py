@@ -7,8 +7,13 @@ import hashlib
 import json
 import logging
 import os
+import shutil
 import socket
+import subprocess
+import zipfile
 from pathlib import Path
+
+from pypdf.errors import PdfReadError
 
 from api.materials import (
     ALLOWED_EXTENSIONS,
@@ -16,6 +21,7 @@ from api.materials import (
     _validate_parsed_result,
 )
 from config import get_settings
+from services.unstructured_material import ExtractionTooLargeError, ParserDependencyError
 
 logger = logging.getLogger(__name__)
 SANDBOX_ID = os.getenv("EDUFLOW_MATERIAL_SANDBOX_ID") or socket.gethostname()
@@ -31,6 +37,28 @@ class MaterialIndexNoTextError(MaterialIntegrityError):
 
 class MaterialIndexTooLargeError(MaterialIntegrityError):
     """The extracted text exceeds the bounded sandbox exchange."""
+
+
+def verify_parser_runtime() -> None:
+    """Fail at sandbox startup rather than on the first user upload."""
+    import nltk
+    from pypdf import PdfReader  # noqa: F401
+    from unstructured.partition.docx import partition_docx  # noqa: F401
+    from unstructured.partition.md import partition_md  # noqa: F401
+    from unstructured.partition.pdf import partition_pdf  # noqa: F401
+    from unstructured.partition.pptx import partition_pptx  # noqa: F401
+
+    for executable in ("pdfinfo", "tesseract"):
+        if shutil.which(executable) is None:
+            raise ParserDependencyError(f"Missing parser executable: {executable}")
+    languages = subprocess.run(
+        ["tesseract", "--list-langs"], capture_output=True, text=True, check=True,
+        timeout=10,
+    ).stdout
+    if not {"chi_sim", "eng"}.issubset(set(languages.splitlines())):
+        raise ParserDependencyError("Missing Tesseract chi_sim/eng language packs")
+    nltk.data.find("tokenizers/punkt_tab")
+    nltk.data.find("taggers/averaged_perceptron_tagger_eng")
 
 
 def process_one_request(root: Path) -> bool:
@@ -71,17 +99,30 @@ def process_one_request(root: Path) -> bool:
                 raise MaterialIntegrityError("Material source integrity check failed")
             operation = request.get("operation", "parse")
             if operation == "parse":
-                parsed = _validate_parsed_result(_parse_material_path(source_path))
-                encoded = json.dumps(parsed, ensure_ascii=False).encode("utf-8")
-                if len(encoded) > settings.material_parse_result_max_bytes:
-                    raise MaterialIntegrityError("Material parse result exceeds its limit")
-                result = {
-                    "attempt_id": attempt_id,
-                    "status": "completed",
-                    "parsed_result": parsed,
-                    "error": None,
-                    "retryable": False,
-                }
+                if source_path.suffix.lower() in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
+                    from services.unstructured_material import extract_document, validate_document
+
+                    document = validate_document(extract_document(source_path))
+                    encoded = json.dumps(document, ensure_ascii=False).encode("utf-8")
+                    if len(encoded) > settings.material_index_result_max_bytes:
+                        raise MaterialIndexTooLargeError("Material extraction exceeds its limit")
+                    output_tmp = job_dir / f".extraction-{attempt_id}.tmp"
+                    output_tmp.write_bytes(encoded)
+                    output_tmp.replace(job_dir / "extraction.json")
+                    result = {
+                        "attempt_id": attempt_id, "status": "completed",
+                        "extraction_sha256": hashlib.sha256(encoded).hexdigest(),
+                        "extraction_size_bytes": len(encoded), "retryable": False,
+                    }
+                else:
+                    parsed = _validate_parsed_result(_parse_material_path(source_path))
+                    encoded = json.dumps(parsed, ensure_ascii=False).encode("utf-8")
+                    if len(encoded) > settings.material_parse_result_max_bytes:
+                        raise MaterialIntegrityError("Material parse result exceeds its limit")
+                    result = {
+                        "attempt_id": attempt_id, "status": "completed",
+                        "parsed_result": parsed, "error": None, "retryable": False,
+                    }
             elif operation == "index":
                 from services.material_indexing import extract_index_chunks
 
@@ -112,7 +153,7 @@ def process_one_request(root: Path) -> bool:
                 "attempt_id": attempt_id, "status": "failed", "parsed_result": None,
                 "error": "Material has no extractable text",
                 "error_code": (
-                    "material_ocr_required" if source_path.suffix.lower() == ".pdf"
+                    "material_ocr_no_text" if source_path.suffix.lower() == ".pdf"
                     else "material_no_extractable_text"
                 ), "retryable": False,
             }
@@ -121,6 +162,27 @@ def process_one_request(root: Path) -> bool:
                 "attempt_id": attempt_id, "status": "failed", "parsed_result": None,
                 "error": "Extracted material exceeds the indexing limit",
                 "error_code": "material_index_too_large", "retryable": False,
+            }
+        except ParserDependencyError as exc:
+            result = {
+                "attempt_id": attempt_id, "status": "failed", "error": str(exc)[:200],
+                "error_code": "material_dependency_missing", "retryable": False,
+            }
+        except ExtractionTooLargeError:
+            result = {
+                "attempt_id": attempt_id, "status": "failed",
+                "error": "Extracted material exceeds the supported limit",
+                "error_code": "material_result_too_large", "retryable": False,
+            }
+        except (ImportError, ModuleNotFoundError) as exc:
+            result = {
+                "attempt_id": attempt_id, "status": "failed", "error": str(exc),
+                "error_code": "material_dependency_missing", "retryable": False,
+            }
+        except (ValueError, zipfile.BadZipFile, PdfReadError) as exc:
+            result = {
+                "attempt_id": attempt_id, "status": "failed", "error": str(exc)[:200],
+                "error_code": "material_corrupt_or_oversized", "retryable": False,
             }
         except MaterialIntegrityError as exc:
             logger.warning(
@@ -156,6 +218,7 @@ def process_one_request(root: Path) -> bool:
 
 
 async def run_sandbox() -> None:
+    verify_parser_runtime()
     settings = get_settings()
     root = settings.material_sandbox_dir.resolve()
     root.mkdir(parents=True, exist_ok=True)

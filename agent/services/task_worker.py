@@ -389,7 +389,13 @@ async def _execute_material_parse(job: dict[str, Any]) -> None:
     """Parse an object-store material outside the API process and commit atomically."""
     from api.materials import parse_material_record
     from db.database import async_session_factory
-    from db.models import BackgroundJob, BackgroundJobAttempt, Material
+    from db.models import BackgroundJob, BackgroundJobAttempt, KnowledgeSource, Material
+    from services.artifact_store import get_artifact_store
+    from services.unstructured_material import (
+        PARSER_VERSION,
+        preview_from_document,
+        validate_document,
+    )
 
     try:
         material_id = uuid.UUID(str(job["payload"].get("material_id", "")))
@@ -410,7 +416,22 @@ async def _execute_material_parse(job: dict[str, Any]) -> None:
     else:
         parsed = await parse_material_record(material)
 
+    document = None
+    new_key = None
+    if isinstance(parsed, dict) and parsed.get("parser_version") == PARSER_VERSION:
+        document = validate_document(parsed)
+        parsed = preview_from_document(document)
+        encoded = json.dumps(document, ensure_ascii=False).encode("utf-8")
+        if len(encoded) > get_settings().material_index_result_max_bytes:
+            raise PermanentTaskError("material_index_too_large")
+        digest = hashlib.sha256(encoded).hexdigest()
+        new_key = f"material-extractions/{material_id}/{PARSER_VERSION}-{digest}.json"
+        with tempfile.TemporaryDirectory(prefix="eduflow-extraction-") as temp_dir:
+            path = Path(temp_dir) / "extraction.json"
+            path.write_bytes(encoded)
+            await get_artifact_store().put_file(new_key, path, "application/json")
     now = datetime.now(UTC)
+    old_key = None
     async with async_session_factory() as session:
         queued_job = await session.get(BackgroundJob, uuid.UUID(job["job_id"]))
         material = await session.get(Material, material_id)
@@ -422,8 +443,13 @@ async def _execute_material_parse(job: dict[str, Any]) -> None:
             or material is None
         ):
             raise PermanentTaskError("Material parse task lost ownership or input")
+        old_key = getattr(material, "extraction_key", None)
         material.parsed_result = parsed
         material.status = "parsed"
+        if new_key:
+            material.extraction_key = new_key
+            material.extraction_sha256 = digest
+            material.parser_version = PARSER_VERSION
         queued_job.status = "completed"
         queued_job.worker_id = None
         queued_job.lease_expires_at = None
@@ -436,12 +462,46 @@ async def _execute_material_parse(job: dict[str, Any]) -> None:
             )
             .values(status="completed", finished_at=now)
         )
+        if new_key and getattr(material, "is_library", False):
+            source = await session.scalar(select(KnowledgeSource).where(
+                KnowledgeSource.material_id == material_id,
+                KnowledgeSource.owner_id == material.owner_id,
+                KnowledgeSource.status == "published",
+            ))
+            if source is not None:
+                index_key = f"{material_id}:{PARSER_VERSION}"
+                existing_index = await session.scalar(select(BackgroundJob).where(
+                    BackgroundJob.kind == "material_index",
+                    BackgroundJob.owner_id == material.owner_id,
+                    BackgroundJob.idempotency_key.like(f"{index_key}%"),
+                ).order_by(BackgroundJob.created_at.desc(), BackgroundJob.id.desc()))
+                if existing_index is None:
+                    session.add(BackgroundJob(
+                        id=uuid.uuid4(), project_id=None, owner_id=material.owner_id,
+                        kind="material_index", idempotency_key=index_key,
+                        payload={"material_id": str(material_id), "allow_embedding": False},
+                        status="queued",
+                    ))
+                elif existing_index.status == "failed":
+                    session.add(BackgroundJob(
+                        id=uuid.uuid4(), project_id=None, owner_id=material.owner_id,
+                        kind="material_index",
+                        idempotency_key=f"{index_key}:retry:{uuid.uuid4().hex}",
+                        payload={"material_id": str(material_id), "allow_embedding": False},
+                        status="queued",
+                    ))
         await session.commit()
+    if old_key and old_key != new_key:
+        try:
+            await get_artifact_store().delete(old_key)
+        except Exception:
+            logger.exception("obsolete material extraction cleanup failed: material=%s", material_id)
 
 
 async def _parse_material_via_sandbox(material, job: dict[str, Any]) -> dict:
     """Download, sign and exchange one parse request through a shared volume."""
     from api.materials import _copy_material_to, _validate_parsed_result
+    from services.unstructured_material import validate_document
 
     settings = get_settings()
     root = settings.material_sandbox_dir.resolve()
@@ -490,8 +550,22 @@ async def _parse_material_via_sandbox(material, job: dict[str, Any]) -> dict:
                         result.get("parsed_result"), dict
                     ):
                         return _validate_parsed_result(result["parsed_result"])
+                    if result.get("status") == "completed" and result.get("extraction_sha256"):
+                        spool = job_dir / "extraction.json"
+                        size = result.get("extraction_size_bytes")
+                        if (not isinstance(size, int) or size <= 0
+                                or size > settings.material_index_result_max_bytes
+                                or not spool.is_file() or spool.stat().st_size != size):
+                            raise PermanentTaskError("material_extraction_invalid_size")
+                        encoded = await asyncio.to_thread(spool.read_bytes)
+                        if hashlib.sha256(encoded).hexdigest() != result["extraction_sha256"]:
+                            raise PermanentTaskError("material_extraction_integrity_failed")
+                        try:
+                            return validate_document(json.loads(encoded))
+                        except (ValueError, TypeError, json.JSONDecodeError) as exc:
+                            raise PermanentTaskError("material_extraction_invalid_schema") from exc
                     if result.get("retryable") is False:
-                        raise PermanentTaskError("Material sandbox rejected the input")
+                        raise PermanentTaskError(str(result.get("error_code") or "material_parse_rejected"))
                     raise RuntimeError("Material sandbox failed to parse the input")
             await asyncio.sleep(min(settings.task_worker_poll_seconds, 1.0))
     raise TimeoutError("Material sandbox did not return a result before the deadline")
@@ -567,6 +641,11 @@ async def _execute_material_index(job: dict[str, Any]) -> None:
     from services.knowledge_library import index_source
     from services.material_indexing import extract_index_chunks
     from services.teacher_library import teacher_source_key
+    from services.unstructured_material import (
+        PARSER_VERSION,
+        chunks_from_document,
+        load_document_artifact,
+    )
 
     try:
         material_id = uuid.UUID(str(job["payload"].get("material_id", "")))
@@ -581,7 +660,16 @@ async def _execute_material_index(job: dict[str, Any]) -> None:
             raise PermanentTaskError("Library material no longer belongs to task owner")
         if Path(material.stored_filename).suffix.lower() not in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
             raise PermanentTaskError("Material type is not indexable")
-    if get_settings().material_parse_execution_mode == "sandbox":
+    if material.parser_version == PARSER_VERSION and material.extraction_key:
+        try:
+            document = await load_document_artifact(
+                material.extraction_key, material.extraction_sha256,
+                get_settings().material_index_result_max_bytes,
+            )
+            extracted = chunks_from_document(document)
+        except (ValueError, TypeError, json.JSONDecodeError, FileNotFoundError) as exc:
+            raise PermanentTaskError("material_extraction_integrity_failed") from exc
+    elif get_settings().material_parse_execution_mode == "sandbox":
         extracted = await _extract_index_via_sandbox(material, job)
     else:
         with tempfile.TemporaryDirectory(prefix="eduflow-index-") as temp_dir:
@@ -590,7 +678,7 @@ async def _execute_material_index(job: dict[str, Any]) -> None:
             extracted = await asyncio.to_thread(extract_index_chunks, path)
     if not extracted["chunks"]:
         raise PermanentTaskError(
-            "material_ocr_required" if any("ocr_required" in warning for warning in extracted["warnings"])
+            "material_ocr_no_text" if any("ocr_no_text" in warning for warning in extracted["warnings"])
             else "material_no_extractable_text"
         )
     version = "sha256:" + hashlib.sha256(json.dumps(
@@ -651,6 +739,67 @@ async def queue_due_external_syncs() -> int:
             row.next_sync_at = now + timedelta(days=1)
         await session.commit()
         return len(rows)
+
+
+async def queue_material_rebuilds() -> int:
+    """Bounded, resumable migration of retained uploads to the local parser."""
+    from sqlalchemy import func, text
+
+    from db.database import async_session_factory
+    from db.models import BackgroundJob, Material
+    from services.unstructured_material import INDEXABLE, PARSER_VERSION
+
+    now = datetime.now(UTC)
+    async with async_session_factory() as session:
+        locked = await session.scalar(text("SELECT pg_try_advisory_xact_lock(20300417)"))
+        if not locked:
+            return 0
+        active = await session.scalar(select(func.count()).select_from(BackgroundJob).where(
+            BackgroundJob.kind == "material_parse",
+            BackgroundJob.status.in_(["queued", "running"]),
+        )) or 0
+        slots = max(0, 10 - active)
+        if not slots:
+            return 0
+        ids = (await session.execute(text("""
+            SELECT m.id FROM materials m
+            WHERE m.parser_version IS DISTINCT FROM :version
+              AND (m.expires_at IS NULL OR m.expires_at > :now)
+              AND (
+                  lower(m.stored_filename) LIKE '%.pdf'
+                  OR lower(m.stored_filename) LIKE '%.pptx'
+                  OR lower(m.stored_filename) LIKE '%.docx'
+                  OR lower(m.stored_filename) LIKE '%.md'
+                  OR lower(m.stored_filename) LIKE '%.txt'
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM background_jobs j
+                  WHERE j.kind = 'material_parse'
+                    AND j.idempotency_key = m.id::text || ':' || :version
+              )
+            ORDER BY m.created_at LIMIT :slots FOR UPDATE OF m SKIP LOCKED
+        """), {"version": PARSER_VERSION, "now": now, "slots": slots})).scalars().all()
+        created = 0
+        for material_id in ids:
+            material = await session.get(Material, material_id)
+            if material is None or Path(material.stored_filename).suffix.lower() not in INDEXABLE:
+                continue
+            key = f"{material.id}:{PARSER_VERSION}"
+            exists = await session.scalar(select(BackgroundJob.id).where(
+                BackgroundJob.kind == "material_parse",
+                BackgroundJob.idempotency_key == key,
+            ))
+            if exists is not None:
+                continue
+            session.add(BackgroundJob(
+                id=uuid.uuid4(), project_id=None, owner_id=material.owner_id,
+                kind="material_parse", idempotency_key=key,
+                payload={"material_id": str(material.id), "parser_version": PARSER_VERSION},
+                status="queued",
+            ))
+            created += 1
+        await session.commit()
+        return created
 
 
 async def _execute_external_sync(job: dict[str, Any]) -> None:
@@ -736,7 +885,7 @@ async def _mark_task_failure(
                 material_id = None
             if material_id is not None:
                 material = await session.get(Material, material_id)
-                if material is not None:
+                if material is not None and material.parsed_result is None:
                     material.status = "parse_failed"
         if getattr(queued_job, "kind", None) == "external_sync" and not should_retry:
             from db.models import ExternalSourceAllowlist
@@ -801,13 +950,25 @@ async def run_claimed_background_job(job: dict[str, Any]) -> None:
         raise
     except Exception as exc:
         from services.provider_credentials import CredentialReferenceUnavailableError
-        retryable = not isinstance(exc, (PermanentTaskError, CredentialReferenceUnavailableError))
+        from services.unstructured_material import ExtractionTooLargeError, ParserDependencyError
+
+        retryable = not isinstance(exc, (
+            PermanentTaskError, CredentialReferenceUnavailableError,
+            ExtractionTooLargeError, ParserDependencyError,
+        ))
+        if isinstance(exc, ParserDependencyError):
+            classification = "material_dependency_missing"
+        elif isinstance(exc, ExtractionTooLargeError):
+            classification = "material_result_too_large"
+        elif isinstance(exc, TimeoutError) and job.get("kind") in {"material_parse", "material_index"}:
+            classification = "material_parse_timeout"
+        elif isinstance(exc, PermanentTaskError) and str(exc).startswith("material_"):
+            classification = str(exc)
+        else:
+            classification = type(exc).__name__
         await _mark_task_failure(
             job,
-            error_class=(
-                str(exc) if isinstance(exc, PermanentTaskError)
-                and str(exc).startswith("material_") else type(exc).__name__
-            ),
+            error_class=classification,
             retryable=retryable,
         )
         logger.exception("background task failed: job=%s", job["job_id"])
@@ -821,13 +982,16 @@ async def run_worker(stop_event: asyncio.Event | None = None) -> None:
     stop = stop_event or asyncio.Event()
     logger.info("background Agent task worker started")
     next_external_check = 0.0
+    next_material_check = 0.0
     while not stop.is_set():
         try:
-            if getattr(settings, "external_sync_enabled", False):
-                now_tick = asyncio.get_running_loop().time()
-                if now_tick >= next_external_check:
-                    next_external_check = now_tick + settings.external_sync_scheduler_seconds
-                    await queue_due_external_syncs()
+            now_tick = asyncio.get_running_loop().time()
+            if now_tick >= next_material_check:
+                next_material_check = now_tick + 60
+                await queue_material_rebuilds()
+            if getattr(settings, "external_sync_enabled", False) and now_tick >= next_external_check:
+                next_external_check = now_tick + settings.external_sync_scheduler_seconds
+                await queue_due_external_syncs()
             job = await claim_background_job()
             if job is not None:
                 await run_claimed_background_job(job)

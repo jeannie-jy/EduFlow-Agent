@@ -1,0 +1,128 @@
+"""Local Unstructured adapter contract without requiring downloaded layout models."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import sys
+import types
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
+from pypdf import PdfWriter
+
+from services.unstructured_material import (
+    PARSER_VERSION,
+    chunks_from_document,
+    extract_document,
+    load_document_artifact,
+    preview_from_document,
+    validate_document,
+)
+
+
+def element(text: str, *, page: int | None = None, category: str = "NarrativeText"):
+    return SimpleNamespace(text=text, metadata=SimpleNamespace(page_number=page), category=category)
+
+
+def test_markdown_headings_and_full_length_chunks(tmp_path: Path):
+    path = tmp_path / "lesson.md"
+    path.write_text("ignored", encoding="utf-8")
+    body = "排序算法" * 30_000
+    with patch("services.unstructured_material._partition", return_value=[
+        element("第一章", category="Title"), element(body),
+        element("第二章", category="Title"), element("哈希表"),
+    ]):
+        document = extract_document(path)
+    assert document["parser_version"] == PARSER_VERSION
+    assert [section["locator"] for section in document["sections"]] == ["section:1", "section:2"]
+    assert len(chunks_from_document(document)["chunks"]) > 100
+    assert len(preview_from_document(document)["raw_text"]) == 100_000
+
+
+def test_pdf_page_ocr_only_for_short_page_and_never_crosses_page(tmp_path: Path):
+    path = tmp_path / "mixed.pdf"
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=200)
+    writer.add_blank_page(width=200, height=200)
+    with path.open("wb") as stream:
+        writer.write(stream)
+    calls: list[str] = []
+
+    def partition_pdf(*, file=None, strategy=None, languages=None, **_):
+        calls.append(strategy)
+        assert file is not None and isinstance(file, io.BytesIO)
+        assert languages == ["chi_sim", "eng"]
+        return [element("扫描页中文内容")]
+
+    fake = types.ModuleType("unstructured.partition.pdf")
+    fake.partition_pdf = partition_pdf
+    with patch.dict(sys.modules, {"unstructured.partition.pdf": fake}), patch(
+        "services.unstructured_material._partition",
+        return_value=[element("A" * 50, page=1), element("x", page=2)],
+    ):
+        document = extract_document(path)
+    assert calls == ["ocr_only"]
+    chunks = chunks_from_document(document)["chunks"]
+    assert chunks[0]["locator"].startswith("page:1;")
+    assert chunks[1]["locator"].startswith("page:2;")
+    assert "扫描页中文内容" in chunks[1]["content"]
+
+
+def test_pdf_unlocated_text_is_not_cited(tmp_path: Path):
+    path = tmp_path / "blank.pdf"
+    writer = PdfWriter()
+    writer.add_blank_page(width=100, height=100)
+    with path.open("wb") as stream:
+        writer.write(stream)
+    fake = types.ModuleType("unstructured.partition.pdf")
+    fake.partition_pdf = lambda **_: []
+    with patch.dict(sys.modules, {"unstructured.partition.pdf": fake}), patch(
+        "services.unstructured_material._partition", return_value=[element("Unlocated text")]
+    ):
+        document = extract_document(path)
+    assert document["sections"] == []
+    assert "page:1:ocr_no_text" in document["warnings"]
+    assert "pdf:unlocated_element_dropped" in document["warnings"]
+
+
+def test_extraction_validation_rejects_tampering():
+    document = {
+        "parser_version": PARSER_VERSION,
+        "sections": [{"section": "正文", "locator": "section:1", "content": "hello"}],
+        "warnings": [], "total_chars": 5,
+    }
+    assert validate_document(document) == document
+    with pytest.raises(ValueError, match="count mismatch"):
+        validate_document({**document, "total_chars": 4})
+
+
+def test_corrupt_pdf_is_not_published(tmp_path: Path):
+    path = tmp_path / "broken.pdf"
+    path.write_bytes(b"%PDF-1.7\nnot really a PDF")
+    with pytest.raises(Exception):
+        extract_document(path)
+
+
+@pytest.mark.asyncio
+async def test_persisted_extraction_is_rechecked_before_indexing(tmp_path: Path):
+    from services.artifact_store import LocalArtifactStore
+
+    document = {
+        "parser_version": PARSER_VERSION,
+        "sections": [{"section": "正文", "locator": "section:1", "content": "中文课件"}],
+        "warnings": [], "total_chars": 4,
+    }
+    source = tmp_path / "document.json"
+    encoded = json.dumps(document, ensure_ascii=False).encode("utf-8")
+    source.write_bytes(encoded)
+    store = LocalArtifactStore(tmp_path / "artifacts")
+    await store.put_file("extractions/test.json", source, "application/json")
+    digest = hashlib.sha256(encoded).hexdigest()
+    with patch("services.artifact_store.get_artifact_store", return_value=store):
+        assert await load_document_artifact("extractions/test.json", digest, 4096) == document
+        with pytest.raises(ValueError, match="digest mismatch"):
+            await load_document_artifact("extractions/test.json", "0" * 64, 4096)

@@ -76,6 +76,7 @@ curl http://localhost:8000/api/health
 > 注：API 只持久化导出任务，不执行模型生成的 Python。准备器生成并校验脚本，
 > 再通过共享任务目录交给 `network_mode: none` 的无凭据沙箱执行。
 > 材料解析采用同样的权限拆分：task-worker 下载并签名，material-sandbox 验签并解析。
+> PDF、PPTX、DOCX、Markdown、TXT 使用本地 Unstructured；沙箱需 2 CPU、2 GB 内存、1 GB 临时空间，单文件 600 秒截止。发布前请按 [验收清单](docs/unstructured-material-parser.md) 测试实际课件。
 
 ## 常用命令
 
