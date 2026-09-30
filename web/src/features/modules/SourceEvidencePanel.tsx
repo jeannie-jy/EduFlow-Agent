@@ -35,7 +35,7 @@ export function SourceEvidencePanel({ project }: { project: ProjectDetailRespons
         <p className="mt-1 text-[var(--muted-foreground)]">
           {selectedOnly
             ? "指定资料没有可核验的检索证据，请补充或重新索引资料。"
-            : "无检索来源；基础讲解来自模型知识，需由教师核对。"}
+            : "无检索来源；基础讲解来自模型知识，需人工核对。"}
         </p>
       ) : (
         <ul className="mt-2 space-y-1">

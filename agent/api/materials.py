@@ -52,9 +52,7 @@ MAX_PPTX_COMPRESSION_RATIO = 200
 
 def _require_library_owner(user: User | None) -> uuid.UUID:
     if user is None:
-        raise HTTPException(status_code=401, detail="Authentication required for teacher library")
-    if getattr(user, "role", None) not in {"teacher", "admin"}:
-        raise HTTPException(status_code=403, detail="Teacher library role required")
+        raise HTTPException(status_code=401, detail="Authentication required for material library")
     return user.id
 
 
@@ -70,7 +68,7 @@ async def list_teacher_library(
     session: AsyncSession = Depends(get_session),
     current_user: Annotated[User | None, Depends(get_current_user)] = None,
 ) -> dict:
-    """List only the signed-in teacher's persistent materials."""
+    """List only the signed-in owner's persistent materials."""
     from sqlalchemy import text
 
     owner_id = _require_library_owner(current_user)
@@ -107,7 +105,7 @@ async def list_project_library_materials(
     session: AsyncSession = Depends(get_session),
     current_user: Annotated[User | None, Depends(get_current_user)] = None,
 ) -> dict:
-    """List only persistent materials selected for the teacher's project."""
+    """List only persistent materials selected for the owner's project."""
     from services.teacher_library import list_project_materials
 
     owner_id = _require_library_owner(current_user)
@@ -152,7 +150,7 @@ async def attach_library_material(
     current_user: Annotated[User | None, Depends(get_current_user)] = None,
     _editor: Annotated[User | None, Depends(require_editor)] = None,
 ) -> dict:
-    """Make a persistent teacher source available to one owned project."""
+    """Make a persistent material source available to one owned project."""
     from services.teacher_library import attach_material_to_project
 
     owner_id = _require_library_owner(current_user)

@@ -240,8 +240,8 @@ def require_roles(*allowed_roles: str) -> Callable:
     return dependency
 
 
-# Public SaaS members may create their own learning content. Roles still gate
-# administration and cross-owner access; self-registration never grants either.
+# All signed-in account types may manage their own learning content.
+# Only administrators receive cross-owner access.
 require_editor = require_roles("student", "teacher", "admin")
 
 

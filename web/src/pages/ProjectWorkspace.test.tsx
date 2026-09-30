@@ -48,7 +48,32 @@ describe("ProjectWorkspace", () => {
     }
   });
 
-  it("offers explicit teacher indexing and blocks strict mode without consent", async () => {
+  it("ends the upload indicator while background parsing continues", async () => {
+    let polls = 0;
+    server.use(
+      http.get("http://localhost:8000/api/materials", () => HttpResponse.json({ items: [] })),
+      http.post("http://localhost:8000/api/materials/upload", () => HttpResponse.json({
+        id: "mat-upload", filename: "lesson.pdf", type: "pdf", size_bytes: 128,
+      })),
+      http.post("http://localhost:8000/api/materials/:id/parse", () => HttpResponse.json({
+        id: "mat-upload", status: "queued", job_id: "parse-job", status_url: "/api/background-jobs/parse-job", parsed_result: null,
+      })),
+      http.get("http://localhost:8000/api/background-jobs/:id", () => HttpResponse.json({
+        job_id: "parse-job", kind: "material_parse", status: ++polls < 4 ? "running" : "completed",
+        attempt_count: 1, error_code: null,
+      })),
+    );
+    const { container } = renderWorkspace("/app/project/_new");
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]');
+    expect(input).not.toBeNull();
+    await userEvent.upload(input!, new File(["%PDF-1.4"], "lesson.pdf", { type: "application/pdf" }));
+    expect(await screen.findByText(/lesson\.pdf/)).toBeInTheDocument();
+    expect(await screen.findByText(/解析中/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "上传课件" })).toBeEnabled();
+    expect(await screen.findByText(/已解析/, {}, { timeout: 4000 })).toBeInTheDocument();
+  });
+
+  it("offers explicit material indexing and blocks strict mode without consent", async () => {
     const user = userEvent.setup();
     const calls: string[] = [];
     server.use(
@@ -69,7 +94,7 @@ describe("ProjectWorkspace", () => {
     renderWorkspace("/app/project/_new");
     await user.click(await screen.findByRole("button", { name: "加入资料库并索引" }));
     await waitFor(() => expect(calls).toEqual(["enabled", "indexed"]));
-    await user.click(screen.getByLabelText(/仅依据本项目选入的教师资料生成/));
+    await user.click(screen.getByLabelText(/仅依据本项目选入的资料生成/));
     await user.click(screen.getByRole("button", { name: /开始生成/ }));
     expect(await screen.findByText(/仅依据指定资料需要授权模型处理/)).toBeInTheDocument();
   });
@@ -104,8 +129,8 @@ describe("ProjectWorkspace", () => {
       )),
     );
     renderWorkspace("/app/project/_new");
-    await user.click(await screen.findByLabelText(/选入教师资料库检索/));
-    await user.click(screen.getByLabelText(/仅依据本项目选入的教师资料生成/));
+    await user.click(await screen.findByLabelText(/选入资料库检索/));
+    await user.click(screen.getByLabelText(/仅依据本项目选入的资料生成/));
     await user.click(screen.getByLabelText(/允许将本项目选入的课件片段发送给模型/));
     await user.type(screen.getByPlaceholderText("例如：Dijkstra 最短路径算法的工作原理和正确性证明"), "排序算法");
     await user.click(screen.getByRole("button", { name: /开始生成/ }));

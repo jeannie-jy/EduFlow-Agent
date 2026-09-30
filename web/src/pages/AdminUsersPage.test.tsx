@@ -64,10 +64,11 @@ it("lists users, prevents self-demotion, changes roles, and revokes sessions", a
   renderWithProviders(<RouterProvider router={router} />);
 
   expect(await screen.findByRole("heading", { name: /用户与权限/ })).toBeVisible();
-  expect(await screen.findByLabelText(`修改 ${admin.email} 的角色`)).toBeDisabled();
+  expect(await screen.findByLabelText(`修改 ${admin.email} 的账号类型`)).toBeDisabled();
   await userEvent.click((await screen.findAllByRole("button", { name: "撤销会话" }))[1]);
   expect(await screen.findByText("已撤销 2 个会话")).toBeVisible();
-  await userEvent.selectOptions(screen.getByLabelText(`修改 ${teacher.email} 的角色`), "student");
-  await waitFor(() => expect(updatedRole).toBe("student"));
+  expect(screen.getByLabelText(`修改 ${teacher.email} 的账号类型`)).toHaveValue("student");
+  await userEvent.selectOptions(screen.getByLabelText(`修改 ${teacher.email} 的账号类型`), "admin");
+  await waitFor(() => expect(updatedRole).toBe("admin"));
   expect(await screen.findByText("用户权限已更新，原有登录会话已失效")).toBeVisible();
 });

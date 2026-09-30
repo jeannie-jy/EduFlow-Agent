@@ -232,7 +232,7 @@ async def search_library(
     if scope_filter not in (None, "teacher"):
         raise ValueError("unsupported knowledge scope filter")
     if scope_filter == "teacher" and (project_id is None or owner_id is None):
-        raise PermissionError("teacher-only search requires an owned project")
+        raise PermissionError("material-only search requires an owned project")
     visible = """(
         s.scope IN ('builtin', 'external') OR
         (s.scope = 'teacher' AND s.owner_id = :owner_id AND EXISTS (

@@ -29,13 +29,13 @@ def _row_result(row):
     return result
 
 
-def test_teacher_library_requires_a_signed_in_teacher():
+def test_material_library_requires_a_signed_in_owner_regardless_of_ordinary_role():
     with pytest.raises(HTTPException) as missing:
         _require_library_owner(None)
     assert missing.value.status_code == 401
-    with pytest.raises(HTTPException) as student:
-        _require_library_owner(SimpleNamespace(id=uuid.uuid4(), role="student"))
-    assert student.value.status_code == 403
+    for role in ("student", "teacher", "admin"):
+        owner_id = uuid.uuid4()
+        assert _require_library_owner(SimpleNamespace(id=owner_id, role=role)) == owner_id
 
 
 @pytest.mark.asyncio
@@ -145,7 +145,7 @@ async def test_library_api_rejects_anonymous_and_uses_owned_service():
         await add_material_to_library(str(uuid.uuid4()), session, None, None)
     assert missing.value.status_code == 401
     session.execute.assert_not_awaited()
-    owner = SimpleNamespace(id=uuid.uuid4(), role="teacher")
+    owner = SimpleNamespace(id=uuid.uuid4(), role="student")
     material_id = uuid.uuid4()
     with patch("services.teacher_library.enable_library_material", new_callable=AsyncMock) as enable:
         enable.return_value = {"material_id": str(material_id), "source_id": str(uuid.uuid4())}
@@ -157,7 +157,7 @@ async def test_library_api_rejects_anonymous_and_uses_owned_service():
 
 @pytest.mark.asyncio
 async def test_attach_api_hides_foreign_project_or_material():
-    owner = SimpleNamespace(id=uuid.uuid4(), role="teacher")
+    owner = SimpleNamespace(id=uuid.uuid4(), role="student")
     with patch("services.teacher_library.attach_material_to_project", new_callable=AsyncMock) as attach:
         attach.side_effect = LookupError("not found")
         with pytest.raises(HTTPException) as hidden:
@@ -169,7 +169,7 @@ async def test_attach_api_hides_foreign_project_or_material():
 
 @pytest.mark.asyncio
 async def test_library_list_uses_owner_filter():
-    owner = SimpleNamespace(id=uuid.uuid4(), role="teacher")
+    owner = SimpleNamespace(id=uuid.uuid4(), role="student")
     session = AsyncMock()
     result = MagicMock()
     result.mappings.return_value.all.return_value = []

@@ -80,7 +80,7 @@ describe("LandingPage", () => {
     expect(screen.getByRole("link", { name: "登录" })).toHaveAttribute("href", "/login");
     expect(screen.queryByRole("link", { name: "开始创建" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "继续上次项目" })).toHaveAttribute("href", "/app");
-    expect(screen.getByRole("link", { name: "体验交互推演" })).toHaveAttribute("href", "/explore/dijkstra");
+    expect(screen.getByRole("link", { name: "查看推演示例" })).toHaveAttribute("href", "/explore/dijkstra");
 
     await user.click(screen.getByRole("button", { name: "打开导航" }));
     const mobileNavigation = screen.getByRole("navigation", { name: "移动主导航" });
@@ -137,9 +137,9 @@ describe("LandingPage", () => {
 
     const audienceCards = document.querySelectorAll("#audiences .landing-audience-path");
     expect(audienceCards).toHaveLength(2);
-    expect(audienceCards[0]).toHaveTextContent("学生：我想理解一个知识点");
-    expect(audienceCards[1]).toHaveTextContent("教师：我想创建教学推演");
-    expect(screen.getByRole("link", { name: "体验学生推演" })).toHaveAttribute("href", "/explore/dijkstra");
+    expect(audienceCards[0]).toHaveTextContent("探索知识：我想理解一个知识点");
+    expect(audienceCards[1]).toHaveTextContent("创作内容：我想创建教学推演");
+    expect(screen.getByRole("link", { name: "体验交互推演" })).toHaveAttribute("href", "/explore/dijkstra");
     expect(screen.getByRole("link", { name: "开始创建推演" })).toHaveAttribute("href", "/app/new");
     expect(screen.queryByText("助教")).not.toBeInTheDocument();
     expect(screen.queryByText("管理员")).not.toBeInTheDocument();

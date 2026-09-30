@@ -73,7 +73,8 @@ import { StepIndicator, type StepId } from "@/components/workbench/StepIndicator
 type SSEPhase = "idle" | "connecting" | "planning" | "waiting_approval" | "generating" | "validating" | "reviewing" | "done" | "error";
 
 const MATERIAL_PARSE_POLL_INTERVAL_MS = 500;
-const MATERIAL_PARSE_MAX_POLLS = 60;
+const MATERIAL_PARSE_MAX_POLLS = 600;
+const MATERIAL_INDEX_MAX_POLLS = 60;
 
 function materialStatusLabel(status: MaterialItem["status"]): string {
   if (status === "uploaded") return "待解析";
@@ -317,7 +318,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
           item.index_status === "published" ? "published" : item.job_status || item.index_status,
         ]),
       ));
-    }).catch(() => { /* Anonymous and non-teacher users retain legacy upload flow. */ });
+    }).catch(() => { /* A missing session must not block ordinary uploads. */ });
     return () => { cancelled = true; };
   }, [projectId]);
 
@@ -329,7 +330,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
       const ids = res.items.map((item) => item.material_id);
       setSelectedLibraryIds(ids);
       setLinkedLibraryIds(ids);
-    }).catch(() => { /* Project may be legacy or current actor may not be a teacher. */ });
+    }).catch(() => { /* The project may not have linked materials yet. */ });
     return () => { cancelled = true; };
   }, [isNew, projectId]);
 
@@ -372,7 +373,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
         setLibraryIndexStatus((current) => ({ ...current, [id]: "published" }));
         return;
       }
-      for (let attempt = 0; attempt < MATERIAL_PARSE_MAX_POLLS; attempt += 1) {
+      for (let attempt = 0; attempt < MATERIAL_INDEX_MAX_POLLS; attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, MATERIAL_PARSE_POLL_INTERVAL_MS));
         const status = await getMaterialIndexStatus(id);
         setLibraryIndexStatus((current) => ({
@@ -418,7 +419,8 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
           throw new Error(job.error_code || "课件解析失败");
         }
       }
-      throw new Error("课件解析超时，请稍后重试");
+      setMaterialError("课件仍在后台解析，请稍后刷新查看状态");
+      return false;
     } catch (err) {
       updateMaterialStatus(id, "parse_failed");
       setMaterialError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "课件解析失败");
@@ -433,10 +435,9 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
       const uploaded = await uploadMaterial(file);
       const material: MaterialItem = { ...uploaded, status: "uploaded" };
       setMaterials((current) => [material, ...current.filter((item) => item.id !== material.id)]);
-      const parsed = await handleParseMaterial(material.id);
-      if (parsed) {
-        setSelectedMaterialIds((current) => current.includes(material.id) ? current : [...current, material.id]);
-      }
+      void handleParseMaterial(material.id).then((parsed) => {
+        if (parsed) setSelectedMaterialIds((current) => current.includes(material.id) ? current : [...current, material.id]);
+      });
     } catch (err) {
       setMaterialError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "课件上传失败");
     } finally {
@@ -605,7 +606,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
       !allowMaterialModelProcessing || selectedLibraryIds.length === 0
       || selectedLibraryIds.some((id) => libraryIndexStatus[id] !== "published")
     )) {
-      setErrorMsg("仅依据指定资料需要授权模型处理，并至少选入一份已索引的教师资料");
+      setErrorMsg("仅依据指定资料需要授权模型处理，并至少选入一份已索引的资料");
       return;
     }
     if (allowMaterialModelProcessing && !materialsOnly) {
@@ -1017,7 +1018,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
                                 : [...current, material.id]
                             ))}
                           />
-                          选入教师资料库检索（可跨项目复用）
+                          选入资料库检索（可跨项目复用）
                         </label>
                       ) : (
                         <Button
@@ -1052,7 +1053,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
                 checked={materialsOnly}
                 onChange={(event) => setMaterialsOnly(event.target.checked)}
               />
-              <span>仅依据本项目选入的教师资料生成；资料证据不足时提示补充，不编造确定性内容。</span>
+              <span>仅依据本项目选入的资料生成；资料证据不足时提示补充，不编造确定性内容。</span>
             </label>
           </div>
           <div className="rounded-xl border border-[var(--border)] p-4">

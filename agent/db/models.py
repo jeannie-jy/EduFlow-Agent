@@ -50,9 +50,8 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False)
     nickname: Mapped[str] = mapped_column(String(100), nullable=False)
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
-    # Public self-registration is student-first. Existing teacher/admin rows
-    # are preserved; this default protects future creation paths that do not
-    # explicitly assign an elevated role.
+    # Preserve legacy ordinary-role values for compatibility. Both ordinary
+    # values have the same owner-scoped capabilities; admin remains distinct.
     role: Mapped[str] = mapped_column(
         String(50), default="student", server_default="student", nullable=False
     )

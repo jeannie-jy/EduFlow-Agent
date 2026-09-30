@@ -13,11 +13,8 @@ import {
   type AdminQuota, type AdminQuotaChange, type AdminUser, type UserRole,
 } from "@/services";
 
-const roleLabels: Record<UserRole, string> = {
-  student: "学生",
-  teacher: "教师",
-  admin: "管理员",
-};
+const accountType = (role: UserRole) => role === "admin" ? "admin" : "student";
+const accountTypeLabels = { student: "普通账号", admin: "管理员" } as const;
 
 const quotaFields = [
   ["projects", "项目数"],
@@ -33,7 +30,6 @@ export function AdminUsersPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
-  const [role, setRole] = useState<UserRole | "">("");
   const [active, setActive] = useState<"" | "true" | "false">("");
   const [cursor, setCursor] = useState<string>();
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -51,7 +47,6 @@ export function AdminUsersPage() {
     try {
       const page = await listAdminUsers({
         cursor,
-        role: role || undefined,
         is_active: active ? active === "true" : undefined,
         search: submittedSearch || undefined,
         limit: 25,
@@ -63,7 +58,7 @@ export function AdminUsersPage() {
     } finally {
       setLoading(false);
     }
-  }, [active, cursor, role, submittedSearch]);
+  }, [active, cursor, submittedSearch]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -147,7 +142,7 @@ export function AdminUsersPage() {
             <ShieldCheck aria-hidden="true" /> 用户与权限
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            管理角色、账号状态和服务端登录会话；所有变更均写入审计日志。
+            管理账号类型、状态和服务端登录会话；所有变更均写入审计日志。
           </p>
         </div>
         <Button variant="outline" onClick={() => void load()} disabled={loading}>
@@ -172,10 +167,6 @@ export function AdminUsersPage() {
           <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" aria-hidden="true" />
           <Input aria-label="搜索邮箱或昵称" className="pl-9" value={search} onChange={(event) => setSearch(event.target.value)} />
         </div>
-        <select aria-label="角色筛选" className="rounded-md border bg-background px-3 text-sm" value={role} onChange={(event) => { setRole(event.target.value as UserRole | ""); setCursor(undefined); }}>
-          <option value="">全部角色</option>
-          {Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
         <select aria-label="账号状态筛选" className="rounded-md border bg-background px-3 text-sm" value={active} onChange={(event) => { setActive(event.target.value as typeof active); setCursor(undefined); }}>
           <option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option>
         </select>
@@ -187,7 +178,7 @@ export function AdminUsersPage() {
       <div className="rounded-lg border bg-card">
         <Table aria-label="用户列表">
           <TableHeader><TableRow>
-            <TableHead>用户</TableHead><TableHead>角色</TableHead><TableHead>状态</TableHead>
+            <TableHead>用户</TableHead><TableHead>账号类型</TableHead><TableHead>状态</TableHead>
             <TableHead>有效会话</TableHead><TableHead className="text-right">操作</TableHead>
           </TableRow></TableHeader>
           <TableBody>
@@ -201,8 +192,8 @@ export function AdminUsersPage() {
                   <div className="text-xs text-muted-foreground">{user.email}</div>
                 </TableCell>
                 <TableCell>
-                  <select aria-label={`修改 ${user.email} 的角色`} className="rounded-md border bg-background px-2 py-1" value={user.role} disabled={pending || isSelf} onChange={(event) => void mutate(user, { role: event.target.value as UserRole })}>
-                    {Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  <select aria-label={`修改 ${user.email} 的账号类型`} className="rounded-md border bg-background px-2 py-1" value={accountType(user.role)} disabled={pending || isSelf} onChange={(event) => void mutate(user, { role: event.target.value as UserRole })}>
+                    {Object.entries(accountTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </TableCell>
                 <TableCell><Badge variant={user.is_active ? "outline" : "secondary"}>{user.is_active ? "启用" : "停用"}</Badge></TableCell>

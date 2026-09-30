@@ -4,16 +4,16 @@ import { Link } from "react-router-dom";
 
 const audiencePaths = [
   {
-    label: "学生",
+    label: "探索知识",
     title: "我想理解一个知识点",
     description: "逐帧观察状态变化，修改一个关键参数，并把画布、讲解和状态表放在同一条阅读线上。",
     notes: ["选择公开案例", "比较参数结果", "回看关键帧"],
-    action: "体验学生推演",
+    action: "查看推演示例",
     href: "/explore/dijkstra",
     Icon: GraduationCap,
   },
   {
-    label: "教师",
+    label: "创作内容",
     title: "我想创建教学推演",
     description: "从知识点、课件或模板开始，确认教学计划后继续编辑、校对、局部重生成与导出。",
     notes: ["确认教学目标", "锁定有效内容", "发布多种成果"],
