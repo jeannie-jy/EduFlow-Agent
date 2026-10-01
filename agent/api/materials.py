@@ -519,15 +519,17 @@ async def get_material_parse_status(
     material = await _authorize_material(material_id, current_user, session)
     if material is None:
         raise HTTPException(status_code=404, detail="Material not found")
-    job = await session.scalar(select(BackgroundJob).where(
+    query = select(BackgroundJob).where(
         BackgroundJob.kind == "material_parse",
         BackgroundJob.owner_id == material.owner_id,
         BackgroundJob.payload["material_id"].as_string() == material_id,
-        BackgroundJob.payload["parser_version"].as_string() == PARSER_VERSION,
-    ).order_by(BackgroundJob.created_at.desc(), BackgroundJob.id.desc()))
+    )
+    if Path(material.stored_filename).suffix.lower() in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
+        query = query.where(BackgroundJob.payload["parser_version"].as_string() == PARSER_VERSION)
+    job = await session.scalar(query.order_by(BackgroundJob.created_at.desc(), BackgroundJob.id.desc()))
     return {
         "id": material_id, "parser_version": material.parser_version,
-        "status": job.status if job else "not_started",
+        "status": job.status if job else "completed" if material.status == "parsed" else "not_started",
         "job_id": str(job.id) if job else None,
         "error_code": job.error_class if job and job.status == "failed" else None,
     }

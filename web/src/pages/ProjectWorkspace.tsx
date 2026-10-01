@@ -48,7 +48,7 @@ import {
   listMaterials,
   uploadMaterial,
   parseMaterial,
-  getBackgroundJob,
+  getMaterialParseStatus,
   deleteMaterial,
   listTeacherLibrary,
   enableTeacherLibrary,
@@ -73,7 +73,6 @@ import { StepIndicator, type StepId } from "@/components/workbench/StepIndicator
 type SSEPhase = "idle" | "connecting" | "planning" | "waiting_approval" | "generating" | "validating" | "reviewing" | "done" | "error";
 
 const MATERIAL_PARSE_POLL_INTERVAL_MS = 1000;
-const MATERIAL_PARSE_MAX_POLLS = 660;
 const MATERIAL_INDEX_MAX_POLLS = 660;
 
 function materialJobError(code: string | null | undefined): string {
@@ -271,6 +270,9 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [allowMaterialModelProcessing, setAllowMaterialModelProcessing] = useState(false);
   const [materials, setMaterials] = useState<MaterialItem[]>([]);
+  const [showExistingMaterials, setShowExistingMaterials] = useState(false);
+  const [uploadedMaterialIds, setUploadedMaterialIds] = useState<string[]>([]);
+  const [parseTasks, setParseTasks] = useState<Record<string, { status: string; error?: string; disconnected?: boolean }>>({});
   const [selectedMaterialIds, setSelectedMaterialIds] = useState<string[]>([]);
   const [selectedLibraryIds, setSelectedLibraryIds] = useState<string[]>([]);
   const [linkedLibraryIds, setLinkedLibraryIds] = useState<string[]>([]);
@@ -355,7 +357,15 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     return () => { cancelled = true; };
   }, [isNew, projectId]);
 
-  // 加载当前账户已有课件，上传入口和历史课件共用同一份列表。
+  useEffect(() => {
+    setShowExistingMaterials(false);
+    setUploadedMaterialIds([]);
+    setSelectedMaterialIds([]);
+    setSelectedLibraryIds([]);
+    setLinkedLibraryIds([]);
+  }, [projectId]);
+
+  // 账户历史用于显式复用；不自动显示为每个推演的课件。
   useEffect(() => {
     let cancelled = false;
     listMaterials()
@@ -422,9 +432,48 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     )));
   }, []);
 
+  const pendingParseKey = materials.filter((item) => item.status === "parse_queued").map((item) => item.id).sort().join(",");
+  useEffect(() => {
+    if (!pendingParseKey) return;
+    let cancelled = false;
+    let polling = false;
+    const poll = async () => {
+      if (polling) return;
+      polling = true;
+      await Promise.all(pendingParseKey.split(",").map(async (id) => {
+        try {
+          const task = await getMaterialParseStatus(id);
+          if (cancelled) return;
+          setParseTasks((current) => ({ ...current, [id]: {
+            status: task.status,
+            error: task.status === "failed" || task.status === "cancelled" ? materialJobError(task.error_code) : undefined,
+          } }));
+          if (task.status === "completed") {
+            updateMaterialStatus(id, "parsed");
+            setLibraryRebuildStatus((current) => ({ ...current, [id]: { status: "completed", error: null } }));
+          }
+          else if (task.status === "failed" || task.status === "cancelled") updateMaterialStatus(id, "parse_failed");
+          else if (task.status === "not_started") updateMaterialStatus(id, "uploaded");
+        } catch {
+          if (!cancelled) setParseTasks((current) => ({ ...current, [id]: {
+            ...current[id], status: current[id]?.status ?? "queued", disconnected: true,
+          } }));
+        }
+      }));
+      polling = false;
+    };
+    const timer = setInterval(() => void poll(), MATERIAL_PARSE_POLL_INTERVAL_MS);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [pendingParseKey, updateMaterialStatus]);
+
+  const currentMaterialIds = new Set([...uploadedMaterialIds, ...selectedMaterialIds, ...selectedLibraryIds, ...linkedLibraryIds]);
+  const visibleMaterials = materials.filter((item) => showExistingMaterials || currentMaterialIds.has(item.id));
+  const existingMaterialCount = materials.filter((item) => !currentMaterialIds.has(item.id)).length;
+
   const handleParseMaterial = useCallback(async (id: string) => {
     setMaterialError(null);
     updateMaterialStatus(id, "parse_queued");
+    setParseTasks((current) => ({ ...current, [id]: { status: "queued" } }));
     try {
       const parse = await parseMaterial(id);
       if (parse.status === "done" || parse.status === "completed") {
@@ -433,23 +482,12 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
         return true;
       }
       if (!parse.job_id) throw new Error("课件解析任务未创建");
-
-      for (let attempt = 0; attempt < MATERIAL_PARSE_MAX_POLLS; attempt += 1) {
-        await new Promise((resolve) => setTimeout(resolve, MATERIAL_PARSE_POLL_INTERVAL_MS));
-        const job = await getBackgroundJob(parse.job_id);
-        if (job.status === "completed") {
-          updateMaterialStatus(id, "parsed");
-          setLibraryRebuildStatus((current) => ({ ...current, [id]: { status: "completed", error: null } }));
-          return true;
-        }
-        if (job.status === "failed" || job.status === "cancelled") {
-          throw new Error(materialJobError(job.error_code));
-        }
-      }
-      setMaterialError("课件仍在后台解析，请稍后刷新查看状态");
-      return false;
+      updateMaterialStatus(id, "parse_queued");
+      setParseTasks((current) => ({ ...current, [id]: { status: parse.status } }));
+      return true;
     } catch (err) {
       updateMaterialStatus(id, "parse_failed");
+      setParseTasks((current) => ({ ...current, [id]: { status: "failed", error: err instanceof Error ? err.message : "课件解析失败" } }));
       setLibraryRebuildStatus((current) => ({ ...current, [id]: { status: "failed", error: err instanceof Error ? err.message : null } }));
       setMaterialError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "课件解析失败");
       return false;
@@ -462,6 +500,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     try {
       const uploaded = await uploadMaterial(file);
       const material: MaterialItem = { ...uploaded, status: "uploaded" };
+      setUploadedMaterialIds((current) => [...current, material.id]);
       setMaterials((current) => [material, ...current.filter((item) => item.id !== material.id)]);
       void handleParseMaterial(material.id).then((parsed) => {
         if (parsed) setSelectedMaterialIds((current) => current.includes(material.id) ? current : [...current, material.id]);
@@ -983,11 +1022,29 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
               </p>
             )}
 
-            {materials.length > 0 ? (
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+              <span>默认显示本推演已选或刚上传的课件，已有课件需手动选入。</span>
+              {(existingMaterialCount > 0 || showExistingMaterials) && (
+                <Button type="button" variant="outline" size="sm" aria-expanded={showExistingMaterials}
+                  onClick={() => setShowExistingMaterials((value) => !value)}>
+                  {showExistingMaterials ? "收起已有课件" : `从已有课件选择（${existingMaterialCount}）`}
+                </Button>
+              )}
+            </div>
+            {visibleMaterials.length > 0 ? (
               <div className="mt-4 space-y-2">
-                {materials.map((material) => {
+                {visibleMaterials.map((material) => {
                   const selected = selectedMaterialIds.includes(material.id);
                   const canSelect = material.status === "parsed";
+                  const task = parseTasks[material.id];
+                  const parseStage = material.status === "parsed" ? 3 : task?.status === "running" ? 2 : 1;
+                  const parseFailed = material.status === "parse_failed";
+                  const parseMessage = task?.disconnected ? "暂时无法获取进度，将继续查询；任务未被标为失败"
+                    : parseFailed ? task?.error || "解析失败，请重试"
+                    : material.status === "parsed" ? "解析成功，可以选入本推演"
+                    : material.status === "uploaded" ? "已上传，等待开始解析"
+                    : task?.status === "running" ? "正在解析文本 / OCR（按需），完成后可选入"
+                    : "已上传，等待后台解析服务领取任务";
                   return (
                     <div key={material.id} className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2">
                     <div className="flex items-center justify-between gap-3">
@@ -1034,6 +1091,20 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
                         </Button>
                       </div>
                     </div>
+                    <div className="mt-3 space-y-1">
+                      <div role="progressbar" aria-label={`${material.filename}解析进度`}
+                        aria-valuemin={0} aria-valuemax={3} aria-valuenow={parseFailed ? 1 : parseStage}
+                        aria-valuetext={parseMessage} className="h-2 overflow-hidden rounded-full bg-[var(--muted)]">
+                        <div className={`h-full rounded-full transition-all ${parseFailed ? "bg-red-500" : material.status === "parse_queued" ? "animate-pulse bg-[var(--primary)]" : "bg-[var(--primary)]"}`}
+                          style={{ width: `${parseStage / 3 * 100}%` }} />
+                      </div>
+                      <div className="flex justify-between text-[10px] text-muted-foreground">
+                        <span>1. 已上传 / 排队</span><span>2. 解析中</span><span>3. 完成</span>
+                      </div>
+                      <p role={parseFailed ? "alert" : "status"} className={`text-xs ${parseFailed ? "text-red-600" : "text-muted-foreground"}`}>
+                        {parseMessage}
+                      </p>
+                    </div>
                     <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-2 text-xs">
                       {libraryIndexStatus[material.id] === "published" ? (
                         <label className="flex items-center gap-2">
@@ -1053,14 +1124,14 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
                           type="button"
                           variant="outline"
                           size="sm"
-                          disabled={indexingMaterialId !== null || !["pdf", "pptx", "docx", "md", "txt"].includes(material.type)}
+                          disabled={material.status !== "parsed" || indexingMaterialId !== null || !["pdf", "pptx", "docx", "md", "txt"].includes(material.type)}
                           onClick={() => void handleIndexLibraryMaterial(material.id, libraryIndexStatus[material.id] === "failed")}
                         >
                           {indexingMaterialId === material.id ? "索引中…" : libraryIndexStatus[material.id] === "failed" ? "重试索引" : material.is_library ? "开始索引" : "加入资料库并索引"}
                         </Button>
                       )}
                       {libraryIndexStatus[material.id] && libraryIndexStatus[material.id] !== "published" && (
-                        <span className="text-muted-foreground">索引状态：{libraryIndexStatus[material.id]}</span>
+                        <span className="text-muted-foreground">索引状态：{({ queued: "排队中", running: "索引中", failed: "索引失败", draft: "待索引" } as Record<string, string>)[libraryIndexStatus[material.id]] || "待索引"}</span>
                       )}
                       {libraryIndexStatus[material.id] === "published" && libraryIndexErrors[material.id] && (
                         <Button type="button" variant="outline" size="sm" onClick={() => void handleIndexLibraryMaterial(material.id, true)}>
@@ -1079,7 +1150,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
               </div>
             ) : (
               <p className="mt-4 rounded-lg border border-dashed border-[var(--border)] px-3 py-3 text-xs text-muted-foreground">
-                尚未添加课件。你也可以直接使用下方的通用知识生成内容。
+                本推演尚未选入课件。可上传新文件或从已有课件选择，也可以直接使用通用知识生成。
               </p>
             )}
             <p className="mt-3 text-xs text-muted-foreground">

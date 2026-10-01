@@ -13,6 +13,39 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("suffix", [".pdf", ".py"])
+async def test_parse_status_recovers_latest_job_for_documents_and_code(suffix):
+    from api.materials import get_material_parse_status
+
+    material = SimpleNamespace(id=uuid.uuid4(), owner_id=uuid.uuid4(),
+                               stored_filename="source" + suffix, parser_version=None,
+                               status="parse_queued")
+    job = SimpleNamespace(id=uuid.uuid4(), status="running", error_class=None)
+    session = MagicMock()
+    session.scalar = AsyncMock(return_value=job)
+    with patch("api.materials._authorize_material", new=AsyncMock(return_value=material)):
+        result = await get_material_parse_status(str(material.id), session, None)
+    assert result["status"] == "running" and result["job_id"] == str(job.id)
+    from sqlalchemy.dialects import postgresql
+
+    sql = str(session.scalar.call_args.args[0].compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True}))
+    assert ("parser_version" in sql) == (suffix == ".pdf")
+
+
+@pytest.mark.asyncio
+async def test_legacy_parsed_material_is_completed_without_restarting():
+    from api.materials import get_material_parse_status
+
+    material = SimpleNamespace(id=uuid.uuid4(), owner_id=None, stored_filename="old.pdf",
+                               parser_version=None, status="parsed")
+    session = MagicMock()
+    session.scalar = AsyncMock(return_value=None)
+    with patch("api.materials._authorize_material", new=AsyncMock(return_value=material)):
+        result = await get_material_parse_status(str(material.id), session, None)
+    assert result["status"] == "completed" and result["job_id"] is None
+
 # ============================================================================
 # Extract topics from text
 # ============================================================================

@@ -58,7 +58,7 @@ describe("ProjectWorkspace", () => {
       http.post("http://localhost:8000/api/materials/:id/parse", () => HttpResponse.json({
         id: "mat-upload", status: "queued", job_id: "parse-job", status_url: "/api/background-jobs/parse-job", parsed_result: null,
       })),
-      http.get("http://localhost:8000/api/background-jobs/:id", () => HttpResponse.json({
+      http.get("http://localhost:8000/api/materials/:id/parse", () => HttpResponse.json({
         job_id: "parse-job", kind: "material_parse", status: ++polls < 4 ? "running" : "completed",
         attempt_count: 1, error_code: null,
       })),
@@ -68,9 +68,10 @@ describe("ProjectWorkspace", () => {
     expect(input).not.toBeNull();
     await userEvent.upload(input!, new File(["%PDF-1.4"], "lesson.pdf", { type: "application/pdf" }));
     expect(await screen.findByText(/lesson\.pdf/)).toBeInTheDocument();
-    expect(await screen.findByText(/解析中/)).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "lesson.pdf解析进度" })).toHaveAttribute("aria-valuemax", "3");
     expect(screen.getByRole("button", { name: "上传课件" })).toBeEnabled();
-    expect(await screen.findByText(/已解析/, {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(await screen.findByText(/解析成功/, {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "lesson.pdf解析进度" })).toHaveAttribute("aria-valuenow", "3");
   });
 
   it("offers explicit material indexing and blocks strict mode without consent", async () => {
@@ -92,11 +93,61 @@ describe("ProjectWorkspace", () => {
       }),
     );
     renderWorkspace("/app/project/_new");
+    await user.click(await screen.findByRole("button", { name: /从已有课件选择/ }));
     await user.click(await screen.findByRole("button", { name: "加入资料库并索引" }));
     await waitFor(() => expect(calls).toEqual(["enabled", "indexed"]));
     await user.click(screen.getByLabelText(/仅依据本项目选入的资料生成/));
     await user.click(screen.getByRole("button", { name: /开始生成/ }));
     expect(await screen.findByText(/仅依据指定资料需要授权模型处理/)).toBeInTheDocument();
+  });
+
+  it("hides account history until explicitly opened and keeps only selected files when collapsed", async () => {
+    const user = userEvent.setup();
+    server.use(http.get("http://localhost:8000/api/materials", () => HttpResponse.json({
+      items: [{ id: "history", filename: "other-project.md", type: "md", size_bytes: 100, status: "parsed" }],
+    })));
+    renderWorkspace("/app/project/_new");
+    const open = await screen.findByRole("button", { name: /从已有课件选择/ });
+    expect(screen.queryByText("other-project.md")).not.toBeInTheDocument();
+    await user.click(open);
+    expect(screen.getByText("other-project.md")).toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: /other-project.md/ }));
+    await user.click(screen.getByRole("button", { name: "收起已有课件" }));
+    expect(screen.getByText("other-project.md")).toBeInTheDocument();
+  });
+
+  it("resumes parsing status after reopening without creating another job", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get("http://localhost:8000/api/materials", () => HttpResponse.json({
+        items: [{ id: "pending", filename: "pending.pdf", type: "pdf", size_bytes: 100, status: "parse_queued" }],
+      })),
+      http.get("http://localhost:8000/api/materials/pending/parse", () => HttpResponse.json({
+        id: "pending", status: "completed", job_id: "original-job", error_code: null,
+      })),
+      http.post("http://localhost:8000/api/materials/pending/parse", () => { throw new Error("Must not restart parsing"); }),
+    );
+    renderWorkspace("/app/project/_new");
+    await user.click(await screen.findByRole("button", { name: /从已有课件选择/ }));
+    expect(await screen.findByText(/解析成功/, {}, { timeout: 3000 })).toBeInTheDocument();
+  });
+
+  it("keeps processing on polling network errors and shows the actual terminal failure", async () => {
+    const user = userEvent.setup();
+    let polls = 0;
+    server.use(
+      http.get("http://localhost:8000/api/materials", () => HttpResponse.json({
+        items: [{ id: "failure", filename: "bad.pdf", type: "pdf", size_bytes: 100, status: "parse_queued" }],
+      })),
+      http.get("http://localhost:8000/api/materials/failure/parse", () => ++polls === 1
+        ? HttpResponse.error()
+        : HttpResponse.json({ id: "failure", status: "failed", job_id: "job", error_code: "material_ocr_no_text" })),
+    );
+    renderWorkspace("/app/project/_new");
+    await user.click(await screen.findByRole("button", { name: /从已有课件选择/ }));
+    expect(await screen.findByText(/暂时无法获取进度/, {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(await screen.findByRole("alert", {}, { timeout: 5000 })).toHaveTextContent("OCR 未识别到文字");
+    expect(screen.getByRole("button", { name: "解析" })).toBeEnabled();
   });
 
   it("attaches a selected indexed source before strict project generation", async () => {
@@ -129,6 +180,7 @@ describe("ProjectWorkspace", () => {
       )),
     );
     renderWorkspace("/app/project/_new");
+    await user.click(await screen.findByRole("button", { name: /从已有课件选择/ }));
     await user.click(await screen.findByLabelText(/选入资料库检索/));
     await user.click(screen.getByLabelText(/仅依据本项目选入的资料生成/));
     await user.click(screen.getByLabelText(/允许将本项目选入的课件片段发送给模型/));

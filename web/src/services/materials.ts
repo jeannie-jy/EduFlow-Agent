@@ -109,6 +109,12 @@ export function parseMaterial(id: string) {
   return api.post<MaterialParseResponse>(`/materials/${id}/parse`);
 }
 
+export function getMaterialParseStatus(id: string) {
+  return api.get<{ id: string; status: string; job_id: string | null; error_code: string | null }>(
+    `/materials/${id}/parse`,
+  );
+}
+
 export function getBackgroundJob(id: string) {
   return api.get<BackgroundJobResponse>(`/background-jobs/${id}`);
 }
