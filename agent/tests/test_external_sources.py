@@ -42,6 +42,14 @@ def test_external_url_accepts_exact_official_paths():
     assert validate_external_url("https://www.rfc-editor.org/rfc/rfc9110.html") == (
         "https://www.rfc-editor.org/rfc/rfc9110.html"
     )
+    assert validate_external_url("https://docs.python.org/3.14/library/bisect.html") == (
+        "https://docs.python.org/3.14/library/bisect.html"
+    )
+
+
+def test_external_url_rejects_other_python_major_versions():
+    with pytest.raises(ValueError):
+        validate_external_url("https://docs.python.org/4/library/bisect.html")
 
 
 def test_curated_candidates_are_valid_but_not_preapproved_content():

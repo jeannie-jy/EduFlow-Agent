@@ -15,3 +15,5 @@ evals/reports/
 # Keep the read-only template catalog in the image, but exclude runtime data.
 data/*
 !data/seed_knowledge.json
+!data/external_source_proposals.json
+!data/external_source_review_2026-10-01.json

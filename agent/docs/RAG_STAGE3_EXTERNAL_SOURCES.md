@@ -2,7 +2,7 @@
 
 此功能使用两个互相独立的门：管理员维护精确 URL 白名单；管理员审核候选后明确发布。后台每 24 小时检查到期 URL，但只保存页面 SHA-256、抓取时间、ETag 和 Last-Modified。网页原文不进入知识库，也不会自动生成摘要或调用付费 Embedding。正文仅接受管理员自行编写、人工核对的 30–4000 字摘要。
 
-首批建议参见 [`agent/data/external_source_proposals.json`](../data/external_source_proposals.json)，包含 PostgreSQL 16 索引类型和 Python `bisect` 两个官方文档页面。此文件是候选清单，不等于许可或事实审核通过。RFC、NIST 和 MDN 暂不自动收录：RFC 的修改限制、NIST 部分词条的第三方版权和 MDN 的署名/相同方式共享要求需要逐项确认。
+首批建议参见 [`agent/data/external_source_proposals.json`](../data/external_source_proposals.json)，包含 PostgreSQL 16 索引类型和固定 Python 3.14 路径的 `bisect` 两个官方文档页面。逐页事实与许可核查、原创摘要见 [`external_source_review_2026-10-01.json`](../data/external_source_review_2026-10-01.json)。这两条摘要已于 2026-10-01 在业务数据库正式发布，版本 ID、数据库核查及合成更新/撤回演示见 [验收报告](../evals/reports/rag_v2_external_publication_lifecycle_2026-10-01.md)；但 `knowledge_v2_enabled=False`，尚未进入线上生成读取路径。RFC、NIST 和 MDN 暂不自动收录：RFC 的修改限制、NIST 部分词条的第三方版权和 MDN 的署名/相同方式共享要求需要逐项确认。
 
 管理员流程：
 

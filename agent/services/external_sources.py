@@ -8,6 +8,7 @@ summary; a separate review action is needed before it can be retrieved.
 from __future__ import annotations
 
 import hashlib
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -45,7 +46,10 @@ def validate_external_url(value: str) -> str:
         parts.scheme != "https" or host not in ALLOWED_PATHS
         or parts.username or parts.password or port is not None
         or parts.query or parts.fragment or "\\" in value
-        or not any(parts.path.startswith(prefix) for prefix in ALLOWED_PATHS[host])
+        or not (
+            any(parts.path.startswith(prefix) for prefix in ALLOWED_PATHS[host])
+            or (host == "docs.python.org" and re.match(r"^/3\.\d+/", parts.path))
+        )
         or "%" in parts.path or "//" in parts.path
         or any(segment in {".", ".."} for segment in parts.path.split("/"))
     ):
