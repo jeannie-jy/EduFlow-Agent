@@ -55,7 +55,7 @@ WORKDIR /app
 
 RUN groupadd --gid 10001 eduflow \
     && useradd --uid 10001 --gid eduflow --no-create-home --shell /usr/sbin/nologin eduflow \
-    && mkdir -p /app/data/uploads /app/data/exports /app/data/artifacts \
+    && mkdir -p /app/data/uploads /app/data/exports /app/data/artifacts /app/data/material-sandbox \
     && chown -R eduflow:eduflow /app
 
 # 应用代码

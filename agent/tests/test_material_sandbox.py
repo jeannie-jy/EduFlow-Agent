@@ -185,6 +185,25 @@ def test_compose_material_sandbox_has_no_network_credentials_or_extra_mounts():
     assert mounts == ["material_parse_data:/app/data/material-sandbox"]
 
 
+def test_material_volume_initialization_precedes_non_root_services():
+    root = Path(__file__).resolve().parents[2]
+    services = yaml.safe_load((root / "docker-compose.yml").read_text(encoding="utf-8"))["services"]
+    init = services["material-volume-init"]
+    assert init["user"] == "0:0"
+    assert init["network_mode"] == "none"
+    assert init["read_only"] is True
+    assert init["cap_drop"] == ["ALL"]
+    assert set(init["cap_add"]) == {"CHOWN", "FOWNER"}
+    assert init.get("environment") is None
+    assert init["volumes"] == ["material_parse_data:/app/data/material-sandbox"]
+    assert "os.chown(p, 10001, 10001)" in init["command"][-1]
+    assert "os.chmod(p, 0o700)" in init["command"][-1]
+    for name in ("task-worker", "material-sandbox"):
+        assert services[name]["depends_on"]["material-volume-init"]["condition"] == "service_completed_successfully"
+        assert services[name].get("user") != "0:0"
+    assert "/app/data/material-sandbox" in (root / "agent/Dockerfile").read_text(encoding="utf-8")
+
+
 def test_deadline_stops_parser_and_records_retryable_failure(tmp_path):
     from services.material_sandbox import process_with_deadline
 

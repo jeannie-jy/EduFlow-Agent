@@ -60,7 +60,7 @@ EduFlow-Agent 是一个有状态 Agent 教学推演系统。用户通过自然�
 - **逐帧交互式推演**：支持暂停、回退、调速，以及参数影响预览与受控重算
 - **教师工作台**：逐帧编辑、锁定、局部重生成、版本管理、反馈收集
 - **质量保障闭环**：自动 Schema 校验 + 状态一致性检查 + LLM 六维度评分 + Reflection 反思修订循环
-- **多模态素材解析**：支持 PDF / PPT / Markdown / 代码文件上传，自动提取内容辅助教学
+- **资料解析**：PDF / PPTX / DOCX / Markdown / TXT 使用本地 Unstructured，PDF 支持按需中英文 OCR；代码文件纯文本预览，复杂表格与图片语义不在首版范围内
 - **模块化产出**：教学计划生成后按需勾选成果模块（思维导图 / 知识卡片 / 交互推演 / 对比分析 / 教学视频等），逐帧推演脚本作为基础成果自动生成
 
 ## 技术栈
@@ -93,13 +93,15 @@ EduFlow-Agent 是一个有状态 Agent 教学推演系统。用户通过自然�
 此模式在 Docker 中运行 PostgreSQL、Redis 和 MinIO，在宿主机上以热更新方式运行
 FastAPI 与 Vite。启动脚本会等待 PostgreSQL 就绪，并在启动后端前自动检查/升级数据库迁移。
 
+**当前脚本不启动资料解析 worker/沙箱。** `-All -Video` 也只额外启动视频服务，并不等于全部 Compose 服务；上传解析可能一直排队。请按 [本地启动与后台任务排查](docs/local-startup.md) 补齐资料服务，或使用下方全容器模式。
+
 **Windows PowerShell：**
 
 ```powershell
 # 首次使用：配置环境变量并创建 Python 3.12 虚拟环境
 Copy-Item .env.example .env
 py -3.12 -m venv agent/.venv
-# 编辑 .env：替换数据库/MinIO 凭证；全局模型 Key 仅用于本地开发
+# 编辑 .env：替换数据库/MinIO 凭证；模型连接在前端“模型接入”中配置
 
 # 启动基础设施、后端和前端（不传参等价于 -All）
 .\start.ps1
@@ -125,7 +127,7 @@ chmod +x start.sh
 .\start.ps1 -Backend
 .\start.ps1 -Frontend
 .\start.ps1 -Video       # 基础设施 + 视频 Worker/沙箱 + queue 模式后端
-.\start.ps1 -All -Video  # 完整开发栈并启用视频制作
+.\start.ps1 -All -Video  # API/Vite + 基础设施 + 视频服务；仍需补齐资料后台服务
 .\start.ps1 -All
 ```
 
@@ -144,11 +146,17 @@ chmod +x start.sh
 新启动的本地 API 设置 `MANIM_EXECUTION_MODE=queue` 和 MinIO 产物存储。若 8000 端口
 已有旧后端，请先在原后端终端按 `Ctrl+C`，再运行视频模式。
 
+混合模式下已有宿主机 API 时，确认迁移与 MinIO 配置一致后，用
+先运行 `docker compose run --rm --no-deps material-volume-init` 初始化共享卷权限，再运行
+`docker compose up -d --build --no-deps task-worker material-sandbox` 补齐解析链路。
+`--no-deps` 避免带起另一个容器 API 占用 8000；前置条件与超时配置详见上述排查文档。
+
 ### 方式二：Docker Compose（完整应用容器化）
 
 ```powershell
 Copy-Item .env.example .env
 # 编辑 .env：必须替换 DB_PASSWORD、MINIO_USER 和 MINIO_PASSWORD；模型 Key 由用户在前端绑定
+# 全容器模式设置 RUN_MAINTENANCE=false（使用独立 maintenance），MATERIAL_PARSE_TIMEOUT_SECONDS=600
 docker compose up -d --build
 ```
 
@@ -160,7 +168,7 @@ cp .env.example .env
 
 启动后访问 `http://localhost:5173`。Web 通过同源 `/api` 反向代理后端。
 
-默认启动 9 个容器；`video` profile 增加 2 个视频服务，`observability` profile
+默认创建 10 个容器（包含一次性迁移与资料卷初始化）；`video` profile 增加 2 个视频服务，`observability` profile
 增加 Prometheus 和 Grafana：
 
 | 服务 | 端口 | 说明 |
@@ -171,7 +179,7 @@ cp .env.example .env
 | `postgres` | 5432 | PostgreSQL 16 + pgvector |
 | `redis` | 6379 | Redis 7 缓存 + 导出状态追踪 |
 | `minio` | 9000/9001 | S3 兼容对象存储（持久化导出产物与上传素材） |
-| `task-worker` | 无 | 持久化反馈 Reflection 与材料解析准备器 |
+| `task-worker` | 无 | 持久化反馈、材料解析/索引、旧资料重建与可选外部来源同步任务 |
 | `maintenance` | 无 | 单实例素材保留、账户删除冷静期与运行时状态清理 |
 | `material-sandbox` | 无 | 无网络、无服务凭据的本地 Unstructured 文档解析及中英 OCR 沙箱 |
 | `render-worker` | 无 | 有凭据的任务领取与 Manim 脚本准备器（`video` profile） |
@@ -378,7 +386,7 @@ uv pip compile requirements.txt --python-version 3.12 --universal -o requirement
 | `CREDENTIAL_KMS_WRAP_URL` / `CREDENTIAL_KMS_UNWRAP_URL` | 生产 KMS Bridge 固定地址 | - |
 | `CREDENTIAL_KEK_B64` | 仅本地开发的 32 字节 base64 KEK | - |
 | `METRICS_ACCESS_TOKEN` | 生产/预发布内部 Prometheus 抓取令牌；公网请求返回 404 | - |
-| `RUN_MAINTENANCE` | 是否在 API 进程运行素材保留与注销处理；多副本 API 设为 `false`，单独运行 `maintenance` 服务 | `true` |
+| `RUN_MAINTENANCE` | 是否在 API 进程运行素材保留与注销处理；全栈 Compose 或多副本 API 设为 `false`，只运行一个独立 `maintenance` 服务 | `true` |
 | `LLM_API_KEY` / `EMBEDDING_API_KEY` | 已停用；密钥必须由用户在“模型接入”中配置 | - |
 | `DATABASE_URL` | 数据库连接字符串 | 手动开发有本地回退值；Compose 由必填 `DB_PASSWORD` 构造 |
 | `REDIS_URL` | Redis 连接字符串 | `redis://localhost:6379` |

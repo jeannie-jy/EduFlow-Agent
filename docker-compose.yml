@@ -220,6 +220,8 @@ services:
         condition: service_healthy
       material-sandbox:
         condition: service_started
+      material-volume-init:
+        condition: service_completed_successfully
     volumes:
       - material_parse_data:/app/data/material-sandbox
     read_only: true
@@ -416,9 +418,28 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Repair existing named volumes before either non-root participant starts.
+  # This one-shot service never parses documents or receives credentials.
+  material-volume-init:
+    build: ./agent
+    user: "0:0"
+    command: ["python", "-c", "import os; p='/app/data/material-sandbox'; os.chown(p, 10001, 10001); os.chmod(p, 0o700)"]
+    volumes:
+      - material_parse_data:/app/data/material-sandbox
+    network_mode: "none"
+    read_only: true
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "FOWNER"]
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
   # ── Credential-free untrusted document parser ───────────
   material-sandbox:
     build: ./agent
+    depends_on:
+      material-volume-init:
+        condition: service_completed_successfully
     command: ["python", "-m", "services.material_sandbox"]
     environment:
       - MATERIAL_SANDBOX_DIR=/app/data/material-sandbox

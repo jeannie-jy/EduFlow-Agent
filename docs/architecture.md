@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart LR
-    U[Teacher Web] -->|REST + resumable SSE| API[FastAPI]
+    U[User Web] -->|REST + resumable SSE| API[FastAPI]
     API --> AUTH[Session / RBAC / owner policy]
     API --> G[LangGraph workflow]
     G --> P[Planner]
@@ -19,7 +19,7 @@ flowchart LR
     C --> Q[Quality]
     Q -->|below threshold| R[Reflection]
     R --> Q
-    P -->|interrupt| HITL[Teacher approval]
+    P -->|interrupt| HITL[User approval]
     HITL -->|Command resume| G
     G --> DAG[Module dependency DAG]
     G --> VER[Immutable ProjectVersion]
@@ -48,6 +48,8 @@ flowchart LR
 
 关键边界：
 
+- 运行拓扑不等于启动脚本覆盖范围：当前混合开发脚本只启动基础设施、API/Vite，以及可选视频服务，不自动启动资料 worker/沙箱；补齐方式见 [本地启动排查](local-startup.md)；
+
 - 正常生成、HITL 恢复、反馈修订、局部重生成及单/批模块重试共用 LangGraph 节点实现；
 - Modules 节点内部执行有界并发依赖 DAG，Graph 收尾是模块快照和版本的唯一写入点；
 - Tool Runtime 只注册三个只读工具，模型参数不包含 actor、owner 或项目身份；
@@ -60,6 +62,8 @@ flowchart LR
 - 不可信 PDF/PPTX/文本也不在带凭据 Worker 内解析；Worker 只下载并签名，材料沙箱验签、
   解析并返回受 Schema 和大小约束的结果；
 - SSE 事件先写 PostgreSQL 再发送，断线按事件游标重放，生产者以 lease 排他执行。
+
+资料链路：上传 → 持久解析任务 → task-worker 下载/签名 → 无网络 Unstructured 沙箱 → 校验完整解析产物并保存对象存储 → 截断预览；用户显式索引后，从同一完整产物构建知识片段。沙箱常驻容器内每文件使用可终止子进程，不等同于每任务临时容器。来源与检索发布状态见 [RAG v2 记录](rag-v2-rollout.md)。
 
 ## 目标演进架构
 
