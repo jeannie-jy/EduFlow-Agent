@@ -342,6 +342,8 @@ python -m scripts.seed_embeddings
 | [当前与目标架构](docs/architecture.md) | 运行架构、目标演进图与 Agent 时序 |
 | [故障案例矩阵](docs/failure-cases.md) | 已验证故障、防护和仍待运行的压力测试 |
 | [故障注入基线](agent/evals/reports/fault-injection-v0.8.md) | 可复现故障场景、验证入口与外部环境待测项 |
+| [RAG v2 实施状态](docs/rag-v2-rollout.md) | 三阶段当前进度、发布门槛与费用边界 |
+| [真实课件 RAG 验收](agent/evals/reports/rag_v2_real_material_acceptance_2026-10-01.md) | 39 页课件语义索引、三个在线用例和引用局限 |
 | [EduFlowBench v1 在线质量基线](agent/evals/release_baselines/README.md) | 50 例正式评测、Smoke、成本/延迟、Judge 观察与证据边界 |
 | [ADR 0004：受控 Tool Runtime](docs/adr/0004-bounded-tool-runtime.md) | 只读能力面、身份注入、预算与 MCP 边界取舍 |
 | [ADR 0005：持久化执行与事件流](docs/adr/0005-durable-execution-and-streams.md) | Checkpoint、lease、迟到写拒绝与 SSE 重放设计 |

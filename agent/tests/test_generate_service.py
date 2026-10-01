@@ -244,6 +244,7 @@ class TestRunGenerationSync:
                 "project-id",
                 "test",
                 thread_id="eval:unique-run",
+                actor_id="owner-id",
             )
 
         assert state["status"] == "done"
@@ -256,6 +257,7 @@ class TestRunGenerationSync:
         assert mock_graph.ainvoke.await_args.args[1]["configurable"][
             "thread_id"
         ] == "eval:unique-run"
+        assert mock_graph.ainvoke.await_args.args[0]["actor_id"] == "owner-id"
 
 
 # ============================================================================

@@ -242,6 +242,7 @@ appear, disappear, highlight, update_value, compare, swap, move, relax_edge
 3. **禁止 card 类型出现在 visual_objects 中**
 4. 帧间 visual_objects id 保持一致，只变内容（cells/highlight_lines/rows）
 5. narration 30-60 字，说清楚这一帧发生了什么即可
+   若“仅依据指定资料”且引入自拟的节点、边或演示顺序，必须明确标记为“自拟示例”，不得写成课件原例或给该示例附课件页码。页码只支持该页实际出现的事实。
 6. 变化的位置必须有 highlight 或 update_value 动画
 7. 只有用户或教学计划明确要求代码实现时才使用 code_block；代码镜头不得超过总帧数的 20%，
    且 highlight_lines 必须指向本镜头讲解的行
@@ -312,6 +313,7 @@ Bellman-Ford 的边扫描使用 `edge_scan`，不要把 `u→v(w)` 字符串放�
 如果主题包含 BFS/DFS：每种算法至少生成 3 个状态递进执行帧；每帧保留完整
 primary_graph，visited 必须逐步增长并设置 current，不能直接跳到完整访问序列。
 同一帧只推进一个出队/入栈/访问动作；概念、应用和总结帧不得挤占主要分镜。
+仅依据指定资料时，自拟的节点、边与演示顺序标明“自拟示例”，不得称为课件原例或把课件页码附在该示例上。
 上下文中的 `required_concepts` 必须逐项原样写入 narration、visual label 或 code_block。
 """
 

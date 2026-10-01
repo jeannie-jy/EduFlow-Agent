@@ -590,6 +590,7 @@ async def run_generation_sync_with_usage(
     constraints: dict[str, Any] | None = None,
     materials: list[dict[str, Any]] | None = None,
     thread_id: str | None = None,
+    actor_id: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, int | float]]:
     """Run the production graph and return per-workflow Token/cost accounting."""
     from agents.graph import get_graph
@@ -599,6 +600,7 @@ async def run_generation_sync_with_usage(
         "workflow_entry": "planner",
         "user_input": user_input,
         "project_id": project_id,
+        "actor_id": actor_id,
         "materials": materials or [],
         "constraints": constraints or {},
         # Keep the synchronous/internal entrypoint aligned with the streaming

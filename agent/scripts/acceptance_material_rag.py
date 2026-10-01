@@ -1,0 +1,232 @@
+"""Explicitly authorized real-material acceptance; reserve CNY before every I/O.
+
+Uses existing owner-scoped credentials, index worker and production graph.
+No keys or prompts are written to the ledger. This is an acceptance harness,
+not provider-side billing enforcement; prices must be checked before use.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import logging
+import uuid
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from sqlalchemy import select, text
+
+
+class AcceptanceBudgetError(RuntimeError):
+    pass
+
+
+class ReservedBudget:
+    def __init__(self, path: Path, limit: float):
+        self.path = path
+        self.limit = limit
+        self.reserved = 0.0
+        self.requests: list[dict] = []
+        if path.exists():
+            raise AcceptanceBudgetError("Existing ledger: do not replay a billable run")
+
+    def save(self):
+        self.path.write_text(json.dumps({"limit_cny": self.limit, "reserved_upper_cny": self.reserved,
+            "requests": self.requests}, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    async def call(self, operation: str, call, kwargs: dict):
+        # One UTF-8 byte per input token plus 2048 tokens of framing allowance.
+        # DeepSeek peak $0.30/$1.20 per million, conservatively converted at 10 CNY/USD.
+        # Beijing text-embedding-v4 is 0.5 CNY per million input tokens.
+        if operation == "embedding":
+            payload = kwargs.get("input", "")
+            output_cap, input_price, output_price = 0, 0.5, 0.0
+        else:
+            payload = {k: v for k, v in kwargs.items() if k not in {"model", "max_tokens", "max_completion_tokens"}}
+            output_cap = min(int(kwargs.get("max_tokens", 8192)), 8192)
+            kwargs["max_tokens"] = output_cap
+            kwargs["extra_body"] = {**kwargs.get("extra_body", {}), "thinking": {"type": "disabled"}}
+            input_price, output_price = 3.0, 12.0
+        input_cap = len(json.dumps(payload, ensure_ascii=False).encode("utf-8")) + 2048
+        bound = (input_cap * input_price + output_cap * output_price) / 1_000_000
+        if self.reserved + bound > self.limit:
+            raise AcceptanceBudgetError("Next request would exceed reserved budget")
+        self.reserved += bound
+        row = {"operation": operation, "upper_cny": bound, "status": "reserved"}
+        self.requests.append(row)
+        self.save()  # Leave the full reservation charged if interrupted or ambiguous.
+        try:
+            response = await call(**kwargs)
+            usage = getattr(response, "usage", None)
+            row.update(status="completed", input_tokens=int(getattr(usage, "prompt_tokens", 0) or 0),
+                       output_tokens=int(getattr(usage, "completion_tokens", 0) or 0))
+            row["estimated_cny"] = (row["input_tokens"] * input_price + row["output_tokens"] * output_price) / 1_000_000
+            if row["input_tokens"] > input_cap or row["output_tokens"] > output_cap:
+                raise AcceptanceBudgetError("Provider usage exceeded conservative token bound")
+            return response
+        except Exception as exc:
+            row.update(status="failed", error_class=type(exc).__name__)
+            raise
+        finally:
+            self.save()
+
+
+async def execute(args):
+    from agents import llm_client
+    from config import get_settings
+    from db.database import async_session_factory
+    from db.models import BackgroundJob, BackgroundJobAttempt, Material, Project
+    from services.audit import record_audit
+    from services.generate_service import run_generation_sync_with_usage
+    from services.provider_credentials import credential_scope, resolve_user_credentials
+    from services.task_worker import TASK_WORKER_ID, _execute_material_index, _mark_task_failure
+    from services.teacher_library import attach_material_to_project
+    from services.unstructured_material import load_document_artifact, chunks_from_document
+
+    output = Path(args.output_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    budget = ReservedBudget(output / "cost-ledger.json", args.budget_cny)
+    report = {"material_id": args.material_id, "cases": [], "errors": [], "pricing_checked": "2026-10-01",
+              "pricing_sources": ["https://api-docs.deepseek.com/quick_start/pricing/",
+                                  "https://help.aliyun.com/zh/model-studio/text-embedding-v4"]}
+    project_id = uuid.uuid4()
+    report["acceptance_project_id"] = str(project_id)
+    async with async_session_factory() as s:
+        material = await s.get(Material, uuid.UUID(args.material_id))
+        if not material or not material.owner_id or not material.is_library or material.parser_version != "unstructured-v1":
+            raise RuntimeError("Owned parsed library material required")
+        generation, embedding = await resolve_user_credentials(s, material.owner_id)
+        if (generation.provider != "deepseek" or generation.model not in {"deepseek-v4-flash", "deepseek-flash"}
+                or generation.endpoint.rstrip("/") != "https://api.deepseek.com/v1"
+                or not embedding or embedding.model != "text-embedding-v4"
+                or embedding.endpoint.rstrip("/") != "https://dashscope.aliyuncs.com/compatible-mode/v1"):
+            raise RuntimeError("Model/endpoint not covered by verified pricing")
+        report["models"] = {"generation": generation.model, "embedding": embedding.model}
+        document = await load_document_artifact(material.extraction_key, material.extraction_sha256,
+                                               get_settings().material_index_result_max_bytes)
+        chunks = chunks_from_document(document)["chunks"]
+        if len(chunks) > 128:
+            raise RuntimeError("Material exceeds approved chunk count")
+        report["pages"] = len(document["sections"])
+        report["chunks"] = len(chunks)
+        active = await s.scalar(text("SELECT v.embedding_model FROM knowledge_sources s JOIN knowledge_versions v ON v.source_id=s.id AND v.is_current WHERE s.material_id=:id"), {"id": material.id})
+        running = await s.scalar(select(BackgroundJob.id).where(BackgroundJob.kind == "material_index",
+            BackgroundJob.owner_id == material.owner_id, BackgroundJob.status.in_(("queued", "running")),
+            BackgroundJob.payload["material_id"].as_string() == args.material_id))
+        if running:
+            raise RuntimeError("Index already queued/running; do not duplicate")
+        s.add(Project(id=project_id, title="RAG课件闭环验收（不修改原推演）", owner_id=str(material.owner_id)))
+        await s.flush()
+        await attach_material_to_project(s, project_id=project_id, material_id=material.id, owner_id=material.owner_id)
+        await s.commit()
+
+    raw_embedding_factory = llm_client._get_embedding_client
+    raw_chat_factory = llm_client._get_llm_client
+    def embedding_factory():
+        client = raw_embedding_factory()
+        async def create(**kwargs):
+            return await budget.call("embedding", client.embeddings.create, kwargs)
+        return SimpleNamespace(embeddings=SimpleNamespace(create=create))
+    def chat_factory(kind="primary"):
+        if kind != "primary":
+            raise RuntimeError("Acceptance may not switch to a backup")
+        client = raw_chat_factory(kind)
+        async def create(**kwargs):
+            if kwargs.get("model") != generation.model:
+                raise RuntimeError("Unpriced generation model")
+            return await budget.call("generation", client.chat.completions.create, kwargs)
+        return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+
+    try:
+        with credential_scope(generation, embedding), patch("agents.llm_client._get_embedding_client", embedding_factory), patch("agents.llm_client._get_llm_client", chat_factory):
+            if active != "text-embedding-v4":
+                job_id = uuid.uuid4()
+                payload = {"material_id": args.material_id, "allow_embedding": True,
+                           "embedding_credential": {"id": str(embedding.credential_id), "version": embedding.version},
+                           "extraction_sha256": material.extraction_sha256, "max_chunks": 128}
+                async with async_session_factory() as s:
+                    s.add(BackgroundJob(id=job_id, kind="material_index", owner_id=material.owner_id,
+                        project_id=None, idempotency_key=f"{material.id}:acceptance:{job_id}", payload=payload,
+                        status="running", worker_id=TASK_WORKER_ID, attempt_count=1,
+                        lease_expires_at=datetime.now(UTC)+timedelta(minutes=20)))
+                    s.add(BackgroundJobAttempt(id=uuid.uuid4(), job_id=job_id, attempt_no=1,
+                        worker_id=TASK_WORKER_ID, status="running"))
+                    record_audit(s, action="material.embedding_consented", resource_type="material",
+                        resource_id=args.material_id, actor_id=material.owner_id,
+                        details={"job_id": str(job_id), "authorization": "explicit chat authorization", "budget_cny": args.budget_cny})
+                    await s.commit()
+                job = {"job_id": str(job_id), "owner_id": str(material.owner_id), "attempt_no": 1, "payload": payload}
+                try:
+                    await _execute_material_index(job)
+                except Exception:
+                    await _mark_task_failure(job, error_class="material_acceptance_failed", retryable=False)
+                    raise
+                report["embedding_job_id"] = str(job_id)
+            else:
+                report["embedding_reused"] = True
+
+            cases = [
+                ("original", "根据课件解释 Breadth-First Search (BFS) 如何使用 FIFO Queue 按层访问顶点，只依据课件并保留来源页码。", {"page:9", "page:10", "page:11"}),
+                ("paraphrase", "根据课件讲解：遇到分岔先沿一条路走到底，走不通再退回来探索其他分支，这种图遍历如何工作？只依据课件，注明页码。", {"page:19", "page:20", "page:21", "page:22", "page:23", "page:38"}),
+                ("outside", "仅依据课件解释未收录的量子纠错表面码阈值定理；证据不足请明确提示补充资料，不能编造引用。", set()),
+            ]
+            for name, query, gold in cases:
+                print("case-start", name, flush=True)
+                state, usage = await run_generation_sync_with_usage(str(project_id), query,
+                    actor_id=str(material.owner_id), thread_id=f"acceptance:{project_id}:{name}",
+                    constraints={"knowledge_scope": "selected_materials", "allow_material_model_processing": True,
+                                 "eval_output_profile": "compact", "eval_max_frames": 3, "eval_deterministic": True,
+                                 "min_frames": 1, "max_frames": 3})
+                retrieval = state.get("retrieval") or {}
+                sources = retrieval.get("sources", [])
+                artifact = state.get("dsl") or {}
+                cited = (artifact.get("knowledge_graph") or {}).get("sources", [])
+                locators = [str(x.get("locator", "")) for x in sources]
+                cited_pages = {str(x.get("locator", "")).split(";")[0] for x in cited}
+                cited_source_ids = {str(x.get("source_id", "")) for x in cited}
+                retrieved_source_ids = {str(x.get("source_id", "")) for x in sources}
+                passed = (
+                    bool(gold & {x.split(";")[0] for x in locators})
+                    and bool(gold & cited_pages)
+                    and cited_source_ids <= retrieved_source_ids
+                ) if gold else (not sources and not cited and retrieval.get("status") == "no_evidence")
+                item = {"name": name, "question": query, "passed": passed, "retrieval_status": retrieval.get("status"),
+                        "retrieved": sources, "cited": cited, "usage": usage, "frames": len(artifact.get("frames", []))}
+                report["cases"].append(item)
+                (output / f"{name}-artifact.json").write_text(json.dumps(artifact, ensure_ascii=False, indent=2), encoding="utf-8")
+                (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+                print("case-finish", name, "passed", passed, "pages", locators, flush=True)
+    except Exception as exc:
+        report["errors"].append(type(exc).__name__)
+        print("acceptance-stopped", type(exc).__name__, flush=True)
+    finally:
+        async with async_session_factory() as s:
+            project = await s.get(Project, project_id)
+            if (project and project.owner_id == str(material.owner_id)
+                    and project.title == "RAG课件闭环验收（不修改原推演）"
+                    and project.dsl_snapshot is None):
+                await s.delete(project)
+                await s.commit()
+                report["acceptance_project_deleted"] = True
+            else:
+                report["acceptance_project_deleted"] = False
+        report["budget"] = {"reserved_upper_cny": budget.reserved,
+            "estimated_cny": sum(x.get("estimated_cny", 0) for x in budget.requests),
+            "limit_cny": budget.limit, "provider_invoice_checked": False}
+        (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("summary", json.dumps({"cases": len(report["cases"]), "errors": report["errors"], "budget": report["budget"]}), flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--material-id", required=True)
+    parser.add_argument("--budget-cny", type=float, default=5)
+    parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--execute", action="store_true")
+    args = parser.parse_args()
+    if not args.execute or not 0 < args.budget_cny <= 5:
+        parser.error("Explicit --execute and budget in (0, 5] required")
+    logging.disable(logging.CRITICAL)
+    asyncio.run(execute(args))
