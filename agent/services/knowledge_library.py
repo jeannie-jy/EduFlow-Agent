@@ -123,20 +123,20 @@ async def index_source(
             "author": author, "license": license_name,
         })
     previous = (await session.execute(text("""
-        SELECT id, checksum, is_current FROM knowledge_versions
+        SELECT id, checksum, is_current, embedding_model FROM knowledge_versions
         WHERE source_id = :source_id AND version = :version
     """), {"source_id": source_id, "version": version})).mappings().first()
     if previous is not None:
         if previous["checksum"] != digest:
             raise ValueError("a published version cannot be overwritten")
-        if not allow_embedding:
+        if not allow_embedding or previous.get("embedding_model") == INDEX_EMBEDDING_MODEL:
             if publish and not previous["is_current"]:
                 await publish_version(session, source_id=source_id, version_id=previous["id"])
             return {"source_id": str(source_id), "version_id": str(previous["id"]), "indexed": False}
     vectors: list[str | None] = []
     if allow_embedding:
         for chunk in chunks:
-            vectors.append(_vector_literal(await generate_embedding(f"{title}: {chunk['content']}")))
+            vectors.append(_vector_literal(await generate_embedding(f"{title}: {chunk['content']}", allow_retries=False)))
     else:
         vectors = [None] * len(chunks)
     if previous is not None:

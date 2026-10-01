@@ -80,6 +80,7 @@ async def execute_llm_call(
     provider: str,
     operation: str,
     call: Callable[[], Awaitable[T]],
+    *, allow_retries: bool = True,
 ) -> T:
     """Execute one logical call with bounded retries and provider circuit state."""
     from services.telemetry import ensure_llm_budget_available
@@ -88,7 +89,7 @@ async def execute_llm_call(
     settings = get_settings()
     _before_call(provider, settings.llm_circuit_reset_seconds)
     semaphore = _get_semaphore(settings.llm_gateway_max_concurrency)
-    max_attempts = settings.llm_gateway_max_retries + 1
+    max_attempts = settings.llm_gateway_max_retries + 1 if allow_retries else 1
 
     async with semaphore:
         for attempt in range(max_attempts):

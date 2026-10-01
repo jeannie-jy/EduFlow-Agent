@@ -8,7 +8,9 @@ PDF、PPTX、DOCX、Markdown、TXT 上传后，`material_parse` 持久任务将�
 
 ## 发布和回退
 
-混合开发脚本 `start.ps1 -All -Video` 当前不启动资料 worker/沙箱，不能仅凭 API 或视频服务运行判断解析就绪。补齐方式与 `.env.example` 旧 120 秒配置的注意事项见 [本地启动排查](local-startup.md)。全栈 Compose 与混合模式不要同时启动两套 API/前端。
+混合开发脚本已补齐资料 worker/沙箱和卷权限初始化，但不能仅凭 API 或视频服务运行判断解析就绪。旧进程手动补齐与旧 `.env` 120 秒配置的注意事项见 [本地启动排查](local-startup.md)。全栈 Compose 与混合模式不要同时启动两套 API/前端。
+
+资料语义索引使用独立 `POST /api/materials/{id}/embedding`（`consent: true`、`max_chunks: 128`）。会把本资料文本发送给账号启用的 text-embedding-v4，可能收费；授权不等同于生成授权。任务绑定解析校验值和凭据版本，不回退全局密钥，不自动付费重试。片段上限不是金额预算；重复成功请求不会重新计算同一语义版本。真实付费检索质量尚未验收。
 
 1. 先备份数据库和对象存储，再运行 Alembic `0030_material_extraction` 迁移。
 2. 构建镜像时检查 Unstructured、Poppler、Tesseract `chi_sim`/`eng` 和 NLTK 数据；沙箱启动时再次检查。沙箱无网络、凭据和数据库连接。

@@ -93,7 +93,7 @@ EduFlow-Agent 是一个有状态 Agent 教学推演系统。用户通过自然�
 此模式在 Docker 中运行 PostgreSQL、Redis 和 MinIO，在宿主机上以热更新方式运行
 FastAPI 与 Vite。启动脚本会等待 PostgreSQL 就绪，并在启动后端前自动检查/升级数据库迁移。
 
-**当前脚本不启动资料解析 worker/沙箱。** `-All -Video` 也只额外启动视频服务，并不等于全部 Compose 服务；上传解析可能一直排队。请按 [本地启动与后台任务排查](docs/local-startup.md) 补齐资料服务，或使用下方全容器模式。
+启动后端时脚本会完成迁移、初始化资料卷权限并启动资料 worker/沙箱；API 与 worker 共用 MinIO。`-Video` 另启视频服务。旧进程手动补齐及故障排查见 [本地启动与后台任务排查](docs/local-startup.md)。
 
 **Windows PowerShell：**
 
@@ -143,10 +143,10 @@ chmod +x start.sh
 
 常规 `-All` / `all` 保持视频执行关闭，避免开发 API 意外执行生成代码；需要联调视频时，
 使用 `-Video` / `video`。脚本会启动 `render-worker` 与无网络 `render-sandbox`，并仅对
-新启动的本地 API 设置 `MANIM_EXECUTION_MODE=queue` 和 MinIO 产物存储。若 8000 端口
+新启动的本地 API 设置 `MANIM_EXECUTION_MODE=queue`。所有后端模式均使用 MinIO 与资料后台共享文件。若 8000 端口
 已有旧后端，请先在原后端终端按 `Ctrl+C`，再运行视频模式。
 
-混合模式下已有宿主机 API 时，确认迁移与 MinIO 配置一致后，用
+混合模式下已有旧宿主机 API 时，确认迁移与 MinIO 配置一致后，
 先运行 `docker compose run --rm --no-deps material-volume-init` 初始化共享卷权限，再运行
 `docker compose up -d --build --no-deps task-worker material-sandbox` 补齐解析链路。
 `--no-deps` 避免带起另一个容器 API 占用 8000；前置条件与超时配置详见上述排查文档。

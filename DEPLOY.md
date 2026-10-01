@@ -83,7 +83,7 @@ curl http://localhost:8000/api/health
 > 再通过共享任务目录交给 `network_mode: none` 的无凭据沙箱执行。
 > 材料解析采用同样的权限拆分：task-worker 下载并签名，material-sandbox 验签并解析。
 > PDF、PPTX、DOCX、Markdown、TXT 使用本地 Unstructured；沙箱需 2 CPU、2 GB 内存、1 GB 临时空间，单文件 600 秒截止。发布前请按 [验收清单](docs/unstructured-material-parser.md) 测试实际课件。
-> 当前 `.env.example` 仍含 `MATERIAL_PARSE_TIMEOUT_SECONDS=120`，会覆盖 worker 的 600 秒缺省值，部署前需显式改为 600；沙箱当前使用自身 600 秒缺省值。
+> `.env.example` 已改为 600 秒；已有 `.env` 不会自动更新，部署前检查旧 120 秒配置。沙箱当前使用自身 600 秒缺省值。
 
 ## 常用命令
 

@@ -409,6 +409,32 @@ def credential_scope(
         _generation_context.reset(generation_token)
 
 
+async def resolve_embedding_reference(
+    session: AsyncSession, user_id: uuid.UUID, reference: dict,
+) -> CredentialContext:
+    """Resolve only the explicitly consented owner/model/version; never fall back."""
+    try:
+        credential_id = uuid.UUID(str(reference["id"]))
+        version = int(reference["version"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CredentialReferenceUnavailableError("Embedding reference is invalid") from exc
+    row = await session.scalar(select(ProviderCredential).where(
+        ProviderCredential.id == credential_id,
+        ProviderCredential.user_id == user_id,
+        ProviderCredential.version == version,
+        ProviderCredential.purpose == "embedding",
+        ProviderCredential.status.in_(("unverified", "valid")),
+    ))
+    if row is None:
+        raise CredentialReferenceUnavailableError("Referenced embedding credential is unavailable")
+    endpoint, model = _endpoint_model(row.provider, row.purpose, row.base_url, row.model)
+    return CredentialContext(
+        credential_id=row.id, version=row.version, provider=row.provider,
+        purpose=row.purpose, endpoint=endpoint, model=model,
+        api_key=await decrypt_api_key(row),
+    )
+
+
 def public_credential(row: ProviderCredential, *, is_active: bool = False) -> dict[str, object]:
     return {
         "id": str(row.id),

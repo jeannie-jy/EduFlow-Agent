@@ -746,7 +746,7 @@ def _prompt_fingerprint(prompt: str) -> str:
     return hashlib.sha256(prompt.encode("utf-8", errors="replace")).hexdigest()[:16]
 
 
-async def generate_embedding(text: str) -> list[float]:
+async def generate_embedding(text: str, *, allow_retries: bool = True) -> list[float]:
     """生成文本的向量嵌入。"""
     settings = get_settings()
     client = _get_embedding_client()
@@ -760,6 +760,7 @@ async def generate_embedding(text: str) -> list[float]:
             model=embedding_model,
             input=text,
         ),
+        allow_retries=allow_retries,
     )
 
     if not response.data:

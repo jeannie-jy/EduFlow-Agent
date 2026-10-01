@@ -53,6 +53,7 @@ import {
   listTeacherLibrary,
   enableTeacherLibrary,
   queueMaterialIndex,
+  queueMaterialEmbedding,
   retryMaterialIndex,
   getMaterialIndexStatus,
   listProjectLibraryMaterials,
@@ -84,6 +85,10 @@ function materialJobError(code: string | null | undefined): string {
     material_result_too_large: "解析结果超过支持上限",
     material_index_too_large: "资料内容超过索引上限",
     material_parse_timeout: "解析超时，可稍后重试",
+    material_embedding_consent_required: "语义索引需要单独授权",
+    material_embedding_content_changed: "课件内容已变化，请重新确认语义索引授权",
+    material_embedding_chunk_limit: "课件片段数超过本次授权上限，未调用 Embedding",
+    material_embedding_failed_requires_confirmation: "语义索引失败；可能已有部分费用，请检查模型连接后重新授权，不会自动付费重试",
   };
   return code ? labels[code] ?? code : "课件解析失败";
 }
@@ -390,7 +395,8 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     setMaterialsOnly((constraints as { knowledge_scope?: unknown }).knowledge_scope === "selected_materials");
   }, [isNew, project?.dsl]);
 
-  const handleIndexLibraryMaterial = useCallback(async (id: string, retry = false) => {
+  const handleIndexLibraryMaterial = useCallback(async (id: string, retry = false, embed = false) => {
+    if (embed && !window.confirm("启用语义索引会将本课件的文本发送给你在模型接入中启用的 text-embedding-v4，可能产生费用。本次最多处理 128 个片段；失败后不会自动付费重试。是否授权？")) return;
     setMaterialError(null);
     setIndexingMaterialId(id);
     try {
@@ -398,7 +404,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
       setMaterials((current) => current.map((item) => (
         item.id === id ? { ...item, is_library: true } : item
       )));
-      const queued = retry ? await retryMaterialIndex(id) : await queueMaterialIndex(id);
+      const queued = embed ? await queueMaterialEmbedding(id) : retry ? await retryMaterialIndex(id) : await queueMaterialIndex(id);
       setLibraryIndexErrors((current) => ({ ...current, [id]: null }));
       setLibraryIndexStatus((current) => ({ ...current, [id]: queued.status }));
       if (queued.status === "completed") {
@@ -419,7 +425,6 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
       }
       setMaterialError("资料索引仍在后台运行，请稍后刷新查看状态");
     } catch (err) {
-      setLibraryIndexStatus((current) => ({ ...current, [id]: "failed" }));
       setMaterialError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "资料索引失败");
     } finally {
       setIndexingMaterialId(null);
@@ -1127,9 +1132,14 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
                           disabled={material.status !== "parsed" || indexingMaterialId !== null || !["pdf", "pptx", "docx", "md", "txt"].includes(material.type)}
                           onClick={() => void handleIndexLibraryMaterial(material.id, libraryIndexStatus[material.id] === "failed")}
                         >
-                          {indexingMaterialId === material.id ? "索引中…" : libraryIndexStatus[material.id] === "failed" ? "重试索引" : material.is_library ? "开始索引" : "加入资料库并索引"}
+                          {indexingMaterialId === material.id ? "索引中…" : libraryIndexStatus[material.id] === "failed" ? "重试关键词索引" : material.is_library ? "关键词索引（免费）" : "加入资料库并建立关键词索引"}
                         </Button>
                       )}
+                      <Button type="button" variant="outline" size="sm"
+                        disabled={material.status !== "parsed" || indexingMaterialId !== null || !["pdf", "pptx", "docx", "md", "txt"].includes(material.type)}
+                        onClick={() => void handleIndexLibraryMaterial(material.id, false, true)}>
+                        启用语义索引（需授权，可能收费）
+                      </Button>
                       {libraryIndexStatus[material.id] && libraryIndexStatus[material.id] !== "published" && (
                         <span className="text-muted-foreground">索引状态：{({ queued: "排队中", running: "索引中", failed: "索引失败", draft: "待索引" } as Record<string, string>)[libraryIndexStatus[material.id]] || "待索引"}</span>
                       )}
@@ -1154,7 +1164,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
               </p>
             )}
             <p className="mt-3 text-xs text-muted-foreground">
-              只有勾选下方授权后，选中的课件片段才会发送给模型；未选中的课件不会参与本次生成。
+              下方授权仅用于本次生成；语义索引需单独确认发送资料给 Embedding 服务。未选中的课件不会参与本次生成。
             </p>
             <label className="mt-3 flex items-start gap-2 text-sm">
               <input

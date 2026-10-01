@@ -30,9 +30,7 @@ echo -e "\033[36m========================================\033[0m"
 if [ ! -f ".env" ]; then
     echo -e "\033[33m[!] 未找到 .env 文件，从 .env.example 复制...\033[0m"
     cp .env.example .env
-    echo -e "\033[33m[!] 请编辑 .env 填入 API Key，然后重新运行\033[0m"
-    echo -e "\033[33m    LLM_API_KEY=your-deepseek-api-key\033[0m"
-    echo -e "\033[33m    EMBEDDING_API_KEY=your-openai-api-key\033[0m"
+    echo -e "\033[33m[!] 请编辑 .env 配置基础设施；模型连接在前端配置，然后重新运行\033[0m"
     exit 1
 fi
 
@@ -88,6 +86,13 @@ if $START_BACKEND; then
     echo "  -> 检查并升级数据库迁移..."
     python -m scripts.adopt_legacy_database --apply
 
+    export ARTIFACT_STORE_BACKEND=minio
+    export MINIO_ENDPOINT=localhost:9000
+    cd "$PROJECT_ROOT"
+    docker compose run --rm --no-deps material-volume-init
+    docker compose up -d --build --no-deps task-worker material-sandbox
+    cd "$PROJECT_ROOT/agent"
+
     # 后台启动
     python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload --reload-dir agents --reload-dir api --reload-dir adapters --reload-dir db --reload-dir generators --reload-dir plugins --reload-dir schema --reload-dir services --reload-dir tools --reload-dir alembic --reload-dir scripts --reload-dir main.py --log-level info &
     BACKEND_PID=$!
@@ -119,7 +124,7 @@ if $START_VIDEO; then
     echo -e "\033[32m  视频: Worker + 隔离沙箱已启用\033[0m"
 fi
 echo -e "\033[36m========================================\033[0m"
-echo -e "\n\033[90m提示: 在 .env 中配置 LLM_API_KEY 后即可使用 Agent 功能\033[0m"
+echo -e "\n\033[90m提示: 登录后在模型接入页面配置自己的模型连接\033[0m"
 
 # 等待后台进程
 if [[ -n "${FRONTEND_PID:-}" ]] || [[ -n "${BACKEND_PID:-}" ]]; then

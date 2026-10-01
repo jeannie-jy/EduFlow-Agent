@@ -75,6 +75,10 @@ export function queueMaterialIndex(id: string) {
   return api.post<MaterialIndexStatus>(`/materials/${id}/index`);
 }
 
+export function queueMaterialEmbedding(id: string) {
+  return api.post<MaterialIndexStatus>(`/materials/${id}/embedding`, { consent: true, max_chunks: 128 });
+}
+
 export function getMaterialIndexStatus(id: string) {
   return api.get<MaterialIndexStatus>(`/materials/${id}/index`);
 }

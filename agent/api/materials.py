@@ -20,6 +20,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
+from pydantic import BaseModel, Field
 
 from config import get_settings
 from db.database import get_session
@@ -32,6 +33,67 @@ from .auth import get_current_user, is_admin, require_editor
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/materials", tags=["materials"])
+
+
+class MaterialEmbeddingRequest(BaseModel):
+    consent: bool = False
+    max_chunks: int = Field(default=128, ge=1, le=500)
+
+
+@router.post("/{material_id}/embedding", status_code=202)
+async def queue_material_embedding(
+    material_id: str, request: MaterialEmbeddingRequest,
+    session: AsyncSession = Depends(get_session),
+    current_user: Annotated[User | None, Depends(get_current_user)] = None,
+    _editor: Annotated[User | None, Depends(require_editor)] = None,
+) -> dict:
+    """Explicit opt-in: send only this owned cached document to the selected model."""
+    from sqlalchemy import select
+    from db.models import BackgroundJob
+    from services.provider_credentials import selected_provider_credential
+    from services.knowledge_library import INDEX_EMBEDDING_MODEL
+    from services.unstructured_material import PARSER_VERSION
+
+    owner_id = _require_library_owner(current_user)
+    material = await session.get(Material, _material_uuid(material_id), with_for_update=True)
+    if material is None or material.owner_id != owner_id or not material.is_library:
+        raise HTTPException(status_code=404, detail="Library material not found")
+    if not request.consent:
+        raise HTTPException(status_code=422, detail="请明确授权发送资料到 Embedding 服务并承担可能的费用")
+    if material.parser_version != PARSER_VERSION or not material.extraction_key:
+        raise HTTPException(status_code=409, detail="请先完成新版资料解析")
+    credential = await selected_provider_credential(session, owner_id, "embedding")
+    settings = get_settings()
+    if (credential is None or credential.model != INDEX_EMBEDDING_MODEL
+            or settings.knowledge_embedding_model != INDEX_EMBEDDING_MODEL
+            or settings.embedding_dimension != 1024):
+        raise HTTPException(status_code=422, detail="请在模型接入启用 text-embedding-v4（1024 维）")
+    reference = {"id": str(credential.id), "version": credential.version}
+    key = f"{material_id}:embedding:{material.extraction_sha256}:{credential.id}:{credential.version}"
+    existing = await session.scalar(select(BackgroundJob).where(
+        BackgroundJob.owner_id == owner_id, BackgroundJob.kind == "material_index",
+        BackgroundJob.idempotency_key.startswith(key),
+    ).order_by(BackgroundJob.created_at.desc(), BackgroundJob.id.desc()))
+    if existing is not None and existing.status in {"failed", "cancelled"}:
+        key += f":retry:{uuid.uuid4().hex}"
+        existing = None
+    if existing is None:
+        existing = BackgroundJob(
+            id=uuid.uuid4(), owner_id=owner_id, project_id=None,
+            kind="material_index", idempotency_key=key, status="queued",
+            payload={"material_id": material_id, "allow_embedding": True,
+                     "embedding_credential": reference,
+                     "extraction_sha256": material.extraction_sha256,
+                     "max_chunks": request.max_chunks},
+        )
+        session.add(existing)
+        record_audit(session, action="material.embedding_consented", resource_type="material",
+                     resource_id=material_id, actor_id=owner_id,
+                     details={"job_id": str(existing.id), "model": INDEX_EMBEDDING_MODEL,
+                              "max_chunks": request.max_chunks})
+        await session.flush()
+    return {"id": material_id, "status": existing.status, "job_id": str(existing.id),
+            "status_url": f"/api/background-jobs/{existing.id}"}
 
 # 文件类型白名单（扩展名 → MIME）
 ALLOWED_EXTENSIONS = {

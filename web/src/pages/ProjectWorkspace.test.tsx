@@ -4,7 +4,7 @@
  * 覆盖：新建模式（_new）下渲染模块选择步骤；历史项目打开时按状态进入对应步骤。
  */
 
-import { describe, expect, it, afterEach } from "vitest";
+import { describe, expect, it, afterEach, vi } from "vitest";
 import { screen, waitFor, cleanup } from "@testing-library/react";
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -74,6 +74,24 @@ describe("ProjectWorkspace", () => {
     expect(screen.getByRole("progressbar", { name: "lesson.pdf解析进度" })).toHaveAttribute("aria-valuenow", "3");
   });
 
+  it("does not send text for semantic indexing when separate consent is declined", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get("http://localhost:8000/api/materials", () => HttpResponse.json({
+        items: [{ id: "mat-1", filename: "lesson.md", type: "md", size_bytes: 100,
+                  status: "parsed", is_library: false }],
+      })),
+      http.get("http://localhost:8000/api/materials/library", () => HttpResponse.json({ items: [] })),
+    );
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    renderWorkspace("/app/project/_new");
+    await user.click(await screen.findByRole("button", { name: /从已有课件选择/ }));
+    await user.click(await screen.findByRole("button", { name: /启用语义索引/ }));
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("可能产生费用"));
+    expect(screen.getByRole("button", { name: /加入资料库并建立关键词索引/ })).toBeInTheDocument();
+    confirm.mockRestore();
+  });
+
   it("offers explicit material indexing and blocks strict mode without consent", async () => {
     const user = userEvent.setup();
     const calls: string[] = [];
@@ -94,7 +112,7 @@ describe("ProjectWorkspace", () => {
     );
     renderWorkspace("/app/project/_new");
     await user.click(await screen.findByRole("button", { name: /从已有课件选择/ }));
-    await user.click(await screen.findByRole("button", { name: "加入资料库并索引" }));
+    await user.click(await screen.findByRole("button", { name: "加入资料库并建立关键词索引" }));
     await waitFor(() => expect(calls).toEqual(["enabled", "indexed"]));
     await user.click(screen.getByLabelText(/仅依据本项目选入的资料生成/));
     await user.click(screen.getByRole("button", { name: /开始生成/ }));

@@ -641,6 +641,32 @@ async def _extract_index_via_sandbox(material, job: dict[str, Any]) -> dict:
 
 
 async def _execute_material_index(job: dict[str, Any]) -> None:
+    """Scope paid indexing to an immutable owner credential, with no automatic retries."""
+    if job.get("payload", {}).get("allow_embedding") is not True:
+        await _execute_material_index_scoped(job)
+        return
+    from db.database import async_session_factory
+    from services.provider_credentials import credential_scope, resolve_embedding_reference
+    reference = job["payload"].get("embedding_credential")
+    if not isinstance(reference, dict):
+        raise PermanentTaskError("material_embedding_consent_required")
+    if job.get("attempt_no", 1) != 1:
+        # A crashed worker may have billed a request before losing its lease.
+        raise PermanentTaskError("material_embedding_failed_requires_confirmation")
+    try:
+        async with async_session_factory() as session:
+            credential = await resolve_embedding_reference(session, uuid.UUID(str(job["owner_id"])), reference)
+        with credential_scope(None, credential):
+            await _execute_material_index_scoped(job)
+    except PermanentTaskError:
+        raise
+    except Exception:
+        # A partial external request may already be billed. Never retry automatically,
+        # expose provider exception bodies, or switch to a different owner's key.
+        raise PermanentTaskError("material_embedding_failed_requires_confirmation") from None
+
+
+async def _execute_material_index_scoped(job: dict[str, Any]) -> None:
     """Index an opted-in teacher material, rechecking ownership before publishing."""
     from api.materials import _copy_material_to
     from db.database import async_session_factory
@@ -659,7 +685,8 @@ async def _execute_material_index(job: dict[str, Any]) -> None:
         owner_id = uuid.UUID(str(job["owner_id"]))
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         raise PermanentTaskError("Material index owner or identifier is invalid") from exc
-    if job["payload"].get("allow_embedding") is not False:
+    allow_embedding = job["payload"].get("allow_embedding") is True
+    if job["payload"].get("allow_embedding") not in (True, False):
         raise PermanentTaskError("Paid embedding requires separate explicit consent")
     async with async_session_factory() as session:
         material = await session.get(Material, material_id)
@@ -667,6 +694,11 @@ async def _execute_material_index(job: dict[str, Any]) -> None:
             raise PermanentTaskError("Library material no longer belongs to task owner")
         if Path(material.stored_filename).suffix.lower() not in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
             raise PermanentTaskError("Material type is not indexable")
+        if allow_embedding and (
+            material.parser_version != PARSER_VERSION or not material.extraction_key
+            or material.extraction_sha256 != job["payload"].get("extraction_sha256")
+        ):
+            raise PermanentTaskError("material_embedding_content_changed")
     if material.parser_version == PARSER_VERSION and material.extraction_key:
         try:
             document = await load_document_artifact(
@@ -688,9 +720,15 @@ async def _execute_material_index(job: dict[str, Any]) -> None:
             "material_ocr_no_text" if any("ocr_no_text" in warning for warning in extracted["warnings"])
             else "material_no_extractable_text"
         )
+    if allow_embedding:
+        limit = job["payload"].get("max_chunks")
+        if type(limit) is not int or not 1 <= limit <= 500 or len(extracted["chunks"]) > limit:
+            raise PermanentTaskError("material_embedding_chunk_limit")
     version = "sha256:" + hashlib.sha256(json.dumps(
         extracted["chunks"], ensure_ascii=False, sort_keys=True
     ).encode("utf-8")).hexdigest()
+    if allow_embedding:
+        version += ":embedding-v4"
     now = datetime.now(UTC)
     async with async_session_factory() as session:
         queued_job = await session.get(BackgroundJob, uuid.UUID(job["job_id"]), with_for_update=True)
@@ -706,7 +744,7 @@ async def _execute_material_index(job: dict[str, Any]) -> None:
             session, source_key=teacher_source_key(material_id), scope="teacher",
             title=material.original_filename, version=version,
             chunks=extracted["chunks"], owner_id=owner_id, material_id=material_id,
-            source_type="teacher_material", allow_embedding=False, publish=True,
+            source_type="teacher_material", allow_embedding=allow_embedding, publish=True,
             metadata={"warnings": extracted["warnings"], "total_chars": extracted["total_chars"]},
         )
         queued_job.status = "completed"

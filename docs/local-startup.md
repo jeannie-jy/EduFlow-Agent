@@ -2,24 +2,24 @@
 
 更新日期：2026-10-01。本文按当前 `start.ps1`、`start.sh` 和 `docker-compose.yml` 的实际行为编写，不把脚本启动成功等同于所有功能就绪。
 
-## 为什么 `start.ps1 -All -Video` 仍缺少资料解析组件
+## 启动范围与旧版脚本遗漏
 
 启动脚本显式指定 Compose 服务，`-All` 不是 `docker compose up` 的“启动所有服务”。当前实际启动范围如下：
 
 | PowerShell 参数 | Docker 服务 | 宿主机进程 |
 | --- | --- | --- |
 | `-Infra` | `postgres`、`redis`、`minio` | 无 |
-| `-Backend` | 不主动启动基础设施 | 数据库迁移检查 + FastAPI |
+| `-Backend` | 资料卷初始化、task-worker、material-sandbox；基础设施需已运行 | 数据库迁移检查 + FastAPI |
 | `-Frontend` | 无 | Vite |
-| 无参数 / `-All` | `postgres`、`redis`、`minio` | 数据库迁移检查 + FastAPI + Vite |
-| `-Video` | 基础设施 + `render-worker`、`render-sandbox`，以及其迁移依赖 | 启用 queue/MinIO 的 FastAPI；不启动 Vite |
+| 无参数 / `-All` | 基础设施 + 资料卷初始化、task-worker、material-sandbox | 数据库迁移检查 + FastAPI + Vite |
+| `-Video` | 基础设施 + 资料服务 + 视频服务及其迁移依赖 | 启用 queue/MinIO 的 FastAPI；不启动 Vite |
 | `-All -Video` | 同 `-Video` | 启用 queue/MinIO 的 FastAPI + Vite |
 
-上述参数均**没有显式启动 `task-worker`、`material-sandbox` 或独立 `maintenance`**。`start.sh` 的 `all` / `all-video` 同样未包含资料后台服务。API 是否运行保留清理循环由 `RUN_MAINTENANCE` 决定，不能因没有 maintenance 容器就认定完全没有清理。
+旧版脚本未启动资料服务，本次已补齐：后端启动前先迁移、初始化卷权限并启动资料服务；API 与 worker 共用 MinIO。`start.sh` 同步补齐。独立 `maintenance` 仍不由混合脚本启动，API 清理循环由 `RUN_MAINTENANCE` 决定。
 
 脚本也只检查 FastAPI 是否已安装，不会因为锁定依赖改变就自动升级现有虚拟环境；升级代码时需单独同步锁定依赖、运行迁移并重建后台镜像。API 的热更新不能更新 Docker 中的 worker/沙箱代码。
 
-`render-worker` 处理视频导出任务，不处理 `background_jobs` 中的资料解析/索引任务。API 只把解析请求持久化为 `queued`；没有 `task-worker` 就不会领取，有 worker 而没有资料沙箱则无法完成隔离解析。这是当前脚本覆盖范围落后于功能链路，不是用户漏传 `-All`。
+`render-worker` 只处理视频，不处理资料任务。旧版缺少 task-worker 会导致 queued 无人领取，不是用户漏传 `-All`；手动补齐步骤仍适用于已运行的旧进程。
 
 ## 两种运行方式，只选一种 API/前端托管方式
 
@@ -27,7 +27,7 @@
 
 在项目根目录执行。先确认 Docker Desktop 已启动，`.env` 中数据库、MinIO 凭证已配置。
 
-1. 当前已用 `start.ps1 -All -Video` 启动时，不必重复运行脚本；其新启动的 API 已使用 MinIO。若只是 `-All`，API 默认可能使用本地文件存储：先停掉原 API，在同一 PowerShell 设置以下变量，再启动后端。宿主机与容器必须使用同一数据库、MinIO bucket 和凭证。
+1. 新脚本的后端模式均使用 MinIO。已经通过旧版 `-All -Video` 启动的 API 也使用 MinIO，不必重复启动；旧版普通 `-All` 可能使用本地存储，先停止旧 API 再按以下方式启动。宿主机与容器必须使用同一数据库、MinIO bucket 和凭证。
 
 ```powershell
 $env:ARTIFACT_STORE_BACKEND = "minio"
@@ -52,7 +52,7 @@ docker compose logs --tail 100 task-worker material-sandbox
 
 前置的 material-volume-init 仅设置共享卷根目录为 UID/GID 10001、权限 700，不解析文件、不联网、不接收凭据。它修复旧卷的 root 归属；完整 Compose 启动会自动等待它成功。混合模式的 `--no-deps` 会跳过依赖，必须先运行初始化。
 
-3. 在 `.env` 中明确设置 `MATERIAL_PARSE_TIMEOUT_SECONDS=600`。当前 `.env.example` 仍写着 `120`，它会覆盖代码与 Compose 的 600 秒缺省值；修改后重复步骤 2 的 `up` 命令，让 worker 使用新配置。资料沙箱目前未转发此 Compose 变量，使用自身 600 秒缺省值；不要以为修改 worker 的等待时间就修改了沙箱截止时间。
+3. 在旧 `.env` 中明确设置 `MATERIAL_PARSE_TIMEOUT_SECONDS=600`。模板已更新为 600，但不会覆盖已有 `.env` 的旧 120 秒配置；修改后重复步骤 2 的 `up`。资料沙箱目前使用自身 600 秒缺省截止时间。
 
 4. 检查已有任务：队列任务会由 worker 领取，不需要重复上传。已经终态失败的任务通过页面“解析”重试；暂时断网或浏览器刷新不会取消后台任务。不要直接修改数据库任务状态。新解析器上线后 worker 会每分钟限速补充旧资料重建任务（最多 10 个待处理解析任务），不批量调用付费 Embedding。
 
