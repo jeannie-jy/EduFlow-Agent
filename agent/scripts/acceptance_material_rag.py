@@ -83,7 +83,7 @@ async def execute(args):
     from services.provider_credentials import credential_scope, resolve_user_credentials
     from services.task_worker import TASK_WORKER_ID, _execute_material_index, _mark_task_failure
     from services.teacher_library import attach_material_to_project
-    from services.unstructured_material import load_document_artifact, chunks_from_document
+    from services.unstructured_material import chunks_from_document, load_document_artifact
 
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
@@ -167,11 +167,24 @@ async def execute(args):
             else:
                 report["embedding_reused"] = True
 
-            cases = [
-                ("original", "根据课件解释 Breadth-First Search (BFS) 如何使用 FIFO Queue 按层访问顶点，只依据课件并保留来源页码。", {"page:9", "page:10", "page:11"}),
-                ("paraphrase", "根据课件讲解：遇到分岔先沿一条路走到底，走不通再退回来探索其他分支，这种图遍历如何工作？只依据课件，注明页码。", {"page:19", "page:20", "page:21", "page:22", "page:23", "page:38"}),
-                ("outside", "仅依据课件解释未收录的量子纠错表面码阈值定理；证据不足请明确提示补充资料，不能编造引用。", set()),
-            ]
+            if args.cases_file:
+                manifest = json.loads(args.cases_file.read_text(encoding="utf-8"))
+                selected = manifest.get(material.original_filename)
+                if not isinstance(selected, list) or not selected:
+                    raise RuntimeError("No evaluation cases for this material filename")
+                cases = [
+                    (str(item["name"]), str(item["question"]),
+                     {f"page:{int(page)}" for page in item["gold_pages"]})
+                    for item in selected
+                ]
+                if len(cases) > 3 or len({name for name, _, _ in cases}) != len(cases):
+                    raise RuntimeError("Expected 1–3 uniquely named cases per material")
+            else:
+                cases = [
+                    ("original", "根据课件解释 Breadth-First Search (BFS) 如何使用 FIFO Queue 按层访问顶点，只依据课件并保留来源页码。", {"page:9", "page:10", "page:11"}),
+                    ("paraphrase", "根据课件讲解：遇到分岔先沿一条路走到底，走不通再退回来探索其他分支，这种图遍历如何工作？只依据课件，注明页码。", {"page:19", "page:20", "page:21", "page:22", "page:23", "page:38"}),
+                    ("outside", "仅依据课件解释未收录的量子纠错表面码阈值定理；证据不足请明确提示补充资料，不能编造引用。", set()),
+                ]
             for name, query, gold in cases:
                 print("case-start", name, flush=True)
                 state, usage = await run_generation_sync_with_usage(str(project_id), query,
@@ -224,6 +237,7 @@ if __name__ == "__main__":
     parser.add_argument("--material-id", required=True)
     parser.add_argument("--budget-cny", type=float, default=5)
     parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--cases-file", type=Path)
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     if not args.execute or not 0 < args.budget_cny <= 5:

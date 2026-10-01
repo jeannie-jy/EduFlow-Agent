@@ -87,7 +87,10 @@ async def test_selected_materials_scope_rejects_unscoped_search_and_filters_sql(
             session, "排序", owner_id=uuid.uuid4(), project_id=uuid.uuid4(),
             scope_filter="teacher",
         )
-    assert "s.scope = 'teacher'" in str(session.execute.await_args.args[0])
+    sql = str(session.execute.await_args.args[0])
+    assert "s.scope = 'teacher'" in sql
+    assert "s.title NOT ILIKE :term_0" in sql
+    assert "OR s.title ILIKE :term_0" not in sql
 
 
 @pytest.mark.asyncio

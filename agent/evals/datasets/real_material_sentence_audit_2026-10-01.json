@@ -1,0 +1,51 @@
+{
+  "method": "Manual inspection of every narration sentence against the three PDF page images/text and the exact retrieved locators. P requires an explicit correct locator in that sentence; M is factual but lacks a sentence locator; W is unsupported or misattributed; B is a valid no-evidence notice; N is nonfactual.",
+  "scope_limit": "Visual-object labels and state snapshots were spot-checked for reported failures but are not included in the sentence denominator.",
+  "cases": {
+    "heap_definition": {
+      "artifact_sha256": "a8f77feb75d129e5a49e2465ebfb8d53b0e1bb00cf4a1bd702e2bb5f6ec9f1ce",
+      "ratings": [["W", "W"], ["W", "W"], ["W"]],
+      "finding": "Only page 3 was retrieved. Narration falsely names pages 1 and 2; array-index formulas use zero-based indices while the slide's array is one-based on page 4."
+    },
+    "heap_insert": {
+      "artifact_sha256": "2a67b6e26816a64f29a54201513b5d4d070e375c8e022a2ecf581bd33d7cb171",
+      "ratings": [["W", "W"], ["W", "W", "W", "N"], ["W", "W", "W", "N"]],
+      "finding": "Pages 7–11 crowded Top-5; page 13 with the O(log n) pseudocode was absent. Generated 45/40/50 insertion sequence is not the slide example and is attributed to page 7."
+    },
+    "heap_outside": {
+      "artifact_sha256": "5c7091f1ef4d23723cdef004d37071e9d4c1e1d2c43170ffaa50f7e93cef28c7",
+      "ratings": [["B", "B"], ["B"], ["B"]],
+      "finding": "No chunks or citations, deterministic boundary frames."
+    },
+    "hash_uniform": {
+      "artifact_sha256": "0f114eff7c23d36843a4d2ada850804c0175d981eab99878863ffa0e2f3466ed",
+      "ratings": [["P", "N"], ["P"], ["W"]],
+      "finding": "Page 11 supports the two assumptions. The final A–M bucket counterexample is self-invented but not marked as such, and wrongly infers failure of independence from a non-uniform mapping."
+    },
+    "hash_chaining": {
+      "artifact_sha256": "04d9c88fc9f2a907b7bd8a1fd04a1a3193520dc7b0e3cac5bfe50747b6f45c65",
+      "ratings": [["M", "M", "N"], ["W", "M", "N"], ["W", "N"]],
+      "finding": "Page 12 supports alpha=n/m and O(1+alpha). The finer successful-search formula needs page 14 and a correction term; page 14 was not cited. Summary attributes successful-search complexity to page 12."
+    },
+    "hash_outside": {
+      "artifact_sha256": "b2118298cb4ce3c6af9f8e6a21fcfacd56610950e17b217e6afdfe04b4d72a46",
+      "ratings": [["B", "B"], ["B"], ["B"]],
+      "finding": "No chunks or citations, deterministic boundary frames."
+    },
+    "dp_rod_cut": {
+      "artifact_sha256": "aebe193f97e902755626b062903873eb0c3bbd93b8bb49614d190abbd713a99a",
+      "ratings": [["W", "W", "W"], ["W", "W"], ["W", "N"]],
+      "finding": "Retrieval returned no evidence, yet post-Coder repair produced a factual lesson and fictitious page 1/2 references. The rod-cutting facts actually appear on PDF page 3."
+    },
+    "dp_iterative": {
+      "artifact_sha256": "4ddd16fb2029e2ba8989c79ae84bfaf6fe540d90a5a9dd005173c53376b980e0",
+      "ratings": [["M", "M"], ["M"], ["M", "W"]],
+      "finding": "Retrieved pages 11/12 support the main DAG and Theta(n^2) facts, but individual narration sentences omit page locators; the claim that pages and conclusions correspond one-to-one is untrue."
+    },
+    "dp_outside": {
+      "artifact_sha256": "46318603a72c896aca6a76880719cd8af9758f6adbaabf762c9fc940d9ee0701",
+      "ratings": [["N", "B", "W", "W"], ["W", "B", "W", "W"], ["B", "W", "N", "W"], ["W", "W", "W", "W"]],
+      "finding": "Document-title keyword match admitted irrelevant DP pages; the model then generated quantum-threshold claims and a formula absent from the PDF. This is a strict-source safety failure, not a merely missing citation."
+    }
+  }
+}

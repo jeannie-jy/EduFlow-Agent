@@ -433,6 +433,26 @@ class TestCoderNode:
         assert result["dsl"]["frames"][0]["state_snapshot"]["evidence_status"] == "no_evidence"
 
     @pytest.mark.asyncio
+    async def test_selected_materials_no_evidence_cannot_be_overwritten_by_reflection(self):
+        from agents.nodes import reflection_node
+        from agents.workflow_policy import needs_reflection
+
+        boundary = {"frames": [{"frame_id": "f_001", "narration": "请补充资料。",
+                                "state_snapshot": {"evidence_status": "no_evidence"}}]}
+        state = {
+            "dsl": boundary, "constraints": {"knowledge_scope": "selected_materials"},
+            "retrieval": {"status": "no_evidence", "sources": []},
+            "quality_report": {"overall_score": 0.0, "is_blocking": True},
+            "reflection_count": 0,
+        }
+        assert needs_reflection(state) is False
+        with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+            result = await reflection_node(state)
+        llm.assert_not_awaited()
+        assert result["dsl"] == boundary
+        assert result["reflection_count"] == 1
+
+    @pytest.mark.asyncio
     async def test_open_topic_without_evidence_allows_uncited_basic_explanation(self):
         from agents.nodes import coder_node
 

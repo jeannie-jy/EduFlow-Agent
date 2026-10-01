@@ -2098,6 +2098,11 @@ async def reflection_node(state: AgentState) -> dict[str, Any]:
     quality_report = state.get("quality_report", {})
     dsl = state.get("dsl", {})
     count = state.get("reflection_count", 0)
+    if (
+        (state.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
+        and not (state.get("retrieval") or {}).get("sources")
+    ):
+        return {"dsl": dsl, "reflection_count": count + 1}
 
     logger.info("Reflection: 开始修订 (第 %d 次) | issues=%d",
                 count + 1, len(quality_report.get("issues", [])))

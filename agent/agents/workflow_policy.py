@@ -7,6 +7,14 @@ from config import get_settings
 
 
 def needs_reflection(state: AgentState) -> bool:
+    retrieval = state.get("retrieval") or {}
+    if (
+        (state.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
+        and not retrieval.get("sources")
+    ):
+        # A quality repair is not permission to turn evidence-boundary frames
+        # into unsupported teaching facts when the selected documents missed.
+        return False
     settings = get_settings()
     report = state.get("quality_report", {})
     return (

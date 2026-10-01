@@ -283,7 +283,15 @@ async def search_library(
     lexical_clauses = []
     for index, term in enumerate(terms):
         params[f"term_{index}"] = f"%{term}%"
-        lexical_clauses.append(f"(c.content ILIKE :term_{index} OR s.title ILIKE :term_{index})")
+        if scope_filter == "teacher":
+            # A private document title is an authorization label, not evidence
+            # for every paragraph. Otherwise a question naming the selected
+            # course can make arbitrary chunks look like topical evidence.
+            lexical_clauses.append(
+                f"(c.content ILIKE :term_{index} AND s.title NOT ILIKE :term_{index})"
+            )
+        else:
+            lexical_clauses.append(f"(c.content ILIKE :term_{index} OR s.title ILIKE :term_{index})")
     lexical_sql = (
         columns + "GREATEST(similarity(c.content, :query), similarity(s.title, :query)) AS score "
         + base + " WHERE " + " AND ".join(filters)
