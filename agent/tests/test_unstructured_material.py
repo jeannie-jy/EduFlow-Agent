@@ -98,6 +98,27 @@ def test_extraction_validation_rejects_tampering():
     assert validate_document(document) == document
     with pytest.raises(ValueError, match="count mismatch"):
         validate_document({**document, "total_chars": 4})
+    with pytest.raises(ValueError, match="locator"):
+        validate_document({**document, "sections": [{**document["sections"][0], "locator": "page:unknown"}]})
+
+
+def test_migration_identifiers_fit_alembic_version_column():
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    configuration = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    assert all(len(revision.revision) <= 32 for revision in ScriptDirectory.from_config(configuration).walk_revisions())
+
+
+def test_consecutive_headings_are_not_lost(tmp_path):
+    path = tmp_path / "headings.md"
+    path.write_text("ignored", encoding="utf-8")
+    with patch("services.unstructured_material._partition", return_value=[
+        element("Chapter", category="Title"), element("Section", category="Title"),
+        element("Body text."), element("Final heading", category="Title"),
+    ]):
+        document = extract_document(path)
+    assert [s["content"] for s in document["sections"]] == ["Chapter", "Section\nBody text.", "Final heading"]
 
 
 def test_corrupt_pdf_is_not_published(tmp_path: Path):

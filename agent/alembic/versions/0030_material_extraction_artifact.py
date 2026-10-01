@@ -1,6 +1,6 @@
 """Store versioned full-length material extraction artifacts.
 
-Revision ID: 0030_material_extraction_artifact
+Revision ID: 0030_material_extraction
 Revises: 0029_external_source_review
 """
 
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 from alembic import op
 
-revision: str = "0030_material_extraction_artifact"
+revision: str = "0030_material_extraction"
 down_revision: str | None = "0029_external_source_review"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None

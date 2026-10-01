@@ -12,7 +12,8 @@ RUN apt-get -o Acquire::Retries=3 update \
 
 WORKDIR /build
 COPY requirements.lock.txt .
-RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.lock.txt
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip wheel --retries 10 --timeout 90 --wheel-dir /wheels -r requirements.lock.txt
 
 
 FROM python:3.12-slim AS runtime
@@ -22,10 +23,7 @@ LABEL description="EduFlow-Agent API Service"
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     AUTO_DOWNLOAD_NLTK=false \
-    NLTK_DATA=/usr/local/share/nltk_data \
-    NUMBA_CACHE_DIR=/tmp/numba-cache \
-    MPLCONFIGDIR=/tmp/matplotlib \
-    XDG_CACHE_HOME=/tmp/cache
+    NLTK_DATA=/usr/local/share/nltk_data
 
 RUN apt-get -o Acquire::Retries=3 update \
     && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
@@ -62,6 +60,10 @@ RUN groupadd --gid 10001 eduflow \
 
 # 应用代码
 COPY --chown=eduflow:eduflow . .
+
+ENV NUMBA_CACHE_DIR=/tmp/numba-cache \
+    MPLCONFIGDIR=/tmp/matplotlib \
+    XDG_CACHE_HOME=/tmp/cache
 
 USER eduflow
 

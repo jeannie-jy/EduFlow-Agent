@@ -420,6 +420,11 @@ async def _execute_material_parse(job: dict[str, Any]) -> None:
     new_key = None
     if isinstance(parsed, dict) and parsed.get("parser_version") == PARSER_VERSION:
         document = validate_document(parsed)
+        if not document["sections"]:
+            raise PermanentTaskError(
+                "material_ocr_no_text" if any("ocr_no_text" in warning for warning in document["warnings"])
+                else "material_no_extractable_text"
+            )
         parsed = preview_from_document(document)
         encoded = json.dumps(document, ensure_ascii=False).encode("utf-8")
         if len(encoded) > get_settings().material_index_result_max_bytes:
@@ -566,6 +571,8 @@ async def _parse_material_via_sandbox(material, job: dict[str, Any]) -> dict:
                             raise PermanentTaskError("material_extraction_invalid_schema") from exc
                     if result.get("retryable") is False:
                         raise PermanentTaskError(str(result.get("error_code") or "material_parse_rejected"))
+                    if result.get("error_code") == "material_parse_timeout":
+                        raise TimeoutError("Local parser exceeded its processing deadline")
                     raise RuntimeError("Material sandbox failed to parse the input")
             await asyncio.sleep(min(settings.task_worker_poll_seconds, 1.0))
     raise TimeoutError("Material sandbox did not return a result before the deadline")

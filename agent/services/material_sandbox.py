@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import json
 import logging
 import os
 import shutil
+import signal
 import socket
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
@@ -61,10 +64,11 @@ def verify_parser_runtime() -> None:
     nltk.data.find("taggers/averaged_perceptron_tagger_eng")
 
 
-def process_one_request(root: Path) -> bool:
+def process_one_request(root: Path, *, job_dir: Path | None = None) -> bool:
     """Claim, validate and parse one request without external service access."""
     resolved_root = root.resolve()
-    for request_path in root.glob("*/parse-request.json"):
+    requests = [job_dir / "parse-request.json"] if job_dir is not None else root.glob("*/parse-request.json")
+    for request_path in requests:
         job_dir = request_path.parent.resolve()
         if not job_dir.is_relative_to(resolved_root):
             continue
@@ -103,6 +107,8 @@ def process_one_request(root: Path) -> bool:
                     from services.unstructured_material import extract_document, validate_document
 
                     document = validate_document(extract_document(source_path))
+                    if not document["sections"]:
+                        raise MaterialIndexNoTextError("No extractable text")
                     encoded = json.dumps(document, ensure_ascii=False).encode("utf-8")
                     if len(encoded) > settings.material_index_result_max_bytes:
                         raise MaterialIndexTooLargeError("Material extraction exceeds its limit")
@@ -217,6 +223,51 @@ def process_one_request(root: Path) -> bool:
     return False
 
 
+def process_with_deadline(root: Path, timeout: float) -> bool:
+    """One disposable process per file; kill OCR descendants at the deadline."""
+    request_path = next(root.glob("*/parse-request.json"), None)
+    if request_path is None:
+        return False
+    job_dir = request_path.parent.resolve()
+    if not job_dir.is_relative_to(root.resolve()):
+        return False
+    try:
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        attempt_id = str(request.get("attempt_id", "unknown"))[:200]
+    except (OSError, ValueError, AttributeError):
+        attempt_id = "unknown"
+    process = subprocess.Popen(
+        [sys.executable, "-m", "services.material_sandbox", "--process-one", str(root), str(job_dir)],
+        start_new_session=os.name == "posix",
+    )
+    error_code = None
+    try:
+        returncode = process.wait(timeout=timeout)
+        if returncode != 0:
+            error_code = "material_parse_failed"
+    except subprocess.TimeoutExpired:
+        if os.name == "posix":
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
+        else:
+            process.kill()
+        process.wait(timeout=10)
+        error_code = "material_parse_timeout"
+    if error_code and job_dir.is_dir():
+        result = {"attempt_id": attempt_id, "status": "failed", "error_code": error_code,
+                  "error": "Local parser stopped before completing the document", "retryable": True}
+        try:
+            # The privileged worker may already have removed an expired attempt.
+            temporary = job_dir / ".deadline-result.tmp"
+            temporary.write_text(json.dumps(result), encoding="utf-8")
+            temporary.replace(job_dir / "parse-result.json")
+            (job_dir / f"parse-request.claimed-{SANDBOX_ID}.json").unlink(missing_ok=True)
+            request_path.unlink(missing_ok=True)
+        except FileNotFoundError:
+            pass
+    return True
+
+
 async def run_sandbox() -> None:
     verify_parser_runtime()
     settings = get_settings()
@@ -224,11 +275,14 @@ async def run_sandbox() -> None:
     root.mkdir(parents=True, exist_ok=True)
     logger.info("credential-free material parser sandbox started")
     while True:
-        if not process_one_request(root):
+        if not await asyncio.to_thread(process_with_deadline, root, settings.material_parse_timeout_seconds):
             await asyncio.sleep(settings.task_worker_poll_seconds)
 
 
 def main() -> None:
+    if len(sys.argv) == 4 and sys.argv[1] == "--process-one":
+        process_one_request(Path(sys.argv[2]), job_dir=Path(sys.argv[3]))
+        return
     asyncio.run(run_sandbox())
 
 

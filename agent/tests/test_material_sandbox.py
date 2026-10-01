@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -182,3 +183,41 @@ def test_compose_material_sandbox_has_no_network_credentials_or_extra_mounts():
     assert "DATABASE_URL" not in environment
     assert "REDIS_URL" not in environment
     assert mounts == ["material_parse_data:/app/data/material-sandbox"]
+
+
+def test_deadline_stops_parser_and_records_retryable_failure(tmp_path):
+    from services.material_sandbox import process_with_deadline
+
+    job = tmp_path / "timeout"
+    job.mkdir()
+    _write_request(job, b"slow input")
+    process = MagicMock(pid=2345)
+    process.wait.side_effect = [subprocess.TimeoutExpired("parser", 600), 0]
+    with patch("services.material_sandbox.subprocess.Popen", return_value=process), patch(
+        "services.material_sandbox.os.killpg", create=True,
+    ) as kill:
+        assert process_with_deadline(tmp_path, 600)
+    import os
+
+    if os.name == "posix":
+        kill.assert_called_once()
+    else:
+        process.kill.assert_called_once()
+    result = json.loads((job / "parse-result.json").read_text())
+    assert result["error_code"] == "material_parse_timeout" and result["retryable"]
+    assert not (job / "parse-request.json").exists()
+
+
+def test_empty_parse_is_reported_as_no_text_not_completed(tmp_path):
+    from services.material_sandbox import process_one_request
+
+    job = tmp_path / "empty"
+    job.mkdir()
+    _write_request(job, b" ")
+    with patch("services.material_sandbox.get_settings", return_value=_settings()), patch(
+        "services.unstructured_material.extract_document", return_value=_document(""),
+    ):
+        assert process_one_request(tmp_path)
+    result = json.loads((job / "parse-result.json").read_text())
+    assert result["status"] == "failed"
+    assert result["error_code"] == "material_no_extractable_text"

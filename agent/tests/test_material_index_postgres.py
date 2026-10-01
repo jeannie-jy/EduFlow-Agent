@@ -12,12 +12,19 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from db.models import BackgroundJob, BackgroundJobAttempt
+from db.models import BackgroundJob, BackgroundJobAttempt, Material, User
+from services.artifact_store import LocalArtifactStore
 from services.knowledge_library import search_library
-from services.task_worker import TASK_WORKER_ID, _execute_material_index
+from services.task_worker import (
+    TASK_WORKER_ID,
+    _execute_material_index,
+    _execute_material_parse,
+    _mark_task_failure,
+    queue_material_rebuilds,
+)
 from services.teacher_library import attach_material_to_project, enable_library_material
 
 TEST_URL = os.getenv("EDUFLOW_TEST_DATABASE_URL")
@@ -28,11 +35,12 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.mark.asyncio
-async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero_recall():
+async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero_recall(tmp_path):
     engine = create_async_engine(TEST_URL)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     owner, other = uuid.uuid4(), uuid.uuid4()
     project, other_project, material = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    store = LocalArtifactStore(tmp_path / "artifacts")
     content = (
         "# 第一章\n银杏检索锚点 是一条原创测试定义。\n"
         + "长文档内容。" * 28_000
@@ -96,6 +104,7 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
                 patch("db.database.async_session_factory", sessions),
                 patch("api.materials._copy_material_to", side_effect=copy_fixture),
                 patch("services.knowledge_library.generate_embedding") as embedding,
+                patch("services.artifact_store.get_artifact_store", return_value=store),
             ):
                 await _execute_material_index(job)
             embedding.assert_not_called()
@@ -104,7 +113,75 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
                 assert row.status == "completed"
 
         await run_one(1)
-        await run_one(2)
+
+        # Upgrade an already published legacy source. Failed backfill must
+        # preserve both its preview and current knowledge version.
+        with patch("db.database.async_session_factory", sessions):
+            assert 0 < await queue_material_rebuilds() <= 10
+            assert await queue_material_rebuilds() == 0
+        async with sessions() as session:
+            row = await session.get(Material, material)
+            row.parsed_result = {"raw_text": "old preview", "topics": []}
+            row.status = "parsed"
+            task = await session.scalar(select(BackgroundJob).where(
+                BackgroundJob.kind == "material_parse",
+                BackgroundJob.idempotency_key == f"{material}:unstructured-v1",
+            ))
+            task.status = "running"
+            task.worker_id = TASK_WORKER_ID
+            task.attempt_count = 1
+            session.add(BackgroundJobAttempt(
+                id=uuid.uuid4(), job_id=task.id, attempt_no=1,
+                worker_id=TASK_WORKER_ID, status="running",
+            ))
+            parse_job = {"job_id": str(task.id), "owner_id": str(owner),
+                         "attempt_no": 1, "payload": task.payload, "kind": "material_parse"}
+            await session.commit()
+        with patch("db.database.async_session_factory", sessions):
+            await _mark_task_failure(parse_job, error_class="material_parse_timeout", retryable=False)
+        async with sessions() as session:
+            row = await session.get(Material, material)
+            assert row.status == "parsed" and row.parsed_result["raw_text"] == "old preview"
+            assert await session.scalar(text("""
+                SELECT count(*) FROM knowledge_versions v JOIN knowledge_sources s ON s.id=v.source_id
+                WHERE s.material_id=:id AND v.is_current
+            """), {"id": material}) == 1
+            from api.materials import parse_material
+
+            user = await session.get(User, owner)
+            response = await parse_material(str(material), session=session, current_user=user, _editor=user)
+            assert response["status"] == "queued"
+            await session.commit()
+        async with sessions() as session:
+            task = await session.scalar(select(BackgroundJob).where(
+                BackgroundJob.kind == "material_parse",
+                BackgroundJob.idempotency_key.like(f"{material}:unstructured-v1:retry:%"),
+            ))
+            task.status = "running"
+            task.worker_id = TASK_WORKER_ID
+            task.attempt_count = 1
+            session.add(BackgroundJobAttempt(id=uuid.uuid4(), job_id=task.id, attempt_no=1,
+                                            worker_id=TASK_WORKER_ID, status="running"))
+            parse_job.update(job_id=str(task.id), payload=task.payload)
+            await session.commit()
+        with (
+            patch("db.database.async_session_factory", sessions),
+            patch("api.materials._copy_material_to", side_effect=copy_fixture) as copied,
+            patch("services.artifact_store.get_artifact_store", return_value=store),
+            patch("services.knowledge_library.generate_embedding") as embedding,
+        ):
+            await _execute_material_parse(parse_job)
+        copied.assert_awaited_once()
+        embedding.assert_not_called()
+        async with sessions() as session:
+            row = await session.get(Material, material)
+            assert row.parser_version == "unstructured-v1" and row.extraction_key
+            assert len(row.parsed_result["raw_text"]) == 100_000
+
+        # Indexing must read the complete cache, never download/partition again.
+        with patch("services.unstructured_material.extract_document", side_effect=AssertionError("duplicate parse")):
+            await run_one(2)
+            await run_one(3)
 
         async with sessions() as session:
             counts = (await session.execute(text("""
@@ -128,8 +205,15 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
             assert tail and tail[0]["title"] == "long-lecture.md"
             assert tail[0]["locator"].startswith("section:2")
             assert cross_project == []
-            await session.execute(text("DELETE FROM materials WHERE id = :id"), {"id": material})
+            from api.materials import delete_material
+
+            record = await session.get(Material, material)
+            extraction_key = record.extraction_key
+            user = await session.get(User, owner)
+            with patch("api.materials.get_artifact_store", return_value=store):
+                await delete_material(str(material), session=session, current_user=user, _editor=user)
             await session.commit()
+            assert not (store.root / extraction_key).exists()
 
         async with sessions() as session:
             with patch("services.knowledge_library._canonical_credential_available", return_value=False):

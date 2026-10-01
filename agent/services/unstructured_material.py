@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
+import re
 import tempfile
 import zipfile
 from pathlib import Path
@@ -41,6 +43,16 @@ def _partition(path: Path, *, strategy: str | None = None):
                     if b"<!DOCTYPE" in payload or b"<!ENTITY" in payload:
                         raise ValueError("DOCX document XML declarations are not allowed")
         if suffix == ".pdf":
+            # Static local plugin only; never accept an uploaded document's
+            # choice of OCR code or a cloud OCR backend.
+            os.environ["OCR_AGENT"] = "services.material_ocr.PageTextOCRAgent"
+            os.environ["OCR_AGENT_MODULES_WHITELIST"] = "services.material_ocr"
+            from unstructured.partition.utils.constants import OCR_AGENT_MODULES_WHITELIST
+
+            # Startup verification may have imported this static whitelist
+            # before partitioning. Register exactly our trusted local module.
+            if "services.material_ocr" not in OCR_AGENT_MODULES_WHITELIST:
+                OCR_AGENT_MODULES_WHITELIST.append("services.material_ocr")
             from unstructured.partition.pdf import partition_pdf
 
             return partition_pdf(filename=str(path), strategy=strategy or "fast", languages=["chi_sim", "eng"])
@@ -62,6 +74,8 @@ def _partition(path: Path, *, strategy: str | None = None):
             return partition_text(filename=str(path))
     except (ImportError, ModuleNotFoundError) as exc:
         raise ParserDependencyError(f"Missing local document parser dependency: {exc.name}") from exc
+    except LookupError as exc:
+        raise ParserDependencyError("Missing local parser language resource") from exc
     raise ValueError(f"unsupported indexable material type: {path.suffix}")
 
 
@@ -145,6 +159,10 @@ def extract_document(path: Path) -> dict:
                 title = f"幻灯片 {page}"
             else:
                 if category in {"Title", "Header"}:
+                    if pending_heading:
+                        ordinal += 1
+                        sections.append({"section": heading, "locator": f"section:{ordinal}",
+                                         "content": pending_heading})
                     heading = content[:500]
                     heading_pending = True
                     pending_heading = content
@@ -193,7 +211,7 @@ def validate_document(value: object) -> dict:
             raise ValueError("Invalid extraction section")
         if len(section["section"]) > 500 or len(section["locator"]) > 100 or not section["content"].strip():
             raise ValueError("Invalid extraction section boundary")
-        if not (section["locator"].startswith("page:") or section["locator"].startswith("slide:") or section["locator"].startswith("section:")):
+        if not re.fullmatch(r"(?:page|slide|section):[1-9][0-9]*", section["locator"]):
             raise ValueError("Invalid extraction locator")
         actual += len(section["content"])
     if actual != total:
