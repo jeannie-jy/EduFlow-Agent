@@ -13,8 +13,8 @@ def main() -> None:
     parser.add_argument("--source", required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if not args.source.startswith("/tmp/rag-stage2-") or not args.source.endswith(".json"):
-        parser.error("source must be a stage-2 JSON report under /tmp")
+    if not args.source.startswith(("/tmp/rag-stage2-", "/tmp/rag-retest-")) or not args.source.endswith(".json"):
+        parser.error("source must be a RAG evaluation JSON report under /tmp")
     code = "import pathlib,sys; sys.stdout.buffer.write(pathlib.Path(sys.argv[1]).read_bytes())"
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("wb") as destination:

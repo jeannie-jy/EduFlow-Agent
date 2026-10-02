@@ -23,6 +23,37 @@ class AcceptanceBudgetError(RuntimeError):
     pass
 
 
+def grade_case(gold: set[str], sources: list[dict], cited: list[dict],
+               artifact: dict, retrieval_status: str | None) -> dict[str, bool | str]:
+    """Separate page recall from an actually delivered, citable answer."""
+    retrieved_pages = {str(item.get("locator", "")).split(";")[0] for item in sources}
+    cited_pages = {str(item.get("locator", "")).split(";")[0] for item in cited}
+    cited_source_ids = {str(item.get("source_id", "")) for item in cited}
+    retrieved_source_ids = {str(item.get("source_id", "")) for item in sources}
+    retrieval_passed = (
+        bool(gold & retrieved_pages) and bool(gold & cited_pages)
+        and cited_source_ids <= retrieved_source_ids
+    ) if gold else (not sources and not cited and retrieval_status == "no_evidence")
+    frames = artifact.get("frames") or []
+    boundary_only = bool(frames) and all(
+        isinstance(frame, dict) and
+        (frame.get("state_snapshot") or {}).get("evidence_status")
+        in {"no_evidence", "citation_unverified"}
+        for frame in frames
+    )
+    citation_status = str((artifact.get("citation_audit") or {}).get("status") or "none")
+    delivered = (
+        retrieval_passed and not boundary_only
+        and citation_status == "locator_checked_not_semantically_verified"
+    ) if gold else (retrieval_passed and boundary_only)
+    return {
+        "retrieval_passed": retrieval_passed,
+        "delivered_passed": delivered,
+        "boundary_only": boundary_only,
+        "citation_status": citation_status,
+    }
+
+
 class ReservedBudget:
     def __init__(self, path: Path, limit: float):
         self.path = path
@@ -197,20 +228,15 @@ async def execute(args):
                 artifact = state.get("dsl") or {}
                 cited = (artifact.get("knowledge_graph") or {}).get("sources", [])
                 locators = [str(x.get("locator", "")) for x in sources]
-                cited_pages = {str(x.get("locator", "")).split(";")[0] for x in cited}
-                cited_source_ids = {str(x.get("source_id", "")) for x in cited}
-                retrieved_source_ids = {str(x.get("source_id", "")) for x in sources}
-                passed = (
-                    bool(gold & {x.split(";")[0] for x in locators})
-                    and bool(gold & cited_pages)
-                    and cited_source_ids <= retrieved_source_ids
-                ) if gold else (not sources and not cited and retrieval.get("status") == "no_evidence")
-                item = {"name": name, "question": query, "passed": passed, "retrieval_status": retrieval.get("status"),
+                grade = grade_case(gold, sources, cited, artifact, retrieval.get("status"))
+                item = {"name": name, "question": query, "passed": grade["delivered_passed"],
+                        **grade, "retrieval_status": retrieval.get("status"),
                         "retrieved": sources, "cited": cited, "usage": usage, "frames": len(artifact.get("frames", []))}
                 report["cases"].append(item)
                 (output / f"{name}-artifact.json").write_text(json.dumps(artifact, ensure_ascii=False, indent=2), encoding="utf-8")
                 (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-                print("case-finish", name, "passed", passed, "pages", locators, flush=True)
+                print("case-finish", name, "delivery", grade["delivered_passed"],
+                      "retrieval", grade["retrieval_passed"], "pages", locators, flush=True)
     except Exception as exc:
         report["errors"].append(type(exc).__name__)
         print("acceptance-stopped", type(exc).__name__, flush=True)

@@ -1,7 +1,26 @@
-from unittest.mock import AsyncMock
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
 import pytest
-from scripts.acceptance_material_rag import ReservedBudget, AcceptanceBudgetError
+
+from scripts.acceptance_material_rag import AcceptanceBudgetError, ReservedBudget, grade_case
+
+
+def test_page_hit_is_not_a_pass_when_citation_gate_rejects_all_frames():
+    source = {"source_id": "heap", "locator": "page:13"}
+    artifact = {"frames": [{"state_snapshot": {"evidence_status": "citation_unverified"}}],
+                "citation_audit": {"status": "unverified"}}
+    grade = grade_case({"page:13"}, [source], [source], artifact, "ok")
+    assert grade["retrieval_passed"] is True
+    assert grade["delivered_passed"] is False
+    assert grade["boundary_only"] is True
+
+
+def test_outside_question_passes_only_when_boundary_is_shown():
+    boundary = {"frames": [{"state_snapshot": {"evidence_status": "no_evidence"}}]}
+    assert grade_case(set(), [], [], boundary, "no_evidence")["delivered_passed"] is True
+    assert grade_case(set(), [], [], {"frames": [{"narration": "unsupported fact"}]},
+                      "no_evidence")["delivered_passed"] is False
 
 
 @pytest.mark.asyncio

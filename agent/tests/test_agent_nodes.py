@@ -474,6 +474,38 @@ class TestCoderNode:
         assert result["dsl"]["frames"][0]["visual_objects"] == []
 
     @pytest.mark.asyncio
+    async def test_compact_coder_batches_receive_same_precise_material_evidence(self):
+        from agents.nodes import _generate_coder_batches
+
+        source = {"chunk_id": "heap-page-13", "source_id": "heap", "title": "5.堆.pdf",
+                  "locator": "page:13", "content": "HeapInsert 先把元素加在堆尾，再上滤。"}
+        output_schema = {"properties": {"frames": {"items": {"properties": {
+            "frame_id": {"type": "string"}, "title": {"type": "string"},
+            "narration": {"type": "string"}, "visual_objects": {"type": "array"},
+            "state_snapshot": {"type": "object"}, "animations": {"type": "array"},
+            "checks": {"type": "array"},
+        }}}}}
+        calls = AsyncMock(side_effect=[
+            {"frames": [{"frame_id": "f_001", "narration": "堆尾插入【E1】。"},
+                        {"frame_id": "f_002", "narration": "随后上滤【E1】。"}]},
+            {"frames": [{"frame_id": "f_003", "narration": "恢复堆性质【E1】。"}]},
+        ])
+        await _generate_coder_batches(
+            user_message="the full prompt", output_schema=output_schema,
+            teaching_plan={"estimated_total_frames": 3},
+            knowledge_graph={"sources": [source]},
+            constraints={"knowledge_scope": "selected_materials", "eval_output_profile": "compact"},
+            user_input="HeapInsert", llm_call=calls,
+        )
+        assert calls.await_count == 2
+        for call in calls.await_args_list:
+            prompt = call.kwargs["user_message"]
+            assert "citation_evidence" in prompt
+            assert "heap-page-13" in prompt
+            assert "page:13" in prompt
+            assert "堆尾" in prompt
+
+    @pytest.mark.asyncio
     async def test_selected_materials_regeneration_without_fresh_retrieval_keeps_old_dsl(self):
         from agents.nodes import coder_node
 
