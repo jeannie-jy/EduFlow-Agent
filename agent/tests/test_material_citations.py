@@ -50,6 +50,21 @@ def test_missing_or_wrong_page_or_invented_number_fails_closed():
         assert any(expected in issue for issue in issues)
 
 
+def test_hash_uniform_definition_can_be_cited_without_unsourced_probability_formula():
+    sources = [{"chunk_id": "hash-p11", "source_id": "hash", "title": "10.散列表.pdf",
+                "locator": "page:11", "version": "v1",
+                "content": "Every key is equally likely to map to every bucket. "
+                           "Keys are mapped independently."}]
+    valid = _dsl("课件第11页说每个键等可能映射到每个桶【E1】。不同键的映射彼此独立【E1】。")
+    checked, issues = check_material_citations(valid, sources, render=True)
+    assert issues == []
+    assert checked["citation_audit"]["status"] == "locator_checked_not_semantically_verified"
+    assert "《10.散列表.pdf》第11页" in checked["frames"][0]["narration"]
+    unsupported = _dsl("每个桶的概率是1/m【E1】。")
+    _, issues = check_material_citations(unsupported, sources)
+    assert any("unsupported_number" in issue for issue in issues)
+
+
 def test_unverified_material_frame_is_replaced_and_not_reflected():
     state = {"constraints": {"knowledge_scope": "selected_materials"},
              "retrieval": {"sources": SOURCES}}

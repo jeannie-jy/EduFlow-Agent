@@ -104,6 +104,23 @@ def _diversify_teacher_pages(rows: list[dict[str, Any]], top_k: int) -> list[dic
     return chosen[:top_k]
 
 
+def _material_cross_language_terms(query: str) -> list[str]:
+    """Add a few reviewed course-term equivalents to the lexical channel.
+
+    Uploaded slides may be in English while the question is in Chinese. Keep
+    these aliases scoped to material search, not general/unknown-topic search.
+    They are search hints only; the returned page still has to contain evidence.
+    """
+    if not any(term in query for term in ("钢条切割", "切杆问题", "切割钢条")):
+        return []
+    terms = ["rod-cutting"]
+    if any(term in query for term in ("优化目标", "最大收入", "最大收益")):
+        terms.append("maximum revenue")
+    if any(term in query for term in ("切法", "切割方式")):
+        terms.append("ways to cut")
+    return terms
+
+
 async def index_source(
     session: AsyncSession,
     *,
@@ -321,7 +338,8 @@ async def search_library(
 
     from services.knowledge_service import _lexical_search_terms
 
-    terms = _lexical_search_terms(query)[:12]
+    material_aliases = _material_cross_language_terms(query) if scope_filter == "teacher" else []
+    terms = list(dict.fromkeys(material_aliases + _lexical_search_terms(query)))[:12]
     lexical_clauses = []
     for index, term in enumerate(terms):
         params[f"term_{index}"] = f"%{term}%"
@@ -368,7 +386,9 @@ async def search_library(
         exact_title = 0.04 if title and title in query_lower else 0.0
         anchor_hits = sum(term.casefold() in title for term in terms[:8])
         content_hits = sum(term.casefold() in content for term in terms[:8])
-        return row["rrf_score"] + exact_title + min(anchor_hits, 3) * 0.006 + min(content_hits, 3) * 0.001
+        alias_hits = sum(term in content for term in material_aliases)
+        return (row["rrf_score"] + exact_title + min(anchor_hits, 3) * 0.006
+                + min(content_hits, 3) * 0.001 + min(alias_hits, 3) * 0.006)
 
     ranked = sorted(candidates.values(), key=local_score, reverse=True)
     if scope_filter == "teacher":

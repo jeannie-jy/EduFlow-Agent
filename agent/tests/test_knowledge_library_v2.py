@@ -11,6 +11,7 @@ import pytest
 
 from services.knowledge_library import (
     _diversify_teacher_pages,
+    _material_cross_language_terms,
     _vector_literal,
     search_library,
     split_text,
@@ -57,6 +58,14 @@ def test_legacy_seed_has_22_distinct_stable_ids():
 def test_unknown_ascii_identifier_is_not_fragmented_into_false_positive_ngrams():
     assert _lexical_search_terms("zzzxqv_missing_topic_928341") == ["zzzxqv_missing_topic_928341"]
     assert "二分查找" in _lexical_search_terms("请解释二分查找")
+
+
+def test_rod_cutting_aliases_are_specific_to_the_asked_concept_and_claims():
+    query = "钢条切割问题的优化目标，以及长度 n 的钢条有多少种切法"
+    assert _material_cross_language_terms(query) == [
+        "rod-cutting", "maximum revenue", "ways to cut",
+    ]
+    assert _material_cross_language_terms("量子纠错表面码阈值") == []
 
 
 @pytest.mark.asyncio
@@ -109,6 +118,59 @@ async def test_selected_materials_scope_rejects_unscoped_search_and_filters_sql(
     assert "s.scope = 'teacher'" in sql
     assert "s.title NOT ILIKE :term_0" in sql
     assert "OR s.title ILIKE :term_0" not in sql
+
+
+@pytest.mark.asyncio
+async def test_english_material_aliases_are_lexical_but_remain_owner_project_scoped():
+    session = AsyncMock()
+    result = MagicMock()
+    result.mappings.return_value.all.return_value = []
+    session.execute.return_value = result
+    owner_id, project_id = uuid.uuid4(), uuid.uuid4()
+    with patch("services.knowledge_library._canonical_credential_available", return_value=False):
+        await search_library(
+            session, "钢条切割的优化目标和切法", owner_id=owner_id,
+            project_id=project_id, scope_filter="teacher",
+        )
+    statement, params = session.execute.await_args.args
+    sql = str(statement)
+    assert params["term_0"] == "%rod-cutting%"
+    assert params["term_1"] == "%maximum revenue%"
+    assert params["term_2"] == "%ways to cut%"
+    assert "s.scope = 'teacher'" in sql
+    assert "s.owner_id = :owner_id" in sql
+    assert "pks.project_id = :project_id" in sql
+    assert params["owner_id"] == owner_id
+    assert params["project_id"] == project_id
+
+
+@pytest.mark.asyncio
+async def test_rod_cutting_definition_page_beats_repeated_title_pages_without_embedding():
+    def row(page: int, body: str) -> dict:
+        return {
+            "chunk_id": uuid.uuid4(), "source_key": "rod-lecture",
+            "title": "19.动态规划.pdf", "scope": "teacher", "content": body,
+            "source_url": None, "source_type": "upload", "author": None,
+            "license": None, "metadata": {}, "subject": None, "difficulty": None,
+            "version": "v1", "ordinal": page, "section": f"第 {page} 页",
+            "locator": f"page:{page}", "score": 0.1,
+        }
+
+    lexical_rows = [
+        row(page, f"The Rod-Cutting Problem: unrelated algorithm step {page}.")
+        for page in range(4, 12)
+    ] + [row(3, "The Rod-Cutting Problem. How to cut the rod to gain maximum revenue? "
+               "There are ways to cut up a length rod.")]
+    session = AsyncMock()
+    result = MagicMock()
+    result.mappings.return_value.all.return_value = lexical_rows
+    session.execute.return_value = result
+    with patch("services.knowledge_library._canonical_credential_available", return_value=False):
+        hits = await search_library(
+            session, "钢条切割的优化目标和多少种切法", top_k=5,
+            owner_id=uuid.uuid4(), project_id=uuid.uuid4(), scope_filter="teacher",
+        )
+    assert hits[0]["locator"] == "page:3"
 
 
 @pytest.mark.asyncio
