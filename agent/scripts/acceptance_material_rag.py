@@ -119,7 +119,7 @@ async def execute(args):
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
     budget = ReservedBudget(output / "cost-ledger.json", args.budget_cny)
-    report = {"material_id": args.material_id, "cases": [], "errors": [], "pricing_checked": "2026-10-01",
+    report = {"material_id": args.material_id, "cases": [], "errors": [], "pricing_checked": "2026-10-02",
               "pricing_sources": ["https://api-docs.deepseek.com/quick_start/pricing/",
                                   "https://help.aliyun.com/zh/model-studio/text-embedding-v4"]}
     project_id = uuid.uuid4()
