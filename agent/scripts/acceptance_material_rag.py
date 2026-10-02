@@ -106,6 +106,7 @@ class ReservedBudget:
 
 async def execute(args):
     from agents import llm_client
+    from agents import nodes as agent_nodes
     from config import get_settings
     from db.database import async_session_factory
     from db.models import BackgroundJob, BackgroundJobAttempt, Material, Project
@@ -170,8 +171,28 @@ async def execute(args):
             return await budget.call("generation", client.chat.completions.create, kwargs)
         return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
 
+    original_citation_gate = agent_nodes._apply_material_citation_gate
+    active_case: str | None = None
+    rejected_drafts: dict[str, list[dict]] = {}
+
+    def capture_citation_rejection(dsl, state, *, render=False):
+        checked = original_citation_gate(dsl, state, render=render)
+        audit = checked.get("citation_audit") or {}
+        if active_case and audit.get("status") == "unverified":
+            rows = rejected_drafts.setdefault(active_case, [])
+            if len(rows) < 4:
+                rows.append({"issue_codes": audit.get("issue_codes", []), "frames": [
+                    {"title": str(frame.get("title") or "")[:80],
+                     "narration": str(frame.get("narration") or "")[:600]}
+                    for frame in (dsl.get("frames") or [])[:12] if isinstance(frame, dict)
+                ]})
+        return checked
+
     try:
-        with credential_scope(generation, embedding), patch("agents.llm_client._get_embedding_client", embedding_factory), patch("agents.llm_client._get_llm_client", chat_factory):
+        with (credential_scope(generation, embedding),
+              patch("agents.llm_client._get_embedding_client", embedding_factory),
+              patch("agents.llm_client._get_llm_client", chat_factory),
+              patch("agents.nodes._apply_material_citation_gate", capture_citation_rejection)):
             if active != "text-embedding-v4":
                 job_id = uuid.uuid4()
                 payload = {"material_id": args.material_id, "allow_embedding": True,
@@ -218,6 +239,7 @@ async def execute(args):
                 ]
             for name, query, gold in cases:
                 print("case-start", name, flush=True)
+                active_case = name
                 state, usage = await run_generation_sync_with_usage(str(project_id), query,
                     actor_id=str(material.owner_id), thread_id=f"acceptance:{project_id}:{name}",
                     constraints={"knowledge_scope": "selected_materials", "allow_material_model_processing": True,
@@ -234,9 +256,13 @@ async def execute(args):
                         "retrieved": sources, "cited": cited, "usage": usage, "frames": len(artifact.get("frames", []))}
                 report["cases"].append(item)
                 (output / f"{name}-artifact.json").write_text(json.dumps(artifact, ensure_ascii=False, indent=2), encoding="utf-8")
+                if rejected_drafts.get(name):
+                    (output / f"{name}-rejected-drafts.json").write_text(
+                        json.dumps(rejected_drafts[name], ensure_ascii=False, indent=2), encoding="utf-8")
                 (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
                 print("case-finish", name, "delivery", grade["delivered_passed"],
                       "retrieval", grade["retrieval_passed"], "pages", locators, flush=True)
+                active_case = None
     except Exception as exc:
         report["errors"].append(type(exc).__name__)
         print("acceptance-stopped", type(exc).__name__, flush=True)

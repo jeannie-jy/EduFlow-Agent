@@ -16,6 +16,8 @@ _TAG = re.compile(r"【E([1-9][0-9]*)】")
 _SENTENCE_END = re.compile(r"(?<=[。！？!?；;])|\n+")
 _PAGE_CLAIM = re.compile(r"第\s*([1-9][0-9]*)\s*页|\bpage\s*([1-9][0-9]*)\b", re.I)
 _NUMBER = re.compile(r"(?<![A-Za-z0-9])\d+(?:\.\d+)?(?![A-Za-z0-9])")
+_INDEX_FORMULA = re.compile(r"(?<![A-Za-z0-9])\d+\s*[A-Za-z](?:\s*[+\-]\s*\d+)?(?![A-Za-z0-9])")
+_THETA_CLAIM = re.compile(r"(?<![A-Za-z])(?:Θ|theta)\s*\(", re.I)
 _LOCATOR = re.compile(r"^(page|slide):([1-9][0-9]*)(?:;|$)")
 
 
@@ -34,6 +36,15 @@ def _unsupported_numbers(claim: str, sources: list[dict[str, Any]]) -> set[str]:
     evidence = " ".join(str(source.get("content") or "") for source in sources)
     evidence_numbers = set(_NUMBER.findall(evidence))
     return set(_NUMBER.findall(without_pages)) - evidence_numbers
+
+
+def _unsupported_index_formulas(claim: str, source: dict[str, Any]) -> set[str]:
+    """Keep diagram node values from masquerading as an index formula."""
+    without_pages = _PAGE_CLAIM.sub("", claim)
+    evidence = re.sub(r"\s+", "", str(source.get("content") or "")).casefold()
+    formulas = {re.sub(r"\s+", "", match).casefold()
+                for match in _INDEX_FORMULA.findall(without_pages)}
+    return {formula for formula in formulas if formula not in evidence}
 
 
 def check_material_citations(
@@ -68,6 +79,9 @@ def check_material_citations(
             if not tags or any(index > len(sources) for index in tags):
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:missing_or_unknown_chunk")
                 continue
+            if len(tags) != 1:
+                issues.append(f"frame_{frame_index}:sentence_{sentence_index}:ambiguous_multiple_chunks")
+                continue
             referenced = [sources[index - 1] for index in dict.fromkeys(tags)]
             if any(not source.get("chunk_id") or not _LOCATOR.match(str(source.get("locator") or ""))
                    for source in referenced):
@@ -84,6 +98,11 @@ def check_material_citations(
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:wrong_page")
             if _unsupported_numbers(claim, referenced):
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:unsupported_number")
+            if _unsupported_index_formulas(claim, referenced[0]):
+                issues.append(f"frame_{frame_index}:sentence_{sentence_index}:unsupported_formula")
+            if (_THETA_CLAIM.search(claim)
+                    and not _THETA_CLAIM.search(str(referenced[0].get("content") or ""))):
+                issues.append(f"frame_{frame_index}:sentence_{sentence_index}:unsupported_asymptotic_bound")
             cited.extend(referenced)
             for index in tags:
                 sentence = sentence.replace(f"【E{index}】", f"（{_source_label(sources[index - 1])}）")

@@ -2,11 +2,11 @@
 
 import uuid
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from agents.nodes import _apply_material_citation_gate
+from agents.nodes import _apply_material_citation_gate, _repair_material_citations_once
 from agents.workflow_policy import needs_reflection
 from services.material_citations import check_material_citations
 from services.project_persistence import load_canonical_project_dsl
@@ -63,6 +63,71 @@ def test_hash_uniform_definition_can_be_cited_without_unsourced_probability_form
     unsupported = _dsl("每个桶的概率是1/m【E1】。")
     _, issues = check_material_citations(unsupported, sources)
     assert any("unsupported_number" in issue for issue in issues)
+
+
+def test_heap_array_index_formula_needs_same_chunk_not_diagram_node_numbers():
+    diagram = {"chunk_id": "heap-p3", "source_id": "heap", "title": "5.堆.pdf",
+               "locator": "page:3", "content": "Binary heap is a complete binary tree. Node values: 1 2 3."}
+    formula = {**diagram, "chunk_id": "heap-p4", "locator": "page:4",
+               "content": "Represent the heap with an array. Left child: 2i. Right child: 2i+1."}
+    claim = "数组中节点 i 的两个子节点下标是 2i 和 2i+1【E1】。"
+    _, issues = check_material_citations(_dsl(claim), [diagram, formula])
+    assert any("unsupported_formula" in issue for issue in issues)
+    checked, issues = check_material_citations(_dsl(claim.replace("【E1】", "【E2】")),
+                                               [diagram, formula])
+    assert issues == []
+    assert checked["citation_audit"]["status"] == "locator_checked_not_semantically_verified"
+
+
+def test_one_sentence_must_not_attribute_the_same_claim_to_two_pages():
+    sources = [{"chunk_id": "rod-p3", "locator": "page:3", "title": "19.动态规划.pdf",
+                "content": "There are 2^(n-1) ways to cut a rod."},
+               {"chunk_id": "rod-p4", "locator": "page:4", "title": "19.动态规划.pdf",
+                "content": "Optimal substructure recurrence."}]
+    _, issues = check_material_citations(
+        _dsl("钢条共有 2^(n-1) 种切法【E1】【E2】。"), sources,
+    )
+    assert any("ambiguous_multiple_chunks" in issue for issue in issues)
+
+
+def test_big_o_on_one_page_cannot_be_upgraded_to_theta_on_that_page():
+    sources = [{"chunk_id": "hash-p12", "locator": "page:12", "title": "10.散列表.pdf",
+                "content": "Search will on average cost O(1 + α)."},
+               {"chunk_id": "hash-p14", "locator": "page:14", "title": "10.散列表.pdf",
+                "content": "Successful search is Θ(1 + α)."}]
+    _, issues = check_material_citations(_dsl("成功查找平均为 Theta(1+alpha)【E1】。"), sources)
+    assert any("unsupported_asymptotic_bound" in issue for issue in issues)
+    checked, issues = check_material_citations(_dsl("成功查找平均为 Theta(1+alpha)【E2】。"), sources)
+    assert issues == []
+    assert checked["citation_audit"]["status"] == "locator_checked_not_semantically_verified"
+
+
+@pytest.mark.asyncio
+async def test_one_repair_can_restore_citation_without_retaining_old_visual_claims():
+    source = {"chunk_id": "heap-p13", "locator": "page:13", "title": "5.堆.pdf",
+              "content": "HeapInsert adds x at the end, then compares and swaps with its parent."}
+    dsl = _dsl("插入自拟数值 17 后上滤【E1】。")
+    state = {"constraints": {"knowledge_scope": "selected_materials"},
+             "retrieval": {"sources": [source]}}
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        llm.return_value = {"frames": [{"frame_id": "f_001", "narration": "插入时沿父节点路径比较交换【E1】。"}]}
+        repaired = await _repair_material_citations_once(dsl, state)
+    llm.assert_awaited_once()
+    assert repaired["frames"][0]["visual_objects"] == []
+    assert repaired["assets"] == []
+    assert repaired["frames"][0]["narration"] == "插入时沿父节点路径比较交换【E1】。"
+    assert _apply_material_citation_gate(repaired, state)["citation_audit"]["status"] != "unverified"
+
+
+@pytest.mark.asyncio
+async def test_repair_never_calls_model_without_selected_evidence():
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        dsl = _dsl("没有来源。")
+        assert await _repair_material_citations_once(
+            dsl, {"constraints": {"knowledge_scope": "selected_materials"},
+                  "retrieval": {"sources": []}},
+        ) is dsl
+    llm.assert_not_awaited()
 
 
 def test_unverified_material_frame_is_replaced_and_not_reflected():

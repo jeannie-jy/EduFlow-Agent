@@ -469,8 +469,10 @@ class TestCoderNode:
                 "state_snapshot": {}, "animations": [],
             }], "parameters": [], "assets": []}
             result = await coder_node(state)
-        assert "citation_catalog" in llm.await_args.kwargs["user_message"]
-        assert "片段中未出现的具体数字" in llm.await_args.kwargs["user_message"]
+        assert "citation_catalog" in llm.await_args_list[0].kwargs["user_message"]
+        assert "片段中未出现的具体数字" in llm.await_args_list[0].kwargs["user_message"]
+        assert "每句只允许一个" in llm.await_args_list[0].kwargs["user_message"]
+        assert llm.await_count == 2  # A single bounded repair is attempted.
         assert result["dsl"]["citation_audit"]["status"] == "unverified"
         assert result["dsl"]["frames"][0]["visual_objects"] == []
 
@@ -506,6 +508,7 @@ class TestCoderNode:
             assert "page:13" in prompt
             assert "堆尾" in prompt
             assert "片段中未出现的具体数字" in prompt
+            assert "只附一个" in prompt
 
     @pytest.mark.asyncio
     async def test_selected_materials_regeneration_without_fresh_retrieval_keeps_old_dsl(self):
