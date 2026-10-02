@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -60,6 +61,47 @@ def _canonical_credential_available() -> bool:
         and settings.knowledge_embedding_model == INDEX_EMBEDDING_MODEL
         and settings.embedding_dimension == INDEX_EMBEDDING_DIMENSION
     )
+
+
+def _teacher_page_shingles(content: str) -> set[str]:
+    """Normalize whitespace/layout before comparing near-identical slide pages."""
+    normalized = re.sub(r"[^\w\u3400-\u9fff]+", "", content.casefold())
+    return {normalized[index:index + 4] for index in range(max(len(normalized) - 3, 0))}
+
+
+def _diversify_teacher_pages(rows: list[dict[str, Any]], top_k: int) -> list[dict[str, Any]]:
+    """Keep a repeated animation slide from occupying the whole context.
+
+    Compare only chunks from the same material. Never merge pages or change
+    their locators; a skipped page can still be returned for a different query.
+    """
+    chosen: list[dict[str, Any]] = []
+    deferred: list[dict[str, Any]] = []
+    signatures: dict[str, set[str]] = {}
+    for row in rows:
+        signature = _teacher_page_shingles(str(row["content"]))
+        duplicate = False
+        if len(signature) >= 8:
+            for prior in chosen:
+                if prior["source_key"] != row["source_key"]:
+                    continue
+                previous = signatures[str(prior["chunk_id"])]
+                if len(previous) >= 8:
+                    shared = len(signature & previous)
+                    if (shared / len(signature | previous) >= 0.72
+                            or shared / min(len(signature), len(previous)) >= 0.85):
+                        duplicate = True
+                        break
+        if duplicate:
+            deferred.append(row)
+        else:
+            chosen.append(row)
+            signatures[str(row["chunk_id"])] = signature
+        if len(chosen) >= top_k:
+            break
+    if len(chosen) < top_k:
+        chosen.extend(deferred[:top_k - len(chosen)])
+    return chosen[:top_k]
 
 
 async def index_source(
@@ -329,6 +371,8 @@ async def search_library(
         return row["rrf_score"] + exact_title + min(anchor_hits, 3) * 0.006 + min(content_hits, 3) * 0.001
 
     ranked = sorted(candidates.values(), key=local_score, reverse=True)
+    if scope_filter == "teacher":
+        ranked = _diversify_teacher_pages(ranked, top_k)
     return [{
         "id": str(row["chunk_id"]), "chunk_id": str(row["chunk_id"]),
         "source_id": row["source_key"], "source_key": row["source_key"],

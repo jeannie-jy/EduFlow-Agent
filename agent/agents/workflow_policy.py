@@ -7,13 +7,11 @@ from config import get_settings
 
 
 def needs_reflection(state: AgentState) -> bool:
-    retrieval = state.get("retrieval") or {}
-    if (
-        (state.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
-        and not retrieval.get("sources")
-    ):
-        # A quality repair is not permission to turn evidence-boundary frames
-        # into unsupported teaching facts when the selected documents missed.
+    if (state.get("constraints") or {}).get("knowledge_scope") == "selected_materials":
+        # A free-form repair can change claims without updating their citations.
+        # Keep quality diagnostics, but require a fresh explicitly cited run.
+        return False
+    if ((state.get("dsl") or {}).get("citation_audit") or {}).get("status") == "unverified":
         return False
     settings = get_settings()
     report = state.get("quality_report", {})

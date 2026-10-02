@@ -237,6 +237,24 @@ async def load_canonical_project_dsl(project, session: AsyncSession) -> dict[str
     rows = list(result.scalars().all())
     if rows:
         canonical_frames = [frame_row_to_dsl(frame) for frame in rows]
+        stored_frames = {
+            str(frame.get("frame_id")): frame
+            for frame in snapshot.get("frames", [])
+            if isinstance(frame, dict) and frame.get("frame_id")
+        }
+        citation_stale = False
+        for frame in canonical_frames:
+            stored = stored_frames.get(frame["frame_id"], {})
+            refs = stored.get("citation_refs")
+            if not isinstance(refs, list) or not refs:
+                continue
+            if frame["narration"] == stored.get("narration"):
+                frame["citation_refs"] = deepcopy(refs)
+            else:
+                # Edited frame text must not inherit the old sentence proofs.
+                citation_stale = True
+        if citation_stale:
+            snapshot["citation_audit"] = {"status": "stale_after_frame_edit"}
         snapshot["frames"] = canonical_frames
         module_outputs = deepcopy(snapshot.get("module_outputs") or {})
         frames_output = module_outputs.get("frames")

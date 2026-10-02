@@ -453,6 +453,42 @@ class TestCoderNode:
         assert result["reflection_count"] == 1
 
     @pytest.mark.asyncio
+    async def test_selected_materials_coder_rejects_uncited_model_frames(self):
+        from agents.nodes import coder_node
+
+        state = AgentStateFactory.with_knowledge()
+        state["constraints"] = {"knowledge_scope": "selected_materials"}
+        state["retrieval"] = {"status": "ok", "sources": [{
+            "chunk_id": "chunk-page-3", "source_id": "heap", "title": "5.堆.pdf",
+            "locator": "page:3", "content": "堆是完全二叉树。",
+        }]}
+        with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+            llm.return_value = {"frames": [{
+                "frame_id": "f_001", "title": "堆", "narration": "课件第1页说堆是完全二叉树。",
+                "visual_objects": [{"id": "tree", "type": "tree", "nodes": []}],
+                "state_snapshot": {}, "animations": [],
+            }], "parameters": [], "assets": []}
+            result = await coder_node(state)
+        assert "citation_catalog" in llm.await_args.kwargs["user_message"]
+        assert result["dsl"]["citation_audit"]["status"] == "unverified"
+        assert result["dsl"]["frames"][0]["visual_objects"] == []
+
+    @pytest.mark.asyncio
+    async def test_selected_materials_regeneration_without_fresh_retrieval_keeps_old_dsl(self):
+        from agents.nodes import coder_node
+
+        state = AgentStateFactory.with_knowledge()
+        old = {"frames": [{"frame_id": "f_001", "narration": "原有帧。"}]}
+        state.update({"dsl": old, "regenerate_scope": {"type": "from_frame", "frame_id": "f_001"},
+                      "constraints": {"knowledge_scope": "selected_materials"},
+                      "retrieval": {"sources": []}})
+        with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+            result = await coder_node(state)
+        llm.assert_not_awaited()
+        assert result["dsl"]["frames"] == old["frames"]
+        assert result["dsl"]["citation_audit"]["status"] == "unverified"
+
+    @pytest.mark.asyncio
     async def test_open_topic_without_evidence_allows_uncited_basic_explanation(self):
         from agents.nodes import coder_node
 

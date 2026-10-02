@@ -251,6 +251,26 @@ async def run_regenerate_stream(
         if isinstance(frame, dict) and frame.get("frame_id")
     }
     protected_frame_ids = set(locked_frame_ids) | (all_frame_ids - target_frame_ids)
+    fresh_retrieval = None
+    if (snap.get("constraints") or {}).get("knowledge_scope") == "selected_materials":
+        if not actor_id:
+            yield _sse_event("error", {
+                "phase": "error", "message": "无法验证资料归属，未执行局部重生成",
+                "error_code": "MATERIAL_OWNER_REQUIRED",
+            })
+            return
+        from services.retrieval import retrieve_knowledge_context
+
+        fresh_retrieval = await retrieve_knowledge_context(
+            str(snap.get("topic", snap.get("input_content", ""))),
+            project_id=project_id, owner_id=actor_id, selected_materials_only=True,
+        )
+        if not fresh_retrieval.get("sources"):
+            yield _sse_event("error", {
+                "phase": "error", "message": "指定资料没有可核验的片段，原有推演保持不变",
+                "error_code": "MATERIAL_EVIDENCE_REQUIRED",
+            })
+            return
     state: AgentState = {
         "workflow_entry": "coder",
         "regenerate_scope": scope,
@@ -259,7 +279,12 @@ async def run_regenerate_stream(
         "actor_id": actor_id,
         "actor_role": actor_role,
         "teaching_plan": snap.get("teaching_plan", {}),
-        "knowledge_graph": snap.get("knowledge_graph", {}),
+        "knowledge_graph": (
+            {**(snap.get("knowledge_graph") or {}), "sources": fresh_retrieval["sources"]}
+            if fresh_retrieval else snap.get("knowledge_graph", {})
+        ),
+        "retrieval": fresh_retrieval or {},
+        "citation_target_frame_ids": sorted(target_frame_ids),
         "dsl": existing_dsl,
         "constraints": snap.get("constraints", {}),
         "materials": [],
@@ -499,6 +524,20 @@ async def _finalize_done(
             values = final_state.values
             dsl = values.get("dsl", {})
             quality_report = values.get("quality_report", {})
+            if (
+                values.get("regenerate_scope")
+                and (dsl.get("citation_audit") or {}).get("status") == "unverified"
+            ):
+                yield _sse_event("error", {
+                    "phase": "error", "message": "新生成帧的资料引用未通过核验，原有推演保持不变",
+                    "error_code": "MATERIAL_CITATION_UNVERIFIED",
+                })
+                return
+            if dsl and (values.get("constraints") or {}).get("knowledge_scope") == "selected_materials":
+                from agents.nodes import _apply_material_citation_gate
+
+                dsl = _apply_material_citation_gate(dsl, values, render=True)
+                quality_report = {**quality_report, "citation_audit": dsl.get("citation_audit")}
             teaching_plan = values.get("teaching_plan", {})
             module_outputs = values.get("module_outputs", {})
             module_errors = values.get("module_errors", {})
@@ -620,6 +659,15 @@ async def run_generation_sync_with_usage(
         result = await graph.ainvoke(initial_state, {
             "configurable": {"thread_id": thread_id or project_id},
         })
+
+    if result.get("dsl") and (result.get("constraints") or {}).get("knowledge_scope") == "selected_materials":
+        from agents.nodes import _apply_material_citation_gate
+
+        result["dsl"] = _apply_material_citation_gate(result["dsl"], result, render=True)
+        result["quality_report"] = {
+            **(result.get("quality_report") or {}),
+            "citation_audit": result["dsl"].get("citation_audit"),
+        }
 
     return result, {
         "input": budget.input_tokens,

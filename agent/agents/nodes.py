@@ -18,6 +18,7 @@ from copy import deepcopy
 from typing import Any
 
 from config import get_settings
+from services.material_citations import check_material_citations
 from services.retrieval import _is_abstention_intent
 from tools.finalize_dsl import finalize_dsl
 
@@ -933,6 +934,37 @@ def _evidence_boundary_frames(user_input: str) -> list[dict[str, Any]]:
     ]
 
 
+def _apply_material_citation_gate(
+    dsl: dict[str, Any], state: AgentState, *, render: bool = False,
+) -> dict[str, Any]:
+    """Suppress unverified selected-material claims, including visual payloads."""
+    if (state.get("constraints") or {}).get("knowledge_scope") != "selected_materials":
+        return dsl
+    if (dsl.get("citation_audit") or {}).get("status") == "unverified":
+        return dsl
+    sources = (state.get("retrieval") or {}).get("sources") or []
+    if not sources:
+        return dsl  # Coder's existing no-evidence boundary remains authoritative.
+    target_ids = state.get("citation_target_frame_ids")
+    checked, issues = check_material_citations(
+        dsl, sources, render=render,
+        frame_ids=set(target_ids) if target_ids is not None else None,
+    )
+    if not issues:
+        return checked
+    logger.warning("Selected-material citation gate rejected %d issue(s)", len(issues))
+    return {
+        **dsl,
+        "frames": [{
+            "frame_id": "f_001", "title": "资料引用待核验",
+            "learning_goal": "避免无依据的课件归因",
+            "narration": "生成内容未能逐句对应到已检索的课件页码，请缩小问题或补充相关资料后重试。",
+            "visual_objects": [], "state_snapshot": {"evidence_status": "citation_unverified"},
+            "animations": [], "interaction_hooks": [], "checks": [],
+        }],
+        "assets": [], "parameters": [],
+        "citation_audit": {"status": "unverified", "issue_codes": issues[:10]},
+    }
 _SECONDARY_GRAPH_MARKERS = (
     "negative",
     "counterexample",
@@ -1279,6 +1311,16 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
 
     existing_dsl = state.get("dsl", {})
     regeneration_scope = state.get("regenerate_scope")
+    if (
+        regeneration_scope and constraints.get("knowledge_scope") == "selected_materials"
+        and not (state.get("retrieval") or {}).get("sources")
+    ):
+        return {
+            "dsl": {**existing_dsl, "citation_audit": {
+                "status": "unverified", "issue_codes": ["regeneration_without_fresh_evidence"],
+            }},
+            "status": "citation_unverified",
+        }
     if existing_dsl and regeneration_scope:
         from services.regeneration import resolve_target_frame_ids
 
@@ -1309,6 +1351,18 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
         )
 
     retrieval = state.get("retrieval") or {}
+    if constraints.get("knowledge_scope") == "selected_materials" and retrieval.get("sources"):
+        catalog = [
+            {"tag": f"E{index}", "chunk_id": source.get("chunk_id"),
+             "title": source.get("title"), "locator": source.get("locator")}
+            for index, source in enumerate(retrieval["sources"], start=1)
+        ]
+        user_message_parts.append(
+            "仅依据指定资料时，每个 narration 句子必须在句末标注所用片段【E1】等，"
+            "标记放在句号前；E 编号以以下片段表为准，不得猜测页码。"
+            "如果某句或演示对象无法由这些片段支持，请明确写证据不足，不要补造事实。\n"
+            f"<citation_catalog>\n{_prompt_json(catalog)}\n</citation_catalog>"
+        )
     if retrieval.get("status") == "no_evidence" and not retrieval.get("sources"):
         user_message_parts.append(
             "当前没有检索来源。若允许开放讲解，只能给出一般性基础说明；"
@@ -1717,6 +1771,7 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
         compile_sorting=not bool(regeneration_scope),
         required_concepts=_required_concepts(constraints),
     )
+    dsl = _apply_material_citation_gate(dsl, state)
 
     frame_count = len(dsl["frames"])
     logger.info("Coder: 完成 | frames=%d", frame_count)
@@ -2256,6 +2311,8 @@ async def reflection_node(state: AgentState) -> dict[str, Any]:
             candidate_dsl,
             required_concepts=_required_concepts(constraints),
         )
+    if (dsl.get("citation_audit") or {}).get("status") != "unverified":
+        new_dsl = _apply_material_citation_gate(new_dsl, state)
 
     # 更新修订历史
     history = state.get("revision_history", [])

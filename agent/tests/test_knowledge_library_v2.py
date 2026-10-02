@@ -9,7 +9,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from services.knowledge_library import _vector_literal, search_library, split_text
+from services.knowledge_library import (
+    _diversify_teacher_pages,
+    _vector_literal,
+    search_library,
+    split_text,
+)
 from services.knowledge_service import _lexical_search_terms, stable_source_key
 from services.retrieval import retrieve_knowledge_context
 
@@ -20,6 +25,19 @@ def test_split_text_preserves_long_material_without_truncation():
     assert len(chunks) > 100
     assert chunks[-1]["locator"].endswith("150000")
     assert chunks[0]["content"].startswith("x")
+
+
+def test_near_duplicate_animation_pages_do_not_crowd_out_pseudocode():
+    repeated = "堆插入过程：比较父节点并上滤。" * 20
+    rows = [
+        {"chunk_id": "p7", "source_key": "heap", "content": repeated},
+        {"chunk_id": "p8", "source_key": "heap", "content": repeated + "新元素继续移动。"},
+        {"chunk_id": "p13", "source_key": "heap", "content": "HeapInsert 伪代码和复杂度 O(log n)。" * 12},
+    ]
+    assert [row["chunk_id"] for row in _diversify_teacher_pages(rows, 2)] == ["p7", "p13"]
+    # When no alternative exists, retaining a repeated page is preferable to
+    # silently claiming that the knowledge base contains more distinct facts.
+    assert len(_diversify_teacher_pages(rows[:2], 2)) == 2
 
 
 def test_embedding_dimension_is_fixed_to_index_schema():

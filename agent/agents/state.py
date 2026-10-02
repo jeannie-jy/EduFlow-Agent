@@ -51,6 +51,7 @@ class AgentState(TypedDict, total=False):
     replan_count: int                  # 图内重新规划次数
     workflow_entry: str                # planner / knowledge / coder / reflection
     regenerate_scope: dict             # 局部重生成范围
+    citation_target_frame_ids: list[str]  # 严格资料局部重生成仅核验本次改动帧
     locked_frame_ids: list[str]        # DB 锁定帧 + 当前局部操作的范围外保护帧
 
     # ── 模块选择（Phase A: 模块化生成器）─────────────────

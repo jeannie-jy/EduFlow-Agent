@@ -61,6 +61,42 @@ async def test_module_finalization_uses_single_specialized_writer():
 
 
 @pytest.mark.asyncio
+async def test_selected_materials_finalization_renders_checked_chunk_citation():
+    source = {"chunk_id": "page-3", "source_id": "heap", "title": "5.堆.pdf",
+              "version": "sha256:abc", "locator": "page:3", "content": "堆是完全二叉树。"}
+    final_state = MagicMock()
+    final_state.values = {
+        "dsl": {"frames": [{"frame_id": "f_001", "title": "堆",
+                           "narration": "堆是完全二叉树【E1】。", "visual_objects": []}]},
+        "constraints": {"knowledge_scope": "selected_materials"},
+        "retrieval": {"sources": [source]},
+        "quality_report": {}, "teaching_plan": {},
+    }
+    with patch("services.generate_service._persist_dsl_result", new_callable=AsyncMock) as persist:
+        events = [event async for event in _finalize_done(final_state, "p1")]
+    persisted = persist.await_args.args[1]
+    assert "《5.堆.pdf》第3页" in persisted["frames"][0]["narration"]
+    assert "【E1】" not in _parse(events[-1])["dsl"]["frames"][0]["narration"]
+    assert persisted["frames"][0]["citation_refs"][0]["chunk_id"] == "page-3"
+
+
+@pytest.mark.asyncio
+async def test_failed_strict_regeneration_does_not_persist_boundary_over_old_project():
+    final_state = MagicMock()
+    final_state.values = {
+        "dsl": {"frames": [{"frame_id": "f_001", "narration": "旧帧"}],
+                "citation_audit": {"status": "unverified"}},
+        "regenerate_scope": {"type": "from_frame", "frame_id": "f_001"},
+        "constraints": {"knowledge_scope": "selected_materials"},
+    }
+    with patch("services.generate_service._persist_dsl_result", new_callable=AsyncMock) as persist:
+        events = [event async for event in _finalize_done(final_state, "p1")]
+    persist.assert_not_awaited()
+    assert events[-1]["event"] == "error"
+    assert _parse(events[-1])["error_code"] == "MATERIAL_CITATION_UNVERIFIED"
+
+
+@pytest.mark.asyncio
 async def test_run_modules_stream_enters_canonical_graph_with_unique_thread():
     graph = MagicMock()
 
