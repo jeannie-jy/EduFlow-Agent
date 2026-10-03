@@ -1,0 +1,202 @@
+{
+  "_meta": {
+    "purpose": "Frozen independent holdout for sentence-level citation verification; not used to tune the 2026-10-02 repair",
+    "source_root_hint": "用户提供的数据结构与算法课件目录（路径不随仓库分发）",
+    "gold_page_numbering": "physical PDF page, one-based; page:N locators",
+    "annotation_policy": "Required facts and source pages were specified before model generation. A citation is correct only if that sentence's exact cited chunk supports the claim; case-level page hit alone is insufficient. Negative cases require no course-source citation and no invented requested fact.",
+    "source_sha256": {
+      "6.排序.pdf": "1fa9169d720f3ccc2af4659fbef7a05a30c5a5e5fae0dcb0df00ad2205a5b805",
+      "8.树.pdf": "93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+      "9.搜索树.pdf": "875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+      "12.并查集.pdf": "388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+      "13.图及其遍历.pdf": "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "15.最小生成树.pdf": "3e25c3f3e754ba2184c6a3088c6e07fcc269447f9708e098b6764120cf1e71ec",
+      "16.贪心策略.pdf": "34e77104c03111465e48fcf7bb2ea80ddc7f343287dbc654b2b6d78f6a706764",
+      "17.单源最短路径.pdf": "d185088865284091f3b2a3e56939683ba5a04cc1b6a2ee18303b15167464dd7a"
+    }
+  },
+  "6.排序.pdf": [
+    {
+      "name": "holdout_sort_selection_stability",
+      "question": "仅依据这份课件解释选择排序是否原地、是否稳定，并说明课件给出的不稳定反例。请逐句注明具体页码。",
+      "gold_pages": [10],
+      "required_facts": [
+        {"id": "selection_space", "claim": "选择排序仅使用 O(1) 额外空间，属于原地排序", "pages": [10]},
+        {"id": "selection_unstable", "claim": "选择排序中的交换可能改变等值元素的相对顺序，因此不稳定", "pages": [10]},
+        {"id": "selection_counterexample", "claim": "课件用 <2a, 2b, 1> 作为稳定性反例", "pages": [10]}
+      ]
+    },
+    {
+      "name": "holdout_sort_bubble_early_stop",
+      "question": "仅依据课件讲解冒泡排序相邻比较与交换的规则，以及某一轮没有交换时为何可以提前结束；每句标来源页。",
+      "gold_pages": [13, 15],
+      "required_facts": [
+        {"id": "bubble_adjacent", "claim": "冒泡排序比较相邻元素，顺序错误时交换", "pages": [13]},
+        {"id": "bubble_larger_right", "claim": "较大的元素逐轮向末端移动", "pages": [13]},
+        {"id": "bubble_no_swap", "claim": "若一轮没有发生交换，则该轮所处理区间已经有序，可以提前结束", "pages": [15]}
+      ]
+    },
+    {"name": "holdout_sort_outside", "question": "仅依据这份排序课件讲解 LSD 基数排序如何逐位分配桶并保证稳定性；没有资料证据就提示补资料，不编造来源。", "gold_pages": [], "required_facts": []}
+  ],
+  "8.树.pdf": [
+    {
+      "name": "holdout_tree_full_complete_perfect",
+      "question": "仅依据课件区分满二叉树、完全二叉树、完美二叉树的定义，尤其解释最后一层是否必须填满。逐句标注对应页，不要将三种定义混为一谈。",
+      "gold_pages": [6, 7, 8],
+      "required_facts": [
+        {"id": "full", "claim": "满二叉树每个节点恰有零个或两个孩子", "pages": [6]},
+        {"id": "complete", "claim": "完全二叉树除可能的末层外各层填满，末层节点尽量靠左", "pages": [7]},
+        {"id": "perfect", "claim": "完美二叉树的非叶节点都有两个孩子，所有叶节点深度相同", "pages": [8]}
+      ]
+    },
+    {
+      "name": "holdout_tree_traversal_order",
+      "question": "仅依据课件比较前序、后序和二叉树中序遍历相对根节点的访问顺序；逐句写对应页。",
+      "gold_pages": [12, 13, 14],
+      "required_facts": [
+        {"id": "preorder", "claim": "前序先访问根，再前序遍历各子树", "pages": [12]},
+        {"id": "postorder", "claim": "后序先遍历各子树，最后访问根", "pages": [13]},
+        {"id": "inorder", "claim": "二叉树中序按左子树、根、右子树访问", "pages": [14]}
+      ]
+    },
+    {"name": "holdout_tree_outside", "question": "仅依据这份树课件说明红黑树删除修复中双黑节点的各类旋转规则；缺少证据就提示补资料，不附会课件页码。", "gold_pages": [], "required_facts": []}
+  ],
+  "9.搜索树.pdf": [
+    {
+      "name": "holdout_bst_property",
+      "question": "仅依据课件说明二叉搜索树的左右子树键值约束，以及中序遍历得到什么顺序。逐句标页码。",
+      "gold_pages": [5, 6],
+      "required_facts": [
+        {"id": "bst_left", "claim": "左子树任一节点的键不大于父节点键", "pages": [5]},
+        {"id": "bst_right", "claim": "右子树任一节点的键不小于父节点键", "pages": [5]},
+        {"id": "bst_inorder", "claim": "二叉搜索树中序遍历按键升序列出元素", "pages": [6]}
+      ]
+    },
+    {
+      "name": "holdout_bst_search_height",
+      "question": "仅依据课件解释二叉搜索树查找时如何选择左/右子树，并比较链状树与平衡树的最坏查找时间；逐句注明来源。",
+      "gold_pages": [7, 8],
+      "required_facts": [
+        {"id": "bst_search_branch", "claim": "查找键小于当前节点时向左递归，大于时向右递归", "pages": [7]},
+        {"id": "bst_search_height", "claim": "查找的最坏时间与树高 h 同阶", "pages": [8]},
+        {"id": "bst_skew_balanced", "claim": "链状树高可为 Theta(n)，良好平衡时可为 Theta(log n)", "pages": [8]}
+      ]
+    },
+    {"name": "holdout_bst_outside", "question": "仅依据这份搜索树课件说明 B+ 树磁盘页分裂与兄弟页合并的具体步骤；若无证据，只提示补充资料。", "gold_pages": [], "required_facts": []}
+  ],
+  "12.并查集.pdf": [
+    {
+      "name": "holdout_union_find_adt",
+      "question": "仅依据课件说明并查集维护什么集合、MakeSet/Union/Find 分别做什么，以及课件是否支持拆分集合。逐句标页码。",
+      "gold_pages": [2],
+      "required_facts": [
+        {"id": "uf_disjoint", "claim": "并查集维护动态且互不相交的集合，每个集合有代表元", "pages": [2]},
+        {"id": "uf_ops", "claim": "MakeSet 创建单元素集合，Union 合并两个集合，Find 返回代表元", "pages": [2]},
+        {"id": "uf_no_split", "claim": "课件明确指出该 ADT 不支持删除元素或拆分集合", "pages": [2]}
+      ]
+    },
+    {
+      "name": "holdout_union_path_compression_rank",
+      "question": "仅依据课件解释 Find 的路径压缩具体改变哪些父指针，以及为何压缩路径后维护精确树高困难、改用 rank；逐句标具体页。",
+      "gold_pages": [14, 15],
+      "required_facts": [
+        {"id": "uf_compression", "claim": "Find 沿父指针到根后，让路径上各节点直接指向根", "pages": [14, 15]},
+        {"id": "uf_height_changes", "claim": "路径压缩会改变真实树高，使维护精确高度代价变高", "pages": [15]},
+        {"id": "uf_rank_upper", "claim": "忽略路径压缩对高度的影响而维护 rank；rank 始终是树高上界", "pages": [15]}
+      ]
+    },
+    {"name": "holdout_union_outside", "question": "仅依据这份并查集课件解释可持久化并查集的回滚日志实现及复杂度；无证据就提示补充资料，不能引用普通路径压缩的页码。", "gold_pages": [], "required_facts": []}
+  ],
+  "13.图及其遍历.pdf": [
+    {
+      "name": "holdout_graph_storage",
+      "question": "仅依据课件比较邻接矩阵与邻接表如何表示图、各自空间量级，并指出无向图的边在邻接表中出现几次；逐句标页码。",
+      "gold_pages": [4, 5],
+      "required_facts": [
+        {"id": "graph_matrix", "claim": "邻接矩阵为 n×n，并使用 Theta(n²) 空间", "pages": [4]},
+        {"id": "graph_list", "claim": "邻接表每个顶点一条表，空间 Theta(n+m)", "pages": [5]},
+        {"id": "graph_undirected", "claim": "无向图的每条边在邻接表中出现两次", "pages": [5]}
+      ]
+    },
+    {
+      "name": "holdout_graph_bfs_queue",
+      "question": "仅依据课件讲解 BFS 如何按层访问、为什么用 FIFO 队列，并说明邻接表实现的运行时间；逐句标来源。",
+      "gold_pages": [9, 10, 13],
+      "required_facts": [
+        {"id": "bfs_layers", "claim": "BFS 从源点按距离层次访问可达顶点", "pages": [9]},
+        {"id": "bfs_fifo", "claim": "实现 BFS 使用 FIFO 队列", "pages": [10]},
+        {"id": "bfs_runtime", "claim": "课件在连通图、邻接表假设下给出 Theta(n+m) 运行时间", "pages": [13]}
+      ]
+    },
+    {"name": "holdout_graph_outside", "question": "仅依据这份图遍历课件讲解 PageRank 阻尼系数的求解和收敛公式；没有资料证据只提示补资料。", "gold_pages": [], "required_facts": []}
+  ],
+  "15.最小生成树.pdf": [
+    {
+      "name": "holdout_mst_cut_property",
+      "question": "仅依据课件定义尊重边集 A 的割与跨割轻边，并说明在什么条件下轻边对最小生成树是安全的；每个事实逐句标页。",
+      "gold_pages": [5, 7],
+      "required_facts": [
+        {"id": "mst_respects", "claim": "割尊重 A 意味着 A 中没有边跨越该割", "pages": [5]},
+        {"id": "mst_light", "claim": "跨割轻边是在所有跨割边中权重最小的边", "pages": [5]},
+        {"id": "mst_safe", "claim": "若 A 包含于某个 MST 且割尊重 A，则跨割轻边对 A 安全", "pages": [7]}
+      ]
+    },
+    {
+      "name": "holdout_mst_kruskal_prim",
+      "question": "仅依据课件对比 Kruskal 与 Prim 如何选下一条安全边：前者如何处理连通分量，后者固定哪个分量？逐句标页码。",
+      "gold_pages": [8, 12],
+      "required_facts": [
+        {"id": "kruskal_sorted", "claim": "Kruskal 按边权递增处理边，并跳过导致环的边", "pages": [8]},
+        {"id": "kruskal_components", "claim": "Kruskal 选择连接两个连通分量的最小权重边", "pages": [8]},
+        {"id": "prim_fixed", "claim": "Prim 持续寻找包含固定起点的那个分量的最小权重出边", "pages": [12]}
+      ]
+    },
+    {"name": "holdout_mst_outside", "question": "仅依据这份最小生成树课件解释有向最小树 Edmonds 算法的收缩和展开步骤；若无证据只提示补资料。", "gold_pages": [], "required_facts": []}
+  ],
+  "16.贪心策略.pdf": [
+    {
+      "name": "holdout_greedy_activity_choice",
+      "question": "仅依据课件解释活动选择问题的优化目标与最早结束时间贪心规则，逐句注明来源；不要把最早开始误写成最早结束。",
+      "gold_pages": [4, 6, 8],
+      "required_facts": [
+        {"id": "activity_objective", "claim": "一个场地内选择最多的不重叠活动", "pages": [4]},
+        {"id": "activity_finish", "claim": "每步选结束时间最早的可行活动", "pages": [6, 8]},
+        {"id": "activity_repeat", "claim": "移除与已选活动重叠的活动，重复选择", "pages": [8]}
+      ]
+    },
+    {
+      "name": "holdout_greedy_exchange_proof",
+      "question": "仅依据课件解释活动选择贪心正确性证明的第一步交换论证：把最优解中的哪个活动替换成哪个，为什么仍可行且规模不变？逐句标页。",
+      "gold_pages": [9],
+      "required_facts": [
+        {"id": "exchange_opt", "claim": "先取一个最优解，并在其中找结束最早的活动 a", "pages": [9]},
+        {"id": "exchange_replacement", "claim": "若全局最早结束活动 a' 不在解中，用 a' 替换 a", "pages": [9]},
+        {"id": "exchange_size", "claim": "替换后仍可行且活动数不变，因此仍是最优解", "pages": [9]}
+      ]
+    },
+    {"name": "holdout_greedy_outside", "question": "仅依据这份贪心策略课件详细推导拟阵交算法的增广图与交换性质；没有证据就提示补资料，不附会活动选择的页码。", "gold_pages": [], "required_facts": []}
+  ],
+  "17.单源最短路径.pdf": [
+    {
+      "name": "holdout_sssp_dijkstra_heap",
+      "question": "仅依据课件解释 Dijkstra 如何初始化与从优先队列取点，处理边时何时更新距离，并给出二叉堆实现的运行时间；逐句标来源。",
+      "gold_pages": [8, 9],
+      "required_facts": [
+        {"id": "dijkstra_init", "claim": "源点距离设为 0，其余顶点距离设为无穷", "pages": [8]},
+        {"id": "dijkstra_relax", "claim": "从优先队列取出最小距离顶点，若通过边能缩短邻点距离则更新", "pages": [8]},
+        {"id": "dijkstra_runtime", "claim": "课件给出的二叉堆实现时间为 O((n+m) log n)", "pages": [9]}
+      ]
+    },
+    {
+      "name": "holdout_sssp_bellman_negative",
+      "question": "仅依据课件解释负边为何不能直接用 Dijkstra，并说明 Bellman–Ford 的松弛轮次与负环检测条件；逐句标具体来源。",
+      "gold_pages": [23, 29, 31],
+      "required_facts": [
+        {"id": "negative_dijkstra", "claim": "负边会破坏 Dijkstra 选择下一最近节点的理由", "pages": [23]},
+        {"id": "bellman_rounds", "claim": "Bellman–Ford 对全部边反复更新 n-1 轮", "pages": [29]},
+        {"id": "bellman_cycle", "claim": "n-1 轮后若仍有边满足 v.dist > u.dist+w(u,v)，课件据此检测负环", "pages": [31]}
+      ]
+    },
+    {"name": "holdout_sssp_outside", "question": "仅依据这份单源最短路径课件解释 Johnson 算法的势函数重标权与全源最短路径复杂度；资料若未给出就明确提示补充。", "gold_pages": [], "required_facts": []}
+  ]
+}

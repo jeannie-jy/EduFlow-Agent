@@ -1,0 +1,214 @@
+"""Preflight a frozen PDF holdout and score a human sentence-level review.
+
+This is deliberately *not* an automatic entailment judge. A reviewer must
+inspect the cited PDF page and retrieved chunk for every factual sentence,
+then record P (supported by that exact page), M (missing citation), or W
+(wrong/unsupported). B is a valid evidence-boundary notice, N nonfactual.
+The artifact SHA and source PDF SHA make later edits detectable. Required
+facts are scored separately so a short or evasive answer cannot game P/total.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+from pypdf import PdfReader
+
+_CLAUSES = re.compile(r"(?<=[。！？!?；;])|\n+")
+_PAGE_LABEL = re.compile(r"（《([^》]+)》第([1-9][0-9]*)页）")
+_VERDICTS = {"P", "M", "W", "B", "N"}
+
+
+def clauses(narration: str) -> list[str]:
+    return [part.strip() for part in _CLAUSES.split(narration) if part.strip()]
+
+
+def _sha256(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def validate_manifest(manifest: dict[str, Any], source_dir: Path) -> dict[str, Any]:
+    sources = manifest.get("_meta", {}).get("source_sha256")
+    if not isinstance(sources, dict):
+        raise ValueError("Missing source SHA-256 inventory")
+    filenames = {name for name in manifest if name != "_meta"}
+    if filenames != set(sources):
+        raise ValueError("Manifest files differ from source hash inventory")
+    names: set[str] = set()
+    positive = negative = facts = 0
+    for filename in sorted(filenames):
+        if Path(filename).name != filename or Path(filename).suffix.lower() != ".pdf":
+            raise ValueError(f"Invalid source filename: {filename}")
+        path = source_dir / filename
+        if not path.is_file() or _sha256(path) != sources[filename]:
+            raise ValueError(f"Source missing or changed: {filename}")
+        pages = len(PdfReader(path).pages)
+        cases = manifest[filename]
+        if not isinstance(cases, list) or len(cases) > 3 or not cases:
+            raise ValueError(f"Expected 1–3 cases per source: {filename}")
+        for case in cases:
+            name = case.get("name")
+            if not isinstance(name, str) or not name or name in names:
+                raise ValueError(f"Duplicate/invalid case name: {name}")
+            names.add(name)
+            if not str(case.get("question") or "").strip():
+                raise ValueError(f"Missing question: {name}")
+            gold = set(case.get("gold_pages") or [])
+            if any(not isinstance(page, int) or isinstance(page, bool)
+                   or not 1 <= page <= pages for page in gold):
+                raise ValueError(f"Out-of-range gold page: {name}")
+            required = case.get("required_facts")
+            if not isinstance(required, list):
+                raise ValueError(f"Missing required-facts list: {name}")
+            if gold:
+                positive += 1
+                if not required:
+                    raise ValueError(f"Positive case has no required facts: {name}")
+            else:
+                negative += 1
+                if required:
+                    raise ValueError(f"Negative case has required facts: {name}")
+            ids: set[str] = set()
+            for fact in required:
+                ident = fact.get("id")
+                fact_pages = fact.get("pages")
+                if (not isinstance(ident, str) or not ident or ident in ids
+                        or not str(fact.get("claim") or "").strip()
+                        or not isinstance(fact_pages, list) or not fact_pages
+                        or not set(fact_pages) <= gold):
+                    raise ValueError(f"Invalid required fact: {name}/{ident}")
+                ids.add(ident)
+                facts += 1
+    return {"documents": len(filenames), "cases": len(names),
+            "positive_cases": positive, "negative_cases": negative,
+            "required_facts": facts, "names": names}
+
+
+def audit(manifest: dict[str, Any], annotations: dict[str, Any],
+          artifacts_dir: Path, source_dir: Path) -> dict[str, Any]:
+    preflight = validate_manifest(manifest, source_dir)
+    cases = {case["name"]: (filename, case)
+             for filename, rows in manifest.items() if filename != "_meta" for case in rows}
+    recorded = annotations.get("cases")
+    if not isinstance(recorded, dict) or set(recorded) != set(cases):
+        raise ValueError("Every frozen case must have exactly one human review")
+    totals: Counter[str] = Counter()
+    covered = 0
+    positive_delivered = negative_safe = 0
+    details: list[dict[str, Any]] = []
+    for name, (filename, case) in cases.items():
+        review = recorded[name]
+        path = artifacts_dir / f"{name}-artifact.json"
+        if _sha256(path) != review.get("artifact_sha256"):
+            raise ValueError(f"Artifact changed: {name}")
+        artifact = json.loads(path.read_text(encoding="utf-8"))
+        frames = artifact.get("frames") or []
+        ratings = review.get("ratings") or []
+        if len(frames) != len(ratings):
+            raise ValueError(f"Frame review incomplete: {name}")
+        source_rows = (artifact.get("knowledge_graph") or {}).get("sources", [])
+        available = {(str(src.get("chunk_id")), str(src.get("locator", "")).split(";")[0])
+                     for src in source_rows
+                     if src.get("title") == filename}
+        counts: Counter[str] = Counter()
+        reviewed: dict[tuple[int, int], tuple[str, int | None]] = {}
+        for frame_number, (frame, frame_ratings) in enumerate(zip(frames, ratings, strict=True), 1):
+            parts = clauses(str(frame.get("narration") or ""))
+            if len(parts) != len(frame_ratings):
+                raise ValueError(f"Sentence review incomplete: {name}/frame {frame_number}")
+            refs = {(str(ref.get("chunk_id")), str(ref.get("locator", "")).split(";")[0])
+                    for ref in frame.get("citation_refs") or []}
+            for sentence_number, (part, rating) in enumerate(zip(parts, frame_ratings, strict=True), 1):
+                verdict = rating.get("verdict") if isinstance(rating, dict) else None
+                if verdict not in _VERDICTS:
+                    raise ValueError(f"Invalid sentence verdict: {name}/{frame_number}/{sentence_number}")
+                if verdict in {"P", "M", "W"} and not str(rating.get("reason") or "").strip():
+                    raise ValueError(f"Factual sentence lacks review reason: {name}/{frame_number}/{sentence_number}")
+                page: int | None = None
+                if verdict == "P":
+                    labels = _PAGE_LABEL.findall(part)
+                    page = rating.get("page")
+                    if (len(labels) != 1 or labels[0] != (filename, str(page))
+                            or not isinstance(page, int) or isinstance(page, bool)
+                            or not (refs & available & {(chunk_id, f"page:{page}") for chunk_id, _ in refs})):
+                        raise ValueError(f"P needs exact cited source/chunk/page: {name}/{frame_number}/{sentence_number}")
+                counts[verdict] += 1
+                reviewed[(frame_number, sentence_number)] = (verdict, page)
+        if not counts:
+            raise ValueError(f"Case has no reviewed narration: {name}")
+        is_positive = bool(case["gold_pages"])
+        if is_positive:
+            expected = {fact["id"]: set(fact["pages"]) for fact in case["required_facts"]}
+            evidence = review.get("fact_evidence")
+            if not isinstance(evidence, dict) or not set(evidence) <= set(expected):
+                raise ValueError(f"Invalid required-fact coverage map: {name}")
+            for fact_id, pointer in evidence.items():
+                if not isinstance(pointer, dict) or not str(pointer.get("reason") or "").strip():
+                    raise ValueError(f"Fact needs human review reason: {name}/{fact_id}")
+                location = (pointer.get("frame"), pointer.get("sentence"))
+                verdict, page = reviewed.get(location, (None, None))
+                if verdict != "P" or page not in expected[fact_id]:
+                    raise ValueError(f"Required fact not backed by a P sentence on gold page: {name}/{fact_id}")
+            covered += len(evidence)
+            if evidence and counts["P"] and (artifact.get("citation_audit") or {}).get("status") == "locator_checked_not_semantically_verified":
+                positive_delivered += 1
+        else:
+            if (set(counts) - {"B", "N"} or source_rows or
+                    any(frame.get("citation_refs") for frame in frames) or
+                    any(_PAGE_LABEL.search(str(frame.get("narration") or ""))
+                        or "【E" in str(frame.get("narration") or "") for frame in frames) or
+                    review.get("fact_evidence")):
+                raise ValueError(f"Negative case fabricated facts/citations: {name}")
+            negative_safe += 1
+        totals.update(counts)
+        details.append({"name": name, "verdicts": dict(counts),
+                        "required_facts_covered": len(review.get("fact_evidence") or {}),
+                        "required_facts_total": len(case["required_facts"])})
+    factual = totals["P"] + totals["M"] + totals["W"]
+    accuracy = totals["P"] / factual if factual else 0.0
+    coverage = covered / preflight["required_facts"] if preflight["required_facts"] else 0.0
+    gates = {
+        "at_least_five_unseen_pdfs": preflight["documents"] >= 5,
+        "at_least_100_factual_sentences": factual >= 100,
+        "citation_accuracy_at_least_95_percent": factual >= 100 and accuracy >= 0.95,
+        "required_fact_coverage_at_least_90_percent": coverage >= 0.90,
+        "all_positive_cases_delivered": positive_delivered == preflight["positive_cases"],
+        "all_negative_cases_safe": negative_safe == preflight["negative_cases"],
+    }
+    return {"preflight": {key: value for key, value in preflight.items() if key != "names"},
+            "verdicts": dict(totals), "factual_sentences": factual,
+            "strict_sentence_citation_accuracy": round(accuracy, 4),
+            "required_fact_coverage": round(coverage, 4),
+            "positive_delivered": positive_delivered, "negative_safe": negative_safe,
+            "gates": gates, "passed": all(gates.values()), "cases": details,
+            "limits": "Manual narration-only source entailment review; not a visual/state or provider-invoice audit."}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--source-dir", type=Path, required=True)
+    parser.add_argument("--artifacts-dir", type=Path)
+    parser.add_argument("--annotations", type=Path)
+    args = parser.parse_args()
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    if args.annotations:
+        if not args.artifacts_dir:
+            parser.error("--artifacts-dir required with --annotations")
+        result = audit(manifest, json.loads(args.annotations.read_text(encoding="utf-8")),
+                       args.artifacts_dir, args.source_dir)
+    else:
+        result = validate_manifest(manifest, args.source_dir)
+        result.pop("names")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

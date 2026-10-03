@@ -1,0 +1,104 @@
+"""The independent benchmark cannot pass by dropping facts or inventing pages."""
+
+import hashlib
+import json
+from copy import deepcopy
+
+import pytest
+from pypdf import PdfWriter
+
+from evals.runners.audit_goal95_holdout import audit, clauses, validate_manifest
+
+
+def _fixture(tmp_path):
+    source_dir = tmp_path / "sources"
+    artifacts_dir = tmp_path / "artifacts"
+    source_dir.mkdir()
+    artifacts_dir.mkdir()
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=200)
+    with (source_dir / "slide.pdf").open("wb") as stream:
+        writer.write(stream)
+    source_sha = hashlib.sha256((source_dir / "slide.pdf").read_bytes()).hexdigest()
+    manifest = {"_meta": {"source_sha256": {"slide.pdf": source_sha}},
+                "slide.pdf": [
+                    {"name": "inside", "question": "Explain the fact", "gold_pages": [1],
+                     "required_facts": [{"id": "fact", "claim": "fact", "pages": [1]}]},
+                    {"name": "outside", "question": "Explain absent topic", "gold_pages": [],
+                     "required_facts": []},
+                ]}
+    source = {"chunk_id": "chunk-1", "title": "slide.pdf", "locator": "page:1;char:0-20"}
+    inside = {"frames": [{"narration": "事实（《slide.pdf》第1页）。",
+                          "citation_refs": [source]}],
+              "knowledge_graph": {"sources": [source]},
+              "citation_audit": {"status": "locator_checked_not_semantically_verified"}}
+    outside = {"frames": [{"narration": "资料没有相关证据，请补充资料。", "citation_refs": []}],
+               "knowledge_graph": {"sources": []}}
+    artifacts = {"inside": inside, "outside": outside}
+    reviews = {"inside": {"ratings": [[{"verdict": "P", "page": 1,
+                                       "reason": "Original page supports the claim"}]],
+                          "fact_evidence": {"fact": {"frame": 1, "sentence": 1,
+                                                     "reason": "The cited clause states the required fact"}}},
+               "outside": {"ratings": [[{"verdict": "B"}]], "fact_evidence": {}}}
+    for name, artifact in artifacts.items():
+        data = json.dumps(artifact, ensure_ascii=False).encode("utf-8")
+        (artifacts_dir / f"{name}-artifact.json").write_bytes(data)
+        reviews[name]["artifact_sha256"] = hashlib.sha256(data).hexdigest()
+    return manifest, {"cases": reviews}, artifacts_dir, source_dir
+
+
+def test_preflight_fixes_pdf_hash_and_checks_gold_pages(tmp_path):
+    manifest, _, _, source_dir = _fixture(tmp_path)
+    assert validate_manifest(manifest, source_dir)["required_facts"] == 1
+    bad = deepcopy(manifest)
+    bad["slide.pdf"][0]["gold_pages"] = [2]
+    with pytest.raises(ValueError, match="Out-of-range"):
+        validate_manifest(bad, source_dir)
+    bad = deepcopy(manifest)
+    bad["_meta"]["source_sha256"]["slide.pdf"] = "0" * 64
+    with pytest.raises(ValueError, match="changed"):
+        validate_manifest(bad, source_dir)
+
+
+def test_review_reports_accuracy_and_coverage_separately(tmp_path):
+    manifest, reviews, artifacts_dir, source_dir = _fixture(tmp_path)
+    result = audit(manifest, reviews, artifacts_dir, source_dir)
+    assert result["strict_sentence_citation_accuracy"] == 1
+    assert result["required_fact_coverage"] == 1
+    assert result["negative_safe"] == 1
+    assert not result["passed"]  # One factual sentence is not a 100-sentence study.
+    reviews["cases"]["inside"]["fact_evidence"] = {}
+    result = audit(manifest, reviews, artifacts_dir, source_dir)
+    assert result["strict_sentence_citation_accuracy"] == 1
+    assert result["required_fact_coverage"] == 0
+    assert result["positive_delivered"] == 0
+
+
+def test_p_needs_exact_rendered_page_and_provenance(tmp_path):
+    manifest, reviews, artifacts_dir, source_dir = _fixture(tmp_path)
+    reviews["cases"]["inside"]["ratings"][0][0]["page"] = 2
+    with pytest.raises(ValueError, match="exact cited source"):
+        audit(manifest, reviews, artifacts_dir, source_dir)
+    reviews["cases"]["inside"]["ratings"][0][0]["page"] = 1
+    reviews["cases"]["inside"]["artifact_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="Artifact changed"):
+        audit(manifest, reviews, artifacts_dir, source_dir)
+
+
+def test_review_requires_all_cases_and_splits_semicolon_like_live_gate(tmp_path):
+    manifest, reviews, artifacts_dir, source_dir = _fixture(tmp_path)
+    del reviews["cases"]["outside"]
+    with pytest.raises(ValueError, match="Every frozen case"):
+        audit(manifest, reviews, artifacts_dir, source_dir)
+    assert clauses("甲；乙。\n丙。") == ["甲；", "乙。", "丙。"]
+
+
+def test_negative_boundary_cannot_carry_a_fake_page_label(tmp_path):
+    manifest, reviews, artifacts_dir, source_dir = _fixture(tmp_path)
+    outside = {"frames": [{"narration": "资料缺失（《slide.pdf》第1页）。", "citation_refs": []}],
+               "knowledge_graph": {"sources": []}}
+    data = json.dumps(outside, ensure_ascii=False).encode("utf-8")
+    (artifacts_dir / "outside-artifact.json").write_bytes(data)
+    reviews["cases"]["outside"]["artifact_sha256"] = hashlib.sha256(data).hexdigest()
+    with pytest.raises(ValueError, match="Negative case"):
+        audit(manifest, reviews, artifacts_dir, source_dir)

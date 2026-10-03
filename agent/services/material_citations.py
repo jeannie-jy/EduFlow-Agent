@@ -19,6 +19,11 @@ _NUMBER = re.compile(r"(?<![A-Za-z0-9])\d+(?:\.\d+)?(?![A-Za-z0-9])")
 _INDEX_FORMULA = re.compile(r"(?<![A-Za-z0-9])\d+\s*[A-Za-z](?:\s*[+\-]\s*\d+)?(?![A-Za-z0-9])")
 _THETA_CLAIM = re.compile(r"(?<![A-Za-z])(?:Θ|theta)\s*\(", re.I)
 _LOCATOR = re.compile(r"^(page|slide):([1-9][0-9]*)(?:;|$)")
+_NUMBER_WORDS = {
+    "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four",
+    "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine",
+    "10": "ten",
+}
 
 
 def _source_label(source: dict[str, Any]) -> str:
@@ -35,6 +40,9 @@ def _unsupported_numbers(claim: str, sources: list[dict[str, Any]]) -> set[str]:
     without_pages = _PAGE_CLAIM.sub("", claim)
     evidence = " ".join(str(source.get("content") or "") for source in sources)
     evidence_numbers = set(_NUMBER.findall(evidence))
+    for digit, word in _NUMBER_WORDS.items():
+        if re.search(rf"(?<![A-Za-z]){word}(?![A-Za-z])", evidence, re.I):
+            evidence_numbers.add(digit)
     return set(_NUMBER.findall(without_pages)) - evidence_numbers
 
 

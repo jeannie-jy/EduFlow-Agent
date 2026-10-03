@@ -3,7 +3,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from scripts.acceptance_material_rag import AcceptanceBudgetError, ReservedBudget, grade_case
+from scripts.acceptance_material_rag import (
+    AcceptanceBudgetError,
+    ReservedBudget,
+    grade_case,
+    verify_material_source_digest,
+)
 
 
 def test_page_hit_is_not_a_pass_when_citation_gate_rejects_all_frames():
@@ -48,3 +53,20 @@ async def test_output_cap_is_bounded_and_ledger_has_no_prompt_or_key(tmp_path):
     assert call.call_args.kwargs["max_tokens"] == 8192
     assert call.call_args.kwargs["extra_body"]["thinking"]["type"] == "disabled"
     assert "private material" not in budget.path.read_text()
+
+
+@pytest.mark.asyncio
+async def test_holdout_material_is_bound_to_exact_reviewed_pdf_bytes():
+    import hashlib
+
+    class Store:
+        async def get_file(self, key, destination):
+            assert key == "materials/one/source.pdf"
+            destination.write_bytes(b"frozen PDF bytes")
+
+    digest = hashlib.sha256(b"frozen PDF bytes").hexdigest()
+    await verify_material_source_digest("materials/one/source.pdf", digest, Store())
+    with pytest.raises(RuntimeError, match="differs"):
+        await verify_material_source_digest("materials/one/source.pdf", "0" * 64, Store())
+    with pytest.raises(RuntimeError, match="required"):
+        await verify_material_source_digest(None, digest, Store())

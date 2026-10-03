@@ -102,6 +102,16 @@ def test_big_o_on_one_page_cannot_be_upgraded_to_theta_on_that_page():
     assert checked["citation_audit"]["status"] == "locator_checked_not_semantically_verified"
 
 
+def test_spelled_out_english_child_counts_support_equivalent_digits():
+    source = {"chunk_id": "tree-p6", "locator": "page:6", "title": "8.树.pdf",
+              "content": "A full binary tree is a binary tree where each node has either zero or two children."}
+    checked, issues = check_material_citations(_dsl("满二叉树每个节点有0个或2个孩子【E1】。"), [source])
+    assert issues == []
+    assert checked["citation_audit"]["status"] == "locator_checked_not_semantically_verified"
+    _, issues = check_material_citations(_dsl("满二叉树每个节点有3个孩子【E1】。"), [source])
+    assert any("unsupported_number" in issue for issue in issues)
+
+
 @pytest.mark.asyncio
 async def test_one_repair_can_restore_citation_without_retaining_old_visual_claims():
     source = {"chunk_id": "heap-p13", "locator": "page:13", "title": "5.堆.pdf",
