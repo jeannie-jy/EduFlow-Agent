@@ -43,11 +43,10 @@ def grade_case(gold: set[str], sources: list[dict], cited: list[dict],
     """Separate page recall from an actually delivered, citable answer."""
     retrieved_pages = {str(item.get("locator", "")).split(";")[0] for item in sources}
     cited_pages = {str(item.get("locator", "")).split(";")[0] for item in cited}
-    cited_source_ids = {str(item.get("source_id", "")) for item in cited}
-    retrieved_source_ids = {str(item.get("source_id", "")) for item in sources}
+    cited_chunks = {(str(item.get("chunk_id", "")), str(item.get("locator", ""))) for item in cited}
+    retrieved_chunks = {(str(item.get("chunk_id", "")), str(item.get("locator", ""))) for item in sources}
     retrieval_passed = (
-        bool(gold & retrieved_pages) and bool(gold & cited_pages)
-        and cited_source_ids <= retrieved_source_ids
+        bool(gold & retrieved_pages)
     ) if gold else (not sources and not cited and retrieval_status == "no_evidence")
     frames = artifact.get("frames") or []
     boundary_only = bool(frames) and all(
@@ -60,6 +59,8 @@ def grade_case(gold: set[str], sources: list[dict], cited: list[dict],
     delivered = (
         retrieval_passed and not boundary_only
         and citation_status == "locator_checked_not_semantically_verified"
+        and bool(gold & cited_pages) and bool(cited_chunks)
+        and cited_chunks <= retrieved_chunks
     ) if gold else (retrieval_passed and boundary_only)
     return {
         "retrieval_passed": retrieval_passed,
@@ -268,7 +269,8 @@ async def execute(args):
                 retrieval = state.get("retrieval") or {}
                 sources = retrieval.get("sources", [])
                 artifact = state.get("dsl") or {}
-                cited = (artifact.get("knowledge_graph") or {}).get("sources", [])
+                cited = [ref for frame in artifact.get("frames", []) if isinstance(frame, dict)
+                         for ref in frame.get("citation_refs") or [] if isinstance(ref, dict)]
                 locators = [str(x.get("locator", "")) for x in sources]
                 grade = grade_case(gold, sources, cited, artifact, retrieval.get("status"))
                 item = {"name": name, "question": query, "passed": grade["delivered_passed"],

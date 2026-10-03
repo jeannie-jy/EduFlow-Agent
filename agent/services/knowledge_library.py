@@ -111,13 +111,19 @@ def _material_cross_language_terms(query: str) -> list[str]:
     these aliases scoped to material search, not general/unknown-topic search.
     They are search hints only; the returned page still has to contain evidence.
     """
-    if not any(term in query for term in ("钢条切割", "切杆问题", "切割钢条")):
-        return []
-    terms = ["rod-cutting"]
-    if any(term in query for term in ("优化目标", "最大收入", "最大收益")):
-        terms.append("maximum revenue")
-    if any(term in query for term in ("切法", "切割方式")):
-        terms.append("ways to cut")
+    terms = []
+    if any(term in query for term in ("钢条切割", "切杆问题", "切割钢条")):
+        terms.append("rod-cutting")
+        if any(term in query for term in ("优化目标", "最大收入", "最大收益")):
+            terms.append("maximum revenue")
+        if any(term in query for term in ("切法", "切割方式")):
+            terms.append("ways to cut")
+    if any(term in query for term in ("没有交换", "无交换", "未发生交换")):
+        terms.extend(("never swap", "no swap"))
+    if any(term in query for term in ("运行时间", "时间复杂度")):
+        terms.append("runtime")
+    if "负环" in query:
+        terms.append("negative cycle")
     return terms
 
 

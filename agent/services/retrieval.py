@@ -46,26 +46,43 @@ def _missing_selected_material_names(query: str, rows: list[dict[str, Any]]) -> 
                   if re.sub(r"[^a-z0-9+]", "", name.casefold()) not in evidence)
 
 
+def _has_substantive_material_content(row: dict[str, Any]) -> bool:
+    """A cover/section-title slide is not evidence for the named mechanism."""
+    content = str(row.get("content") or "").strip()
+    lines = content.splitlines()
+    if lines and ("school of" in lines[0].casefold() or "学院" in lines[0]):
+        content = "\n".join(lines[1:]).strip()
+    # Short definitions can still be evidence when they contain a sentence or
+    # formula; this excludes only a short heading with no explanatory body.
+    return len(content) >= 120 or bool(re.search(r"[。！？.!?:：=]", content))
+
+
 def _is_abstention_intent(topic: str) -> bool:
     """Detect explicit requests to abstain on an unknown/private topic."""
     normalized = " ".join(str(topic or "").split()).casefold()
     return any(marker.casefold() in normalized for marker in _ABSTENTION_MARKERS)
 
 
-def build_retrieval_queries(topic: str, teaching_plan: dict[str, Any]) -> list[str]:
+def build_retrieval_queries(topic: str, teaching_plan: dict[str, Any],
+                            *, max_queries: int | None = None) -> list[str]:
     """Produce bounded query variants without another paid model call."""
     settings = get_settings()
+    limit = settings.retrieval_query_count if max_queries is None else max(1, min(max_queries, 5))
     candidates = [topic]
     candidates.extend(str(item) for item in teaching_plan.get("objectives", []))
     for step in teaching_plan.get("outline", []):
         if isinstance(step, dict):
             candidates.extend(str(item) for item in step.get("key_points", []))
     unique = []
-    for candidate in candidates:
+    for index, candidate in enumerate(candidates):
         cleaned = " ".join(candidate.split()).strip()
+        if index and any(marker in cleaned for marker in (
+            "逐句标注来源", "标注每句结论的来源", "标注页码", "注明来源", "保留来源引用",
+        )):
+            continue  # A formatting objective cannot retrieve a missing topic facet.
         if cleaned and cleaned.casefold() not in {item.casefold() for item in unique}:
             unique.append(cleaned)
-        if len(unique) >= settings.retrieval_query_count:
+        if len(unique) >= limit:
             break
     return unique or [topic]
 
@@ -117,6 +134,8 @@ async def retrieve_knowledge_context(
                         search_query, top_k=settings.knowledge_search_top_k,
                         session=session, **legacy_filters,
                     )
+                if selected_materials_only:
+                    rows = [row for row in rows if _has_substantive_material_content(row)]
                 for rank, row in enumerate(rows, 1):
                     source_id = str(
                         row.get("chunk_id")

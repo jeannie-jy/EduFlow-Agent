@@ -82,6 +82,17 @@ def test_lexical_fallback_extracts_specific_anchors_without_generic_unknown_topi
     assert "算法" not in _lexical_search_terms("未收录的私有算法 XQ-17")
 
 
+def test_selected_material_query_slots_preserve_the_late_runtime_facet():
+    from services.retrieval import build_retrieval_queries
+
+    topic = "讲解 BFS 按层访问、FIFO 队列及邻接表运行时间"
+    plan = {"objectives": ["解释 BFS 如何按层访问顶点", "说明 FIFO 队列的原因",
+                           "描述邻接表实现 BFS 的运行时间", "逐句标注来源页码"]}
+    queries = build_retrieval_queries(topic, plan, max_queries=4)
+    assert queries == [topic, *plan["objectives"][:3]]
+    assert "逐句标注来源页码" not in queries
+
+
 def test_selected_material_technical_name_gate_is_narrow_and_content_based():
     from services.retrieval import _missing_selected_material_names
 
@@ -93,6 +104,19 @@ def test_selected_material_technical_name_gate_is_narrow_and_content_based():
         {"content": "The Bellman-Ford Algorithm"}
     ]) == []
     assert _missing_selected_material_names("Explain Dijkstra with a Chinese-language source", rows) == []
+
+
+def test_selected_material_title_page_is_not_citable_evidence():
+    from services.retrieval import _has_substantive_material_content
+
+    assert not _has_substantive_material_content({
+        "content": "智能软件与工程学院 School of Intelligent Software and Engineering\n"
+                   "Performance analysis for rooted-tree implementation with union-by-rank",
+    })
+    assert _has_substantive_material_content({
+        "content": "智能软件与工程学院 School of Intelligent Software and Engineering\n"
+                   "Find(x): return the representative of the set containing x.",
+    })
 
 
 @pytest.mark.asyncio

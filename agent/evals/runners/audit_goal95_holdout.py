@@ -150,12 +150,16 @@ def audit(manifest: dict[str, Any], annotations: dict[str, Any],
             if not isinstance(evidence, dict) or not set(evidence) <= set(expected):
                 raise ValueError(f"Invalid required-fact coverage map: {name}")
             for fact_id, pointer in evidence.items():
-                if not isinstance(pointer, dict) or not str(pointer.get("reason") or "").strip():
-                    raise ValueError(f"Fact needs human review reason: {name}/{fact_id}")
-                location = (pointer.get("frame"), pointer.get("sentence"))
-                verdict, page = reviewed.get(location, (None, None))
-                if verdict != "P" or page not in expected[fact_id]:
-                    raise ValueError(f"Required fact not backed by a P sentence on gold page: {name}/{fact_id}")
+                pointers = pointer if isinstance(pointer, list) else [pointer]
+                if not pointers:
+                    raise ValueError(f"Fact needs at least one evidence sentence: {name}/{fact_id}")
+                for part in pointers:
+                    if not isinstance(part, dict) or not str(part.get("reason") or "").strip():
+                        raise ValueError(f"Fact needs human review reason: {name}/{fact_id}")
+                    location = (part.get("frame"), part.get("sentence"))
+                    verdict, page = reviewed.get(location, (None, None))
+                    if verdict != "P" or page not in expected[fact_id]:
+                        raise ValueError(f"Required fact not backed by a P sentence on gold page: {name}/{fact_id}")
             covered += len(evidence)
             if evidence and counts["P"] and (artifact.get("citation_audit") or {}).get("status") == "locator_checked_not_semantically_verified":
                 positive_delivered += 1
@@ -191,19 +195,52 @@ def audit(manifest: dict[str, Any], annotations: dict[str, Any],
             "limits": "Manual narration-only source entailment review; not a visual/state or provider-invoice audit."}
 
 
+def audit_partial(manifest: dict[str, Any], annotations: dict[str, Any],
+                  artifacts_dir: Path, source_dir: Path) -> dict[str, Any]:
+    """Validate an incremental review without allowing it to pass the full gate."""
+    full = validate_manifest(manifest, source_dir)
+    reviewed = annotations.get("cases")
+    if not isinstance(reviewed, dict) or not reviewed or not set(reviewed) <= full["names"]:
+        raise ValueError("Partial review must contain known frozen cases")
+    selected_manifest: dict[str, Any] = {"_meta": {"source_sha256": {}}}
+    for filename, cases in manifest.items():
+        if filename == "_meta":
+            continue
+        selected = [case for case in cases if case["name"] in reviewed]
+        if not selected:
+            continue
+        selected_manifest[filename] = selected
+        selected_manifest["_meta"]["source_sha256"][filename] = (
+            manifest["_meta"]["source_sha256"][filename])
+        for case in selected:
+            row = reviewed[case["name"]]
+            if (row.get("source_file") != filename
+                    or row.get("source_sha256")
+                    != manifest["_meta"]["source_sha256"][filename]):
+                raise ValueError(f"Partial review source binding differs: {case['name']}")
+    result = audit(selected_manifest, {"cases": reviewed}, artifacts_dir, source_dir)
+    result["partial"] = True
+    result["reviewed_cases_of_full_set"] = [len(reviewed), full["cases"]]
+    result["passed"] = False
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--source-dir", type=Path, required=True)
     parser.add_argument("--artifacts-dir", type=Path)
     parser.add_argument("--annotations", type=Path)
+    parser.add_argument("--partial", action="store_true",
+                        help="Validate a subset only; never reports the full gate as passed")
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     if args.annotations:
         if not args.artifacts_dir:
             parser.error("--artifacts-dir required with --annotations")
-        result = audit(manifest, json.loads(args.annotations.read_text(encoding="utf-8")),
-                       args.artifacts_dir, args.source_dir)
+        annotations = json.loads(args.annotations.read_text(encoding="utf-8"))
+        scorer = audit_partial if args.partial else audit
+        result = scorer(manifest, annotations, args.artifacts_dir, args.source_dir)
     else:
         result = validate_manifest(manifest, args.source_dir)
         result.pop("names")

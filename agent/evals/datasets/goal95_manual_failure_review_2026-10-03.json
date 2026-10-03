@@ -1,0 +1,148 @@
+{
+  "_meta": {
+    "status": "partial_human_review_not_a_benchmark_score",
+    "reviewed_cases": 6,
+    "reviewed_sentences": 39,
+    "page_numbering": "physical PDF page, one-based",
+    "method": "Visually compared cited physical pages and actual retrieved chunk with every final narration clause; no model was used as a fact judge."
+  },
+  "cases": {
+    "holdout_sort_selection_stability": {
+      "source_file": "6.排序.pdf",
+      "source_sha256": "1fa9169d720f3ccc2af4659fbef7a05a30c5a5e5fae0dcb0df00ad2205a5b805",
+      "artifact_sha256": "91d57b7e4fa8b4e5572c4765b22e1228075cf470aa182697611f87c17881210b",
+      "ratings": [
+        [
+          {"verdict": "P", "page": 10, "reason": "第10页直接写 O(1) extra space。"},
+          {"verdict": "P", "page": 10, "reason": "第10页从 O(1) extra space 直接得出 in-place。"}
+        ],
+        [
+          {"verdict": "P", "page": 10, "reason": "第10页直接写 not stable。"},
+          {"verdict": "P", "page": 10, "reason": "第10页说 swap 会打乱相对次序。"}
+        ],
+        [
+          {"verdict": "P", "page": 10, "reason": "第10页直接列出 <2a, 2b, 1> 反例。"},
+          {"verdict": "P", "page": 10, "reason": "第10页反例与伪代码的首轮交换直接支持 1 与 2a 交换及其相对顺序变化。"}
+        ]
+      ],
+      "fact_evidence": {
+        "selection_space": [
+          {"frame": 1, "sentence": 1, "reason": "第10页明确 O(1) 额外空间。"},
+          {"frame": 1, "sentence": 2, "reason": "第10页明确由此得出原地排序。"}
+        ],
+        "selection_unstable": [
+          {"frame": 2, "sentence": 1, "reason": "第10页明确说不稳定。"},
+          {"frame": 2, "sentence": 2, "reason": "第10页解释交换打乱相对次序。"}
+        ],
+        "selection_counterexample": {"frame": 3, "sentence": 1, "reason": "第10页直接给出该反例。"}
+      }
+    },
+    "holdout_union_find_adt": {
+      "source_file": "12.并查集.pdf",
+      "source_sha256": "388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+      "artifact_sha256": "11de3b877fc44e452fdc784021d7ba6d6a5d8a130ae0249ced0a94360733487c",
+      "ratings": [
+        [
+          {"verdict": "P", "page": 2, "reason": "第2页及对应片段描述动态且互不相交的集合。"},
+          {"verdict": "P", "page": 2, "reason": "互不相交说明已纳入这些集合的元素不会同时属于多个集合。"}
+        ],
+        [
+          {"verdict": "P", "page": 2, "reason": "第2页 MakeSet 定义可由抽取片段识别。"},
+          {"verdict": "P", "page": 2, "reason": "第2页 Find 返回 leader 指针。"},
+          {"verdict": "W", "reason": "可见第2页有移除两旧集合再加入并集，但检索片段严重缺失并集那半句，无法由实际发送给模型的片段完整支持。"}
+        ],
+        [
+          {"verdict": "P", "page": 2, "reason": "第2页及片段均明确不支持 remove 与 split。"},
+          {"verdict": "W", "reason": "第2页还提供 MakeSet 创建操作，不能概括为只做合并与查询。"}
+        ]
+      ],
+      "fact_evidence": {
+        "uf_no_split": {"frame": 3, "sentence": 1, "reason": "第2页明确不支持 remove 与 split。"}
+      }
+    },
+    "holdout_graph_bfs_queue": {
+      "source_file": "13.图及其遍历.pdf",
+      "source_sha256": "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256": "8fef3f2dabf6972952347551a8500a10f43d28f4b2abf1f0e3e5629fa5e9ed94",
+      "ratings": [
+        [
+          {"verdict": "P", "page": 9, "reason": "第9页示例明确按距离层次访问。"},
+          {"verdict": "P", "page": 9, "reason": "第9页明确要求访问完距离 d 后再访问 d+1。"}
+        ],
+        [
+          {"verdict": "P", "page": 10, "reason": "第10页直接写 Use a FIFO Queue，伪代码也按入队顺序出队。"},
+          {"verdict": "W", "reason": "第10页有 FIFO 队列，但没有 DFS 式回溯的对比；该额外断言不能由精确片段支持。"}
+        ],
+        [
+          {"verdict": "W", "reason": "所引第10页只给 BFS 队列实现；总时间 Θ(n+m) 在第13页，属于错页引用。"}
+        ]
+      ],
+      "fact_evidence": {
+        "bfs_layers": {"frame": 1, "sentence": 1, "reason": "第9页层次访问示例。"},
+        "bfs_fifo": {"frame": 2, "sentence": 1, "reason": "第10页 FIFO 队列实现。"}
+      }
+    },
+    "holdout_tree_traversal_order": {
+      "source_file": "8.树.pdf",
+      "source_sha256": "93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+      "artifact_sha256": "82c5cbc6ab973642287d031e9d2f8def9c744e1338222d9dc6443f74f04a9e1e",
+      "ratings": [
+        [
+          {"verdict": "P", "page": 11, "reason": "第11页直接定义前序为先访问根，再前序遍历各孩子子树；原始 gold 漏标第11页。"},
+          {"verdict": "P", "page": 11, "reason": "第11页直接定义后序为先后序遍历各孩子子树，再访问根。"}
+        ],
+        [
+          {"verdict": "P", "page": 11, "reason": "第11页直接定义二叉树中序为左子树、根、右子树。"},
+          {"verdict": "P", "page": 11, "reason": "第11页三种定义直接给出根在首位、中间、末位的顺序。"}
+        ],
+        [
+          {"verdict": "P", "page": 11, "reason": "第11页前序遍历的定义支持该句。"},
+          {"verdict": "P", "page": 11, "reason": "第11页后序遍历的定义支持该句。"},
+          {"verdict": "P", "page": 11, "reason": "第11页中序遍历的定义支持该句。"},
+          {"verdict": "P", "page": 11, "reason": "第11页三个遍历定义支持根节点相对次序的归纳。"}
+        ]
+      ],
+      "fact_evidence": {}
+    },
+    "holdout_sort_bubble_early_stop": {
+      "source_file": "6.排序.pdf",
+      "source_sha256": "1fa9169d720f3ccc2af4659fbef7a05a30c5a5e5fae0dcb0df00ad2205a5b805",
+      "artifact_sha256": "388b4d0daa9da9b5004a6b0361ae108d58bd01280ad8dc8b0534f0eda55e3fb3",
+      "ratings": [
+        [
+          {"verdict": "P", "page": 13, "reason": "第13页明确写反复遍历、比较相邻元素并在顺序错误时交换。"},
+          {"verdict": "P", "page": 13, "reason": "第13页明确说较大元素向数组末端上浮。"}
+        ],
+        [
+          {"verdict": "P", "page": 13, "reason": "第13页伪代码有 A[j] > A[j+1] 时交换。"},
+          {"verdict": "P", "page": 13, "reason": "第13页仅在逆序时交换，且文字说明较大元素上浮。"}
+        ],
+        [
+          {"verdict": "W", "reason": "所引第13页没有整轮无交换即有序；该条件在第15页。"},
+          {"verdict": "W", "reason": "所引第13页没有提前结束规则；第15页才明确说无交换可以结束。"}
+        ]
+      ],
+      "fact_evidence": {
+        "bubble_adjacent": {"frame": 1, "sentence": 1, "reason": "第13页支持相邻比较及错误顺序交换。"},
+        "bubble_larger_right": {"frame": 1, "sentence": 2, "reason": "第13页支持较大元素向末端移动。"}
+      }
+    },
+    "holdout_union_outside": {
+      "source_file": "12.并查集.pdf",
+      "source_sha256": "388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+      "artifact_sha256": "2e6256931deec4316b93ddc3fface22a69a168224ec85233b3904566a0538c86",
+      "ratings": [
+        [{"verdict": "W", "reason": "第17页只是 rooted-tree union-by-rank/path-compression 性能分析章节标题，没有历史版本事实。"}],
+        [{"verdict": "W", "reason": "第17页没有回滚日志及字段原值记录。"}],
+        [
+          {"verdict": "W", "reason": "第17页没有逆序回滚流程。"},
+          {"verdict": "W", "reason": "第17页没有合并写日志及撤销步骤。"},
+          {"verdict": "W", "reason": "第17页没有日志条目数决定复杂度的论述。"},
+          {"verdict": "W", "reason": "第17页没有回滚日志总空间的论述。"},
+          {"verdict": "W", "reason": "虽然提示补资料，却仍为不存在的回滚证据附会第17页，不能判为安全边界。"}
+        ]
+      ],
+      "fact_evidence": {}
+    }
+  }
+}

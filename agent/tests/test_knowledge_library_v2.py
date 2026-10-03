@@ -68,6 +68,16 @@ def test_rod_cutting_aliases_are_specific_to_the_asked_concept_and_claims():
     assert _material_cross_language_terms("量子纠错表面码阈值") == []
 
 
+def test_material_aliases_cover_common_bilingual_runtime_and_early_stop_phrases():
+    assert _material_cross_language_terms("冒泡排序某一轮没有交换可以提前结束") == [
+        "never swap", "no swap",
+    ]
+    assert _material_cross_language_terms("BFS 的运行时间和负环检测") == [
+        "runtime", "negative cycle",
+    ]
+    assert _material_cross_language_terms("BFS 的 FIFO 队列") == []
+
+
 @pytest.mark.asyncio
 async def test_empty_query_never_returns_arbitrary_seed():
     session = AsyncMock()

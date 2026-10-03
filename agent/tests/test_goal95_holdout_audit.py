@@ -7,7 +7,7 @@ from copy import deepcopy
 import pytest
 from pypdf import PdfWriter
 
-from evals.runners.audit_goal95_holdout import audit, clauses, validate_manifest
+from evals.runners.audit_goal95_holdout import audit, audit_partial, clauses, validate_manifest
 
 
 def _fixture(tmp_path):
@@ -104,3 +104,28 @@ def test_negative_boundary_cannot_carry_a_fake_page_label(tmp_path):
     assert result["negative_safe"] == 0
     assert result["gates"]["all_negative_cases_safe"] is False
     assert result["cases"][1]["negative_safe"] is False
+
+
+def test_partial_review_is_source_bound_and_never_passes_full_gate(tmp_path):
+    manifest, reviews, artifacts_dir, source_dir = _fixture(tmp_path)
+    source_sha = manifest["_meta"]["source_sha256"]["slide.pdf"]
+    review = reviews["cases"]["inside"]
+    review["source_file"] = "slide.pdf"
+    review["source_sha256"] = source_sha
+    result = audit_partial(manifest, {"cases": {"inside": review}}, artifacts_dir, source_dir)
+    assert result["partial"] is True
+    assert result["reviewed_cases_of_full_set"] == [1, 2]
+    assert result["passed"] is False
+    review["source_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="source binding"):
+        audit_partial(manifest, {"cases": {"inside": review}}, artifacts_dir, source_dir)
+
+
+def test_composite_fact_can_use_multiple_supported_sentences(tmp_path):
+    manifest, reviews, artifacts_dir, source_dir = _fixture(tmp_path)
+    pointer = {"frame": 1, "sentence": 1, "reason": "First supported component"}
+    reviews["cases"]["inside"]["fact_evidence"]["fact"] = [pointer, dict(pointer)]
+    assert audit(manifest, reviews, artifacts_dir, source_dir)["required_fact_coverage"] == 1
+    reviews["cases"]["inside"]["fact_evidence"]["fact"] = []
+    with pytest.raises(ValueError, match="at least one"):
+        audit(manifest, reviews, artifacts_dir, source_dir)

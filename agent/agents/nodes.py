@@ -679,7 +679,10 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
 
         retrieval = await retrieve_knowledge_context(
             user_input,
-            queries=build_retrieval_queries(user_input, teaching_plan),
+            queries=build_retrieval_queries(
+                user_input, teaching_plan,
+                **({"max_queries": 4} if selected_materials_only else {}),
+            ),
             project_id=state.get("project_id"),
             owner_id=state.get("actor_id"),
             **({"selected_materials_only": True} if selected_materials_only else {}),
