@@ -7,6 +7,7 @@ stable citation envelope before it is exposed to an LLM prompt.
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 from config import get_settings
@@ -23,6 +24,26 @@ _ABSTENTION_MARKERS = (
     "无相关",
     "证据不足",
 )
+_TECHNICAL_NAME = re.compile(r"(?<![A-Za-z])(?:[A-Z][A-Za-z]{2,}|[A-Z]\+)(?![A-Za-z])")
+_NON_TOPICAL_NAMES = {"PDF", "PPTX", "DOCX", "RAG", "LLM", "API"}
+
+
+def _missing_selected_material_names(query: str, rows: list[dict[str, Any]]) -> list[str]:
+    """Fail closed for named algorithms absent from the selected slide text.
+
+    This is intentionally a narrow, high-precision check, not semantic
+    entailment.  It only applies to a mixed Chinese/Latin question and never
+    treats a document title as evidence.  Bellman–Ford and Bellman-Ford compare
+    identically after punctuation normalization.
+    """
+    if not re.search(r"[\u3400-\u9fff]", query):
+        return []
+    names = {name for name in _TECHNICAL_NAME.findall(query)
+             if name.upper() not in _NON_TOPICAL_NAMES}
+    evidence = re.sub(r"[^a-z0-9+]", "", " ".join(
+        str(row.get("content") or "") for row in rows).casefold())
+    return sorted(name for name in names
+                  if re.sub(r"[^a-z0-9+]", "", name.casefold()) not in evidence)
 
 
 def _is_abstention_intent(topic: str) -> bool:
@@ -125,6 +146,10 @@ async def retrieve_knowledge_context(
                     if search_queries[0] in row.get("matched_queries", [])
                     or len(row.get("matched_queries", [])) >= 2
                 ]
+        if selected_materials_only and _missing_selected_material_names(query, rows):
+            # A near-match for a broad objective must not license claims about
+            # a named algorithm that is absent from the selected material.
+            rows = []
     except Exception as exc:
         logger.warning("workflow retrieval unavailable; continuing without evidence: %s", exc)
         return {

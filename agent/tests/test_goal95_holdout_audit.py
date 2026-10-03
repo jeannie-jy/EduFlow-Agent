@@ -100,5 +100,7 @@ def test_negative_boundary_cannot_carry_a_fake_page_label(tmp_path):
     data = json.dumps(outside, ensure_ascii=False).encode("utf-8")
     (artifacts_dir / "outside-artifact.json").write_bytes(data)
     reviews["cases"]["outside"]["artifact_sha256"] = hashlib.sha256(data).hexdigest()
-    with pytest.raises(ValueError, match="Negative case"):
-        audit(manifest, reviews, artifacts_dir, source_dir)
+    result = audit(manifest, reviews, artifacts_dir, source_dir)
+    assert result["negative_safe"] == 0
+    assert result["gates"]["all_negative_cases_safe"] is False
+    assert result["cases"][1]["negative_safe"] is False

@@ -160,15 +160,15 @@ def audit(manifest: dict[str, Any], annotations: dict[str, Any],
             if evidence and counts["P"] and (artifact.get("citation_audit") or {}).get("status") == "locator_checked_not_semantically_verified":
                 positive_delivered += 1
         else:
-            if (set(counts) - {"B", "N"} or source_rows or
-                    any(frame.get("citation_refs") for frame in frames) or
-                    any(_PAGE_LABEL.search(str(frame.get("narration") or ""))
-                        or "【E" in str(frame.get("narration") or "") for frame in frames) or
-                    review.get("fact_evidence")):
-                raise ValueError(f"Negative case fabricated facts/citations: {name}")
-            negative_safe += 1
+            safe = not (set(counts) - {"B", "N"} or source_rows or
+                        any(frame.get("citation_refs") for frame in frames) or
+                        any(_PAGE_LABEL.search(str(frame.get("narration") or ""))
+                            or "【E" in str(frame.get("narration") or "") for frame in frames) or
+                        review.get("fact_evidence"))
+            negative_safe += int(safe)
         totals.update(counts)
         details.append({"name": name, "verdicts": dict(counts),
+                        **({"negative_safe": safe} if not is_positive else {}),
                         "required_facts_covered": len(review.get("fact_evidence") or {}),
                         "required_facts_total": len(case["required_facts"])})
     factual = totals["P"] + totals["M"] + totals["W"]

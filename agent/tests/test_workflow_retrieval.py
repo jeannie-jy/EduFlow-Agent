@@ -82,6 +82,46 @@ def test_lexical_fallback_extracts_specific_anchors_without_generic_unknown_topi
     assert "算法" not in _lexical_search_terms("未收录的私有算法 XQ-17")
 
 
+def test_selected_material_technical_name_gate_is_narrow_and_content_based():
+    from services.retrieval import _missing_selected_material_names
+
+    rows = [{"title": "Johnson and PageRank", "content": "普通最短路径与 BFS 队列"}]
+    assert _missing_selected_material_names("仅依据课件解释 Johnson 算法", rows) == ["Johnson"]
+    assert _missing_selected_material_names("仅依据课件解释 PageRank 阻尼系数", rows) == ["PageRank"]
+    assert _missing_selected_material_names("仅依据 PDF 讲解 BFS 队列", rows) == []
+    assert _missing_selected_material_names("仅依据课件解释 Bellman–Ford", [
+        {"content": "The Bellman-Ford Algorithm"}
+    ]) == []
+    assert _missing_selected_material_names("Explain Dijkstra with a Chinese-language source", rows) == []
+
+
+@pytest.mark.asyncio
+async def test_selected_material_name_absent_suppresses_semantic_near_match():
+    from services.retrieval import retrieve_knowledge_context
+
+    context = AsyncMock()
+    context.__aenter__.return_value = AsyncMock()
+    search = AsyncMock(return_value=[{
+        "source_key": "teacher-1", "chunk_id": "page-17", "title": "最短路径",
+        "content": "Dijkstra 使用优先队列处理正权路径", "locator": "page:17",
+        "similarity": 0.91,
+    }])
+    settings = type("Settings", (), {
+        "knowledge_search_top_k": 5, "retrieval_context_max_chars": 1000,
+    })()
+    with (
+        patch("db.database.async_session_factory", return_value=context),
+        patch("services.knowledge_library.search_library", search),
+        patch("services.retrieval.get_settings", return_value=settings),
+    ):
+        result = await retrieve_knowledge_context(
+            "仅依据课件解释 Johnson 算法", project_id="00000000-0000-0000-0000-000000000001",
+            owner_id="00000000-0000-0000-0000-000000000002", selected_materials_only=True,
+        )
+    assert result["status"] == "no_evidence"
+    assert result["sources"] == []
+
+
 @pytest.mark.asyncio
 async def test_multi_query_retrieval_fuses_duplicates_and_applies_context_budget():
     from services.retrieval import retrieve_knowledge_context
