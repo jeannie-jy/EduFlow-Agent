@@ -104,6 +104,25 @@ def _diversify_teacher_pages(rows: list[dict[str, Any]], top_k: int) -> list[dic
     return chosen[:top_k]
 
 
+MATERIAL_CONCEPT_ALIASES = {
+    "选择排序": ("selection sort", "selectionsort"),
+    "满二叉树": ("full binary tree",),
+    "完全二叉树": ("complete binary tree",),
+    "完美二叉树": ("perfect binary tree",),
+    "活动选择": ("activity-selection", "activity selection"),
+    "并查集": ("disjoint-set", "disjointset", "union-find"),
+    "二叉搜索树": ("binary search tree", "bst"),
+    "前序遍历": ("preorder",),
+    "后序遍历": ("postorder",),
+    "中序遍历": ("inorder",),
+    "路径压缩": ("path compression", "path-compression"),
+    "拟阵交": ("matroid intersection",),
+    "增广图": ("augmenting graph",),
+    "红黑树": ("red-black tree", "red black tree"),
+    "可持久化并查集": ("persistent union-find", "persistent disjoint", "persistent dsu"),
+}
+
+
 def _material_cross_language_terms(query: str) -> list[str]:
     """Add a few reviewed course-term equivalents to the lexical channel.
 
@@ -132,7 +151,22 @@ def _material_cross_language_terms(query: str) -> list[str]:
         terms.append("runtime")
     if "负环" in query:
         terms.append("negative cycle")
-    return terms
+    for concept, aliases in MATERIAL_CONCEPT_ALIASES.items():
+        if concept in query:
+            terms.extend(aliases)
+    if "查找" in query:
+        terms.append("search")
+    if "复杂度" in query or "最坏查找时间" in query:
+        terms.append("complexity")
+    if "活动选择" in query and "优化目标" in query:
+        terms.append("maximum number of activities")
+    if "交换论证" in query:
+        terms.extend(("exchange argument", "feasible solution", "same size"))
+    if "跨割轻边" in query:
+        terms.append("light edge")
+    if "尊重" in query and "割" in query:
+        terms.append("respects")
+    return list(dict.fromkeys(terms))
 
 
 async def index_source(
@@ -361,16 +395,24 @@ async def search_library(
             # A private document title is an authorization label, not evidence
             # for every paragraph. Otherwise a question naming the selected
             # course can make arbitrary chunks look like topical evidence.
-            lexical_clauses.append(
-                f"(c.content ILIKE :term_{index} AND s.title NOT ILIKE :term_{index})"
-            )
+            lexical_clauses.append(f"c.content ILIKE :term_{index}")
         else:
             lexical_clauses.append(f"(c.content ILIKE :term_{index} OR s.title ILIKE :term_{index})")
+    # Rank the bounded lexical pool by actual bilingual anchors BEFORE LIMIT.
+    # Otherwise a repeated document title or generic course header can hide
+    # the operation/runtime pages before the Python reranker ever sees them.
+    alias_order = ""
+    if material_aliases:
+        alias_order = "(" + " + ".join(
+            f"CASE WHEN c.content ILIKE :term_{index} THEN 1 ELSE 0 END"
+            for index in range(min(len(material_aliases), len(terms)))) + ") DESC, "
+    lexical_score = ("similarity(c.content, :query)" if scope_filter == "teacher" else
+                     "GREATEST(similarity(c.content, :query), similarity(s.title, :query))")
     lexical_sql = (
-        columns + "GREATEST(similarity(c.content, :query), similarity(s.title, :query)) AS score "
+        columns + lexical_score + " AS score "
         + base + " WHERE " + " AND ".join(filters)
         + (" AND (" + " OR ".join(lexical_clauses) + ") " if lexical_clauses else " AND false ")
-        + "ORDER BY score DESC, c.ordinal, c.id LIMIT :limit"
+        + "ORDER BY " + alias_order + "score DESC, c.ordinal, c.id LIMIT :limit"
     )
     await add_rows(lexical_sql, params, "keyword")
 
@@ -397,8 +439,8 @@ async def search_library(
         title = str(row["title"]).casefold()
         content = str(row["content"]).casefold()
         query_lower = params["query"].casefold()
-        exact_title = 0.04 if title and title in query_lower else 0.0
-        anchor_hits = sum(term.casefold() in title for term in terms[:8])
+        exact_title = 0.04 if scope_filter != "teacher" and title and title in query_lower else 0.0
+        anchor_hits = 0 if scope_filter == "teacher" else sum(term.casefold() in title for term in terms[:8])
         content_hits = sum(term.casefold() in content for term in terms[:8])
         alias_hits = sum(term in content for term in material_aliases)
         return (row["rrf_score"] + exact_title + min(anchor_hits, 3) * 0.006

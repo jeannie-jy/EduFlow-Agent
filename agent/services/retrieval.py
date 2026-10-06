@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from typing import Any
 
 from config import get_settings
@@ -40,10 +41,40 @@ def _missing_selected_material_names(query: str, rows: list[dict[str, Any]]) -> 
         return []
     names = {name for name in _TECHNICAL_NAME.findall(query)
              if name.upper() not in _NON_TOPICAL_NAMES}
-    evidence = re.sub(r"[^a-z0-9+]", "", " ".join(
-        str(row.get("content") or "") for row in rows).casefold())
-    return sorted(name for name in names
-                  if re.sub(r"[^a-z0-9+]", "", name.casefold()) not in evidence)
+    content = unicodedata.normalize("NFKC", " ".join(str(row.get("content") or "") for row in rows)).casefold()
+    evidence = re.sub(r"[^a-z0-9+]", "", content)
+    missing = {name for name in names
+               if re.sub(r"[^a-z0-9+]", "", name.casefold()) not in evidence}
+    # A Chinese named target must not disappear when generated objectives
+    # replace it with a broad, nearby topic. Only the small reviewed bilingual
+    # lexicon is checked; unknown Chinese paraphrases are NOT a semantic judge.
+    from services.knowledge_library import MATERIAL_CONCEPT_ALIASES
+
+    for concept, aliases in MATERIAL_CONCEPT_ALIASES.items():
+        if concept in query and concept not in content and not any(
+                re.sub(r"[^a-z0-9+]", "", alias.casefold()) in evidence for alias in aliases):
+            missing.add(concept)
+    return sorted(missing)
+
+
+def _explicit_topic_facets(topic: str) -> list[str]:
+    """Bounded user-written facets, not model-generated query expansions."""
+    pieces = re.split(r"[，,；;。]|以及|并(?:比较|说明|解释|给出)", topic)
+    result = []
+    for piece in pieces:
+        cleaned = " ".join(piece.split()).strip()
+        if (len(cleaned) < 6 or any(marker in cleaned for marker in
+                ("逐句", "标页", "页码", "标来源", "注明来源", "没有证据", "没有资料证据",
+                 "缺少证据", "若无证据", "无证据就", "不编造", "不要将", "不要把", "资料若未给出"))):
+            continue
+        if cleaned.casefold() != topic.casefold() and cleaned not in result:
+            result.append(cleaned)
+    if re.search(r"对比|比较", topic):
+        names = [name for name in dict.fromkeys(_TECHNICAL_NAME.findall(topic))
+                 if name.upper() not in _NON_TOPICAL_NAMES]
+        if len(names) >= 2:
+            result.extend(name for name in names if name not in result)
+    return result[:3] if len(result) > 1 else []
 
 
 def _has_substantive_material_content(row: dict[str, Any]) -> bool:
@@ -68,7 +99,7 @@ def build_retrieval_queries(topic: str, teaching_plan: dict[str, Any],
     """Produce bounded query variants without another paid model call."""
     settings = get_settings()
     limit = settings.retrieval_query_count if max_queries is None else max(1, min(max_queries, 5))
-    candidates = [topic]
+    candidates = [topic, *_explicit_topic_facets(topic)]
     candidates.extend(str(item) for item in teaching_plan.get("objectives", []))
     for step in teaching_plan.get("outline", []):
         if isinstance(step, dict):
@@ -155,6 +186,7 @@ async def retrieve_knowledge_context(
         # least two query variants. This preserves RRF while preventing a
         # single noisy expansion from becoming a cited source in the DSL.
         if len(search_queries) > 1:
+            explicit_facets = set(_explicit_topic_facets(query)) if selected_materials_only else set()
             primary_hits = [
                 row for row in rows if search_queries[0] in row.get("matched_queries", [])
             ]
@@ -164,6 +196,7 @@ async def retrieve_knowledge_context(
                     for row in rows
                     if search_queries[0] in row.get("matched_queries", [])
                     or len(row.get("matched_queries", [])) >= 2
+                    or any(facet in row.get("matched_queries", []) for facet in explicit_facets)
                 ]
         if selected_materials_only and _missing_selected_material_names(query, rows):
             # A near-match for a broad objective must not license claims about

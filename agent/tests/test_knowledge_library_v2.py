@@ -98,7 +98,8 @@ async def test_bubble_topic_and_early_stop_are_both_lexical_candidates():
     ]
     # Stable tie ordering keeps zero-score English pages reproducible without
     # privileging any particular gold page or bypassing document permissions.
-    assert "ORDER BY score DESC, c.ordinal, c.id" in str(statement)
+    assert "score DESC, c.ordinal, c.id" in str(statement)
+    assert "ORDER BY (CASE WHEN c.content ILIKE" in str(statement)
 
 
 @pytest.mark.asyncio
@@ -149,8 +150,10 @@ async def test_selected_materials_scope_rejects_unscoped_search_and_filters_sql(
         )
     sql = str(session.execute.await_args.args[0])
     assert "s.scope = 'teacher'" in sql
-    assert "s.title NOT ILIKE :term_0" in sql
+    assert "c.content ILIKE :term_0" in sql
+    assert "s.title NOT ILIKE" not in sql  # A real body hit remains valid when title shares the word.
     assert "OR s.title ILIKE :term_0" not in sql
+    assert "similarity(s.title, :query)" not in sql
 
 
 @pytest.mark.asyncio
@@ -175,6 +178,23 @@ async def test_english_material_aliases_are_lexical_but_remain_owner_project_sco
     assert "pks.project_id = :project_id" in sql
     assert params["owner_id"] == owner_id
     assert params["project_id"] == project_id
+
+
+@pytest.mark.asyncio
+async def test_material_bilingual_anchors_are_ranked_before_pool_limit():
+    session = AsyncMock()
+    result = MagicMock()
+    result.mappings.return_value.all.return_value = []
+    session.execute.return_value = result
+    with patch("services.knowledge_library._canonical_credential_available", return_value=False):
+        await search_library(session, "二叉搜索树最坏查找时间", owner_id=uuid.uuid4(),
+                             project_id=uuid.uuid4(), scope_filter="teacher")
+    sql, params = session.execute.await_args.args
+    assert "binary search tree" in params["term_0"]
+    assert "complexity" in params.values() or "%complexity%" in params.values()
+    assert "ORDER BY (CASE WHEN c.content ILIKE" in str(sql)
+    assert "LIMIT :limit" in str(sql)
+    assert "pks.project_id = :project_id" in str(sql)
 
 
 @pytest.mark.asyncio

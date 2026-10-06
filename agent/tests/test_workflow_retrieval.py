@@ -106,6 +106,50 @@ def test_selected_material_technical_name_gate_is_narrow_and_content_based():
     assert _missing_selected_material_names("Explain Dijkstra with a Chinese-language source", rows) == []
 
 
+def test_material_named_chinese_target_cannot_be_replaced_with_broad_generated_topic():
+    from services.retrieval import _missing_selected_material_names
+
+    rows = [{"title":"拟阵交", "content":"Activity selection has an exchange proof."}]
+    assert _missing_selected_material_names("仅依据课件推导拟阵交算法", rows) == ["拟阵交"]
+    assert _missing_selected_material_names("讲解二叉搜索树中序遍历", [
+        {"content":"A binary search tree uses inorder traversal."}]) == []
+    assert _missing_selected_material_names("讲解拟阵交算法", [
+        {"content":"Matroid intersection uses an augmenting graph."}]) == []
+    assert _missing_selected_material_names("讲解Dijkstra算法", [
+        {"content":"Dĳkstra handles nonnegative weights."}]) == []
+
+
+def test_user_written_query_facets_take_priority_over_generated_generic_goals():
+    from services.retrieval import build_retrieval_queries
+
+    topic = "解释二叉搜索树查找步骤，并比较链状树与平衡树的最坏查找时间；逐句注明来源。"
+    queries = build_retrieval_queries(topic, {"objectives":["了解数据结构", "注明来源"]}, max_queries=4)
+    assert queries[:3] == [topic, "解释二叉搜索树查找步骤", "链状树与平衡树的最坏查找时间"]
+    assert "逐句注明来源" not in queries
+
+
+@pytest.mark.asyncio
+async def test_selected_material_single_user_facet_hit_survives_primary_corroboration_filter():
+    from services.retrieval import retrieve_knowledge_context
+
+    topic = "解释树查找步骤，并比较树的最坏查找时间"
+    runtime_facet = "树的最坏查找时间"
+    context = AsyncMock()
+    search = AsyncMock(side_effect=[
+        [{"chunk_id":"definition", "content":"A tree search follows its children.", "locator":"page:1"}],
+        [{"chunk_id":"runtime", "content":"Search costs Theta(h) in the worst case.", "locator":"page:2"}],
+        [{"chunk_id":"noise", "content":"Graphs use an adjacency list.", "locator":"page:3"}],
+    ])
+    with (patch("db.database.async_session_factory", return_value=context),
+          patch("services.knowledge_library.search_library", search),
+          patch("services.retrieval.get_settings", return_value=SimpleNamespace(
+              knowledge_search_top_k=5, retrieval_context_max_chars=2000))):
+        result = await retrieve_knowledge_context(topic, queries=[topic,runtime_facet,"了解图的表示"],
+            owner_id="00000000-0000-0000-0000-000000000002",
+            project_id="00000000-0000-0000-0000-000000000001", selected_materials_only=True)
+    assert {s["chunk_id"] for s in result["sources"]} == {"definition", "runtime"}
+
+
 def test_selected_material_title_page_is_not_citable_evidence():
     from services.retrieval import _has_substantive_material_content
 
