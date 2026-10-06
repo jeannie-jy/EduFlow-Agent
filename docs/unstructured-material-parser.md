@@ -1,5 +1,13 @@
 # 本地 Unstructured 资料解析
 
+## 2026-10-06 v2 候选修复（尚未部署）
+
+工作区新解析版本为 `unstructured-v2`，现有服务仍运行 v1。已复现安装版 Unstructured 0.18.32 的 `_combine_list_elements` 在连续合并列表片段时覆盖先前片段，丢失代表元、Union 的 remove/add 操作及无向图条件。适配器仍调用 `partition_pdf`，但在串行、可恢复的窄范围上下文中跳过此合并，保留所有原始元素和页码；不以 pypdf 文本或 LLM 常识补写源内容。该适配依赖锁定的内部 API，启动时验证兼容性；升级依赖必须重新验收。
+
+`validate_document` 可读 v1/v2，历史产物与引用继续可解析；新解析/后台任务用 v2 幂等键，资料库状态查询不再硬编码 v1。部署 v2 后会沿现有每批最多10份的机制触发旧资料重建，因此当前不部署、不改变业务索引。自动索引仍不请求付费 Embedding，明确开启模型处理时须绑定新解析摘要。新版本未完成逐句生成回归前，不应将本地解析保留检查宣称为95%验收。
+
+本地验收：两份真实课件完整解析、中文扫描/混合 PDF 和长 PPTX/DOCX 合成验收通过；可丢弃 PostgreSQL 的长文档、重试、失败回退、跨账号隔离及删除零召回测试通过。扫描 OCR 仍有“队列”误识别为“队询”等错字。详见 [v2 解析质量报告](../agent/evals/reports/rag_v2_parser_retention_2026-10-06.md)。
+
 ## 链路
 
 PDF、PPTX、DOCX、Markdown、TXT 上传后，`material_parse` 持久任务将文件交给无网络沙箱。沙箱以 `unstructured.partition.*` 解析，PDF 先用 `fast`，可见字符少于 40 的页再拆为单页用 `ocr_only`（`chi_sim`、`eng`）。结果为按页、幻灯片或章节定位的完整结构化 JSON，使用 SHA-256 校验后保存对象存储；`materials` 仅记录对象键、摘要和 `unstructured-v1`。数据库中的 `parsed_result` 仍是 10 万字符内的预览。

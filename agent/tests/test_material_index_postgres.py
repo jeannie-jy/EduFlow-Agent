@@ -125,7 +125,7 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
             row.status = "parsed"
             task = await session.scalar(select(BackgroundJob).where(
                 BackgroundJob.kind == "material_parse",
-                BackgroundJob.idempotency_key == f"{material}:unstructured-v1",
+                BackgroundJob.idempotency_key == f"{material}:unstructured-v2",
             ))
             task.status = "running"
             task.worker_id = TASK_WORKER_ID
@@ -155,7 +155,7 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
         async with sessions() as session:
             task = await session.scalar(select(BackgroundJob).where(
                 BackgroundJob.kind == "material_parse",
-                BackgroundJob.idempotency_key.like(f"{material}:unstructured-v1:retry:%"),
+                BackgroundJob.idempotency_key.like(f"{material}:unstructured-v2:retry:%"),
             ))
             task.status = "running"
             task.worker_id = TASK_WORKER_ID
@@ -175,7 +175,7 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
         embedding.assert_not_called()
         async with sessions() as session:
             row = await session.get(Material, material)
-            assert row.parser_version == "unstructured-v1" and row.extraction_key
+            assert row.parser_version == "unstructured-v2" and row.extraction_key
             assert len(row.parsed_result["raw_text"]) == 100_000
 
         # Indexing must read the complete cache, never download/partition again.

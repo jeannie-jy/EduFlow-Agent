@@ -164,8 +164,8 @@ async def test_failed_material_parse_retry_creates_new_job_without_reusing_attem
     )
     failed = BackgroundJob(
         id=uuid.uuid4(), owner_id=owner_id, project_id=None,
-        kind="material_parse", idempotency_key=f"{material_id}:unstructured-v1",
-        payload={"material_id": str(material_id), "parser_version": "unstructured-v1"},
+        kind="material_parse", idempotency_key=f"{material_id}:unstructured-v2",
+        payload={"material_id": str(material_id), "parser_version": "unstructured-v2"},
         status="failed", attempt_count=3,
     )
     session = MagicMock()
@@ -179,7 +179,7 @@ async def test_failed_material_parse_retry_creates_new_job_without_reusing_attem
     assert failed.status == "failed" and failed.attempt_count == 3
     retry = session.add.call_args.args[0]
     assert retry.id != failed.id
-    assert retry.idempotency_key.startswith(f"{material_id}:unstructured-v1:retry:")
+    assert retry.idempotency_key.startswith(f"{material_id}:unstructured-v2:retry:")
     assert result["job_id"] == str(retry.id)
 
 

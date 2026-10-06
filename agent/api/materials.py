@@ -19,8 +19,8 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
-from sqlalchemy.ext.asyncio import AsyncSession
 from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import get_settings
 from db.database import get_session
@@ -49,9 +49,10 @@ async def queue_material_embedding(
 ) -> dict:
     """Explicit opt-in: send only this owned cached document to the selected model."""
     from sqlalchemy import select
+
     from db.models import BackgroundJob
-    from services.provider_credentials import selected_provider_credential
     from services.knowledge_library import INDEX_EMBEDDING_MODEL
+    from services.provider_credentials import selected_provider_credential
     from services.unstructured_material import PARSER_VERSION
 
     owner_id = _require_library_owner(current_user)
@@ -133,6 +134,8 @@ async def list_teacher_library(
     """List only the signed-in owner's persistent materials."""
     from sqlalchemy import text
 
+    from services.unstructured_material import PARSER_VERSION
+
     owner_id = _require_library_owner(current_user)
     rows = (await session.execute(text("""
         SELECT m.id, m.original_filename, m.status AS parse_status, m.parser_version,
@@ -152,12 +155,12 @@ async def list_teacher_library(
             SELECT status, error_class FROM background_jobs
             WHERE kind = 'material_parse' AND owner_id = :owner_id
               AND payload ->> 'material_id' = m.id::text
-              AND payload ->> 'parser_version' = 'unstructured-v1'
+              AND payload ->> 'parser_version' = :parser_version
             ORDER BY created_at DESC, id DESC LIMIT 1
         ) p ON true
         WHERE m.owner_id = :owner_id AND m.is_library
         ORDER BY m.created_at DESC
-    """), {"owner_id": owner_id})).mappings().all()
+    """), {"owner_id": owner_id, "parser_version": PARSER_VERSION})).mappings().all()
     return {"items": [
         {
             "id": str(row["id"]), "filename": row["original_filename"],

@@ -45,11 +45,19 @@ class MaterialIndexTooLargeError(MaterialIntegrityError):
 def verify_parser_runtime() -> None:
     """Fail at sandbox startup rather than on the first user upload."""
     import nltk
+    import unstructured.partition.pdf as pdf_module
     from pypdf import PdfReader  # noqa: F401
     from unstructured.partition.docx import partition_docx  # noqa: F401
     from unstructured.partition.md import partition_md  # noqa: F401
     from unstructured.partition.pdf import partition_pdf  # noqa: F401
     from unstructured.partition.pptx import partition_pptx  # noqa: F401
+
+    from services.unstructured_pdf_fast import preserve_pdf_elements
+
+    # The narrowly pinned fast-parser shim must be compatible before we claim
+    # that this sandbox can safely preserve uploaded PDF source text.
+    with preserve_pdf_elements(pdf_module):
+        pass
 
     for executable in ("pdfinfo", "tesseract"):
         if shutil.which(executable) is None:

@@ -96,10 +96,58 @@ def test_extraction_validation_rejects_tampering():
         "warnings": [], "total_chars": 5,
     }
     assert validate_document(document) == document
+    assert validate_document({**document, "parser_version": "unstructured-v1"})["parser_version"] == "unstructured-v1"
     with pytest.raises(ValueError, match="count mismatch"):
         validate_document({**document, "total_chars": 4})
     with pytest.raises(ValueError, match="locator"):
         validate_document({**document, "sections": [{**document["sections"][0], "locator": "page:unknown"}]})
+
+
+def test_pdf_list_preserver_keeps_every_fragment_and_restores_upstream():
+    from services.unstructured_pdf_fast import preserve_pdf_elements
+
+    rows = [element("List item"), element("first condition"), element("second condition")]
+    def original(elements, coordinate_system):
+        return elements[-1:]
+    module = SimpleNamespace(_combine_list_elements=original)
+    with preserve_pdf_elements(module):
+        assert module._combine_list_elements(rows, None) is rows
+    assert module._combine_list_elements is original
+    assert module._combine_list_elements(rows, None) == rows[-1:]
+    with pytest.raises(ValueError, match="bad pdf"), preserve_pdf_elements(module):
+        raise ValueError("bad pdf")
+    assert module._combine_list_elements is original
+
+
+def test_pdf_list_preserver_refuses_unknown_upstream_api():
+    from services.unstructured_material import ParserDependencyError
+    from services.unstructured_pdf_fast import preserve_pdf_elements
+
+    with pytest.raises(ParserDependencyError, match="list-combiner API"), preserve_pdf_elements(SimpleNamespace()):
+        pytest.fail("unsupported implementation must not parse")
+
+
+def test_parser_benchmark_binds_source_and_reports_missing_page_phrase(tmp_path):
+    from scripts.benchmark_material_parser import measure
+
+    path = tmp_path / "retention.pdf"
+    writer = PdfWriter()
+    writer.add_blank_page(width=100, height=100)
+    with path.open("wb") as stream:
+        writer.write(stream)
+    content = "Each edge appears twice if G is\nundirected. Θ(n + m)"
+    document = {"parser_version": PARSER_VERSION,
+                "sections": [{"section": "page", "locator": "page:1", "content": content}],
+                "warnings": [], "total_chars": len(content)}
+    with patch("scripts.benchmark_material_parser.extract_document", return_value=document):
+        result = measure(path, expected_page_text={1: ["is undirected.", "Theta(n+m)"],
+                                                   2: ["missing page"]})
+    assert result["source_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert len(result["extraction_sha256"]) == 64
+    assert result["page_text_checks"][0]["checks"][0]["present"] is True
+    # No fuzzy math substitution or invented missing-page evidence.
+    assert result["page_text_checks"][0]["checks"][1]["present"] is False
+    assert result["page_text_checks"][1]["checks"][0]["present"] is False
 
 
 def test_migration_identifiers_fit_alembic_version_column():

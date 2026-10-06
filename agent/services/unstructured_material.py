@@ -14,7 +14,8 @@ from pathlib import Path
 from services.knowledge_library import split_text
 from services.material_indexing import MAX_INDEX_CHARS, MAX_INDEX_CHUNKS, validate_index_result
 
-PARSER_VERSION = "unstructured-v1"
+PARSER_VERSION = "unstructured-v2"
+READABLE_PARSER_VERSIONS = frozenset({"unstructured-v1", PARSER_VERSION})
 INDEXABLE = frozenset({".pdf", ".pptx", ".docx", ".md", ".txt"})
 
 
@@ -53,9 +54,14 @@ def _partition(path: Path, *, strategy: str | None = None):
             # before partitioning. Register exactly our trusted local module.
             if "services.material_ocr" not in OCR_AGENT_MODULES_WHITELIST:
                 OCR_AGENT_MODULES_WHITELIST.append("services.material_ocr")
-            from unstructured.partition.pdf import partition_pdf
+            import unstructured.partition.pdf as pdf_module
 
-            return partition_pdf(filename=str(path), strategy=strategy or "fast", languages=["chi_sim", "eng"])
+            from services.unstructured_pdf_fast import preserve_pdf_elements
+
+            with preserve_pdf_elements(pdf_module):
+                return pdf_module.partition_pdf(
+                    filename=str(path), strategy=strategy or "fast", languages=["chi_sim", "eng"],
+                )
         if suffix == ".pptx":
             from unstructured.partition.pptx import partition_pptx
 
@@ -192,7 +198,7 @@ def extract_document(path: Path) -> dict:
 
 
 def validate_document(value: object) -> dict:
-    if not isinstance(value, dict) or value.get("parser_version") != PARSER_VERSION:
+    if not isinstance(value, dict) or value.get("parser_version") not in READABLE_PARSER_VERSIONS:
         raise ValueError("Invalid extraction version")
     sections = value.get("sections")
     warnings = value.get("warnings")

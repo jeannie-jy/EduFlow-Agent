@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import json
 import threading
 import time
+import unicodedata
 from pathlib import Path
 
 import psutil
@@ -17,7 +19,7 @@ import psutil
 from services.unstructured_material import INDEXABLE, chunks_from_document, extract_document
 
 
-def measure(path: Path) -> dict:
+def measure(path: Path, *, expected_page_text: dict[int, list[str]] | None = None) -> dict:
     if not path.is_file() or path.suffix.lower() not in INDEXABLE:
         raise ValueError("Provide an existing PDF/PPTX/DOCX/Markdown/TXT file")
     process = psutil.Process()
@@ -58,8 +60,26 @@ def measure(path: Path) -> dict:
             section["locator"] for section in document["sections"]
             if section["locator"].startswith("page:")
         })
+    def normalized(value: str) -> str:
+        return "".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+    page_checks = []
+    for page, phrases in (expected_page_text or {}).items():
+        content = next((section["content"] for section in document["sections"]
+                        if section["locator"] == f"page:{page}"), "")
+        page_checks.append({"page": page, "checks": [
+            {"phrase": phrase, "present": bool(phrase.strip()) and normalized(phrase) in normalized(content)}
+            for phrase in phrases
+        ]})
+    with path.open("rb") as source:
+        source_digest = hashlib.file_digest(source, "sha256").hexdigest()
     return {
         "filename": path.name, "size_bytes": path.stat().st_size,
+        "source_sha256": source_digest,
+        "extraction_sha256": hashlib.sha256(json.dumps(
+            document, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        ).encode("utf-8")).hexdigest(),
+        "page_text_checks": page_checks,
         "parser_version": document["parser_version"],
         "elapsed_seconds": round(time.perf_counter() - start, 3),
         "peak_rss_bytes": peak_rss, "page_count": page_count,
@@ -75,8 +95,19 @@ def measure(path: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path)
+    parser.add_argument("--expect", action="append", default=[], metavar="PAGE:TEXT",
+                        help="Local diagnostic phrase retention, not semantic citation acceptance")
     args = parser.parse_args()
-    print(json.dumps(measure(args.path), ensure_ascii=False, indent=2))
+    expected = {}
+    for entry in args.expect:
+        page, separator, phrase = entry.partition(":")
+        if not separator or not page.isdigit() or int(page) < 1 or not phrase.strip():
+            parser.error("--expect requires a positive PAGE and nonempty TEXT")
+        expected.setdefault(int(page), []).append(phrase)
+    result = measure(args.path, expected_page_text=expected)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if any(not check["present"] for page in result["page_text_checks"] for check in page["checks"]):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

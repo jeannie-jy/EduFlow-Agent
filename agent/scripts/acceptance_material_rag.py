@@ -132,7 +132,11 @@ async def execute(args):
     from services.provider_credentials import credential_scope, resolve_user_credentials
     from services.task_worker import TASK_WORKER_ID, _execute_material_index, _mark_task_failure
     from services.teacher_library import attach_material_to_project
-    from services.unstructured_material import chunks_from_document, load_document_artifact
+    from services.unstructured_material import (
+        READABLE_PARSER_VERSIONS,
+        chunks_from_document,
+        load_document_artifact,
+    )
 
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
@@ -145,7 +149,7 @@ async def execute(args):
     report["acceptance_project_id"] = str(project_id)
     async with async_session_factory() as s:
         material = await s.get(Material, uuid.UUID(args.material_id))
-        if not material or not material.owner_id or not material.is_library or material.parser_version != "unstructured-v1":
+        if not material or not material.owner_id or not material.is_library or material.parser_version not in READABLE_PARSER_VERSIONS:
             raise RuntimeError("Owned parsed library material required")
         if args.cases_file:
             manifest = json.loads(args.cases_file.read_text(encoding="utf-8"))

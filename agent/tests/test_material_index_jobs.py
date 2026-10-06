@@ -134,9 +134,10 @@ async def test_selected_material_generation_requires_explicit_model_processing_c
 @pytest.mark.asyncio
 async def test_embedding_requires_separate_consent_and_pins_no_plaintext_credentials():
     from api.materials import MaterialEmbeddingRequest, queue_material_embedding
+    from services.unstructured_material import PARSER_VERSION
     owner = SimpleNamespace(id=uuid.uuid4())
     material = _material(owner.id)
-    material.parser_version = "unstructured-v1"
+    material.parser_version = PARSER_VERSION
     material.extraction_key = "cache"
     material.extraction_sha256 = "a" * 64
     credential = SimpleNamespace(id=uuid.uuid4(), version=2, model="text-embedding-v4", api_key="must-not-persist")
@@ -171,9 +172,13 @@ async def test_embedding_requires_separate_consent_and_pins_no_plaintext_credent
 
 @pytest.mark.asyncio
 async def test_paid_worker_uses_pinned_embedding_only_and_never_retries_provider_errors():
-    from services.task_worker import PermanentTaskError, _execute_material_index
-    from services.provider_credentials import current_embedding_credential, current_generation_credential
     from contextlib import asynccontextmanager
+
+    from services.provider_credentials import (
+        current_embedding_credential,
+        current_generation_credential,
+    )
+    from services.task_worker import PermanentTaskError, _execute_material_index
     credential = object()
     @asynccontextmanager
     async def factory():
@@ -195,7 +200,7 @@ async def test_paid_worker_uses_pinned_embedding_only_and_never_retries_provider
 
 @pytest.mark.asyncio
 async def test_paid_job_lease_recovery_never_reissues_billable_calls():
-    from services.task_worker import _execute_material_index, PermanentTaskError
+    from services.task_worker import PermanentTaskError, _execute_material_index
     job = {"attempt_no": 2, "payload": {"allow_embedding": True,
            "embedding_credential": {"id": str(uuid.uuid4()), "version": 1}}}
     with patch("services.provider_credentials.resolve_embedding_reference", new_callable=AsyncMock) as resolve:
@@ -205,8 +210,9 @@ async def test_paid_job_lease_recovery_never_reissues_billable_calls():
 
 
 def test_embedding_request_limits_are_bounded():
-    from api.materials import MaterialEmbeddingRequest
     from pydantic import ValidationError
+
+    from api.materials import MaterialEmbeddingRequest
     for limit in (0, 501):
         with pytest.raises(ValidationError):
             MaterialEmbeddingRequest(consent=True, max_chunks=limit)
@@ -214,7 +220,10 @@ def test_embedding_request_limits_are_bounded():
 
 @pytest.mark.asyncio
 async def test_embedding_reference_filters_owner_purpose_version_and_revocation():
-    from services.provider_credentials import resolve_embedding_reference, CredentialReferenceUnavailableError
+    from services.provider_credentials import (
+        CredentialReferenceUnavailableError,
+        resolve_embedding_reference,
+    )
     session = MagicMock()
     session.scalar = AsyncMock(return_value=None)
     owner_id, credential_id = uuid.uuid4(), uuid.uuid4()
@@ -231,8 +240,9 @@ async def test_embedding_reference_filters_owner_purpose_version_and_revocation(
 
 @pytest.mark.asyncio
 async def test_paid_worker_rejects_changed_document_before_extraction_or_provider_call():
-    from services.task_worker import _execute_material_index_scoped, PermanentTaskError
     from contextlib import asynccontextmanager
+
+    from services.task_worker import PermanentTaskError, _execute_material_index_scoped
     owner_id = uuid.uuid4()
     material = _material(owner_id)
     material.parser_version = "unstructured-v1"
