@@ -19,6 +19,25 @@ from services.task_worker import (
 from services.unstructured_material import chunks_from_document
 
 
+def _publish_with_optional_tamper(root: Path, tamper: bool, spool_name: str):
+    original_replace = Path.replace
+
+    def replace_before_ready(path: Path, destination):
+        target = Path(destination)
+        if tamper and target.name == "parse-result.json" and target.parent.parent == root:
+            # The original receipt already binds the valid spool's checksum.
+            # Corrupt the spool BEFORE publishing readiness, not after the
+            # consumer may legitimately have read and validated it.
+            spool = target.parent / spool_name
+            data = bytearray(spool.read_bytes())
+            assert data[0] == ord("{")
+            data[0] = ord("[")
+            spool.write_bytes(data)
+        return original_replace(path, destination)
+
+    return replace_before_ready
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("tamper", [False, True])
 async def test_long_index_spool_exchange_and_integrity_rejection(tmp_path: Path, tamper: bool):
@@ -40,11 +59,6 @@ async def test_long_index_spool_exchange_and_integrity_rejection(tmp_path: Path,
         for _ in range(200):
             completed = await asyncio.to_thread(process_one_request, tmp_path)
             if completed:
-                if tamper:
-                    spool = next(tmp_path.glob("*/index-chunks.json"))
-                    data = bytearray(spool.read_bytes())
-                    data[0] = ord("[")
-                    spool.write_bytes(data)
                 return
             await asyncio.sleep(0.01)
         raise AssertionError("sandbox request never arrived")
@@ -63,6 +77,7 @@ async def test_long_index_spool_exchange_and_integrity_rejection(tmp_path: Path,
         patch("services.material_sandbox.get_settings", return_value=settings),
         patch("api.materials._copy_material_to", side_effect=copy_fixture),
         patch("services.material_indexing.extract_index_chunks", return_value=chunks_from_document(document)),
+        patch.object(Path, "replace", _publish_with_optional_tamper(tmp_path, tamper, "index-chunks.json")),
     ):
         consumer = asyncio.create_task(sidecar())
         try:
@@ -100,11 +115,6 @@ async def test_parse_extraction_spool_is_checksums_and_version_validated(tmp_pat
         for _ in range(200):
             completed = await asyncio.to_thread(process_one_request, tmp_path)
             if completed:
-                if tamper:
-                    spool = next(tmp_path.glob("*/extraction.json"))
-                    data = bytearray(spool.read_bytes())
-                    data[0] = ord("[")
-                    spool.write_bytes(data)
                 return
             await asyncio.sleep(0.01)
         raise AssertionError("sandbox request never arrived")
@@ -114,6 +124,7 @@ async def test_parse_extraction_spool_is_checksums_and_version_validated(tmp_pat
         patch("services.material_sandbox.get_settings", return_value=settings),
         patch("api.materials._copy_material_to", side_effect=copy_fixture),
         patch("services.unstructured_material.extract_document", return_value=document),
+        patch.object(Path, "replace", _publish_with_optional_tamper(tmp_path, tamper, "extraction.json")),
     ):
         consumer = asyncio.create_task(sidecar())
         try:

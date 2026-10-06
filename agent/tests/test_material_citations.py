@@ -378,6 +378,32 @@ def test_big_o_on_one_page_cannot_be_upgraded_to_theta_on_that_page():
     assert checked["citation_audit"]["status"] == "locator_checked_not_semantically_verified"
 
 
+@pytest.mark.parametrize("claim", ["运行时间是O(n)", "运行时间是O(log n)", "运行时间是Ω(n)"])
+def test_one_sided_runtime_bound_cannot_cite_a_definition_without_bounds(claim):
+    definition = {"chunk_id": "definition", "locator": "page:5", "content":
+                  "Each node stores an element. Left keys are smaller, right keys are larger."}
+    runtime = {"chunk_id": "runtime", "locator": "page:8", "content": "Search costs Θ(h)."}
+    dsl = _dsl(f"{claim}【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence":1, "tag":"E1", "quote":definition["content"]}]
+    _, issues = check_material_citations(dsl, [definition, runtime], require_support=True)
+    assert any("unsupported_asymptotic_bound" in issue for issue in issues)
+
+
+@pytest.mark.parametrize("claim,evidence,accepted", [
+    ("O(n)", "Runtime is Θ(n).", True),
+    ("Ω(n)", "Runtime is Θ(n).", True),
+    ("Ω(n)", "Runtime is O(n).", False),
+    ("Θ(n)", "Runtime is Ω(n).", False),
+    ("O(n)", "Runtime is Ω(n).", False),
+])
+def test_asymptotic_kind_guard_preserves_direction_without_entailment_claim(claim, evidence, accepted):
+    source = {"chunk_id":"bound", "locator":"page:1", "content":evidence}
+    checked, issues = check_material_citations(_dsl(f"运行时间为{claim}【E1】。"), [source])
+    assert (not issues) is accepted
+    if accepted:
+        assert checked["citation_audit"]["semantic_entailment_verified"] is False
+
+
 def test_spelled_out_english_child_counts_support_equivalent_digits():
     source = {"chunk_id": "tree-p6", "locator": "page:6", "title": "8.树.pdf",
               "content": "A full binary tree is a binary tree where each node has either zero or two children."}

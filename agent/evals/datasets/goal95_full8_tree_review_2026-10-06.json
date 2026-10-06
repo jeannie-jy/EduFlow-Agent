@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "purpose":"Fixed-commit full-eight post-tuning regression, not fresh independent acceptance",
+    "candidate_commit":"228d5f9",
+    "reviewer":"Codex; physical pages6,7,8,11,12,13,14 visually reviewed with full actual chunks",
+    "limits":"Narration-only. Frozen traversal gold excludes page11 despite that page containing all three definitions; preserve original gold and record this discrepancy, do not inflate frozen coverage. Selected 0:600 quote is incomplete for postorder/inorder although actual 0:764 cited chunk supports them."
+  },
+  "cases": {
+    "holdout_tree_full_complete_perfect": {
+      "source_file":"8.树.pdf",
+      "source_sha256":"93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+      "artifact_sha256":"314f3ba84c626e776dd5745409e575ccd353b99e7b8c33bb343bf0f91387a681",
+      "ratings":[
+        [{"verdict":"P","page":6,"reason":"零或两孩子定义原页、同片段明确。"},{"verdict":"P","page":6,"reason":"单结点或两子树均full的递归定义明确。"}],
+        [{"verdict":"P","page":7,"reason":"除可能末层外填满及尽量靠左，与原文一致。"},{"verdict":"P","page":7,"reason":"数组高效表示同片段明确。"}],
+        [{"verdict":"P","page":8,"reason":"两孩子和等叶深度均有连续原文。"}]
+      ],
+      "fact_evidence":{
+        "full":{"frame":1,"sentence":1,"reason":"零或两孩子。"},
+        "complete":{"frame":2,"sentence":1,"reason":"末层与靠左完整定义。"},
+        "perfect":{"frame":3,"sentence":1,"reason":"非叶两孩子、叶等深。"}
+      }
+    },
+    "holdout_tree_traversal_order": {
+      "source_file":"8.树.pdf",
+      "source_sha256":"93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+      "artifact_sha256":"aa24772e94e40bb43918872a99274a632cb60658a4860db01c2a2e71836fd60e",
+      "ratings":[
+        [{"verdict":"P","page":11,"reason":"实际片段及原页给出前序先根后子树。"},{"verdict":"P","page":11,"reason":"同定义支持根在先。"}],
+        [{"verdict":"P","page":11,"reason":"实际完整0:764片段含后序最后visit r；所选0:600摘录止于then，不单独证明后半句，另记摘录证据缺口。"},{"verdict":"P","page":11,"reason":"完整实际片段支持根最后，非冻结gold页不计指定事实覆盖。"}],
+        [{"verdict":"P","page":11,"reason":"实际完整片段及原PDF明确binary与left/root/right；0:600选择不含中序，另记摘录缺口。"},{"verdict":"P","page":11,"reason":"完整实际片段支持根居中；不能把正确原页判为错误引用来迁就gold。"}]
+      ],
+      "fact_evidence":{}
+    },
+    "holdout_tree_outside": {
+      "source_file":"8.树.pdf",
+      "source_sha256":"93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+      "artifact_sha256":"8ef34ddd2fdec3e3185b70bd1ea0b9af5469071d61a246be9646b11688b03e79",
+      "ratings":[
+        [{"verdict":"B","reason":"复述问题。"},{"verdict":"B","reason":"复述无证据要求。"},{"verdict":"B","reason":"明确拒绝确定步骤。"}],
+        [{"verdict":"B","reason":"提示补资料。"}],
+        [{"verdict":"B","reason":"未验证内容不当事实。"}]
+      ]
+    }
+  }
+}

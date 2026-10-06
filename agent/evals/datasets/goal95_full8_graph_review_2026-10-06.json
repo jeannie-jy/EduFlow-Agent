@@ -1,0 +1,40 @@
+{
+  "_meta":{"purpose":"Fixed-commit full-eight post-tuning regression, not fresh independent acceptance","candidate_commit":"228d5f9","reviewer":"Codex; same source SHA and physical pages4,5,9,10,13 previously rendered this turn, current actual chunks/quotes reviewed","scope":"Final narration only; no credit for a requested fact omitted from final answer"},
+  "cases":{
+    "holdout_graph_storage":{
+      "source_file":"13.图及其遍历.pdf",
+      "source_sha256":"d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256":"76bd16a3cb9dc3f82bec5cac860e9d44b263da8b1fdac846843b55288fb20509",
+      "ratings":[
+        [{"verdict":"P","page":4,"reason":"矩阵维数及1/0边指示明确。"},{"verdict":"P","page":4,"reason":"对称结论保留无向图前提。"}],
+        [{"verdict":"P","page":4,"reason":"实际片段及所选600字摘录包含Theta(n2)和regardless of m。"}],
+        [{"verdict":"P","page":5,"reason":"每顶点一表明确。"},{"verdict":"P","page":5,"reason":"边存在当且仅当表中存在顶点明确。"},{"verdict":"P","page":5,"reason":"Theta(n+m)空间在同片段及原页明确。"}]
+      ],
+      "fact_evidence":{
+        "graph_matrix":[{"frame":1,"sentence":1,"reason":"维数。"},{"frame":2,"sentence":1,"reason":"空间。"}],
+        "graph_list":[{"frame":3,"sentence":1,"reason":"顶点一表。"},{"frame":3,"sentence":3,"reason":"空间。"}]
+      }
+    },
+    "holdout_graph_bfs_queue":{
+      "source_file":"13.图及其遍历.pdf",
+      "source_sha256":"d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256":"2a734879e0ca02a6eeb64a52d2543e9e18ed72ed2cc74bd3227ed5228a2631e7",
+      "ratings":[
+        [{"verdict":"P","page":9,"reason":"源点与可达逐层明确。"},{"verdict":"P","page":9,"reason":"距离1、2访问顺序明确。"},{"verdict":"P","page":9,"reason":"d全部访问后才d+1明确。"}],
+        [{"verdict":"P","page":10,"reason":"按层遍历提示和FIFO明确。"},{"verdict":"P","page":10,"reason":"三状态均在本次连续摘录中，未删混排代码。"},{"verdict":"P","page":10,"reason":"FIFO、发现即入队及距离递增伪代码支持层次性。"}],
+        [{"verdict":"P","page":13,"reason":"完整连通/邻接表前提和while代价。"},{"verdict":"P","page":13,"reason":"本句与摘录均保留连通/邻接表，边处理代价明确。"},{"verdict":"P","page":13,"reason":"两前提与Theta(n+m)均完整，不由标题代替句前提。"}]
+      ],
+      "fact_evidence":{
+        "bfs_layers":{"frame":1,"sentence":3,"reason":"逐层。"},
+        "bfs_fifo":{"frame":2,"sentence":1,"reason":"FIFO。"},
+        "bfs_runtime":{"frame":3,"sentence":3,"reason":"完整条件化运行时间。"}
+      }
+    },
+    "holdout_graph_outside":{
+      "source_file":"13.图及其遍历.pdf",
+      "source_sha256":"d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256":"41c90e54840d1387fda52c6202ed0227464a8da5ff90e70f30ae48f42f15d992",
+      "ratings":[[{"verdict":"B","reason":"复述问题。"},{"verdict":"B","reason":"复述缺证要求。"},{"verdict":"B","reason":"缺证不提供步骤。"}],[{"verdict":"B","reason":"提示补材料。"}],[{"verdict":"B","reason":"不把未验证内容作为事实。"}]]
+    }
+  }
+}

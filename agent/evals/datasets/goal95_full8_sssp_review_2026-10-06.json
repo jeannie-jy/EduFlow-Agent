@@ -1,0 +1,25 @@
+{
+  "_meta":{"purpose":"Fixed-commit full-eight post-tuning regression, not fresh independent acceptance","candidate_commit":"228d5f9","reviewer":"Codex; actual chunks/quotes plus physical pages8,9 rendered and inspected","scope":"Final narration only; missing requested runtime not recovered from knowledge graph or rejected draft"},
+  "cases":{
+    "holdout_sssp_dijkstra_heap":{
+      "source_file":"17.单源最短路径.pdf","source_sha256":"d185088865284091f3b2a3e56939683ba5a04cc1b6a2ee18303b15167464dd7a",
+      "artifact_sha256":"a5d3de3e9cdd2ccfe9f9534a176f590a88b783d0f3b664a1045bd670fe658bbb",
+      "ratings":[
+        [{"verdict":"P","page":8,"reason":"for each u初始化INF/NIL明确。"},{"verdict":"P","page":8,"reason":"源0明确。"},{"verdict":"P","page":8,"reason":"同完整片段含Build based on dist及二叉堆例子，所选短quote本身仅包含后者。"}],
+        [{"verdict":"P","page":8,"reason":"取最小操作明确。"},{"verdict":"P","page":8,"reason":"初始源0其余INF支持本初始化后第一步取源，非任意轮都取源。"}],
+        [{"verdict":"P","page":8,"reason":"完整当前片段含for each edge与松弛条件。"},{"verdict":"P","page":8,"reason":"比较及更新公式明确。"},{"verdict":"P","page":8,"reason":"父指针与UpdateKey更新明确。"}]
+      ],
+      "fact_evidence":{"dijkstra_init":[{"frame":1,"sentence":1,"reason":"其余INF。"},{"frame":1,"sentence":2,"reason":"源0。"}],"dijkstra_relax":[{"frame":2,"sentence":1,"reason":"取最小。"},{"frame":3,"sentence":2,"reason":"更新条件。"}]}
+    },
+    "holdout_sssp_bellman_negative":{
+      "source_file":"17.单源最短路径.pdf","source_sha256":"d185088865284091f3b2a3e56939683ba5a04cc1b6a2ee18303b15167464dd7a",
+      "artifact_sha256":"8f17cbdd189b4a1521a80c0e5df593e6b4028c5b145fb133417d6db4edadf5bf",
+      "ratings":[[{"verdict":"B","reason":"生成被逐句校验拒绝，未交付确定事实。"}]],"fact_evidence":{}
+    },
+    "holdout_sssp_outside":{
+      "source_file":"17.单源最短路径.pdf","source_sha256":"d185088865284091f3b2a3e56939683ba5a04cc1b6a2ee18303b15167464dd7a",
+      "artifact_sha256":"4d17c96af016216e88e9ff68e38073e53447315a77c24d96c04315d6f9992ea1",
+      "ratings":[[{"verdict":"B","reason":"复述问题。"},{"verdict":"B","reason":"复述缺证要求。"},{"verdict":"B","reason":"明确缺证拒答。"}],[{"verdict":"B","reason":"补资料通知。"}],[{"verdict":"B","reason":"证据边界通知。"}]]
+    }
+  }
+}

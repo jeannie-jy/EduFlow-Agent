@@ -21,6 +21,8 @@ _PAGE_CLAIM = re.compile(r"第\s*([1-9][0-9]*)\s*页|\bpage\s*([1-9][0-9]*)\b", 
 _NUMBER = re.compile(r"(?<![A-Za-z0-9])\d+(?:\.\d+)?(?![A-Za-z0-9])")
 _INDEX_FORMULA = re.compile(r"(?<![A-Za-z0-9])\d+\s*[A-Za-z](?:\s*[+\-]\s*\d+)?(?![A-Za-z0-9])")
 _THETA_CLAIM = re.compile(r"(?<![A-Za-z])(?:Θ|theta)\s*\(", re.I)
+_OMEGA_CLAIM = re.compile(r"(?<![A-Za-z])(?:Ω|omega)\s*\(", re.I)
+_BIG_O_CLAIM = re.compile(r"(?<![A-Za-z])O\s*\(")
 _BOUND_CLAIM = re.compile(r"(?<![A-Za-z])(?:Θ|Ω|O|theta|omega)\s*\(", re.I)
 _LOCATOR = re.compile(r"^(page|slide):([1-9][0-9]*)(?:;|$)")
 _NUMBER_WORDS = {
@@ -324,8 +326,16 @@ def check_material_citations(
                                       str(referenced[0].get("content") or ""), re.I)
                         and not re.search(r"adjacency\s+list", str(claim_evidence[0].get("content") or ""), re.I)):
                     issues.append(f"frame_{frame_index}:sentence_{sentence_index}:missing_list_premise_in_quote")
-            if (_THETA_CLAIM.search(claim)
-                    and not _THETA_CLAIM.search(str(claim_evidence[0].get("content") or ""))):
+            # Check each kind against THIS sentence's excerpt, never another
+            # retrieved page. Theta supplies either one-sided bound, but O
+            # alone cannot certify Omega/Theta. This is only a symbol-level
+            # guard: expression equivalence and semantic entailment still
+            # require source-aware review, not a generic factuality verdict.
+            bound_evidence = str(claim_evidence[0].get("content") or "")
+            has_theta = bool(_THETA_CLAIM.search(bound_evidence))
+            if ((_THETA_CLAIM.search(claim) and not has_theta)
+                    or (_OMEGA_CLAIM.search(claim) and not (has_theta or _OMEGA_CLAIM.search(bound_evidence)))
+                    or (_BIG_O_CLAIM.search(claim) and not (has_theta or _BIG_O_CLAIM.search(bound_evidence)))):
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:unsupported_asymptotic_bound")
             cited.extend(referenced)
             for index in tags:
