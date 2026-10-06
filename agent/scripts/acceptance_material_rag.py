@@ -226,11 +226,13 @@ async def execute(args):
             rows = rejected_drafts.setdefault(active_case, [])
             if len(rows) < 4:
                 rows.append({"issue_codes": audit.get("issue_codes", []), "frames": [
-                    {"title": str(frame.get("title") or "")[:80],
+                    {"frame_id": str(frame.get("frame_id") or "")[:80],
+                     "title": str(frame.get("title") or "")[:80],
                      "narration": str(frame.get("narration") or "")[:600],
                      "citation_support": [
                          {"sentence": proof.get("sentence"), "tag": str(proof.get("tag") or "")[:20],
-                          "quote": str(proof.get("quote") or "")[:600]}
+                          "quote": str(proof.get("quote") or "")[:600],
+                          **({"quote_id": str(proof["quote_id"])[:65]} if "quote_id" in proof else {})}
                          for proof in (frame.get("citation_support") or [])[:12]
                          if isinstance(proof, dict)
                      ] if isinstance(frame.get("citation_support"), list) else []}

@@ -8,7 +8,13 @@ import pytest
 
 from agents.nodes import _apply_material_citation_gate, _repair_material_citations_once
 from agents.workflow_policy import needs_reflection
-from services.material_citations import SUPPORT_POLICY, check_material_citations
+from services.material_citations import (
+    SUPPORT_POLICY,
+    check_material_citations,
+    citation_evidence,
+    quote_choices,
+    support_schema,
+)
 from services.project_persistence import load_canonical_project_dsl
 
 
@@ -64,6 +70,94 @@ def test_quote_presence_is_not_misreported_as_semantic_entailment():
     checked, issues = check_material_citations(dsl, SOURCES, require_support=True)
     assert not issues  # Literal membership alone cannot prove this paraphrase.
     assert checked["citation_audit"]["semantic_entailment_verified"] is False
+
+
+def test_quote_id_preserves_interspersed_animation_text_and_original_offsets():
+    source = {"chunk_id": "p5", "source_id": "s", "version": "v2", "locator": "page:5",
+              "content": "The space cost is\n1 2 3 4\nΘ(n + m) if G is undirected."}
+    choice = quote_choices(source)[0]
+    dsl = _dsl("无向图的空间开销为Θ(n+m)【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1",
+                                              "quote_id": choice["quote_id"]}]
+    result, issues = check_material_citations(dsl, [source], require_support=True)
+    assert not issues
+    proof = result["frames"][0]["sentence_citation_refs"][0]
+    assert proof["quote"] == source["content"] and "1 2 3 4" in proof["quote"]
+    assert source["content"][proof["start"]:proof["end"]] == proof["quote"]
+    assert result["citation_audit"]["semantic_entailment_verified"] is False
+
+
+@pytest.mark.parametrize("changed", ["chunk_id", "source_id", "version", "locator", "content"])
+def test_quote_id_rejects_stale_or_cross_chunk_binding(changed):
+    source = {"chunk_id": "a", "source_id": "s", "version": "v2", "locator": "page:1",
+              "content": "This source contains an exact literal passage."}
+    choice = quote_choices(source)[0]
+    other = {**source, changed: "page:2" if changed == "locator" else source[changed] + " changed"}
+    dsl = _dsl("该资料包含原文段落【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1",
+        "quote_id": choice["quote_id"], "quote": source["content"]}]
+    assert any("unsupported_quote" in issue for issue in
+               check_material_citations(dsl, [other], require_support=True)[1])
+
+
+def test_quote_id_never_falls_back_for_unknown_id_or_conflicting_literal():
+    choice = quote_choices(SOURCES[0])[0]
+    dsl = _dsl("堆是完全二叉树【E1】。")
+    for proof in [{"quote_id": "Q" + "0" * 64, "quote": SOURCES[0]["content"]},
+                  {"quote_id": choice["quote_id"], "quote": "错误的摘录内容。"}]:
+        dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1", **proof}]
+        assert any("unsupported_quote" in issue for issue in
+                   check_material_citations(dsl, SOURCES, require_support=True)[1])
+
+
+@pytest.mark.parametrize("length", [8, 599, 600, 601, 900, 1200])
+def test_quote_choices_are_bounded_contiguous_and_cover_entire_normal_chunk(length):
+    source = {"chunk_id": "a", "content": "a" * length}
+    choices = quote_choices(source)
+    assert 1 <= len(choices) <= 4
+    covered = set()
+    for item in choices:
+        assert len(item["quote"]) <= 600
+        assert item["quote"] == source["content"][item["start"]:item["end"]]
+        covered.update(range(item["start"], item["end"]))
+    assert covered == set(range(length))
+    assert quote_choices(source) == choices
+
+
+def test_quote_choices_guard_oversize_and_keep_all_evidence_tags():
+    assert not quote_choices({"chunk_id": "a", "content": "a" * 1201})
+    assert not quote_choices({"chunk_id": "a", "content": " " * 100})
+    evidence = citation_evidence([{**SOURCES[0], "chunk_id": str(n)} for n in range(8)])
+    assert [item["tag"] for item in evidence] == [f"E{n}" for n in range(1, 9)]
+    assert all(item["quote_choices"] for item in evidence)
+    assert support_schema()["items"]["anyOf"] == [
+        {"required": ["quote"]}, {"required": ["quote_id"]}]
+
+
+def test_quote_id_is_not_an_entailment_judge_and_does_not_borrow_numbers():
+    source = {"chunk_id": "a", "locator": "page:1", "content":
+              "The first operation changes parents." + " x" * 290 + " Complexity is 42."}
+    first = quote_choices(source)[0]
+    dsl = _dsl("复杂度为42【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1", "quote_id": first["quote_id"]}]
+    assert any("unsupported_number" in issue for issue in
+               check_material_citations(dsl, [source], require_support=True)[1])
+
+
+@pytest.mark.parametrize("claim", [
+    "BFS运行时间是Θ(n+m)", "非连通图的BFS运行时间是Θ(n+m)",
+    "For a disconnected graph the runtime is Θ(n+m)",
+])
+def test_runtime_bound_cannot_drop_explicit_connected_graph_premise(claim):
+    source = {"chunk_id": "p13", "locator": "page:13", "content":
+              "Runtime of BFS? (Assuming G is connected.)\nRuntime is Θ(n+m)."}
+    dsl = _dsl(claim + "【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1",
+                                              "quote": "Runtime is Θ(n+m)."}]
+    assert any("missing_connected_graph_assumption" in issue for issue in
+               check_material_citations(dsl, [source], require_support=True)[1])
+    dsl["frames"][0]["narration"] = "在连通图假设下BFS运行时间是Θ(n+m)【E1】。"
+    assert not check_material_citations(dsl, [source], require_support=True)[1]
 
 
 def test_quote_policy_rejects_duplicate_sentence_numbers():

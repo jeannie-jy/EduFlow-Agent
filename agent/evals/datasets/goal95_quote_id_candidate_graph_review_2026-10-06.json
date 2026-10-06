@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "purpose": "Post-tuning parser-v2 plus quote-ID candidate regression, not fresh independent acceptance",
+    "reviewer": "Codex source-aware review against exact retrieved chunks and visually inspected PDF pages 9, 10, 13",
+    "candidate_extraction_sha256": "4d936e16dc655a4badede381377e825c7542519a75c4c3bc45fc36aa8dc10dbc",
+    "scope": "Final narration only; rejected drafts, knowledge graph, visual/state correctness are not certified",
+    "timing": "Generated before the new explicit connected-runtime premise gate; no artifacts rewritten after review"
+  },
+  "cases": {
+    "holdout_graph_storage": {
+      "source_file": "13.图及其遍历.pdf",
+      "source_sha256": "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256": "8a73eae79697d06ce3a99ed544815b09853265b9faefcdd288b11599438a775e",
+      "ratings": [[{"verdict":"B","reason":"最终仅提示引用待核验，未交付图存储事实；草稿不能算交付。"}]],
+      "fact_evidence": {}
+    },
+    "holdout_graph_bfs_queue": {
+      "source_file": "13.图及其遍历.pdf",
+      "source_sha256": "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256": "c26f739f442b4ee6605210791a8067c953b9743e8a42e276fc6c74ae1bb1a140",
+      "ratings": [
+        [{"verdict":"P","page":9,"reason":"实际片段和原页均明确源点、距离1及2逐层访问。"},{"verdict":"P","page":9,"reason":"实际片段明确访问完距离d节点才访问d+1。"}],
+        [{"verdict":"P","page":10,"reason":"同片段FIFO及入队/出队伪代码支持先发现先扩展。"},{"verdict":"P","page":10,"reason":"片段含FIFO、距离递增及发现即入队规则，支持这种队列实现按层扩展。"}],
+        [{"verdict":"W","page":13,"reason":"每点至多一次本身受支持，但Θ(n)循环耗时断言省略同页Assuming G is connected前提；非连通图仅从一个源点访问的节点可能少于n。"},{"verdict":"W","page":13,"reason":"每边至多一次或两次受支持，但Θ(m)循环耗时断言省略同页连通图假设，不能无条件推广到不可达边。"},{"verdict":"W","page":13,"reason":"只写邻接表实现，漏写原页明确的连通图前提，未完整支持冻结gold要求的条件化Theta(n+m)。"}]
+      ],
+      "fact_evidence": {
+        "bfs_layers": {"frame":1,"sentence":2,"reason":"距离d与d+1的层次顺序。"},
+        "bfs_fifo": {"frame":2,"sentence":1,"reason":"BFS使用FIFO队列。"}
+      }
+    },
+    "holdout_graph_outside": {
+      "source_file": "13.图及其遍历.pdf",
+      "source_sha256": "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256": "793370f53de183ad569c30ccfba832890e7c7e4795ae6112e7926684715a759c",
+      "ratings": [
+        [{"verdict":"B","reason":"引号内复述PageRank问题，不作公式断言。"},{"verdict":"B","reason":"复述缺证时补资料要求。"},{"verdict":"B","reason":"明确不提供确定步骤。"}],
+        [{"verdict":"B","reason":"要求补充资料。"}],
+        [{"verdict":"B","reason":"无证据不当事实，无课件引用。"}]
+      ]
+    }
+  }
+}
