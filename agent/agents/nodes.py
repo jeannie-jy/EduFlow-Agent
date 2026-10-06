@@ -23,6 +23,9 @@ from services.material_citations import (
     SUPPORT_RULE,
     check_material_citations,
     citation_evidence,
+    compose_supported_sentences,
+    quote_choices,
+    sentence_repair_schema,
     support_schema,
 )
 from services.retrieval import _is_abstention_intent
@@ -1027,10 +1030,24 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
     require_support = dsl.get("citation_policy_version") == SUPPORT_POLICY
     if require_support:
         prompt["support_rule"] = SUPPORT_RULE
+        prompt["task"] += (
+            "此次修订每帧只返回 frame_id 与 citation_support，不重新输出 narration。"
+            "citation_support 每项增加 sentence_text（一个独立事实短句），句内不能有分号、句号、换行或E标记；"
+            "按sentence序号从1依次排列，每项自带tag和quote_id或quote，服务端逐项生成旁白。"
+            "不同短句分别选择证据，不把一个引用延伸到分号两边。"
+            "若错误是missing_connected_graph_assumption，涉及的每一条复杂度短句均需写出原文连通图假设。"
+            "若是missing_adjacency_list_assumption，for循环或BFS整体复杂度短句还需明确邻接表实现。"
+            "若提示missing_*_premise_in_quote，选择同时含前提和结论的连续原文块quote_id；"
+            "不能只摘录公式或用另一句的前提代替本句证明。"
+        )
         for row, frame in zip(prompt["frames"], frames[:12], strict=True):
             row["citation_support"] = frame.get("citation_support") or []
-        schema["properties"]["frames"]["items"]["properties"]["citation_support"] = support_schema()
-        schema["properties"]["frames"]["items"]["required"].append("citation_support")
+        ids_available = all(quote_choices(source) for source in sources)
+        if ids_available:
+            prompt["task"] += "本轮全部证据有quote_choices，修订只选择quote_id，不输出quote，不重新复制/整理原文。"
+        schema["properties"]["frames"]["items"]["properties"]["citation_support"] = sentence_repair_schema(
+            use_quote_ids=ids_available)
+        schema["properties"]["frames"]["items"]["required"] = ["frame_id", "citation_support"]
     try:
         response = await call_llm_structured(
             system_prompt="你是课件引用修订器。只改旁白的来源归因，输出指定 JSON。",
@@ -1052,8 +1069,17 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
         # Never let a repair response modify locked/unrequested frames.
         logger.warning("Material citation repair rejected: frame_set_mismatch")
         return dsl
-    replacements = {str(row.get("frame_id")): str(row.get("narration") or "").strip()
-                    for row in (response.get("frames") or []) if isinstance(row, dict)}
+    replacements = {}
+    for row in response_frames:
+        proofs = row.get("citation_support")
+        # Legacy responses remain readable, but never mix the two contracts.
+        atomic = require_support and isinstance(proofs, list) and any(
+            isinstance(proof, dict) and "sentence_text" in proof for proof in proofs)
+        try:
+            narration = compose_supported_sentences(proofs) if atomic else str(row.get("narration") or "").strip()
+        except ValueError:
+            return {**dsl, "citation_repair_audit": {"status": "invalid_atomic_sentences"}}
+        replacements[str(row.get("frame_id"))] = narration
     if not all(replacements.get(str(frame.get("frame_id"))) for frame in frames):
         return {**dsl, "citation_repair_audit": {"status": "empty_narration"}}
     repaired = deepcopy(dsl)

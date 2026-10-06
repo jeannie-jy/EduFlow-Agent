@@ -12,6 +12,7 @@ from services.material_citations import (
     SUPPORT_POLICY,
     check_material_citations,
     citation_evidence,
+    compose_supported_sentences,
     quote_choices,
     support_schema,
 )
@@ -157,7 +158,80 @@ def test_runtime_bound_cannot_drop_explicit_connected_graph_premise(claim):
     assert any("missing_connected_graph_assumption" in issue for issue in
                check_material_citations(dsl, [source], require_support=True)[1])
     dsl["frames"][0]["narration"] = "在连通图假设下BFS运行时间是Θ(n+m)【E1】。"
+    assert any("missing_connected_premise_in_quote" in issue for issue in
+               check_material_citations(dsl, [source], require_support=True)[1])
+    dsl["frames"][0]["citation_support"][0]["quote"] = source["content"]
     assert not check_material_citations(dsl, [source], require_support=True)[1]
+
+
+def test_runtime_bound_requires_implementation_and_premises_in_same_quote():
+    source = {"chunk_id": "p13", "locator": "page:13", "content":
+              "Runtime of BFS? (Assuming G is connected.) Runtime is Θ(n+m). "
+              "What if we use adjacency matrix instead of adjacency list?"}
+    dsl = _dsl("在连通图假设下BFS运行时间是Θ(n+m)【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1", "quote_id":
+                                              quote_choices(source)[0]["quote_id"]}]
+    assert any("missing_adjacency_list_assumption" in issue for issue in
+               check_material_citations(dsl, [source], require_support=True)[1])
+    dsl["frames"][0]["narration"] = "在连通图假设下邻接表实现的BFS运行时间是Θ(n+m)【E1】。"
+    assert not check_material_citations(dsl, [source], require_support=True)[1]
+
+
+@pytest.mark.parametrize("text", [
+    "邻接矩阵查询快；邻接表枚举快", "第一句。第二句", "第一句\n第二句",
+    "自行指定来源【E2】", "声称来源（《课件》第2页）", "", "。",
+])
+def test_atomic_repair_does_not_extend_a_tag_to_another_clause(text):
+    with pytest.raises(ValueError):
+        compose_supported_sentences([{"sentence": 1, "sentence_text": text, "tag": "E1",
+                                      "quote": SOURCES[0]["content"]}])
+
+
+@pytest.mark.parametrize("indexes", [[True], [2], [1, 1], [2, 1]])
+def test_atomic_repair_rejects_ambiguous_sentence_order(indexes):
+    with pytest.raises(ValueError):
+        compose_supported_sentences([{"sentence": index, "sentence_text": "单个事实", "tag": "E1",
+                                      "quote": SOURCES[0]["content"]} for index in indexes])
+
+
+@pytest.mark.asyncio
+async def test_atomic_sentence_repair_composes_each_claim_with_its_own_proof():
+    dsl = _dsl("堆是完全二叉树【E1】；插入可上滤。")
+    dsl["citation_policy_version"] = SUPPORT_POLICY
+    proofs = [
+        {"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1",
+         "quote_id": quote_choices(SOURCES[0])[0]["quote_id"]},
+        {"sentence": 2, "sentence_text": "插入可上滤", "tag": "E2",
+         "quote_id": quote_choices(SOURCES[1])[0]["quote_id"]},
+    ]
+    state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES}}
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        llm.return_value = {"frames": [{"frame_id": "f_001", "citation_support": proofs}]}
+        repaired = await _repair_material_citations_once(dsl, state)
+    frame_schema = llm.call_args.kwargs["output_schema"]["properties"]["frames"]["items"]
+    assert "narration" not in frame_schema["required"]
+    assert "sentence_text" in frame_schema["properties"]["citation_support"]["items"]["required"]
+    assert "quote_id" in frame_schema["properties"]["citation_support"]["items"]["required"]
+    assert "quote" not in frame_schema["properties"]["citation_support"]["items"]["properties"]
+    assert repaired["frames"][0]["narration"] == "堆是完全二叉树【E1】。插入可上滤【E2】。"
+    assert repaired["citation_repair_audit"]["remaining_issue_codes"] == []
+    assert _apply_material_citation_gate(repaired, state)["citation_audit"]["exact_quotes_required"]
+    assert not repaired["frames"][0]["visual_objects"] and not repaired["assets"]
+    assert dsl["frames"][0]["narration"] == "堆是完全二叉树【E1】；插入可上滤。"
+
+
+@pytest.mark.asyncio
+async def test_atomic_repair_refuses_partial_contract_without_changing_claims():
+    dsl = _dsl("缺引用的旁白。")
+    dsl["citation_policy_version"] = SUPPORT_POLICY
+    proofs = [{"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1", "quote": SOURCES[0]["content"]},
+              {"sentence": 2, "tag": "E1", "quote": SOURCES[0]["content"]}]
+    state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES}}
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        llm.return_value = {"frames": [{"frame_id": "f_001", "citation_support": proofs}]}
+        repaired = await _repair_material_citations_once(dsl, state)
+    assert repaired["frames"] == dsl["frames"]
+    assert repaired["citation_repair_audit"]["status"] == "invalid_atomic_sentences"
 
 
 def test_quote_policy_rejects_duplicate_sentence_numbers():

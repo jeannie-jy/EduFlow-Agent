@@ -92,6 +92,12 @@ async def run(args) -> None:
         cases = manifest.get(filename)
         if not isinstance(cases, list) or not 1 <= len(cases) <= 3:
             raise ValueError("Require 1–3 existing frozen cases for this PDF")
+        selected_names = getattr(args, "case_name", None)
+        names = [case.get("name") for case in cases]
+        if (len(set(names)) != len(names) or any(not isinstance(name, str) or not name for name in names)
+                or selected_names and (len(set(selected_names)) != len(selected_names)
+                                       or not set(selected_names) <= set(names))):
+            raise ValueError("Unknown/duplicate frozen case selection")
         document, receipt = load_candidate(args.document, args.receipt, filename, expected,
                                            settings.material_index_result_max_bytes)
         await verify_material_source_digest(original.storage_key, expected, get_artifact_store())
@@ -187,6 +193,7 @@ def main() -> None:
     parser.add_argument("--document", type=Path, required=True)
     parser.add_argument("--receipt", type=Path, required=True)
     parser.add_argument("--cases-file", type=Path, required=True)
+    parser.add_argument("--case-name", action="append", help="Optional subset, not a replacement gold set")
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--budget-cny", type=float, required=True)
     parser.add_argument("--pricing-checked", required=True)

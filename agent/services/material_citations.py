@@ -59,6 +59,48 @@ def support_schema() -> dict[str, Any]:
     }}
 
 
+def sentence_repair_schema(*, use_quote_ids: bool = False) -> dict[str, Any]:
+    """One atomic claim and its evidence together, not two parallel arrays."""
+    schema = support_schema()
+    schema["items"]["properties"]["sentence_text"] = {"type": "string", "minLength": 1, "maxLength": 200}
+    schema["items"]["required"].append("sentence_text")
+    if use_quote_ids:
+        schema["items"]["properties"].pop("quote")
+        schema["items"].pop("anyOf")
+        schema["items"]["required"].append("quote_id")
+    return schema
+
+
+def compose_supported_sentences(proofs: object) -> str:
+    """Compose only model-supplied atomic claims; never copy a neighboring tag.
+
+    Every entry must have its own tag and proof. Reject internal clause breaks
+    rather than propagating a citation across a semicolon. Semantic support is
+    still checked separately; composing text creates no evidence by itself.
+    """
+    if not isinstance(proofs, list) or not 1 <= len(proofs) <= 12:
+        raise ValueError("Invalid sentence repair")
+    sentences = []
+    for index, proof in enumerate(proofs, 1):
+        if not isinstance(proof, dict) or type(proof.get("sentence")) is not int or proof["sentence"] != index:
+            raise ValueError("Invalid sentence repair order")
+        claim, tag = proof.get("sentence_text"), proof.get("tag")
+        if (not isinstance(claim, str) or not 1 <= len(claim.strip()) <= 200
+                or not isinstance(tag, str) or not re.fullmatch(r"E[1-9][0-9]*", tag)
+                or _TAG.search(claim) or "\n" in claim or "\r" in claim
+                or "（《" in claim):
+            raise ValueError("Invalid atomic sentence")
+        claim = claim.strip()
+        if claim[-1:] in "。！？!?；;":
+            claim = claim[:-1].rstrip()
+        if not claim or _SENTENCE_END.search(claim):
+            raise ValueError("Multiple clauses in one proof")
+        if not isinstance(proof.get("quote"), str) and not isinstance(proof.get("quote_id"), str):
+            raise ValueError("Missing sentence proof")
+        sentences.append(f"{claim}【{tag}】。")
+    return "".join(sentences)
+
+
 def quote_choices(source: dict[str, Any]) -> list[dict[str, Any]]:
     """Bounded, overlapping literal spans; no summarization or PDF cleanup.
 
@@ -156,6 +198,15 @@ def _missing_bound_assumptions(claim: str, source: dict[str, Any]) -> bool:
         return False
     return (not re.search(r"连通|\bconnected\b", claim, re.I)
             or bool(re.search(r"不连通|非连通|disconnected|not\s+connected|non[- ]connected", claim, re.I)))
+
+
+def _missing_list_runtime_assumption(claim: str, source: dict[str, Any]) -> bool:
+    """Explicit matrix-vs-list runtime contrast is not an implementation-free bound."""
+    content = str(source.get("content") or "")
+    overall_or_edges = re.search(r"BFS|\bfor\b", claim, re.I)
+    context = re.search(r"adjacency\s+matrix\s+instead\s+of\s+adjacency\s+list", content, re.I)
+    return bool(_BOUND_CLAIM.search(claim) and overall_or_edges and context
+                and not re.search(r"邻接表|adjacency\s+list", claim, re.I))
 
 
 def check_material_citations(
@@ -257,6 +308,22 @@ def check_material_citations(
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:unsupported_formula")
             if _missing_bound_assumptions(claim, referenced[0]):
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:missing_connected_graph_assumption")
+            if _missing_list_runtime_assumption(claim, referenced[0]):
+                issues.append(f"frame_{frame_index}:sentence_{sentence_index}:missing_adjacency_list_assumption")
+            if require_support or support is not None:
+                # A nearby premise in the chunk must remain in the selected
+                # proof too, not only in a separate sentence on the same page.
+                if (_BOUND_CLAIM.search(claim)
+                        and re.search(r"\bassuming\s+(?:G|the\s+graph)\s+is\s+connected\b",
+                                      str(referenced[0].get("content") or ""), re.I)
+                        and not re.search(r"\bassuming\s+(?:G|the\s+graph)\s+is\s+connected\b",
+                                          str(claim_evidence[0].get("content") or ""), re.I)):
+                    issues.append(f"frame_{frame_index}:sentence_{sentence_index}:missing_connected_premise_in_quote")
+                if (_BOUND_CLAIM.search(claim) and re.search(r"BFS|\bfor\b", claim, re.I)
+                        and re.search(r"adjacency\s+matrix\s+instead\s+of\s+adjacency\s+list",
+                                      str(referenced[0].get("content") or ""), re.I)
+                        and not re.search(r"adjacency\s+list", str(claim_evidence[0].get("content") or ""), re.I)):
+                    issues.append(f"frame_{frame_index}:sentence_{sentence_index}:missing_list_premise_in_quote")
             if (_THETA_CLAIM.search(claim)
                     and not _THETA_CLAIM.search(str(claim_evidence[0].get("content") or ""))):
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:unsupported_asymptotic_bound")

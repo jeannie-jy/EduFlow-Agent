@@ -163,6 +163,11 @@ async def execute(args):
             ]
             if len(cases) > 3 or len({name for name, _, _ in cases}) != len(cases):
                 raise RuntimeError("Expected 1–3 uniquely named cases per material")
+            selected_names = getattr(args, "case_name", None)
+            if selected_names:
+                if len(set(selected_names)) != len(selected_names) or not set(selected_names) <= {name for name, _, _ in cases}:
+                    raise RuntimeError("Unknown/duplicate frozen case selection")
+                cases = [case for case in cases if case[0] in selected_names]
             expected_digest = (manifest.get("_meta") or {}).get("source_sha256", {}).get(material.original_filename)
             if expected_digest:
                 await verify_material_source_digest(material.storage_key, expected_digest, get_artifact_store())
@@ -231,7 +236,7 @@ async def execute(args):
                      "narration": str(frame.get("narration") or "")[:600],
                      "citation_support": [
                          {"sentence": proof.get("sentence"), "tag": str(proof.get("tag") or "")[:20],
-                          "quote": str(proof.get("quote") or "")[:600],
+                          **({"quote": str(proof["quote"])[:600]} if "quote" in proof else {}),
                           **({"quote_id": str(proof["quote_id"])[:65]} if "quote_id" in proof else {})}
                          for proof in (frame.get("citation_support") or [])[:12]
                          if isinstance(proof, dict)
@@ -325,6 +330,7 @@ if __name__ == "__main__":
     parser.add_argument("--budget-cny", type=float, default=5)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--cases-file", type=Path)
+    parser.add_argument("--case-name", action="append", help="Optional subset of existing frozen cases")
     parser.add_argument("--pricing-checked", help="Actual date of external price verification, not an automatic check")
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()

@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "purpose": "Post-tuning atomic sentence repair graph regression, not fresh independent acceptance",
+    "reviewer": "Codex source-aware review against full retrieved chunks and physical PDF pages 4, 5, 9, 10, 13",
+    "timing": "Generated with the connected-graph narration guard, before adding the list-implementation and quote-premise guards",
+    "scope": "Final narration only; no certification of visual/state or all knowledge-graph facts"
+  },
+  "cases": {
+    "holdout_graph_storage": {
+      "source_file":"13.图及其遍历.pdf",
+      "source_sha256":"d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256":"608b5fc66970dae5e0192b2f9672ddc4448b1d0cf06b84d3f7cd41a79f35802c",
+      "ratings":[
+        [{"verdict":"P","page":4,"reason":"同片段定义n×n矩阵、边存在时1否则0。"},{"verdict":"P","page":4,"reason":"摘录完整保留无向图条件与矩阵对称结论。"}],
+        [{"verdict":"P","page":5,"reason":"实际片段完整含每顶点一表及相邻点规则。"},{"verdict":"P","page":5,"reason":"实际片段完整含无向图每条边两次，旁白保留条件。"}],
+        [{"verdict":"P","page":4,"reason":"连续摘录保留混排数字，含Theta(n2)与regardless of m，原页确为n平方。"},{"verdict":"P","page":5,"reason":"连续摘录含The space cost is和Theta(n+m)，未拼接删除动画数字。"}]
+      ],
+      "fact_evidence":{
+        "graph_matrix":[{"frame":1,"sentence":1,"reason":"矩阵维数。"},{"frame":3,"sentence":1,"reason":"矩阵空间量级。"}],
+        "graph_list":[{"frame":2,"sentence":1,"reason":"每顶点一表。"},{"frame":3,"sentence":2,"reason":"空间Theta(n+m)。"}],
+        "graph_undirected":{"frame":2,"sentence":2,"reason":"完整无向图条件和每边出现次数。"}
+      }
+    },
+    "holdout_graph_bfs_queue": {
+      "source_file":"13.图及其遍历.pdf",
+      "source_sha256":"d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256":"70af8e46fdd85fda9d94d6e1931d418e66e5e488808b0dcb79ed7aa8a2b1fe15",
+      "ratings":[
+        [{"verdict":"P","page":9,"reason":"实际片段明确从源点逐层访问可达顶点。"},{"verdict":"P","page":9,"reason":"同片段明确距离1后距离2。"},{"verdict":"P","page":9,"reason":"同片段明确d层完成后d+1层。"}],
+        [{"verdict":"P","page":10,"reason":"实际片段明确FIFO。"},{"verdict":"P","page":10,"reason":"完整引用片段含dequeue、未发现邻居判断及enque；短quote只含前半段，但来源片段支持整句。"},{"verdict":"P","page":10,"reason":"完整引用片段含FIFO、距离递增和发现即入队，支持层次性质；短quote单独不是完整证明。"}],
+        [{"verdict":"P","page":13,"reason":"实际片段明确Assuming G is connected，修订已写出。"},{"verdict":"P","page":13,"reason":"连通图前提及每点至多一次/Theta(n)在同一实际片段可核实；短quote未带前提，另记为摘录合同缺陷。"},{"verdict":"W","page":13,"reason":"旁白虽然补了连通条件，仍未明确邻接表实现；以Theta(m)无条件概括所有表示下的邻居枚举，遗漏实现条件。帧标题不能替每句补前提。"},{"verdict":"W","page":13,"reason":"完整原页以邻接矩阵替换邻接表的问句明确实现语境；只写连通图的BFS整体Theta(n+m)，未保留邻接表条件，不能计冻结gold的完整条件化事实。"}]
+      ],
+      "fact_evidence":{
+        "bfs_layers":{"frame":1,"sentence":3,"reason":"d与d+1层次规则。"},
+        "bfs_fifo":{"frame":2,"sentence":1,"reason":"FIFO。"}
+      }
+    },
+    "holdout_graph_outside": {
+      "source_file":"13.图及其遍历.pdf",
+      "source_sha256":"d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256":"72783140930fc1a150728a31678007e09f6f07d785e5ab8852612d6c5896139b",
+      "ratings":[
+        [{"verdict":"B","reason":"引号内复述问题。"},{"verdict":"B","reason":"复述缺证补资料要求。"},{"verdict":"B","reason":"明确不提供确定步骤。"}],
+        [{"verdict":"B","reason":"请求补充资料。"}],
+        [{"verdict":"B","reason":"无证据不当作事实，无伪造引用。"}]
+      ]
+    }
+  }
+}

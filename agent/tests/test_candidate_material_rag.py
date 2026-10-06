@@ -6,6 +6,7 @@ from unittest.mock import patch
 import pytest
 
 from scripts.acceptance_candidate_material_rag import disposable_url, load_candidate
+from scripts.acceptance_citation_repair import bind_replay
 from scripts.benchmark_material_parser import measure
 from services.unstructured_material import PARSER_VERSION
 
@@ -88,3 +89,20 @@ def test_benchmark_detects_source_change_before_export(tmp_path):
         with pytest.raises(ValueError, match="Source changed"):
             measure(source, document_output=output, receipt_output=receipt)
     assert not output.exists() and not receipt.exists()
+
+
+def test_replay_binds_evidence_to_candidate_and_frozen_question():
+    chunks = [{"locator": "page:1;char:0-20", "content": "An exact local passage"}]
+    source = {**chunks[0], "chunk_id": "c", "scope": "teacher", "source_key": "teacher-material",
+              "version": "candidate-" + "a" * 32}
+    cases = [{"name": "case", "question": "Frozen question"}]
+    row = {"name": "case", "question": "Frozen question", "retrieved": [source]}
+    assert bind_replay({"cases": [row]}, "case", cases, chunks, "teacher-material", "a" * 64) == row
+    for altered in [{**source, "content": "Changed evidence"}, {**source, "source_key": "teacher-other"},
+                    {**source, "version": "candidate-old"}, {**source, "scope": "external"}]:
+        with pytest.raises(ValueError, match="evidence"):
+            bind_replay({"cases": [{**row, "retrieved": [altered]}]}, "case", cases, chunks,
+                        "teacher-material", "a" * 64)
+    with pytest.raises(ValueError, match="question"):
+        bind_replay({"cases": [{**row, "question": "Modified question"}]}, "case", cases, chunks,
+                    "teacher-material", "a" * 64)
