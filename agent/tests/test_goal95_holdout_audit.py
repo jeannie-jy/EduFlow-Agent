@@ -7,7 +7,26 @@ from copy import deepcopy
 import pytest
 from pypdf import PdfWriter
 
-from evals.runners.audit_goal95_holdout import audit, audit_partial, clauses, validate_manifest
+from evals.runners.audit_goal95_holdout import (
+    audit,
+    audit_partial,
+    clauses,
+    merge_reviews,
+    validate_manifest,
+)
+
+
+def test_disjoint_review_merge_preserves_all_cases_and_rejects_overrides():
+    one = {"cases": {"one": {"ratings": [[{"verdict": "P"}]]}}}
+    two = {"cases": {"two": {"ratings": [[{"verdict": "W"}]]}}}
+    assert set(merge_reviews([one, two])["cases"]) == {"one", "two"}
+    assert one["cases"]["one"]["ratings"][0][0]["verdict"] == "P"
+    with pytest.raises(ValueError, match="Overlapping"):
+        merge_reviews([one, one])
+    with pytest.raises(ValueError, match="nonempty"):
+        merge_reviews([one, {"cases": {}}])
+    with pytest.raises(ValueError, match="At least one"):
+        merge_reviews([])
 
 
 def _fixture(tmp_path):
@@ -58,6 +77,13 @@ def test_preflight_fixes_pdf_hash_and_checks_gold_pages(tmp_path):
     bad["_meta"]["source_sha256"]["slide.pdf"] = "0" * 64
     with pytest.raises(ValueError, match="changed"):
         validate_manifest(bad, source_dir)
+
+
+def test_full_review_cannot_relabel_the_source_when_reviews_are_merged(tmp_path):
+    manifest, annotations, artifacts, sources = _fixture(tmp_path)
+    annotations["cases"]["inside"].update(source_file="other.pdf", source_sha256="0" * 64)
+    with pytest.raises(ValueError, match="source binding"):
+        audit(manifest, annotations, artifacts, sources)
 
 
 def test_review_reports_accuracy_and_coverage_separately(tmp_path):

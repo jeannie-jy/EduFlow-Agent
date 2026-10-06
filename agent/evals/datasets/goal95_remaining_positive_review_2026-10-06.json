@@ -1,0 +1,99 @@
+{
+  "_meta": {
+    "status": "direct_review_of_frozen_baseline",
+    "method": "Rendered physical PDF pages and compared every narration clause with its actual retrieved chunk. Missing extracted conditions and omitted theorem hypotheses are unsupported even when general knowledge could supply them.",
+    "reviewed_cases": 11,
+    "reviewed_factual_sentences": 39,
+    "limits": "Original gold pages remain frozen. No new generation or paid judge; narration only, not animation-state review."
+  },
+  "cases": {
+    "holdout_union_path_compression_rank": {
+      "source_file":"12.并查集.pdf", "source_sha256":"388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+      "artifact_sha256":"fd0596549623ed0c2ff87f776487e5681401b45f8967b04824e0802221625975",
+      "ratings":[
+        [{"verdict":"P","page":16,"reason":"Find 片段明确沿父指针回到根。"},{"verdict":"P","page":16,"reason":"同片段明确让路径节点直接指向根。"},{"verdict":"P","page":21,"reason":"Find 的赋值范围限定为路径节点，第21页图与操作描述相符；没有声称全树重接。"}],
+        [{"verdict":"P","page":15,"reason":"明确 Find 改变高度并使维护高度昂贵。"},{"verdict":"P","page":15,"reason":"明确压缩时忽略对 height 的影响。"},{"verdict":"P","page":15,"reason":"同页直接定义 rank 并写出树高上界。"}],
+        [{"verdict":"P","page":16,"reason":"Union 明确低 rank 根接高 rank 根，必要时增加新根 rank。"},{"verdict":"P","page":16,"reason":"同片段直接写 MakeSet O(1)，Find/Union Almost O(1)。"}]
+      ],
+      "fact_evidence": {
+        "uf_height_changes":{"frame":2,"sentence":1,"reason":"原 gold 第15页完整给出高度变化及维护代价。"},
+        "uf_rank_upper":[{"frame":2,"sentence":2,"reason":"第15页忽略压缩对高度影响。"},{"frame":2,"sentence":3,"reason":"第15页定义 rank 为高度上界。"}]
+      }
+    },
+    "holdout_graph_storage": {
+      "source_file":"13.图及其遍历.pdf", "source_sha256":"d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256":"d914442092365cfd990cdacaa0ca0efe8bb1322f2a1ace9edbb53d11dbc47823",
+      "ratings":[
+        [{"verdict":"W","page":5,"reason":"实际第5页片段仅讲邻接表，没有邻接矩阵或二维数组定义。"}],
+        [{"verdict":"P","page":5,"reason":"明确 n lists，one for each vertex，链表内容为邻接顶点。"}],
+        [{"verdict":"W","page":5,"reason":"第5页没有矩阵 V×V 存储或 O(V²)；不能用邻接表页支持矩阵事实。"},{"verdict":"P","page":5,"reason":"同片段可见 Theta(n+m)，与 n 个顶点表及边条目对应。"},{"verdict":"W","page":5,"reason":"原 PDF 写 undirected，但实际抽取两次 Each edge appears twice if G 后都缺失无向条件；不能用丢失前提的片段支持该条件句。"}]
+      ],
+      "fact_evidence":{"graph_list":[{"frame":2,"sentence":1,"reason":"第5页每顶点一条邻接表。"},{"frame":3,"sentence":2,"reason":"第5页明确 Theta(n+m) 空间。"}]}
+    },
+    "holdout_mst_cut_property": {
+      "source_file":"15.最小生成树.pdf", "source_sha256":"3e25c3f3e754ba2184c6a3088c6e07fcc269447f9708e098b6764120cf1e71ec",
+      "artifact_sha256":"000a0033c6211d52f084eb42fce8ae4e6a47da5dc2666a6b2decb797c8c9dc00",
+      "ratings":[
+        [{"verdict":"P","page":5,"reason":"片段直接定义 cut 是 V 的两部分划分。"},{"verdict":"P","page":5,"reason":"直接定义 respects A 为 A 中无跨割边。"}],
+        [{"verdict":"P","page":5,"reason":"轻边直接定义为所有跨割边中权重最小的边。"},{"verdict":"W","page":6,"reason":"省略割性质的关键前提 A 已包含于某个 MST；仅尊重 A 且为轻边不能推出安全。"}],
+        [{"verdict":"P","page":6,"reason":"证明构造包含 A 与新边的 MST T'，支持所说的安全含义。"},{"verdict":"W","page":6,"reason":"重复陈述割性质时仍遗漏 A 可扩展为 MST 的前提。"}]
+      ],
+      "fact_evidence":{"mst_respects":{"frame":1,"sentence":2,"reason":"第5页直接定义尊重。"},"mst_light":{"frame":2,"sentence":1,"reason":"第5页直接定义轻边。"}}
+    },
+    "holdout_greedy_activity_choice": {
+      "source_file":"16.贪心策略.pdf", "source_sha256":"34e77104c03111465e48fcf7bb2ea80ddc7f343287dbc654b2b6d78f6a706764",
+      "artifact_sha256":"44857c3e0533d8b747cc63931620aff048ad927a8fb5e087c165cf5f82d0769c",
+      "ratings":[
+        [{"verdict":"W","page":5,"reason":"第5页已进入递推推导，没有完整给出活动输入、起止时间和互不重叠子集的问题定义；原 gold 定义页为第4页。"},{"verdict":"P","page":5,"reason":"max{1+OPT(Si)} 和使 OPT(S) 尽可能大直接对应所说递推及最大数量目标。"}],
+        [{"verdict":"P","page":6,"reason":"伪代码按 finish time 递增排序并依兼容条件选择。"},{"verdict":"P","page":9,"reason":"Lemma 1 直接说明最早结束活动在某最优解中。"}],
+        [{"verdict":"W","page":5,"reason":"该页只说明最早结束观察，没有写对最早开始策略的排除或反例，不支持完整对比句。"},{"verdict":"P","page":9,"reason":"Lemma 1 和替换 OPT 中活动的证明直接支持交换论证。"}]
+      ],
+      "fact_evidence":{"activity_finish":{"frame":2,"sentence":1,"reason":"第6页排序和兼容选择完整给出贪心选取准则。"}}
+    },
+    "holdout_greedy_exchange_proof": {
+      "source_file":"16.贪心策略.pdf", "source_sha256":"34e77104c03111465e48fcf7bb2ea80ddc7f343287dbc654b2b6d78f6a706764",
+      "artifact_sha256":"606664dec0b2432b2117c6dc495c26439c3bd44f6e1f9ed2ae64e1f30cb1e891",
+      "ratings":[
+        [{"verdict":"P","page":8,"reason":"片段直接说加入最早结束活动并重复处理。"},{"verdict":"P","page":9,"reason":"证明直接选择最优解并令 a 为该解最早结束活动。"},{"verdict":"W","page":9,"reason":"引用片段未定义或声明 a 为首个冲突活动；不能把用于交换的活动额外定性为未证实的冲突对象。"}],
+        [{"verdict":"P","page":9,"reason":"直接给出 SOL=OPT+a'-a，且上下文假设 a' 不在 OPT 中。"},{"verdict":"P","page":9,"reason":"全局最早结束的 a' 不晚于 a；片段明确替换后的解可行且大小相同，支持兼容性说明。"}],
+        [{"verdict":"P","page":9,"reason":"Lemma 1 直接说明在某最优解中。"},{"verdict":"P","page":9,"reason":"Lemma 1 与证明构造同规模可行替换解直接支持此结论。"}]
+      ],
+      "fact_evidence":{"exchange_opt":{"frame":1,"sentence":2,"reason":"第9页选择最优解及其中最早结束活动。"},"exchange_replacement":{"frame":2,"sentence":1,"reason":"第9页在 a' 不在解中的假设下交换。"},"exchange_size":[{"frame":2,"sentence":2,"reason":"第9页替换后可行且同规模。"},{"frame":3,"sentence":2,"reason":"第9页同规模替换解仍最优。"}]}
+    },
+    "holdout_sssp_dijkstra_heap": {
+      "source_file":"17.单源最短路径.pdf", "source_sha256":"d185088865284091f3b2a3e56939683ba5a04cc1b6a2ee18303b15167464dd7a",
+      "artifact_sha256":"b986821159d5b25ecd6fa205421c14a7cbf39633b0e54093a67b84a134f80b7d",
+      "ratings":[
+        [{"verdict":"P","page":8,"reason":"伪代码逐顶点初始化 dist INF、parent NIL。"},{"verdict":"P","page":8,"reason":"直接设置 s.dist=0。"},{"verdict":"W","page":8,"reason":"Build priority queue Q based on dist 未说仅含源点，不能补造初始队列范围。"}],
+        [{"verdict":"P","page":8,"reason":"ExtractMin 及基于 dist 的队列直接支持选择当前最小未提取顶点。"},{"verdict":"P","page":13,"reason":"抽象算法从 V-R 中选点后加入 R，直接限定未确定点不重复选取。"}],
+        [{"verdict":"P","page":8,"reason":"伪代码直接给出出边的比较与距离赋值。"},{"verdict":"P","page":8,"reason":"直接给出更新距离后 Q.UpdateKey(v)。"}]
+      ],
+      "fact_evidence":{"dijkstra_init":[{"frame":1,"sentence":1,"reason":"第8页全体 INF。"},{"frame":1,"sentence":2,"reason":"第8页源点改为零。"}],"dijkstra_relax":[{"frame":2,"sentence":1,"reason":"第8页提取最小距离。"},{"frame":3,"sentence":1,"reason":"第8页松弛条件和更新。"}]}
+    },
+    "holdout_mst_kruskal_prim": {
+      "source_file":"15.最小生成树.pdf", "source_sha256":"3e25c3f3e754ba2184c6a3088c6e07fcc269447f9708e098b6764120cf1e71ec",
+      "artifact_sha256":"06c238e293316bc974eecae7eac9431d76c800518915f2048b1c31938780e102",
+      "ratings":[[{"verdict":"B","reason":"引用门禁退回补资料提示，没有实际讲解两个算法。"}]], "fact_evidence":{}
+    },
+    "holdout_sssp_bellman_negative": {
+      "source_file":"17.单源最短路径.pdf", "source_sha256":"d185088865284091f3b2a3e56939683ba5a04cc1b6a2ee18303b15167464dd7a",
+      "artifact_sha256":"df293a86fdae03e7fa789c6fa8ca3bb3932e5cb86ebdc984cfdf38a9b9073973",
+      "ratings":[[{"verdict":"B","reason":"引用门禁退回，未交付负边、迭代轮数和负环事实。"}]], "fact_evidence":{}
+    },
+    "holdout_tree_full_complete_perfect": {
+      "source_file":"8.树.pdf", "source_sha256":"93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+      "artifact_sha256":"f41158914fe443d5d2588cc12ddc606f2faa81335a6f05d24b74a055baa21907",
+      "ratings":[[{"verdict":"B","reason":"引用门禁退回，没有三种定义的实际交付。"}]], "fact_evidence":{}
+    },
+    "holdout_bst_search_height": {
+      "source_file":"9.搜索树.pdf", "source_sha256":"875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+      "artifact_sha256":"2ed79adeb8ea5ce4bc8ded17c077cf3474b8663cd9bc73f0de8cb4f06e22572c",
+      "ratings":[[{"verdict":"B","reason":"引用门禁退回，没有搜索高度与复杂度事实的交付。"}]], "fact_evidence":{}
+    },
+    "holdout_bst_property": {
+      "source_file":"9.搜索树.pdf", "source_sha256":"875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+      "artifact_sha256":"6d829b25e673d78bec1c67c66290848ad33e2832b3912fa27942c9dab3ba6b50",
+      "ratings":[[{"verdict":"B","reason":"未检索到证据的拒答语境，复述课内问题。"},{"verdict":"B","reason":"复述用户引用格式请求，不是事实。"},{"verdict":"B","reason":"明确暂不提供确定步骤。"}],[{"verdict":"B","reason":"提示补充资料。"}],[{"verdict":"B","reason":"未验证内容不作为事实。"}]], "fact_evidence":{}
+    }
+  }
+}

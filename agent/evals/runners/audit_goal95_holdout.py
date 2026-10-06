@@ -29,6 +29,22 @@ def clauses(narration: str) -> list[str]:
     return [part.strip() for part in _CLAUSES.split(narration) if part.strip()]
 
 
+def merge_reviews(reviews: list[dict[str, Any]]) -> dict[str, Any]:
+    """Combine disjoint reviews without silently overriding a prior verdict."""
+    combined: dict[str, Any] = {}
+    for review in reviews:
+        cases = review.get("cases")
+        if not isinstance(cases, dict) or not cases:
+            raise ValueError("Every review must contain nonempty cases")
+        overlap = set(combined) & set(cases)
+        if overlap:
+            raise ValueError(f"Overlapping review cases: {sorted(overlap)}")
+        combined.update(cases)
+    if not combined:
+        raise ValueError("At least one review required")
+    return {"cases": combined}
+
+
 def _sha256(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -105,6 +121,10 @@ def audit(manifest: dict[str, Any], annotations: dict[str, Any],
     details: list[dict[str, Any]] = []
     for name, (filename, case) in cases.items():
         review = recorded[name]
+        if ("source_file" in review or "source_sha256" in review) and (
+                review.get("source_file") != filename
+                or review.get("source_sha256") != manifest["_meta"]["source_sha256"][filename]):
+            raise ValueError(f"Review source binding differs: {name}")
         path = artifacts_dir / f"{name}-artifact.json"
         if _sha256(path) != review.get("artifact_sha256"):
             raise ValueError(f"Artifact changed: {name}")
@@ -231,14 +251,21 @@ def main() -> None:
     parser.add_argument("--source-dir", type=Path, required=True)
     parser.add_argument("--artifacts-dir", type=Path)
     parser.add_argument("--annotations", type=Path)
+    parser.add_argument("--supplement", type=Path, action="append", default=[],
+                        help="Additional disjoint reviewed cases; never overrides existing labels")
     parser.add_argument("--partial", action="store_true",
                         help="Validate a subset only; never reports the full gate as passed")
     args = parser.parse_args()
+    if args.supplement and not args.annotations:
+        parser.error("--supplement requires --annotations")
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     if args.annotations:
         if not args.artifacts_dir:
             parser.error("--artifacts-dir required with --annotations")
-        annotations = json.loads(args.annotations.read_text(encoding="utf-8"))
+        annotations = merge_reviews([
+            json.loads(path.read_text(encoding="utf-8"))
+            for path in [args.annotations, *args.supplement]
+        ])
         scorer = audit_partial if args.partial else audit
         result = scorer(manifest, annotations, args.artifacts_dir, args.source_dir)
     else:
