@@ -944,7 +944,12 @@ def _apply_material_citation_gate(
     if (state.get("constraints") or {}).get("knowledge_scope") != "selected_materials":
         return dsl
     if (dsl.get("citation_audit") or {}).get("status") == "unverified":
-        return dsl
+        # A previously rejected draft must not expose the candidate source
+        # catalog or its unsupported concept graph as evidence for a refusal.
+        sanitized = deepcopy(dsl)
+        sanitized["knowledge_graph"] = {"concepts": [], "edges": [], "sources": [],
+                                        "evidence_status": "citation_unverified"}
+        return sanitized
     sources = (state.get("retrieval") or {}).get("sources") or []
     if not sources:
         return dsl  # Coder's existing no-evidence boundary remains authoritative.
@@ -966,6 +971,8 @@ def _apply_material_citation_gate(
             "animations": [], "interaction_hooks": [], "checks": [],
         }],
         "assets": [], "parameters": [],
+        "knowledge_graph": {"concepts": [], "edges": [], "sources": [],
+                            "evidence_status": "citation_unverified"},
         "citation_audit": {"status": "unverified", "issue_codes": issues[:10]},
     }
 

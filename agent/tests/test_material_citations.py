@@ -156,6 +156,35 @@ def test_open_mode_is_not_changed_by_selected_material_gate():
     assert _apply_material_citation_gate(dsl, {"constraints": {}, "retrieval": {"sources": SOURCES}}) is dsl
 
 
+def test_rejected_claim_clears_user_visible_graph_but_keeps_internal_retrieval():
+    dsl = _dsl("自拟45的插入过程【E2】。")
+    dsl["knowledge_graph"] = {"concepts": [{"name": "unsupported concept"}],
+                              "edges": [{"source": "a", "target": "b"}], "sources": SOURCES}
+    state = {"constraints": {"knowledge_scope": "selected_materials"},
+             "retrieval": {"sources": SOURCES}}
+    blocked = _apply_material_citation_gate(dsl, state)
+    assert blocked["knowledge_graph"] == {"concepts": [], "edges": [], "sources": [],
+                                          "evidence_status": "citation_unverified"}
+    assert state["retrieval"]["sources"] == SOURCES
+    assert dsl["knowledge_graph"]["sources"] == SOURCES
+    assert blocked["citation_audit"]["issue_codes"]
+    assert not blocked["frames"][0].get("citation_refs")
+
+
+def test_already_rejected_boundary_cannot_retain_candidate_graph_sources():
+    state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {}}
+    boundary = {"frames": [{"narration": "请补充资料。", "state_snapshot": {
+        "evidence_status": "citation_unverified"}}],
+        "knowledge_graph": {"concepts": [{"name": "claim"}], "sources": SOURCES},
+        "citation_audit": {"status": "unverified", "issue_codes": ["wrong_page"]}}
+    cleaned = _apply_material_citation_gate(boundary, state)
+    assert not cleaned["knowledge_graph"]["sources"]
+    assert not cleaned["knowledge_graph"]["concepts"]
+    assert cleaned["citation_audit"] == boundary["citation_audit"]
+    assert boundary["knowledge_graph"]["sources"] == SOURCES
+    assert _apply_material_citation_gate(cleaned, state) == cleaned
+
+
 def test_scoped_regeneration_checks_only_new_frames_and_keeps_old_citations():
     dsl = _dsl("堆是完全二叉树【E1】。")
     dsl["frames"].insert(0, {

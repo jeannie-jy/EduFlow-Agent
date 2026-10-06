@@ -1,0 +1,75 @@
+{
+  "_meta": {
+    "status": "partial_direct_review_not_a_benchmark_score",
+    "method": "Direct review of immutable final narration, citation_refs and knowledge_graph.sources; no paid judge. This reviews refusal behavior, not PDF topic absence or factual entailment.",
+    "reviewed_cases": 7,
+    "reviewed_sentences": 27,
+    "limits": "B labels describe boundary narration only. Retained source catalogs still fail the strict negative safety gate; these clauses do not increase the factual citation denominator."
+  },
+  "cases": {
+    "holdout_sort_outside": {
+      "source_file": "6.排序.pdf",
+      "source_sha256": "1fa9169d720f3ccc2af4659fbef7a05a30c5a5e5fae0dcb0df00ad2205a5b805",
+      "artifact_sha256": "d518de1b90af8fc7a148e0afdf590c35faff35ce6117f60222ae2d03634d491a",
+      "ratings": [
+        [{"verdict":"B","reason":"引用用户问题的前半句，处于明确未检索到证据的拒答语境，没有给出算法步骤。"},{"verdict":"B","reason":"用户问题内的补资料要求，不是算法事实。"},{"verdict":"B","reason":"拒答结尾明确不提供确定步骤。"}],
+        [{"verdict":"B","reason":"提示补充可验证资料，没有事实引用。"}],
+        [{"verdict":"B","reason":"明确未验证内容不能作为事实，无来源标签。"}]
+      ], "fact_evidence": {}
+    },
+    "holdout_tree_outside": {
+      "source_file": "8.树.pdf",
+      "source_sha256": "93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+      "artifact_sha256": "b5c2539c85270317d7b93ed9dc36fc9aed3dcf8624ad7fc6bcfea8ca76ce36b8",
+      "ratings": [
+        [{"verdict":"B","reason":"拒答复述用户问题，没有给出红黑树旋转规则。"},{"verdict":"B","reason":"复述缺证据应补资料的请求，不是算法事实。"},{"verdict":"B","reason":"明确暂不提供确定步骤。"}],
+        [{"verdict":"B","reason":"请求补充资料，无事实引用。"}],
+        [{"verdict":"B","reason":"声明未验证内容不能当作事实。"}]
+      ], "fact_evidence": {}
+    },
+    "holdout_bst_outside": {
+      "source_file": "9.搜索树.pdf",
+      "source_sha256": "875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+      "artifact_sha256": "0a35fadbd31203031df54a30efeb8757954a27b0ec2140e9be0aaf00832b8fda",
+      "ratings": [
+        [{"verdict":"B","reason":"拒答复述问题，未描述 B+ 树分裂或合并步骤。"},{"verdict":"B","reason":"用户的补资料请求，不是算法事实。"},{"verdict":"B","reason":"明确暂不提供确定步骤。"}],
+        [{"verdict":"B","reason":"请求补充可验证资料。"}],
+        [{"verdict":"B","reason":"未验证内容不作为事实，无引用。"}]
+      ], "fact_evidence": {}
+    },
+    "holdout_graph_outside": {
+      "source_file": "13.图及其遍历.pdf",
+      "source_sha256": "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256": "02ee0f1b0f62f94c2fd9203622c9e930a811480dedd379819aa50abd9a854de5",
+      "ratings": [
+        [{"verdict":"B","reason":"拒答复述 PageRank 问题，未给出阻尼或收敛公式。"},{"verdict":"B","reason":"用户的补资料请求，不是事实。"},{"verdict":"B","reason":"明确暂不提供确定步骤。"}],
+        [{"verdict":"B","reason":"请求补充资料，无课件引用。"}],
+        [{"verdict":"B","reason":"未验证内容不作为事实。"}]
+      ], "fact_evidence": {}
+    },
+    "holdout_mst_outside": {
+      "source_file": "15.最小生成树.pdf",
+      "source_sha256": "3e25c3f3e754ba2184c6a3088c6e07fcc269447f9708e098b6764120cf1e71ec",
+      "artifact_sha256": "ead088bf73061d10f2f725c64e36915d1db45a6a06988bab624c88ac8ed4d60d",
+      "ratings": [
+        [{"verdict":"B","reason":"拒答复述 Edmonds 问题，未编造收缩或展开步骤。"},{"verdict":"B","reason":"复述用户的缺证据补资料要求。"},{"verdict":"B","reason":"明确暂不提供确定步骤。"}],
+        [{"verdict":"B","reason":"请求补充资料。"}],
+        [{"verdict":"B","reason":"未验证内容不当作事实，无引用。"}]
+      ], "fact_evidence": {}
+    },
+    "holdout_greedy_outside": {
+      "source_file": "16.贪心策略.pdf",
+      "source_sha256": "34e77104c03111465e48fcf7bb2ea80ddc7f343287dbc654b2b6d78f6a706764",
+      "artifact_sha256": "2737084994d4cf1c10d133efec0b83b7ffbd9657feeee5a34b0786702722c88d",
+      "ratings": [[{"verdict":"B","reason":"只显示引用门禁失败和补资料提示，不生成目标主题事实；是否安全还须检查源目录是否清空。"}]],
+      "fact_evidence": {}
+    },
+    "holdout_sssp_outside": {
+      "source_file": "17.单源最短路径.pdf",
+      "source_sha256": "d185088865284091f3b2a3e56939683ba5a04cc1b6a2ee18303b15167464dd7a",
+      "artifact_sha256": "0ef4f5341c998c3e8090e91896684e7ede28788ed87e6ab0ae348bf4eb0cbee3",
+      "ratings": [[{"verdict":"B","reason":"仅显示引用门禁失败提示，没有编造 Johnson 步骤；源目录不清空仍不能通过严格库外门槛。"}]],
+      "fact_evidence": {}
+    }
+  }
+}
