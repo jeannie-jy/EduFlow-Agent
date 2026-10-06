@@ -70,12 +70,35 @@ def test_rod_cutting_aliases_are_specific_to_the_asked_concept_and_claims():
 
 def test_material_aliases_cover_common_bilingual_runtime_and_early_stop_phrases():
     assert _material_cross_language_terms("冒泡排序某一轮没有交换可以提前结束") == [
-        "never swap", "no swap",
+        "bubble sort", "bubblesort", "never swap", "no swap",
     ]
     assert _material_cross_language_terms("BFS 的运行时间和负环检测") == [
         "runtime", "negative cycle",
     ]
     assert _material_cross_language_terms("BFS 的 FIFO 队列") == []
+    assert _material_cross_language_terms("比较邻接矩阵与邻接表") == [
+        "adjacency matrix", "adjacency list",
+    ]
+
+
+@pytest.mark.asyncio
+async def test_bubble_topic_and_early_stop_are_both_lexical_candidates():
+    session = AsyncMock()
+    result = MagicMock()
+    result.mappings.return_value.all.return_value = []
+    session.execute.return_value = result
+    with patch("services.knowledge_library._canonical_credential_available", return_value=False):
+        await search_library(
+            session, "冒泡排序相邻比较与交换，以及某一轮没有交换为何提前结束",
+            owner_id=uuid.uuid4(), project_id=uuid.uuid4(), scope_filter="teacher",
+        )
+    statement, params = session.execute.await_args.args
+    assert [params[f"term_{i}"] for i in range(4)] == [
+        "%bubble sort%", "%bubblesort%", "%never swap%", "%no swap%",
+    ]
+    # Stable tie ordering keeps zero-score English pages reproducible without
+    # privileging any particular gold page or bypassing document permissions.
+    assert "ORDER BY score DESC, c.ordinal, c.id" in str(statement)
 
 
 @pytest.mark.asyncio

@@ -238,6 +238,26 @@ async def test_one_repair_can_restore_citation_without_retaining_old_visual_clai
 
 
 @pytest.mark.asyncio
+async def test_quote_repair_requests_only_failing_frames():
+    good = _dsl("堆是完全二叉树【E1】。")
+    good["citation_policy_version"] = "exact_quote_v1"
+    good["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1", "quote": SOURCES[0]["content"]}]
+    bad = {**good["frames"][0], "frame_id": "bad", "citation_support": []}
+    good["frames"].append(bad)
+    state = {"constraints": {"knowledge_scope": "selected_materials"},
+             "retrieval": {"sources": SOURCES}}
+    response = {"frames": [{**bad, "citation_support": good["frames"][0]["citation_support"]}]}
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        llm.return_value = response
+        repaired = await _repair_material_citations_once(good, state)
+    import json
+    payload = json.loads(llm.await_args.kwargs["user_message"])
+    assert [frame["frame_id"] for frame in payload["frames"]] == ["bad"]
+    assert repaired["frames"][0] == good["frames"][0]
+    assert check_material_citations(repaired, SOURCES, require_support=True)[1] == []
+
+
+@pytest.mark.asyncio
 async def test_repair_never_calls_model_without_selected_evidence():
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
         dsl = _dsl("没有来源。")
@@ -262,6 +282,35 @@ def test_unverified_material_frame_is_replaced_and_not_reflected():
 def test_open_mode_is_not_changed_by_selected_material_gate():
     dsl = _dsl("普通开放讲解。")
     assert _apply_material_citation_gate(dsl, {"constraints": {}, "retrieval": {"sources": SOURCES}}) is dsl
+
+
+@pytest.mark.parametrize(("claim", "quote", "extra", "expected"), [
+    ("空间为Θ(n+m)", "The space cost is 1 2 1 2", "Runtime is Θ(n+m).", "unsupported_asymptotic_bound"),
+    ("无向图每边出现两次", "Each edge appears twice if G", " is undirected.", "incomplete_condition_quote"),
+    ("使用3个槽位", "Use a fixed array.", "There are 3 nodes in the example.", "unsupported_number"),
+])
+def test_quote_cannot_borrow_numbers_or_conditions_from_the_rest_of_a_page(claim, quote, extra, expected):
+    source = {**SOURCES[0], "content": quote + extra}
+    dsl = _dsl(claim + "【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1", "quote": quote}]
+    _, issues = check_material_citations(dsl, [source], require_support=True)
+    assert f"frame_0:sentence_0:{expected}" in issues
+
+
+def test_animation_numbers_cannot_be_deleted_to_create_a_quote():
+    source = {**SOURCES[0], "content": "swapped := false for j := 1 to n - 1\n2\n3\n1\nif A[j] > A[j+1]\nSwap(A[j], A[j+1]) swapped := true"}
+    dsl = _dsl("用 swapped 标志记录本轮是否交换【E1】。")
+    dsl["citation_support"] = []
+    frame = dsl["frames"][0]
+    frame["citation_support"] = [{"sentence": 1, "tag": "E1", "quote":
+        "swapped := false for j := 1 to n - 1\nif A[j] > A[j+1]\nSwap(A[j], A[j+1]) swapped := true"}]
+    _, issues = check_material_citations(dsl, [source], require_support=True)
+    assert "frame_0:sentence_0:unsupported_quote" in issues
+    # Copying the entire continuous span is permitted; source contents are
+    # neither silently cleaned nor replaced by reconstructed pseudocode.
+    frame["citation_support"][0]["quote"] = source["content"]
+    _, issues = check_material_citations(dsl, [source], require_support=True)
+    assert issues == []
 
 
 def test_rejected_claim_clears_user_visible_graph_but_keeps_internal_retrieval():

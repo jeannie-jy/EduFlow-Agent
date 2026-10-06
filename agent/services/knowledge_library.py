@@ -112,6 +112,14 @@ def _material_cross_language_terms(query: str) -> list[str]:
     They are search hints only; the returned page still has to contain evidence.
     """
     terms = []
+    if "冒泡排序" in query:
+        # Slides use both the prose name and the pseudocode identifier. The
+        # topic itself must remain a candidate, not just its early-stop facet.
+        terms.extend(("bubble sort", "bubblesort"))
+    if "邻接矩阵" in query:
+        terms.append("adjacency matrix")
+    if "邻接表" in query:
+        terms.append("adjacency list")
     if any(term in query for term in ("钢条切割", "切杆问题", "切割钢条")):
         terms.append("rod-cutting")
         if any(term in query for term in ("优化目标", "最大收入", "最大收益")):
@@ -362,7 +370,7 @@ async def search_library(
         columns + "GREATEST(similarity(c.content, :query), similarity(s.title, :query)) AS score "
         + base + " WHERE " + " AND ".join(filters)
         + (" AND (" + " OR ".join(lexical_clauses) + ") " if lexical_clauses else " AND false ")
-        + "ORDER BY score DESC LIMIT :limit"
+        + "ORDER BY score DESC, c.ordinal, c.id LIMIT :limit"
     )
     await add_rows(lexical_sql, params, "keyword")
 

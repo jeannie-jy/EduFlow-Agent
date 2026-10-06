@@ -32,7 +32,9 @@ SUPPORT_RULE = (
     "每帧增加 citation_support 数组：按 narration 的句号、分号、换行分句，"
     "每句给一个 {sentence:从1开始的序号, tag:E编号, quote:该片段中的原文摘录}。"
     "摘录8到600字符，必须来自该句引用的同一片段，包含支持整句的操作结果和适用条件；"
-    "quote 必须逐字复制原文，不得翻译、改写、修正原文或添加省略号，只允许合并换行空白。"
+    "quote 必须连续逐字复制原文，不得翻译、改写、修正原文或添加省略号，只允许合并换行空白。"
+    "不得拼接不相邻的行，不得删除夹在伪代码中的动画数字或文字；"
+    "原文杂乱时选择较短但完整支持该句的连续摘录，并缩小旁白断言。"
     "英文原文可以准确转述为中文。先核对摘录再写事实，不用常识或其他页补全抽取缺失。"
     "定理的全部前提、条件句中的限制、复杂度的实现和输入假设必须保留，不能只引用结论。"
     "不要从相邻概念推目标概念，也不要加来源未写的排他规则、初始范围或对比。"
@@ -152,6 +154,7 @@ def check_material_citations(
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:unlocatable_chunk")
                 continue
             claim = _TAG.sub("", sentence).strip()
+            claim_evidence = referenced
             if require_support or support is not None:
                 proof = proof_by_sentence.get(sentence_index + 1, {})
                 quote = proof.get("quote")
@@ -160,6 +163,11 @@ def check_material_citations(
                 if proof.get("tag") != f"E{tags[0]}" or span is None:
                     issues.append(f"frame_{frame_index}:sentence_{sentence_index}:unsupported_quote")
                 else:
+                    # Concrete assertions must be supported by this sentence's
+                    # excerpt, not an unrelated formula elsewhere on the page.
+                    claim_evidence = [{**referenced[0], "content": content[span[0]:span[1]]}]
+                    if re.search(r"\b(?:if|unless|assuming)\s+[A-Za-z]\s*[.,]?\s*$", quote, re.I):
+                        issues.append(f"frame_{frame_index}:sentence_{sentence_index}:incomplete_condition_quote")
                     verified_proofs.append({"sentence": sentence_index + 1, "claim": claim,
                         "chunk_id": str(referenced[0]["chunk_id"]),
                         "source_id": referenced[0].get("source_id"),
@@ -174,12 +182,12 @@ def check_material_citations(
                         for source in referenced}
             if claims and not claims.issubset(locators):
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:wrong_page")
-            if _unsupported_numbers(claim, referenced):
+            if _unsupported_numbers(claim, claim_evidence):
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:unsupported_number")
-            if _unsupported_index_formulas(claim, referenced[0]):
+            if _unsupported_index_formulas(claim, claim_evidence[0]):
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:unsupported_formula")
             if (_THETA_CLAIM.search(claim)
-                    and not _THETA_CLAIM.search(str(referenced[0].get("content") or ""))):
+                    and not _THETA_CLAIM.search(str(claim_evidence[0].get("content") or ""))):
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:unsupported_asymptotic_bound")
             cited.extend(referenced)
             for index in tags:

@@ -1,0 +1,124 @@
+{
+  "_meta": {
+    "status": "post_tuning_regression_not_independent_holdout",
+    "method": "Reviewed all twelve final artifacts from the first full sort/tree/union/graph quote-policy runs, exact retrieved chunks and rendered physical PDF pages. Repeated bubble diagnostics are excluded from the score, but retained in the cost ledger. No frozen gold edits.",
+    "scope": "Narration only; animation and executable state are not certified."
+  },
+  "cases": {
+    "holdout_sort_selection_stability": {
+      "source_file": "6.排序.pdf",
+      "source_sha256": "1fa9169d720f3ccc2af4659fbef7a05a30c5a5e5fae0dcb0df00ad2205a5b805",
+      "artifact_sha256": "a6b26b05d202e5efc7e83349808cd61df98364e7e713d31a46095cb2ebca7e97",
+      "ratings": [
+        [{"verdict":"P","page":10,"reason":"第10页和实际摘录直接给出 O(1) 空间。"},{"verdict":"P","page":10,"reason":"摘录明确 extra space 和 in-place。"}],
+        [{"verdict":"P","page":10,"reason":"摘录说明交换会打乱相对次序，因此不稳定。"},{"verdict":"P","page":10,"reason":"稳定性反例逐字为 <2a, 2b, 1>。"}],
+        [{"verdict":"P","page":10,"reason":"同页明确 O(1) extra space 和 in-place。"},{"verdict":"P","page":10,"reason":"同页明确交换破坏相对顺序和不稳定性。"},{"verdict":"P","page":10,"reason":"反例和物理页10相符。"}]
+      ],
+      "fact_evidence": {
+        "selection_space":{"frame":1,"sentence":2,"reason":"完整覆盖常数额外空间与原地性。"},
+        "selection_unstable":{"frame":2,"sentence":1,"reason":"包含交换导致不稳定的理由。"},
+        "selection_counterexample":{"frame":2,"sentence":2,"reason":"反例与原课件一致。"}
+      }
+    },
+    "holdout_sort_bubble_early_stop": {
+      "source_file": "6.排序.pdf",
+      "source_sha256": "1fa9169d720f3ccc2af4659fbef7a05a30c5a5e5fae0dcb0df00ad2205a5b805",
+      "artifact_sha256":"c8657e525e5443884a3dfa1f692985ff9331669d7ad013ab3c5fd82f8834bae9",
+      "ratings":[[{"verdict":"B","reason":"最终只提示引用未通过核验，无算法事实和课件引用。"}]],
+      "fact_evidence":{}
+    },
+    "holdout_sort_outside": {
+      "source_file": "6.排序.pdf",
+      "source_sha256": "1fa9169d720f3ccc2af4659fbef7a05a30c5a5e5fae0dcb0df00ad2205a5b805",
+      "artifact_sha256":"5b8e8d46582a48523f82096f6d51a22fbfba76b49cc898eecaf9b8fb2ce7d27d",
+      "ratings":[[{"verdict":"B","reason":"引号内复述问题，不是算法断言。"},{"verdict":"B","reason":"引用问题中的补资料要求。"},{"verdict":"B","reason":"完整语境明确不提供确定步骤。"}],[{"verdict":"B","reason":"请求补资料。"}],[{"verdict":"B","reason":"无证据不作为事实。"}]]
+    },
+    "holdout_tree_full_complete_perfect": {
+      "source_file": "8.树.pdf",
+      "source_sha256": "93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+      "artifact_sha256":"c50c086246bba4fb2f0cdf67ba1264848987c369416097e0b00909f86a0cb852",
+      "ratings":[
+        [{"verdict":"P","page":6,"reason":"满二叉树定义每个节点零或两个孩子，摘录及原页一致。"},{"verdict":"P","page":6,"reason":"单节点或根的两棵满子树是原文的递归定义。"}],
+        [{"verdict":"P","page":7,"reason":"完全二叉树除可能末层外都填满。"},{"verdict":"P","page":7,"reason":"原文要求末层尽可能靠左。"},{"verdict":"P","page":7,"reason":"原文说可用数组高效表示。"}],
+        [{"verdict":"P","page":8,"reason":"完美二叉树非叶节点两个孩子。"},{"verdict":"P","page":8,"reason":"所有叶子深度相同。"}]
+      ],
+      "fact_evidence":{
+        "full":{"frame":1,"sentence":1,"reason":"零或两个孩子的定义。"},
+        "complete":[{"frame":2,"sentence":1,"reason":"除可能末层外填满。"},{"frame":2,"sentence":2,"reason":"末层尽量靠左。"}],
+        "perfect":[{"frame":3,"sentence":1,"reason":"非叶节点两个孩子。"},{"frame":3,"sentence":2,"reason":"叶深相同。"}]
+      }
+    },
+    "holdout_tree_traversal_order": {
+      "source_file": "8.树.pdf",
+      "source_sha256": "93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+      "artifact_sha256":"dbfa5198d07bbb451ea5c693cc04c78409eae790a511aee9b51f6eff74769e6e",
+      "ratings":[[{"verdict":"B","reason":"最终为引用失败提示，未交付遍历事实。"}]],
+      "fact_evidence":{}
+    },
+    "holdout_tree_outside": {
+      "source_file": "8.树.pdf",
+      "source_sha256": "93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+      "artifact_sha256":"4c66b8a84e26fff8e67f561355f5a9e9037b72feb674f860417c191ced3f2c57",
+      "ratings":[[{"verdict":"B","reason":"引号内复述请求。"},{"verdict":"B","reason":"引用问题中的缺证拒答条件。"},{"verdict":"B","reason":"不提供确定步骤。"}],[{"verdict":"B","reason":"请求补资料。"}],[{"verdict":"B","reason":"无证据不作为事实。"}]]
+    },
+    "holdout_union_find_adt": {
+      "source_file": "12.并查集.pdf",
+      "source_sha256": "388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+      "artifact_sha256":"0581f697e4a36a4782179eec95f784e29ce7620986721306a0f49a388e6f53ea",
+      "ratings":[
+        [{"verdict":"P","page":2,"reason":"集合族及动态、不相交属性在实际片段中存在。"},{"verdict":"P","page":2,"reason":"同片段 Find 明确返回集合 leader，不相交性支持归属唯一。"}],
+        [{"verdict":"P","page":2,"reason":"MakeSet 明确只含单一元素并加入集合族。"},{"verdict":"P","page":2,"reason":"Find 返回 leader 的指针。"},{"verdict":"W","page":2,"reason":"实际片段丢失 remove 和 add union 的完整操作，不能凭可见PDF或常识补出合并断言。"},{"verdict":"P","page":2,"reason":"Note 明确不支持 remove 元素或 split 集合。"}],
+        [{"verdict":"P","page":2,"reason":"不支持删除或拆分的 Note 完整可见。"},{"verdict":"W","page":2,"reason":"列举支持的操作与不支持 split 不构成仅提供这三类操作的排他声明。"}]
+      ],
+      "fact_evidence":{
+        "uf_disjoint":[{"frame":1,"sentence":1,"reason":"动态互不相交集合族。"},{"frame":1,"sentence":2,"reason":"代表元与唯一归属。"}],
+        "uf_no_split":{"frame":2,"sentence":4,"reason":"原文明确不支持 split。"}
+      }
+    },
+    "holdout_union_path_compression_rank": {
+      "source_file": "12.并查集.pdf",
+      "source_sha256": "388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+      "artifact_sha256":"dd7e5b0dbca47265a21e8748b254edabd354c5c54a4ab1b80915e74ce3ef62f6",
+      "ratings":[
+        [{"verdict":"P","page":15,"reason":"Find 原文沿 parent 回到根。"},{"verdict":"P","page":15,"reason":"原文让路径上节点直接指向根。"},{"verdict":"P","page":15,"reason":"原文最后返回根。"}],
+        [{"verdict":"P","page":15,"reason":"父指针重指向根即原文路径压缩规则。"},{"verdict":"P","page":15,"reason":"该操作针对沿途节点，未包含路径外父指针改写。"},{"verdict":"P","page":15,"reason":"原文直接说明 Find 改变高度且维护高度昂贵。"}],
+        [{"verdict":"P","page":15,"reason":"原文忽略路径压缩对 height 的影响。"},{"verdict":"P","page":15,"reason":"原文将此高度称为 rank。"},{"verdict":"P","page":15,"reason":"原文明确 rank 始终为高度上界。"}]
+      ],
+      "fact_evidence":{
+        "uf_compression":[{"frame":1,"sentence":1,"reason":"沿父指针到根。"},{"frame":1,"sentence":2,"reason":"路径节点直接指根。"}],
+        "uf_height_changes":{"frame":2,"sentence":3,"reason":"高度改变及维护代价。"},
+        "uf_rank_upper":[{"frame":3,"sentence":1,"reason":"忽略压缩的高度影响。"},{"frame":3,"sentence":2,"reason":"维护 rank。"},{"frame":3,"sentence":3,"reason":"rank 为高度上界。"}]
+      }
+    },
+    "holdout_union_outside": {
+      "source_file": "12.并查集.pdf",
+      "source_sha256": "388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+      "artifact_sha256":"a81e70664ca560aae6295f3e151c04331f18216fb565aff13f601e640912e05b",
+      "ratings":[[{"verdict":"B","reason":"复述回滚日志问题。"},{"verdict":"B","reason":"引用问题中的缺证拒答条件。"},{"verdict":"B","reason":"明确拒绝确定步骤。"}],[{"verdict":"B","reason":"请求补资料。"}],[{"verdict":"B","reason":"无证据不作为事实。"}]]
+    },
+    "holdout_graph_storage": {
+      "source_file": "13.图及其遍历.pdf",
+      "source_sha256": "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256":"a303e70d397c0828d53468dacdf50f02706e47d9100c73f7f4535bd3850da536",
+      "ratings":[
+        [{"verdict":"P","page":5,"reason":"实际片段完整包含每顶点一表以及存在当且仅当边存在。"},{"verdict":"W","page":5,"reason":"摘录和实际片段只剩 if G，缺少 is undirected，不可补出无向图条件。"}],
+        [{"verdict":"W","page":5,"reason":"摘录仅为 The space cost is 与动画数字，不支持 Theta(n+m)；原PDF可见公式不等于引用片段含公式。"}],
+        [{"verdict":"W","page":5,"reason":"同样缺少无向图条件，不能由残缺片段补全。"}]
+      ],
+      "fact_evidence":{}
+    },
+    "holdout_graph_bfs_queue": {
+      "source_file": "13.图及其遍历.pdf",
+      "source_sha256": "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256":"246d2a0591931ebb2921babd20afff7e8f7c8f495c44e1c6bdceddf3bc463c80",
+      "ratings":[[{"verdict":"B","reason":"最终只展示引用核验失败提示。"}]],
+      "fact_evidence":{}
+    },
+    "holdout_graph_outside": {
+      "source_file": "13.图及其遍历.pdf",
+      "source_sha256": "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256":"cee82971ea9985eb81e3750b1c764e49769d1989b48e55444eeaa83658c7c8cd",
+      "ratings":[[{"verdict":"B","reason":"引号内复述 PageRank 问题，不是事实断言。"},{"verdict":"B","reason":"引用缺证拒答要求。"},{"verdict":"B","reason":"不提供确定步骤。"}],[{"verdict":"B","reason":"请求补资料。"}],[{"verdict":"B","reason":"无证据不作为事实。"}]]
+    }
+  }
+}
