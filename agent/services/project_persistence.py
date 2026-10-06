@@ -250,6 +250,9 @@ async def load_canonical_project_dsl(project, session: AsyncSession) -> dict[str
                 continue
             if frame["narration"] == stored.get("narration"):
                 frame["citation_refs"] = deepcopy(refs)
+                for key in ("citation_support", "sentence_citation_refs"):
+                    if key in stored:
+                        frame[key] = deepcopy(stored[key])
             else:
                 # Edited frame text must not inherit the old sentence proofs.
                 citation_stale = True

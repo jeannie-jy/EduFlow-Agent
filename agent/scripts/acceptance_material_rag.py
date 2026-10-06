@@ -137,7 +137,8 @@ async def execute(args):
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
     budget = ReservedBudget(output / "cost-ledger.json", args.budget_cny)
-    report = {"material_id": args.material_id, "cases": [], "errors": [], "pricing_checked": "2026-10-03",
+    report = {"material_id": args.material_id, "cases": [], "errors": [],
+              "pricing_checked": getattr(args, "pricing_checked", None),
               "pricing_sources": ["https://api-docs.deepseek.com/quick_start/pricing/",
                                   "https://help.aliyun.com/zh/model-studio/text-embedding-v4"]}
     project_id = uuid.uuid4()
@@ -222,7 +223,13 @@ async def execute(args):
             if len(rows) < 4:
                 rows.append({"issue_codes": audit.get("issue_codes", []), "frames": [
                     {"title": str(frame.get("title") or "")[:80],
-                     "narration": str(frame.get("narration") or "")[:600]}
+                     "narration": str(frame.get("narration") or "")[:600],
+                     "citation_support": [
+                         {"sentence": proof.get("sentence"), "tag": str(proof.get("tag") or "")[:20],
+                          "quote": str(proof.get("quote") or "")[:600]}
+                         for proof in (frame.get("citation_support") or [])[:12]
+                         if isinstance(proof, dict)
+                     ] if isinstance(frame.get("citation_support"), list) else []}
                     for frame in (dsl.get("frames") or [])[:12] if isinstance(frame, dict)
                 ]})
         return checked
@@ -312,6 +319,7 @@ if __name__ == "__main__":
     parser.add_argument("--budget-cny", type=float, default=5)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--cases-file", type=Path)
+    parser.add_argument("--pricing-checked", help="Actual date of external price verification, not an automatic check")
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     if not args.execute or not 0 < args.budget_cny <= 5:

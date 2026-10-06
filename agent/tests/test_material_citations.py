@@ -8,8 +8,116 @@ import pytest
 
 from agents.nodes import _apply_material_citation_gate, _repair_material_citations_once
 from agents.workflow_policy import needs_reflection
-from services.material_citations import check_material_citations
+from services.material_citations import SUPPORT_POLICY, check_material_citations
 from services.project_persistence import load_canonical_project_dsl
+
+
+def test_exact_quote_is_bound_to_one_sentence_chunk_and_original_offsets():
+    source = {"chunk_id": "p3", "title": "slides.pdf", "locator": "page:3", "version": "v1",
+              "content": "Heading\nA full binary tree has zero or two children.\nEnd"}
+    dsl = _dsl("满二叉树节点有0或2个孩子【E1】。")
+    dsl["frames"][0]["citation_support"] = [
+        {"sentence": 1, "tag": "E1", "quote": "A full binary tree has zero or two children."}]
+    checked, issues = check_material_citations(dsl, [source], require_support=True, render=True)
+    assert not issues
+    proof = checked["frames"][0]["sentence_citation_refs"][0]
+    assert source["content"][proof["start"]:proof["end"]] == proof["quote"]
+    assert proof["chunk_id"] == "p3" and proof["version"] == "v1"
+    assert len(proof["content_sha256"]) == 64
+    assert checked["citation_audit"]["semantic_entailment_verified"] is False
+    assert checked["citation_audit"]["exact_quotes_required"] is True
+    assert "sentence_citation_refs" not in dsl["frames"][0]
+
+
+@pytest.mark.parametrize("support", [
+    None,
+    [{"sentence": 1, "tag": "E2", "quote": "堆是完全二叉树。"}],
+    [{"sentence": 1, "tag": "E1", "quote": "这里没有该原文摘录。"}],
+    [{"sentence": True, "tag": "E1", "quote": "堆是完全二叉树。"}],
+    [{"sentence": 1, "tag": "E1", "quote": "完全二叉树"}],
+])
+def test_new_quote_policy_fails_closed_without_matching_original_support(support):
+    dsl = _dsl("堆是完全二叉树【E1】。")
+    dsl["citation_policy_version"] = SUPPORT_POLICY
+    dsl["frames"][0]["citation_support"] = support
+    state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES}}
+    assert _apply_material_citation_gate(dsl, state)["citation_audit"]["status"] == "unverified"
+
+
+def test_quote_matching_tolerates_whitespace_and_ligatures_but_not_rewritten_conditions():
+    source = {"chunk_id": "p1", "locator": "page:1", "content": "Each node has either\nzero or two children. The ﬁrst operation changes parents."}
+    dsl = _dsl("每个节点有零个或两个孩子【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1",
+        "quote": "Each node has either zero or two children."}]
+    checked, issues = check_material_citations(dsl, [source], require_support=True)
+    assert not issues
+    assert "\n" in checked["frames"][0]["sentence_citation_refs"][0]["quote"]
+    dsl["frames"][0]["citation_support"][0]["quote"] = "The first operation changes parents."
+    assert not check_material_citations(dsl, [source], require_support=True)[1]
+    dsl["frames"][0]["citation_support"][0]["quote"] = "Each node has either zero or three children."
+    assert check_material_citations(dsl, [source], require_support=True)[1]
+
+
+def test_quote_presence_is_not_misreported_as_semantic_entailment():
+    dsl = _dsl("堆可以支持未提及的任意高级操作【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1", "quote": "堆是完全二叉树。"}]
+    checked, issues = check_material_citations(dsl, SOURCES, require_support=True)
+    assert not issues  # Literal membership alone cannot prove this paraphrase.
+    assert checked["citation_audit"]["semantic_entailment_verified"] is False
+
+
+def test_quote_policy_rejects_duplicate_sentence_numbers():
+    dsl = _dsl("堆是完全二叉树【E1】。堆仍是完全二叉树【E1】。")
+    dsl["frames"][0]["citation_support"] = [
+        {"sentence": 1, "tag": "E1", "quote": "堆是完全二叉树。"},
+        {"sentence": 1, "tag": "E1", "quote": "堆是完全二叉树。"}]
+    assert any("invalid_sentence_support" in issue for issue in
+               check_material_citations(dsl, SOURCES, require_support=True)[1])
+
+
+@pytest.mark.asyncio
+async def test_quote_repair_updates_proof_even_when_narration_is_unchanged():
+    dsl = _dsl("堆是完全二叉树【E1】。")
+    dsl["citation_policy_version"] = SUPPORT_POLICY
+    state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES}}
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        llm.return_value = {"frames": [{"frame_id": "f_001", "narration": "堆是完全二叉树【E1】。",
+            "citation_support": [{"sentence": 1, "tag": "E1", "quote": "堆是完全二叉树。"}]}]}
+        repaired = await _repair_material_citations_once(dsl, state)
+    assert "citation_support" in llm.call_args.kwargs["output_schema"]["properties"]["frames"]["items"]["required"]
+    assert _apply_material_citation_gate(repaired, state)["citation_audit"]["exact_quotes_required"]
+
+
+@pytest.mark.asyncio
+async def test_scoped_quote_repair_preserves_locked_legacy_frame():
+    dsl = _dsl("堆是完全二叉树【E1】。")
+    locked = {"frame_id": "locked", "narration": "旧引用（《旧课件》第2页）。",
+              "citation_support": [{"sentence": 1, "tag": "old", "quote": "retained legacy metadata"}],
+              "sentence_citation_refs": [{"chunk_id": "legacy", "quote": "retained"}]}
+    dsl["frames"].insert(0, locked)
+    dsl["citation_policy_version"] = SUPPORT_POLICY
+    state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES},
+             "citation_target_frame_ids": ["f_001"]}
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        llm.return_value = {"frames": [{"frame_id": "f_001", "narration": "堆是完全二叉树【E1】。",
+            "citation_support": [{"sentence": 1, "tag": "E1", "quote": "堆是完全二叉树。"}]}]}
+        repaired = await _repair_material_citations_once(dsl, state)
+    assert repaired["frames"][0] == locked
+    assert _apply_material_citation_gate(repaired, state)["frames"][0] == locked
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("extra_id", ["locked", "f_001"])
+async def test_repair_rejects_unrequested_or_duplicate_frame_ids(extra_id):
+    dsl = _dsl("堆是完全二叉树【E1】。")
+    dsl["citation_policy_version"] = SUPPORT_POLICY
+    dsl["frames"].append({"frame_id": "locked", "narration": "旧帧不应改变。"})
+    state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES},
+             "citation_target_frame_ids": ["f_001"]}
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        llm.return_value = {"frames": [{"frame_id": "f_001", "narration": "合法修订【E1】。"},
+                                        {"frame_id": extra_id, "narration": "越界修订【E1】。"}]}
+        assert await _repair_material_citations_once(dsl, state) is dsl
 
 SOURCES = [
     {"chunk_id": "heap-p3", "source_id": "heap", "title": "5.堆.pdf",
@@ -202,7 +310,9 @@ def test_scoped_regeneration_checks_only_new_frames_and_keeps_old_citations():
 @pytest.mark.asyncio
 async def test_active_read_keeps_refs_only_while_editable_narration_is_unchanged():
     stored = {"frame_id": "f_001", "narration": "堆是完全二叉树（《5.堆.pdf》第3页）。",
-              "citation_refs": [{"chunk_id": "heap-p3", "locator": "page:3"}]}
+              "citation_refs": [{"chunk_id": "heap-p3", "locator": "page:3"}],
+              "citation_support": [{"sentence": 1, "tag": "E1", "quote": "堆是完全二叉树。"}],
+              "sentence_citation_refs": [{"sentence": 1, "chunk_id": "heap-p3", "quote": "堆是完全二叉树。"}]}
     project = SimpleNamespace(id=uuid.uuid4(), dsl_snapshot={"frames": [stored]})
     row = SimpleNamespace(
         frame_id="f_001", title="堆", learning_goal="", narration=stored["narration"],
@@ -214,7 +324,11 @@ async def test_active_read_keeps_refs_only_while_editable_narration_is_unchanged
     session = MagicMock(execute=AsyncMock(return_value=query))
     current = await load_canonical_project_dsl(project, session)
     assert current["frames"][0]["citation_refs"] == stored["citation_refs"]
+    assert current["frames"][0]["sentence_citation_refs"] == stored["sentence_citation_refs"]
+    assert current["frames"][0]["citation_support"] == stored["citation_support"]
     row.narration = "人工编辑后的句子。"
     edited = await load_canonical_project_dsl(project, session)
     assert "citation_refs" not in edited["frames"][0]
+    assert "sentence_citation_refs" not in edited["frames"][0]
+    assert "citation_support" not in edited["frames"][0]
     assert edited["citation_audit"]["status"] == "stale_after_frame_edit"

@@ -487,6 +487,7 @@ class TestCoderNode:
             "narration": {"type": "string"}, "visual_objects": {"type": "array"},
             "state_snapshot": {"type": "object"}, "animations": {"type": "array"},
             "checks": {"type": "array"},
+            "citation_support": {"type": "array"},
         }}}}}
         calls = AsyncMock(side_effect=[
             {"frames": [{"frame_id": "f_001", "narration": "堆尾插入【E1】。"},
@@ -509,6 +510,33 @@ class TestCoderNode:
             assert "堆尾" in prompt
             assert "片段中未出现的具体数字" in prompt
             assert "只附一个" in prompt
+            frame_schema = call.kwargs["output_schema"]["properties"]["frames"]["items"]
+            assert "citation_support" in frame_schema["properties"]
+            assert "citation_support" in frame_schema["required"]
+
+    @pytest.mark.asyncio
+    async def test_selected_materials_coder_requires_and_retains_exact_sentence_quotes(self):
+        from agents.nodes import coder_node
+
+        state = AgentStateFactory.with_knowledge()
+        source = {"chunk_id": "heap-p3", "title": "5.堆.pdf", "locator": "page:3",
+                  "version": "v1", "content": "堆是完全二叉树。"}
+        state["constraints"] = {"knowledge_scope": "selected_materials"}
+        state["retrieval"] = {"status": "ok", "sources": [source]}
+        state["knowledge_graph"] = {"concepts": [], "edges": [], "sources": [source]}
+        with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+            llm.return_value = {"frames": [{
+                "frame_id": "f_001", "title": "堆", "narration": "堆是完全二叉树【E1】。",
+                "citation_support": [{"sentence": 1, "tag": "E1", "quote": "堆是完全二叉树。"}],
+                "visual_objects": [], "state_snapshot": {}, "animations": [],
+            }], "assets": [], "parameters": []}
+            output = await coder_node(state)
+        assert llm.await_count == 1
+        frame_schema = llm.call_args.kwargs["output_schema"]["properties"]["frames"]["items"]
+        assert "citation_support" in frame_schema["required"]
+        assert output["dsl"]["citation_policy_version"] == "exact_quote_v1"
+        assert output["dsl"]["citation_audit"]["exact_quotes_required"] is True
+        assert output["dsl"]["frames"][0]["sentence_citation_refs"][0]["quote"] == source["content"]
 
     @pytest.mark.asyncio
     async def test_selected_materials_regeneration_without_fresh_retrieval_keeps_old_dsl(self):
