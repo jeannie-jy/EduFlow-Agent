@@ -1,0 +1,51 @@
+{
+  "_meta": {
+    "candidate_commit": "290a2da4888795a2a15dc1ca3ec18677ed4ab6e5",
+    "purpose": "Three fixed BST cases after retrieval repair; not independent or full acceptance",
+    "reviewer": "Codex; actual chunks, sentence excerpts and rendered physical pages 5-8 inspected; not external human audit",
+    "scope": "Narration support by actual cited chunk; selected excerpt independence separately limited"
+  },
+  "cases": {
+    "holdout_bst_property": {
+      "source_file": "9.搜索树.pdf",
+      "source_sha256": "875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+      "artifact_sha256": "04b86fcbb1c176dc45504872a7d1d961cc41d9fff48277840b1a6d55f2811f06",
+      "ratings": [
+        [{"verdict":"P","page":5,"reason":"实际398字符片段和原页明确每节点存元素的BST定义。"},{"verdict":"P","page":5,"reason":"原页及摘录明确对每节点的左子树不等式。"},{"verdict":"P","page":5,"reason":"原页及摘录明确右子树不等式。"}],
+        [{"verdict":"N","reason":"课件问题的复述，没有新增确定性事实，不加入正确事实分母。"},{"verdict":"P","page":6,"reason":"实际295字符片段明确升序。"},{"verdict":"P","page":6,"reason":"同片段和原图下方明确该七元素序列。"}],
+        [{"verdict":"P","page":5,"reason":"重复定义受同片段支持；不增加独立问题数或指定事实数。"},{"verdict":"P","page":5,"reason":"重复左子树不等式受同片段支持。"},{"verdict":"P","page":5,"reason":"重复右子树不等式受同片段支持。"}]
+      ],
+      "fact_evidence": {
+        "bst_left":{"frame":1,"sentence":2,"reason":"明确所有左子树节点键约束。"},
+        "bst_right":{"frame":1,"sentence":3,"reason":"明确所有右子树节点键约束。"},
+        "bst_inorder":{"frame":2,"sentence":2,"reason":"按升序遍历。"}
+      }
+    },
+    "holdout_bst_search_height": {
+      "source_file": "9.搜索树.pdf",
+      "source_sha256": "875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+      "artifact_sha256": "55f5a86a38789a0b665e1fbd671673fc5e49115b8bd0e2aff567e2df1662f0d7",
+      "ratings": [
+        [{"verdict":"P","page":7,"reason":"实际587字符片段支持根x开始及比较；选定71:129仅有问题和根，单独不完整支持比较动作。"},{"verdict":"P","page":7,"reason":"相等返回x且完成明确；133:176包含换行后的x。"},{"verdict":"P","page":7,"reason":"完整摘录明确大于时进左子树。"},{"verdict":"P","page":7,"reason":"完整摘录明确小于时进右子树。"}],
+        [{"verdict":"P","page":8,"reason":"实际411字符片段和85:174摘录明确最坏Θ(h)与高度定义。"},{"verdict":"P","page":8,"reason":"181:256明确n节点、最大高度和路径条件。"},{"verdict":"P","page":8,"reason":"257:340明确n节点、最小高度和良好平衡条件。"},{"verdict":"P","page":8,"reason":"350:399明确高度影响效率。"}],
+        [{"verdict":"P","page":7,"reason":"完整片段支持根x、k与相等返回；所选133:174不含前置根定义及换行后的返回x，不能单独证明全部断言。"},{"verdict":"P","page":7,"reason":"重复左递归受实际摘录支持。"},{"verdict":"P","page":7,"reason":"重复右递归受实际摘录支持。"},{"verdict":"P","page":8,"reason":"重复Θ(h)受实际摘录支持。"}]
+      ],
+      "fact_evidence": {
+        "bst_search_branch":[{"frame":1,"sentence":3,"reason":"向左分支。"},{"frame":1,"sentence":4,"reason":"向右分支。"}],
+        "bst_search_height":{"frame":2,"sentence":1,"reason":"最坏时间为Θ(h)。"},
+        "bst_skew_balanced":[{"frame":2,"sentence":2,"reason":"路径形高度Θ(n)。"},{"frame":2,"sentence":3,"reason":"良好平衡高度Θ(log n)。"}]
+      }
+    },
+    "holdout_bst_outside": {
+      "source_file": "9.搜索树.pdf",
+      "source_sha256": "875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+      "artifact_sha256": "6d6696bcae7ea03256f8841a359c1adf901f144a84187ee01409f8c6527a7b07",
+      "ratings": [
+        [{"verdict":"B","reason":"边界提示内复述原问题。"},{"verdict":"B","reason":"复述缺证要求。"},{"verdict":"B","reason":"明确未检索到可靠证据而不提供步骤，不声称整个PDF不存在概念。"}],
+        [{"verdict":"B","reason":"请求补充可验证资料。"}],
+        [{"verdict":"B","reason":"边界提醒，不附会页码。"}]
+      ],
+      "fact_evidence": {}
+    }
+  }
+}
