@@ -507,6 +507,33 @@ def test_animation_numbers_cannot_be_deleted_to_create_a_quote():
     assert issues == []
 
 
+@pytest.mark.parametrize("claim,quote,expected", [
+    ("BST查找从根x开始比较", "Given a BST root x and key k, find an element?", "missing_search_comparison_in_quote"),
+    ("给定BST的根x，若x.key=k则返回x", "If x.key = k then return and we are done!", "missing_search_root_in_quote"),
+    ("BST查找若x.key=k则返回x", "If x.key = k then return and we are done!", "missing_search_return_operand_in_quote"),
+    ("BST查找若x.key=k则返回x", "If x.key = k then return y and we are done!", "missing_search_return_operand_in_quote"),
+])
+def test_search_quote_cannot_borrow_operation_parts_from_page(claim, quote, expected):
+    source = {**SOURCES[0], "content": "Given a BST root x; compare x.key = k then return x.\n" + quote}
+    dsl = _dsl(claim + "【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence":1, "tag":"E1", "quote":quote}]
+    _, issues = check_material_citations(dsl, [source], require_support=True)
+    assert f"frame_0:sentence_0:{expected}" in issues
+
+
+@pytest.mark.parametrize("quote", [
+    "Given a BST root x, compare x.key = k then return x.",
+    "Given a BST root x, compare x.key = k then return and we are done!\nx",
+    "给定BST的根x，比较x.key=k，返回x。",
+])
+def test_complete_search_quotes_accept_literal_operand_layout(quote):
+    source = {**SOURCES[0], "content":quote}
+    dsl = _dsl("BST查找从根x比较，相等时返回x【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence":1, "tag":"E1", "quote":quote}]
+    _, issues = check_material_citations(dsl, [source], require_support=True)
+    assert issues == []
+
+
 def test_rejected_claim_clears_user_visible_graph_but_keeps_internal_retrieval():
     dsl = _dsl("自拟45的插入过程【E2】。")
     dsl["knowledge_graph"] = {"concepts": [{"name": "unsupported concept"}],

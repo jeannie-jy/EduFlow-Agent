@@ -1039,6 +1039,8 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
             "若是missing_adjacency_list_assumption，for循环或BFS整体复杂度短句还需明确邻接表实现。"
             "若提示missing_*_premise_in_quote，选择同时含前提和结论的连续原文块quote_id；"
             "不能只摘录公式或用另一句的前提代替本句证明。"
+            "若提示missing_search_*_in_quote，选择含根、比较动作或明确返回变量的完整连续原文块，"
+            "或删去摘录未支持的那部分断言；不能把其他段落的定义移入摘录。"
         )
         for row, frame in zip(prompt["frames"], frames[:12], strict=True):
             row["citation_support"] = frame.get("citation_support") or []
