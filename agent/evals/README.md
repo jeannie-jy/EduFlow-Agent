@@ -297,9 +297,12 @@ repair and the full same-eight comparison are recorded in
 Subsequent trusted rotation-frame handling now produces located fast text
 for all same-eight PDFs (340 pages):
 [`reports/rag_v2_pdf_rotation_frames_2026-10-07.md`](reports/rag_v2_pdf_rotation_frames_2026-10-07.md).
-This is not semantic acceptance: horizontal variable separation and other
-layout issues remain, and wide URL annotations still fail upstream overlap
-filtering. Do not publish this candidate on parser execution alone.
+Limited two-sided local font anchors recover three body-variable passages
+without changing the other 337 pages of that candidate:
+[`reports/rag_v2_pdf_local_font_anchors_2026-10-07.md`](reports/rag_v2_pdf_local_font_anchors_2026-10-07.md).
+This is not semantic acceptance: other layout/variable issues remain, and
+wide URL annotations still fail upstream overlap filtering. The candidate is
+still disabled in production. Do not publish it on parser execution alone.
 
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.

@@ -24,6 +24,39 @@ def test_lines_do_not_drift_into_each_other():
     assert len(ordered_segments(glyphs)) == 3
 
 
+def test_distant_diagram_label_cannot_be_the_body_line_anchor():
+    glyphs = [Glyph("label", 200, 110, 230, 130),
+              Glyph("body ", 0, 100, 100, 130), Glyph("u", 100, 88, 112, 120),
+              Glyph(".", 112, 100, 118, 130)]
+    assert ordered_segments(glyphs) == ["body u.", "label"]
+
+
+def test_neighboring_font_runs_keep_a_lower_variable_in_the_body():
+    glyphs = [Glyph("diagram", 300, 60, 350, 90),
+              Glyph("of ", 0, 43, 40, 91), Glyph("u", 40, 30, 65, 81),
+              Glyph(", and ", 65, 43, 150, 91), Glyph("v", 150, 30, 173, 81),
+              Glyph(".", 173, 43, 180, 91)]
+    assert ordered_segments(glyphs) == ["of u, and v.", "diagram"]
+
+
+def test_nearby_but_vertically_distinct_lines_are_not_joined():
+    glyphs = [Glyph("first", 0, 100, 50, 120), Glyph("second", 0, 70, 50, 90)]
+    assert ordered_segments(glyphs) == ["first", "second"]
+
+
+def test_local_font_fallback_cannot_seed_a_new_vertical_anchor():
+    glyphs = [Glyph("label", 200, 110, 230, 130), Glyph("body ", 0, 100, 100, 130),
+              Glyph("u", 100, 88, 112, 120), Glyph(".", 112, 100, 118, 130),
+              Glyph("w", 118, 76, 130, 108)]
+    assert ordered_segments(glyphs) == ["body u.", "label", "w"]
+
+
+def test_local_font_fallback_requires_body_references_on_both_sides():
+    glyphs = [Glyph("label", 200, 110, 230, 130),
+              Glyph("body ", 0, 100, 100, 130), Glyph("u", 100, 88, 112, 120)]
+    assert ordered_segments(glyphs) == ["body", "label", "u"]
+
+
 def test_equations_chinese_and_duplicate_glyphs_keep_exact_inventory():
     glyphs = [Glyph(text, index * 8, 0, index * 8 + 8, 10)
               for index, text in enumerate("中文 A⊆T′−A")]

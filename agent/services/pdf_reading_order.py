@@ -41,16 +41,51 @@ def _positioned_runs(glyphs: list[Glyph]):
                 or glyph.x1 < glyph.x0 or glyph.y1 <= glyph.y0):
             raise ValueError("Invalid PDF glyph box")
     rows: list[list[Glyph]] = []
+    fixed_members: dict[int, list[Glyph]] = {}
+    fixed_heights: dict[int, float] = {}
+
+    def local_font_anchor_matches(glyph, row):
+        anchor_height = row[0].y1 - row[0].y0
+        # A differently sized distant diagram label may have become the row's
+        # first anchor. Only original fixed-anchor members can provide a local
+        # body reference; newly attached variables cannot propagate drift.
+        # Require body references on both sides: a one-sided prefix or formula
+        # must not be pulled into a different row by this fallback.
+        if fixed_heights[id(row)] < 1.25 * anchor_height:
+            return False
+        height = glyph.y1 - glyph.y0
+        left = right = False
+        for reference in fixed_members[id(row)]:
+            reference_height = reference.y1 - reference.y0
+            scale = max(height, reference_height)
+            if (reference.text.strip() and reference_height >= 1.25 * anchor_height
+                    and 0.8 <= height / reference_height <= 1.25
+                    and max(reference.x0 - glyph.x1, glyph.x0 - reference.x1, 0) <= 0.5 * scale
+                    and abs((glyph.y0 + glyph.y1 - reference.y0 - reference.y1) / 2) <= 0.35 * scale):
+                left |= reference.x1 <= glyph.x0 + 0.12 * scale
+                right |= reference.x0 >= glyph.x1 - 0.12 * scale
+        return left and right
     # A fixed row anchor prevents gradual vertical drift from joining lines.
     for glyph in sorted(glyphs, key=lambda item: (-(item.y0 + item.y1) / 2, item.x0)):
         center = (glyph.y0 + glyph.y1) / 2
         row = next((row for row in rows
                     if abs(center - (row[0].y0 + row[0].y1) / 2)
                     <= 0.35 * max(glyph.y1 - glyph.y0, row[0].y1 - row[0].y0)), None)
+        fixed_match = row is not None
         if row is None:
-            rows.append([glyph])
+            candidates = [row for row in rows if local_font_anchor_matches(glyph, row)]
+            if len(candidates) == 1:
+                row = candidates[0]
+        if row is None:
+            row = [glyph]
+            rows.append(row)
+            fixed_members[id(row)] = [glyph]
+            fixed_heights[id(row)] = glyph.y1 - glyph.y0
         else:
             row.append(glyph)
+            if fixed_match:
+                fixed_members[id(row)].append(glyph)
+                fixed_heights[id(row)] = max(fixed_heights[id(row)], glyph.y1 - glyph.y0)
     # A smaller script may miss the fixed body-row anchor when italic and
     # roman glyphs have different font boxes. Attach only to a unique nearby
     # larger glyph, not to an entire line or a topic-specific variable name.
