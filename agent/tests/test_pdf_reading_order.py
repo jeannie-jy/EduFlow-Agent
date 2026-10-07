@@ -45,6 +45,7 @@ def _layout(*, mode=0, upright=True):
     char._text = "A"
     char.set_bbox((10, 20, 20, 40))
     char.upright = upright
+    char.matrix = (1, 0, 0, 1, 0, 0)
     if mode is not None:
         char.rendermode = mode
     page.add(char)
@@ -190,3 +191,78 @@ def test_candidate_retains_exact_individual_boxes_after_character_sort():
     line = next(iter(box))
     assert list(line)[:2] == [first, second]
     assert line.get_text() == "AB\n"
+
+
+@pytest.mark.parametrize("matrix,boxes", [
+    ((0, -1, 1, 0, 0, 0), [(10, 40, 30, 50), (10, 30, 30, 40)]),
+    ((0, 1, -1, 0, 0, 0), [(10, 30, 30, 40), (10, 40, 30, 50)]),
+    ((-1, 0, 0, -1, 0, 0), [(40, 10, 50, 30), (30, 10, 40, 30)]),
+])
+def test_axis_rotated_labels_recover_order_but_keep_real_boxes(matrix, boxes):
+    from copy import copy
+
+    from services.pdf_reading_order import reordered_pdfminer_layout
+
+    page = _layout(upright=False)
+    first = next(iter(page))
+    first.matrix = matrix
+    first.set_bbox(boxes[0])
+    second = copy(first)
+    second._text = "B"
+    second.set_bbox(boxes[1])
+    page.add(second)
+    page._objs.reverse()
+    box = next(iter(reordered_pdfminer_layout(page)))
+    line = next(iter(box))
+    assert line.get_text() == "AB\n"
+    assert list(line)[:2] == [first, second]
+    assert first.bbox == boxes[0] and second.bbox == boxes[1]
+    assert first.matrix == matrix and second.matrix == matrix
+    assert box.bbox == (min(b[0] for b in boxes), min(b[1] for b in boxes),
+                        max(b[2] for b in boxes), max(b[3] for b in boxes))
+
+
+@pytest.mark.parametrize("matrix", [None, (0, 0, 0, 1, 0, 0),
+                                    (-1, 0, 0, 1, 0, 0), (0, 1, -1, 0.2, 0, 0)])
+def test_candidate_rejects_missing_degenerate_mirrored_or_sheared_direction(matrix):
+    from services.pdf_reading_order import reordered_pdfminer_layout
+
+    page = _layout(upright=False)
+    next(iter(page)).matrix = matrix
+    with pytest.raises(ValueError, match="direction|Rotated"):
+        reordered_pdfminer_layout(page)
+
+
+def test_arbitrary_orthogonal_rotation_is_normalized_without_changing_page_boxes():
+    from copy import copy
+
+    from services.pdf_reading_order import reordered_pdfminer_layout
+
+    page = _layout()
+    first = next(iter(page))
+    first.matrix = (1, 1, -1, 1, 0, 0)
+    first.set_bbox((0, 0, 15, 15))
+    second = copy(first)
+    second._text = "B"
+    second.set_bbox((10, 10, 25, 25))
+    page.add(second)
+    page._objs.reverse()
+    box = next(iter(reordered_pdfminer_layout(page)))
+    assert box.get_text() == "AB\n"
+    assert box.bbox == (0, 0, 25, 25)
+    assert first.matrix == (1, 1, -1, 1, 0, 0)
+    assert first.bbox == (0, 0, 15, 15)
+
+
+def test_rotated_and_horizontal_glyphs_cannot_share_a_run():
+    from copy import copy
+
+    from services.pdf_reading_order import reordered_pdfminer_layout
+
+    page = _layout()
+    rotated = copy(next(iter(page)))
+    rotated._text = "B"
+    rotated.upright = False
+    rotated.matrix = (0, -1, 1, 0, 0, 0)
+    page.add(rotated)
+    assert [box.get_text() for box in reordered_pdfminer_layout(page)] == ["A\n", "B\n"]

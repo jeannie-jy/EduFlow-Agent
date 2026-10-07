@@ -294,9 +294,12 @@ Actual same-eight parser comparison and swallowed-rejection fix:
 That revision lost a mathematical minus sign; subsequent limited operator-run
 repair and the full same-eight comparison are recorded in
 [`reports/rag_v2_pdf_operator_runs_2026-10-07.md`](reports/rag_v2_pdf_operator_runs_2026-10-07.md).
-Six documents producing output does not establish semantic acceptance, and
-two documents are still explicitly rejected for rotated text. Do not publish
-this candidate.
+Subsequent trusted rotation-frame handling now produces located fast text
+for all same-eight PDFs (340 pages):
+[`reports/rag_v2_pdf_rotation_frames_2026-10-07.md`](reports/rag_v2_pdf_rotation_frames_2026-10-07.md).
+This is not semantic acceptance: horizontal variable separation and other
+layout issues remain, and wide URL annotations still fail upstream overlap
+filtering. Do not publish this candidate on parser execution alone.
 
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.

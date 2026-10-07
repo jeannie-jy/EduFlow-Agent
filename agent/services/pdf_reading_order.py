@@ -217,7 +217,8 @@ def reordered_pdfminer_layout(layout):
 
     Keep exact page dimensions and real segment boxes. No layout analysis is
     rerun (which would undo the spatial order). Missing visibility metadata
-    or unsupported rotated text rejects this candidate, never falls back.
+    or unsupported transforms reject this candidate, never fall back. Rotated
+    rotated labels keep their real page boxes and separate text runs.
     """
     from pdfminer.layout import (
         LTAnno,
@@ -228,7 +229,8 @@ def reordered_pdfminer_layout(layout):
     )
 
     ordered = LTPage(layout.pageid, layout.bbox, layout.rotate)
-    for text, bbox, members in _positioned_runs(page_glyphs(layout, require_render_mode=True)):
+    runs = [run for glyphs in _oriented_glyphs(layout).values() for run in _positioned_runs(glyphs)]
+    for text, _, members in runs:
         line = LTTextLineHorizontal(word_margin=0.1)
         previous = None
         for glyph in members:
@@ -245,8 +247,77 @@ def reordered_pdfminer_layout(layout):
         LTContainer.add(line, LTAnno("\n"))  # Flush the final word for link mapping.
         if line.get_text().strip() != text:
             raise ValueError("Reordered PDF line differs from checked glyph run")
-        line.set_bbox(bbox)
+        # Ordering uses a rotated coordinate frame; citations/links must use
+        # ORIGINAL page boxes, never the normalized frame.
+        line.set_bbox((min(g.original.x0 for g in members), min(g.original.y0 for g in members),
+                       max(g.original.x1 for g in members), max(g.original.y1 for g in members)))
         box = LTTextBoxHorizontal()
         box.add(line)
         ordered.add(box)
     return ordered
+
+
+def _oriented_glyphs(layout) -> dict[float, list[Glyph]]:
+    """Trusted visible characters, grouped by reliable rotation direction.
+
+    Only temporary Glyph boxes are normalized. Original LTChar objects and
+    matrices remain untouched. Angles never share a line or script anchor.
+    """
+    from pdfminer.layout import LTChar, LTContainer
+
+    groups: dict[float, list[Glyph]] = {}
+
+    def visit(item):
+        if isinstance(item, LTContainer):
+            for child in item:
+                visit(child)
+            return
+        if not isinstance(item, LTChar):
+            return
+        mode = getattr(item, "rendermode", None)
+        if mode not in range(8):
+            raise ValueError("PDF glyph visibility metadata missing")
+        if mode in (3, 7):
+            return
+        matrix = getattr(item, "matrix", None)
+        if (not isinstance(matrix, (tuple, list)) or len(matrix) != 6
+                or not all(isinstance(value, (int, float)) and math.isfinite(value) for value in matrix)):
+            raise ValueError("PDF glyph direction metadata missing")
+        a, b, c, d, _, _ = matrix
+        scale_x, scale_y = math.hypot(a, b), math.hypot(c, d)
+        if scale_x == 0 or scale_y == 0 or a * d - b * c <= 0:
+            raise ValueError("Rotated or mirrored PDF text needs separate review")
+        angle = math.degrees(math.atan2(b, a)) % 360
+        direction = (round(angle / 90) * 90) % 360
+        difference = abs((angle - direction + 180) % 360 - 180)
+        if difference > 1e-5:
+            # Float-scaled fonts share the same rotation with tiny rounding
+            # differences. Do not mix genuinely different label directions.
+            direction = round(angle, 4)
+        if direction == 0:
+            if not item.upright:
+                raise ValueError("Rotated PDF text has inconsistent direction")
+        elif abs(a * c + b * d) > 1e-6 * scale_x * scale_y:
+            raise ValueError("Rotated PDF text has unsupported shear")
+
+        def normalize(x, y):
+            if direction == 90:
+                return y, -x
+            if direction == 180:
+                return -x, -y
+            if direction == 270:
+                return -y, x
+            if direction == 0:
+                return x, y
+            radians = math.radians(direction)
+            cosine, sine = math.cos(radians), math.sin(radians)
+            return cosine * x + sine * y, -sine * x + cosine * y
+
+        corners = [normalize(x, y) for x in (item.x0, item.x1) for y in (item.y0, item.y1)]
+        groups.setdefault(direction, []).append(Glyph(
+            item.get_text(), min(x for x, _ in corners), min(y for _, y in corners),
+            max(x for x, _ in corners), max(y for _, y in corners), original=item,
+        ))
+
+    visit(layout)
+    return groups
