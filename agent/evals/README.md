@@ -317,6 +317,9 @@ This is not MinIO, durable-worker rollout or paid semantic acceptance.
 Explicit candidate-profile loader and pre-embedding execution/price-date gates:
 [`reports/rag_v2_candidate_profile_preflight_2026-10-07.md`](reports/rag_v2_candidate_profile_preflight_2026-10-07.md).
 The CLI flags are assertions, not a substitute for human budget approval.
+The subsequent paid MST three-case regression still refused both positive
+answers (zero delivered facts); costs and quote-ID/premise failures:
+[`reports/rag_v2_mst_profile_regression_2026-10-07.md`](reports/rag_v2_mst_profile_regression_2026-10-07.md).
 
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.
