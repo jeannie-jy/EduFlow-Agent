@@ -340,6 +340,10 @@ The actual short-choice MST regression delivered both positive answers but
 still failed semantic support/coverage; duplicate fact review and next offline fixes:
 [`reports/rag_v2_mst_short_choice_regression_2026-10-07.md`](reports/rag_v2_mst_short_choice_regression_2026-10-07.md).
 
+Latest frozen MST3 action/premise regression and subsequent offline-only fixes:
+[`reports/rag_v2_mst_action_premise_regression_2026-10-07.md`](reports/rag_v2_mst_action_premise_regression_2026-10-07.md).
+It remains below the 95% gate; offline replay does not replace its failed online score.
+
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.
 - Every report records model, prompt, workflow, and source versions.

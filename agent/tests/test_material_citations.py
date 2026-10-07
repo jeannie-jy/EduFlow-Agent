@@ -58,6 +58,7 @@ def test_short_choices_resolve_to_canonical_hashes_without_mutation():
 
 
 @pytest.mark.parametrize("claim", ["Kruskal全局按边权升序扫描", "按权重从小到大取边",
+                                   "Kruskal把边按权递增排序", "按权值非递减扫描边",
                                    "Take edges in weight increasing order"])
 @pytest.mark.parametrize("complete", [False, True])
 def test_kruskal_order_must_appear_in_the_exact_selected_excerpt(claim, complete):
@@ -76,6 +77,26 @@ def test_minimum_edge_strategy_is_not_forced_to_assert_sorted_scanning():
     source = {**SOURCES[0], "content": "Kruskal's Algorithm\n" + quote}
     dsl = _dsl("Kruskal寻找连接两个连通分量的最小权边【E1】。")
     dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1", "quote": quote}]
+    assert check_material_citations(dsl, [source], require_support=True)[1] == []
+
+
+@pytest.mark.parametrize("complete", [False, True])
+def test_kruskal_find_definition_alone_cannot_prove_skip_action(complete):
+    definition = "Use disjoint-set data structure! Each set is a CC, u and v in same CC if: Find(u) = Find(v)."
+    content = "Kruskal's Algorithm\nif adding edge (u,v) does not form cycle in A\nA := A union {(u,v)}\n" + definition
+    source = {**SOURCES[0], "content": content}
+    dsl = _dsl("用并查集判断两端是否同分量，Find相同则跳过【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1",
+                                            "quote": content if complete else definition}]
+    _, issues = check_material_citations(dsl, [source], require_support=True)
+    assert ("frame_0:sentence_0:missing_edge_skip_in_quote" in issues) is not complete
+
+
+def test_kruskal_find_definition_without_skip_claim_remains_supported():
+    definition = "Kruskal: u and v in same CC if Find(u) = Find(v)."
+    source = {**SOURCES[0], "content": definition}
+    dsl = _dsl("Find相同表示两个端点属于同一分量【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1", "quote": definition}]
     assert check_material_citations(dsl, [source], require_support=True)[1] == []
 
 
@@ -754,6 +775,35 @@ def test_cut_definition_is_not_forced_to_assert_safety_theorem():
     dsl["frames"][0]["citation_support"] = [{"sentence":1, "tag":"E1", "quote":_CUT_THEOREM}]
     _, issues = check_material_citations(dsl, [source], require_support=True)
     assert issues == []
+
+
+@pytest.mark.parametrize("premise", [
+    "A被某棵最小生成树的边集包含", "A 被某棵 MST 的边集包含",
+    "A被某棵最小生成树的边集不包含", "A被某棵MST未包含", "A不被某棵MST包含",
+])
+def test_passive_mst_subset_wording_keeps_negation_fail_closed(premise):
+    source = {**SOURCES[0], "content": _CUT_THEOREM}
+    claim = f"假设{premise}且割尊重A，若(u,v)是跨割轻边则(u,v)对A安全"
+    dsl = _dsl(claim + "【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1", "quote": _CUT_THEOREM}]
+    _, issues = check_material_citations(dsl, [source], require_support=True)
+    if "不" in premise or "未" in premise:
+        assert any("missing_mst_subset_assumption" in issue for issue in issues)
+    else:
+        assert issues == []
+
+
+def test_passive_mst_and_cut_premises_can_coalesce_from_same_explicit_quote():
+    source = {**SOURCES[0], "content": _CUT_THEOREM}
+    claims = ["假设A被某棵最小生成树的边集包含且(S,V−S)是任意尊重A的割",
+              "若(u,v)是跨越该割的轻边则(u,v)对A是安全的"]
+    proofs = [{"sentence": n, "sentence_text": text, "tag": "E1",
+               "quote_id": quote_choices(source)[0]["quote_id"]} for n, text in enumerate(claims, 1)]
+    merged = coalesce_cut_premise_proofs(proofs, [source])
+    assert len(merged) == 1
+    dsl = _dsl(compose_supported_sentences(merged))
+    dsl["frames"][0]["citation_support"] = merged
+    assert check_material_citations(dsl, [source], require_support=True)[1] == []
 
 
 def test_reversed_cut_respect_wording_does_not_accept_negated_premises():

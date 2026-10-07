@@ -1063,6 +1063,8 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
             "并选含这些前提和结论的连续原文块，不借用上一句前提。"
             "若提示missing_edge_order_in_quote，选择包含按边权递增排序或取边动作的连续原文块；"
             "只有连接两个分量的最小权边策略不能证明全局升序扫描。"
+            "若提示missing_edge_skip_in_quote，所选块须包含跳过或不成环才加入的动作，"
+            "不能只引用Find相等表示同分量的定义再声称会跳过。"
             "对照user_request保留明确问到的操作和对象身份，不用泛泛策略或辅助实现取代核心回答。"
             "只在证据明确提供时说明固定的是哪个起点所在分量；不从常识补足身份。"
             "不要为了补齐句数重复已经表述过的事实。"
