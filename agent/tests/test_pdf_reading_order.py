@@ -102,6 +102,63 @@ def test_ambiguous_script_is_not_assigned_arbitrarily():
     assert ordered_segments(glyphs) == ["GH", "A"]
 
 
+def test_contiguous_multicharacter_script_moves_as_a_run():
+    glyphs = [Glyph("u", 0, 100, 15, 150),
+              Glyph("k", 15, 82, 24, 117),
+              Glyph("-", 24, 82, 30, 117),
+              Glyph("1", 30, 82, 40, 117),
+              Glyph(",u", 40, 100, 62, 150)]
+    assert ordered_segments(glyphs) == ["uk-1,u"]
+
+
+def test_script_run_does_not_cross_wide_gap():
+    glyphs = [Glyph("u", 0, 100, 15, 130), Glyph("k", 15, 100, 24, 120),
+              Glyph("-1", 80, 100, 100, 120)]
+    assert ordered_segments(glyphs) == ["uk", "-1"]
+
+
+def test_script_run_does_not_propagate_ambiguous_anchor():
+    glyphs = [Glyph("u", 0, 100, 15, 150), Glyph("v", 1, 100, 16, 150),
+              Glyph("k", 15, 82, 24, 117), Glyph("-1", 24, 82, 40, 117)]
+    assert ordered_segments(glyphs) == ["uv", "k-1"]
+
+
+def test_script_run_does_not_attach_different_size_neighbor():
+    glyphs = [Glyph("u", 0, 100, 15, 150), Glyph("k", 15, 82, 24, 117),
+              Glyph("1", 24, 70, 30, 80)]
+    assert ordered_segments(glyphs) == ["uk", "1"]
+
+
+def test_script_run_does_not_pull_prefix_via_trailing_anchor():
+    # Only final h can anchor to the larger glyph on its left; never move i/t.
+    glyphs = [Glyph("B", 10, 100, 20, 150), Glyph("i", 0, 82, 8, 117),
+              Glyph("t", 8, 82, 16, 117), Glyph("h", 20, 82, 30, 117)]
+    assert ordered_segments(glyphs) == ["Bh", "it"]
+
+
+def test_script_run_does_not_bridge_base_font_boundary():
+    from types import SimpleNamespace
+
+    italic = SimpleNamespace(fontname="Italic")
+    regular = SimpleNamespace(fontname="Regular")
+    glyphs = [Glyph("v", 0, 100, 15, 150, original=italic),
+              Glyph("7", 15, 82, 27, 117, original=regular),
+              Glyph("-1", 27, 82, 39, 117, original=regular)]
+    assert ordered_segments(glyphs) == ["v7", "-1"]
+
+
+def test_script_run_does_not_infer_digit_only_label_or_ordinal():
+    glyphs = [Glyph("v", 0, 100, 15, 150), Glyph("7", 15, 82, 27, 117),
+              Glyph("9", 27, 82, 39, 117)]
+    assert ordered_segments(glyphs) == ["v7", "9"]
+
+
+def test_contiguous_operator_script_preserves_plus_without_inference():
+    glyphs = [Glyph("x", 0, 100, 15, 150), Glyph("q", 15, 82, 24, 117),
+              Glyph("+", 24, 82, 30, 117), Glyph("2", 30, 82, 40, 117)]
+    assert ordered_segments(glyphs) == ["xq+2"]
+
+
 def test_reordered_line_keeps_real_glyphs_for_upstream_link_mapping():
     from pdfminer.layout import LTChar
 

@@ -56,6 +56,10 @@ def _positioned_runs(glyphs: list[Glyph]):
     # larger glyph, not to an entire line or a topic-specific variable name.
     # Keep every original character; no '_'/'^' or inferred equation is added.
     owners = {id(glyph): row for row in rows for glyph in row}
+    original_rows = [tuple(row) for row in rows]
+    original_owners = dict(owners)
+    ambiguous = set()
+    anchors = {}
     by_right = sorted(glyphs, key=lambda item: item.x1)
     right_edges = [item.x1 for item in by_right]
     max_height = max((item.y1 - item.y0 for item in glyphs), default=1)
@@ -82,6 +86,67 @@ def _positioned_runs(glyphs: list[Glyph]):
                 origin.remove(glyph)
                 destination.append(glyph)
                 owners[id(glyph)] = destination
+                anchors[id(glyph)] = candidates[0]
+        elif len(candidates) > 1:
+            ambiguous.add(id(glyph))
+    # A multi-character script is a contiguous, same-size run in its original
+    # row. After a uniquely anchored member moves, its adjacent peers must not
+    # become standalone "-1" list items downstream. Do not infer math, bridge
+    # spaces/columns or propagate through an ambiguous anchor.
+    for original_row in original_rows:
+        runs: list[list[Glyph]] = []
+        for glyph in sorted(original_row, key=lambda item: item.x0):
+            if not glyph.text.strip():
+                runs.append([])
+                continue
+            previous = runs[-1][-1] if runs and runs[-1] else None
+            joins = False
+            if previous is not None:
+                height = glyph.y1 - glyph.y0
+                previous_height = previous.y1 - previous.y0
+                scale = max(height, previous_height)
+                gap = glyph.x0 - previous.x1
+                joins = (0.8 <= height / previous_height <= 1.25
+                         and -0.12 * scale <= gap <= 0.2 * scale
+                         and abs((glyph.y0 + glyph.y1 - previous.y0 - previous.y1) / 2)
+                         <= 0.15 * scale)
+            if joins:
+                runs[-1].append(glyph)
+            else:
+                runs.append([glyph])
+        for run in runs:
+            if len(run) < 2 or any(id(glyph) in ambiguous for glyph in run):
+                continue
+            # Pure letter/digit runs are ambiguous with ordinals and adjacent
+            # diagram labels. Leave their previous grouping unchanged. Only
+            # propagate operator-bearing runs, whose detached punctuation can
+            # otherwise be destructively interpreted as a list marker.
+            if not any(char in "+-−*/×÷=" for glyph in run for char in glyph.text):
+                continue
+            # A trailing ordinal/parenthesis must not pull the beginning of
+            # its run out of another line. Also require a consistent font
+            # with the actual base when interpreter font metadata exists;
+            # nearby diagram labels can otherwise look like script peers.
+            base = anchors.get(id(run[0]))
+            if base is None:
+                continue
+            fonts = [getattr(item.original, "fontname", None) for item in [base, *run]]
+            if any(font is not None for font in fonts) and (fonts[0] is None or any(font != fonts[0] for font in fonts)):
+                continue
+            destinations = {id(owners[id(glyph)]): owners[id(glyph)] for glyph in run
+                            if owners[id(glyph)] is not original_owners[id(glyph)]}
+            if len(destinations) != 1:
+                continue
+            destination = next(iter(destinations.values()))
+            base_height = destination[0].y1 - destination[0].y0
+            if any((glyph.y1 - glyph.y0) > 0.8 * base_height for glyph in run):
+                continue
+            for glyph in run:
+                origin = owners[id(glyph)]
+                if origin is not destination:
+                    origin.remove(glyph)
+                    destination.append(glyph)
+                    owners[id(glyph)] = destination
     rows = [row for row in rows if row]
     segments = []
     def append_segment(text, members):
