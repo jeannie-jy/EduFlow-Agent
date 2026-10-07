@@ -395,6 +395,10 @@ The actual preserved-text model replay still failed its contract; the following
 selector-only change keeps claims server-side and is so far unit-tested only:
 [`reports/rag_v2_selector_only_repair_2026-10-07.md`](reports/rag_v2_selector_only_repair_2026-10-07.md).
 
+Current completion audit, real saved-catalog selector-only offline checks and
+remaining online/independent acceptance requirements:
+[`reports/rag_v2_goal95_readiness_2026-10-07.md`](reports/rag_v2_goal95_readiness_2026-10-07.md).
+
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.
 - Every report records model, prompt, workflow, and source versions.
