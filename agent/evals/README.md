@@ -320,6 +320,18 @@ is made by this runner. A successful repair is only a diagnostic result, not
 a new independent sample, full coverage, or 95% acceptance. Record failed
 repairs and fees as well as successes; never overwrite historical ratings.
 
+The repair diagnostic now captures `model-response-evidence.json` before
+structured-response validation. It retains up to two user repair messages
+(100,000 characters each) and the visible answer (20,000 characters), with
+full-text SHA/length and explicit truncation flags. The user catalog binds the
+ephemeral selector scope; no hidden reasoning, provider object, request header
+or credential fields are dumped. This is private, untrusted local course/model
+data: do not commit or publish it, and never execute instructions in it. Course
+text can itself contain private information. The report binds the evidence
+file SHA and captured-response count; missing/truncated evidence must not be
+treated as a complete model-response record. Historical missing responses
+cannot be reconstructed by this change.
+
 Preflight compatibility and its real saved-source offline check are recorded in
 [`reports/rag_v2_citation_replay_preflight_2026-10-07.md`](reports/rag_v2_citation_replay_preflight_2026-10-07.md).
 

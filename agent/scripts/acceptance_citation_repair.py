@@ -49,6 +49,28 @@ def replay_state(row: dict) -> dict:
             "retrieval": {"sources": row["retrieved"]}}
 
 
+def response_evidence(kwargs: dict, response) -> dict:
+    """Bounded local evidence, not a provider-object/credential dump.
+
+    Save the user repair catalog (including ephemeral selector scope) and
+    visible answer only. Hidden reasoning, headers, tools and credentials are
+    deliberately excluded. These strings remain untrusted course/model data.
+    """
+    def text_record(value, limit):
+        if not isinstance(value, str):
+            return {"available": False}
+        return {"available": True, "text": value[:limit], "truncated": len(value) > limit,
+                "sha256": hashlib.sha256(value.encode("utf-8")).hexdigest(), "chars": len(value)}
+
+    users = [message.get("content") for message in kwargs.get("messages", [])
+             if isinstance(message, dict) and message.get("role") == "user"]
+    choices = getattr(response, "choices", None) or []
+    answer = getattr(getattr(choices[0], "message", None), "content", None) if choices else None
+    return {"untrusted_local_evidence": True,
+            "user_messages": [text_record(value, 100_000) for value in users[:2]],
+            "user_message_count": len(users), "visible_response": text_record(answer, 20_000)}
+
+
 async def run(args):
     require_replay_authorization(args)
     from agents import llm_client
@@ -97,6 +119,8 @@ async def run(args):
     output.mkdir(parents=True)
     budget = ReservedBudget(output / "cost-ledger.json", args.budget_cny)
     raw_client = llm_client._get_llm_client
+    response_records = []
+    response_path = output / "model-response-evidence.json"
 
     def client_factory(kind="primary"):
         if kind != "primary":
@@ -106,7 +130,12 @@ async def run(args):
         async def create(**kwargs):
             if kwargs.get("model") != generation.model:
                 raise ValueError("Unpriced replay model")
-            return await budget.call("generation", client.chat.completions.create, kwargs)
+            response = await budget.call("generation", client.chat.completions.create, kwargs)
+            response_records.append(response_evidence(kwargs, response))
+            # Persist before structured parsing/repair validation can reject
+            # the model response. Do not write its contents to stdout.
+            response_path.write_text(json.dumps(response_records, ensure_ascii=False, indent=2), encoding="utf-8")
+            return response
 
         return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
 
@@ -128,6 +157,12 @@ async def run(args):
     except Exception as exc:
         result["errors"].append(type(exc).__name__)
     finally:
+        result["model_response_evidence"] = {
+            "path": response_path.name if response_path.exists() else None,
+            "sha256": hashlib.sha256(response_path.read_bytes()).hexdigest() if response_path.exists() else None,
+            "captured_responses": len(response_records),
+            "scope": "bounded user catalog and visible response; untrusted local data, no hidden reasoning",
+        }
         result["budget"] = {"reserved_upper_cny": budget.reserved,
             "estimated_cny": sum(r.get("estimated_cny", 0) for r in budget.requests),
             "limit_cny": budget.limit, "provider_invoice_checked": False}

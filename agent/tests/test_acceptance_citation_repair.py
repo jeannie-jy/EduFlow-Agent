@@ -8,6 +8,7 @@ from scripts.acceptance_citation_repair import (
     bind_replay,
     replay_state,
     require_replay_authorization,
+    response_evidence,
     run,
 )
 
@@ -53,3 +54,30 @@ def test_replay_preserves_ten_source_order_and_original_question():
     with pytest.raises(ValueError, match="evidence"):
         bind_replay({"cases": [{**row, "retrieved": sources}]}, "case", gold, chunks,
                     "teacher-m", "a" * 64)
+
+
+def test_response_capture_binds_selector_catalog_without_dumping_credentials():
+    import hashlib
+    import json
+
+    prompt = '{"evidence_scope":"nonce","frames":[]}'
+    content = '{"evidence_scope":"nonce","frames":[]}'
+    response = SimpleNamespace(api_key="SECRET", headers={"token": "SECRET"}, choices=[
+        SimpleNamespace(message=SimpleNamespace(content=content, reasoning_content="HIDDEN"))])
+    record = response_evidence({"api_key": "SECRET", "messages": [
+        {"role": "system", "content": "not retained"}, {"role": "user", "content": prompt}]}, response)
+    assert record["user_messages"][0]["text"] == prompt
+    assert record["visible_response"]["sha256"] == hashlib.sha256(content.encode()).hexdigest()
+    assert not record["visible_response"]["truncated"]
+    assert all(word not in json.dumps(record) for word in ["SECRET", "HIDDEN", "not retained"])
+
+
+def test_response_capture_marks_truncation_and_missing_content():
+    response = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="中" * 20001))])
+    record = response_evidence({"messages": [{"role": "user", "content": "x" * 100001}]}, response)
+    assert record["user_messages"][0]["truncated"]
+    assert len(record["user_messages"][0]["text"]) == 100000
+    assert record["visible_response"]["truncated"]
+    assert record["visible_response"]["chars"] == 20001
+    assert len(record["visible_response"]["text"]) == 20000
+    assert response_evidence({}, SimpleNamespace(choices=[]))["visible_response"] == {"available": False}
