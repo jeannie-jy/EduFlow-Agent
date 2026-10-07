@@ -240,6 +240,50 @@ def _missing_search_quote_parts(claim: str, quote: str) -> list[str]:
     return issues
 
 
+def _missing_cut_safety_parts(claim: str, source: str, quote: str) -> list[str]:
+    """Explicit cut-property premises, not a general theorem prover.
+
+    This recognizes the reviewed English cut theorem, including literal PDF
+    line reordering. A different theorem or notation still needs review.
+    Neither an earlier narration sentence nor the rest of the page can
+    supply a missing premise for this sentence's safety conclusion.
+    """
+    def compact(value: str) -> str:
+        return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value)).casefold()
+
+    body, excerpt = compact(source), compact(quote)
+    if ("cutproperty" not in body or "mst" not in body
+            or not re.search(r"安全|\bsafe\b", claim, re.I)
+            or not re.search(r"轻边|light\s+edge", claim, re.I)):
+        return []
+    def mst_premise(value: str) -> bool:
+        return "mst" in value and ("included" in value or "containing" in value)
+
+    def respect_premise(value: str) -> bool:
+        return bool(re.search(r"respect(?:s|ing)?a", value))
+    has_mst_claim = bool(re.search(
+        r"A.{0,20}(?:包含于|包含在|属于|子集).{0,20}(?:MST|最小生成树)|"
+        r"(?:MST|最小生成树).{0,15}(?:包含|含有)\s*A|"
+        r"(?:包含|含有|含)\s*A\s*的.{0,10}(?:MST|最小生成树)|"
+        r"A\s+(?:is\s+)?(?:included\s+in|is\s+a\s+subset\s+of).{0,30}MST|"
+        r"MST\s+containing\s+A", claim, re.I))
+    has_respect_claim = bool(re.search(r"割.{0,10}尊重.{0,10}A|cut\s+respect(?:s|ing)?\s+A", claim, re.I))
+    negated = bool(re.search(r"割.{0,10}不尊重|A.{0,6}不(?:包含于|属于)|"
+                             r"MST.{0,6}不包含\s*A|not\s+respect(?:s|ing)?\s+A", claim, re.I))
+    issues = []
+    if mst_premise(body):
+        if not has_mst_claim or negated:
+            issues.append("missing_mst_subset_assumption")
+        if not mst_premise(excerpt):
+            issues.append("missing_mst_subset_premise_in_quote")
+    if respect_premise(body):
+        if not has_respect_claim or negated:
+            issues.append("missing_cut_respect_assumption")
+        if not respect_premise(excerpt):
+            issues.append("missing_cut_respect_premise_in_quote")
+    return issues
+
+
 def check_material_citations(
     dsl: dict[str, Any], sources: list[dict[str, Any]], *, render: bool = False,
     frame_ids: set[str] | None = None,
@@ -343,6 +387,9 @@ def check_material_citations(
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:missing_connected_graph_assumption")
             if _missing_list_runtime_assumption(claim, referenced[0]):
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:missing_adjacency_list_assumption")
+            issues.extend(f"frame_{frame_index}:sentence_{sentence_index}:{code}" for code in
+                          _missing_cut_safety_parts(claim, str(referenced[0].get("content") or ""),
+                                                   str(claim_evidence[0].get("content") or "")))
             if require_support or support is not None:
                 # A nearby premise in the chunk must remain in the selected
                 # proof too, not only in a separate sentence on the same page.

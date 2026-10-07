@@ -1041,6 +1041,9 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
             "不能只摘录公式或用另一句的前提代替本句证明。"
             "若提示missing_search_*_in_quote，选择含根、比较动作或明确返回变量的完整连续原文块，"
             "或删去摘录未支持的那部分断言；不能把其他段落的定义移入摘录。"
+            "若提示missing_mst_subset_assumption或missing_cut_respect_assumption，"
+            "本句的安全边结论要完整保留A包含于某棵MST、割尊重A及跨割轻边条件，"
+            "并选含这些前提和结论的连续原文块，不借用上一句前提。"
         )
         for row, frame in zip(prompt["frames"], frames[:12], strict=True):
             row["citation_support"] = frame.get("citation_support") or []

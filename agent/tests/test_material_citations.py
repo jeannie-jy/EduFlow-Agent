@@ -534,6 +534,48 @@ def test_complete_search_quotes_accept_literal_operand_layout(quote):
     assert issues == []
 
 
+_CUT_THEOREM = ("Theorem [Cut Property] Assume A is included in the edge set of some MST. "
+                "Let a cut respecting A be given. If (u,v) is a light edge crossing the cut, "
+                "then (u,v) is safe for A.")
+_CUT_COMPLETE_CLAIM = "若A包含于某棵MST且割尊重A，(u,v)为跨割轻边，则(u,v)对A安全"
+
+
+@pytest.mark.parametrize("claim,quote,expected", [
+    ("若割尊重A且(u,v)是跨割轻边，则(u,v)对A安全", _CUT_THEOREM, "missing_mst_subset_assumption"),
+    ("若A包含于某棵MST且(u,v)是跨割轻边，则(u,v)对A安全", _CUT_THEOREM, "missing_cut_respect_assumption"),
+    (_CUT_COMPLETE_CLAIM, "If (u,v) is a light edge crossing the cut, then (u,v) is safe for A.", "missing_mst_subset_premise_in_quote"),
+    (_CUT_COMPLETE_CLAIM, "If (u,v) is a light edge crossing the cut, then (u,v) is safe for A.", "missing_cut_respect_premise_in_quote"),
+    ("若A包含于某棵MST且割不尊重A，(u,v)为跨割轻边，则对A安全", _CUT_THEOREM, "missing_cut_respect_assumption"),
+])
+def test_cut_safety_cannot_omit_or_borrow_theorem_premises(claim, quote, expected):
+    source = {**SOURCES[0], "content":_CUT_THEOREM}
+    dsl = _dsl(claim + "【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence":1, "tag":"E1", "quote":quote}]
+    _, issues = check_material_citations(dsl, [source], require_support=True)
+    assert f"frame_0:sentence_0:{expected}" in issues
+
+
+@pytest.mark.parametrize("content", [
+    _CUT_THEOREM,
+    "Theorem [Cut Property] Assume be any cut respecting A (u,v). If is included in "
+    "the edge set of some MST, let A is a light edge crossing the cut, then (u,v) is safe for A.",
+])
+def test_complete_cut_safety_claim_and_literal_quote_are_accepted(content):
+    source = {**SOURCES[0], "content":content}
+    dsl = _dsl(_CUT_COMPLETE_CLAIM + "【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence":1, "tag":"E1", "quote":content}]
+    _, issues = check_material_citations(dsl, [source], require_support=True)
+    assert issues == []
+
+
+def test_cut_definition_is_not_forced_to_assert_safety_theorem():
+    source = {**SOURCES[0], "content":_CUT_THEOREM}
+    dsl = _dsl("课件用light edge表示跨割轻边【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence":1, "tag":"E1", "quote":_CUT_THEOREM}]
+    _, issues = check_material_citations(dsl, [source], require_support=True)
+    assert issues == []
+
+
 def test_rejected_claim_clears_user_visible_graph_but_keeps_internal_retrieval():
     dsl = _dsl("自拟45的插入过程【E2】。")
     dsl["knowledge_graph"] = {"concepts": [{"name": "unsupported concept"}],
