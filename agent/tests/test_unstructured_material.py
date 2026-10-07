@@ -154,6 +154,53 @@ def test_reading_order_default_does_not_change_generator():
         assert module.open_pdfminer_pages_generator is generator
 
 
+def test_candidate_rejection_cannot_be_swallowed_as_empty_document():
+    from services.unstructured_pdf_fast import preserve_pdf_elements
+
+    def generator(*args):
+        yield None, object()
+
+    def combine(elements, coordinate_system):
+        return elements
+
+    module = SimpleNamespace(_combine_list_elements=combine, open_pdfminer_pages_generator=generator)
+    error = ValueError("Rotated PDF text needs separate review")
+    with patch("services.pdf_reading_order.reordered_pdfminer_layout", side_effect=error):
+        with pytest.raises(ValueError, match="Rotated") as caught:
+            with preserve_pdf_elements(module, experimental_reading_order=True):
+                # Reproduce partition_pdf's broad catch around extractable_elements.
+                try:
+                    list(module.open_pdfminer_pages_generator())
+                except Exception:
+                    pass
+        assert caught.value is error
+    assert module.open_pdfminer_pages_generator is generator
+    assert module._combine_list_elements is combine
+
+
+def test_candidate_keeps_generator_failure_even_after_partial_output():
+    from services.unstructured_pdf_fast import preserve_pdf_elements
+
+    def generator(*args):
+        yield None, object()
+        raise RuntimeError("PDF stream failed")
+
+    def combine(elements, coordinates):
+        return elements
+    module = SimpleNamespace(_combine_list_elements=combine, open_pdfminer_pages_generator=generator)
+    with patch("services.pdf_reading_order.reordered_pdfminer_layout", side_effect=lambda layout: layout):
+        with pytest.raises(RuntimeError, match="PDF stream failed"):
+            with preserve_pdf_elements(module, experimental_reading_order=True):
+                pages = module.open_pdfminer_pages_generator()
+                assert next(pages)[0] is None
+                try:
+                    next(pages)
+                except RuntimeError:
+                    pass
+    assert module.open_pdfminer_pages_generator is generator
+    assert module._combine_list_elements is combine
+
+
 def test_reading_order_candidate_refuses_missing_generator():
     from services.unstructured_material import ParserDependencyError
     from services.unstructured_pdf_fast import preserve_pdf_elements

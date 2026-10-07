@@ -289,6 +289,11 @@ independent external human review, or visual-state certification.
 Candidate PDF glyph/link integration evidence (not a production switch or
 95% semantic acceptance):
 [`reports/rag_v2_pdf_link_integrity_2026-10-07.md`](reports/rag_v2_pdf_link_integrity_2026-10-07.md).
+Actual same-eight parser comparison and swallowed-rejection fix:
+[`reports/rag_v2_full8_parser_rejection_2026-10-07.md`](reports/rag_v2_full8_parser_rejection_2026-10-07.md).
+Six documents producing output does not establish semantic acceptance:
+the SSSP candidate loses a mathematical minus sign, and two documents are
+explicitly rejected for rotated text. Do not publish this candidate.
 
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.

@@ -32,17 +32,29 @@ def preserve_pdf_elements(module, *, experimental_reading_order: bool = False):
         if experimental_reading_order and not callable(generator):
             raise ParserDependencyError("Unsupported Unstructured PDF page-generator API")
 
+        candidate_failure = None
+
         def reordered_pages(*args, **kwargs):
+            nonlocal candidate_failure
             from services.pdf_reading_order import reordered_pdfminer_layout
 
-            for page, layout in generator(*args, **kwargs):
-                yield page, reordered_pdfminer_layout(layout)
+            try:
+                for page, layout in generator(*args, **kwargs):
+                    yield page, reordered_pdfminer_layout(layout)
+            except Exception as exc:
+                candidate_failure = exc
+                raise
 
         module._combine_list_elements = lambda elements, coordinate_system: elements
         if experimental_reading_order:
             module.open_pdfminer_pages_generator = reordered_pages
         try:
             yield
+            # partition_pdf catches extraction exceptions internally and fast
+            # can return an empty document. A rejected candidate must remain a
+            # failure even when upstream swallowed the generator exception.
+            if candidate_failure is not None:
+                raise candidate_failure
         finally:
             module._combine_list_elements = original
             if experimental_reading_order:
