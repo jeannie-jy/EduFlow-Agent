@@ -23,6 +23,7 @@ from services.material_citations import (
     SUPPORT_RULE,
     check_material_citations,
     citation_evidence,
+    coalesce_cut_premise_proofs,
     compose_supported_sentences,
     quote_choices,
     sentence_repair_schema,
@@ -1085,13 +1086,19 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
         logger.warning("Material citation repair rejected: frame_set_mismatch")
         return dsl
     replacements = {}
-    for row in response_frames:
+    prepared_frames = deepcopy(response_frames)
+    for row in prepared_frames:
         proofs = row.get("citation_support")
         try:
             # Stored legacy citations remain readable. A NEW repair response
             # must honor the requested atomic contract, not fall back to an
             # echoed legacy narration which hides a missing sentence_text.
-            narration = compose_supported_sentences(proofs) if require_support else str(row.get("narration") or "").strip()
+            if require_support:
+                proofs = coalesce_cut_premise_proofs(proofs, sources)
+                row["citation_support"] = proofs
+                narration = compose_supported_sentences(proofs)
+            else:
+                narration = str(row.get("narration") or "").strip()
         except ValueError:
             return {**dsl, "citation_repair_audit": {"status": "invalid_atomic_sentences"}}
         replacements[str(row.get("frame_id"))] = narration
@@ -1099,7 +1106,7 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
         return {**dsl, "citation_repair_audit": {"status": "empty_narration"}}
     repaired = deepcopy(dsl)
     proof_replacements = {str(row.get("frame_id")): row.get("citation_support")
-                          for row in (response.get("frames") or []) if isinstance(row, dict)}
+                          for row in prepared_frames}
     changed = False
     changed_frame_ids = []
     for frame in repaired["frames"]:

@@ -264,6 +264,7 @@ def _missing_cut_safety_parts(claim: str, source: str, quote: str) -> list[str]:
         r"A.{0,20}(?:包含于|包含在|属于|子集).{0,20}(?:MST|最小生成树)|"
         r"(?:MST|最小生成树).{0,15}(?:包含|含有)\s*A|"
         r"(?:包含|含有|含)\s*A\s*的.{0,10}(?:MST|最小生成树)|"
+        r"A.{0,15}(?:MST|最小生成树).{0,12}子集|"
         r"A\s+(?:is\s+)?(?:included\s+in|is\s+a\s+subset\s+of).{0,30}MST|"
         r"MST\s+containing\s+A", claim, re.I))
     has_respect_claim = bool(re.search(r"割.{0,10}尊重.{0,10}A|cut\s+respect(?:s|ing)?\s+A", claim, re.I))
@@ -288,6 +289,39 @@ def _missing_cut_safety_parts(claim: str, source: str, quote: str) -> list[str]:
         if "lightedgecrossing" not in excerpt:
             issues.append("missing_crossing_light_edge_premise_in_quote")
     return issues
+
+
+def coalesce_cut_premise_proofs(proofs: list[dict[str, Any]], sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep an explicit adjacent premise and conclusion in ONE cited claim.
+
+    Never invent a premise. Only identical source-bound quote IDs are
+    eligible, and only the reviewed missing-MST-premise case is repaired.
+    Full citation validation remains mandatory after composition.
+    """
+    compose_supported_sentences(proofs)  # Reject bad order/multiple clauses first.
+    result = deepcopy(proofs)
+    index = 0
+    while index + 1 < len(result):
+        before, after = result[index:index + 2]
+        tag = str(before.get("tag") or "")
+        number = int(tag[1:])
+        source = sources[number - 1] if 1 <= number <= len(sources) else None
+        choice = next((item for item in quote_choices(source or {})
+                       if item["quote_id"] == before.get("quote_id")), None)
+        if (source and choice and before.get("quote_id") == after.get("quote_id")
+                and tag == after.get("tag") and "quote" not in before and "quote" not in after):
+            first, second = str(before["sentence_text"]).rstrip("。"), str(after["sentence_text"]).rstrip("。")
+            merged = first + "，" + second
+            body, quote = str(source.get("content") or ""), choice["quote"]
+            if (not re.search(r"安全|\bsafe\b|不|未|没有", first, re.I)
+                    and _missing_cut_safety_parts(second, body, quote) == ["missing_mst_subset_assumption"]
+                    and len(merged) <= 200 and not _missing_cut_safety_parts(merged, body, quote)):
+                result[index:index + 2] = [{**after, "sentence_text":merged}]
+                continue
+        index += 1
+    for number, proof in enumerate(result, 1):
+        proof["sentence"] = number
+    return result
 
 
 def check_material_citations(

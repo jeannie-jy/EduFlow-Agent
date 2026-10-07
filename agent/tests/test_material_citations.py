@@ -12,6 +12,7 @@ from services.material_citations import (
     SUPPORT_POLICY,
     check_material_citations,
     citation_evidence,
+    coalesce_cut_premise_proofs,
     compose_supported_sentences,
     quote_choices,
     support_schema,
@@ -633,6 +634,31 @@ def test_cut_definition_is_not_forced_to_assert_safety_theorem():
     dsl["frames"][0]["citation_support"] = [{"sentence":1, "tag":"E1", "quote":_CUT_THEOREM}]
     _, issues = check_material_citations(dsl, [source], require_support=True)
     assert issues == []
+
+
+@pytest.mark.parametrize("mode", ["same_quote", "different_source", "literal_quote", "negated"])
+def test_cut_premise_coalescing_never_borrows_another_evidence_context(mode):
+    sources = [{**SOURCES[0], "content":_CUT_THEOREM}, {**SOURCES[1], "content":_CUT_THEOREM}]
+    first = "设A是某棵最小生成树边集的子集" if mode != "negated" else "设A不是某棵最小生成树边集的子集"
+    second = "若割尊重A且(u,v)是跨割轻边则(u,v)对A安全"
+    proofs = [{"sentence":1,"sentence_text":first,"tag":"E1","quote_id":quote_choices(sources[0])[0]["quote_id"]},
+              {"sentence":2,"sentence_text":second,"tag":"E1","quote_id":quote_choices(sources[0])[0]["quote_id"]}]
+    if mode == "different_source":
+        proofs[1].update(tag="E2",quote_id=quote_choices(sources[1])[0]["quote_id"])
+    if mode == "literal_quote":
+        for proof in proofs:
+            proof.pop("quote_id")
+            proof["quote"] = _CUT_THEOREM
+    merged = coalesce_cut_premise_proofs(proofs,sources)
+    assert len(proofs) == 2  # Never mutate the model response or saved proof.
+    if mode == "same_quote":
+        assert len(merged) == 1 and merged[0]["sentence"] == 1
+        assert merged[0]["sentence_text"] == first + "，" + second
+        dsl = _dsl(compose_supported_sentences(merged))
+        dsl["frames"][0]["citation_support"] = merged
+        assert check_material_citations(dsl,sources,require_support=True)[1] == []
+    else:
+        assert merged == proofs
 
 
 def test_rejected_claim_clears_user_visible_graph_but_keeps_internal_retrieval():
