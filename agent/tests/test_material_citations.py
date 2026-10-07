@@ -100,6 +100,65 @@ def test_kruskal_find_definition_without_skip_claim_remains_supported():
     assert check_material_citations(dsl, [source], require_support=True)[1] == []
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("legacy", [False, True])
+@pytest.mark.parametrize("mode", ["preserve", "rewrite", "drop", "reorder", "append", "bad_evidence"])
+async def test_action_excerpt_repair_cannot_remove_atomic_claims(mode, legacy):
+    strategy = "Find minimum weight edge connecting two CC in GA."
+    definition = "u and v in same CC if Find(u) = Find(v)."
+    content = ("Kruskal's Algorithm\nSort edges into weight increasing order\n"
+               "if adding edge (u,v) does not form cycle in A\nA := A union {(u,v)}\n"
+               + strategy + "\n" + definition)
+    sources = [{**SOURCES[0], "content": content}]
+    claims = ["Kruskal把边按权递增排序，取连接两个连通分量的最小权边", "Find相同则跳过同分量边"]
+    proofs = [{"sentence": n, "tag": "E1", "sentence_text": claim, "quote": quote}
+              for n, (claim, quote) in enumerate(zip(claims, [strategy, definition], strict=True), 1)]
+    dsl = _dsl(compose_supported_sentences(proofs))
+    if legacy:
+        proofs = [{key: value for key, value in proof.items() if key != "sentence_text"} for proof in proofs]
+        # Persisted refs are not trusted as the source of protected claims.
+        dsl["frames"][0]["sentence_citation_refs"] = [{"sentence": 1, "claim": "stale unrelated fact"}]
+    dsl["citation_policy_version"] = SUPPORT_POLICY
+    dsl["frames"][0]["citation_support"] = proofs
+    state = {"user_input": "如何处理连通分量？", "constraints": {"knowledge_scope": "selected_materials"},
+             "retrieval": {"sources": sources}}
+
+    def reply(**kwargs):
+        prompt = json.loads(kwargs["user_message"])
+        assert prompt["frames"][0]["repair_mode"] == "evidence_only"
+        assert prompt["frames"][0]["preserve_sentence_text"] == claims
+        result_claims = list(claims)
+        if mode == "rewrite":
+            result_claims[0] = "Kruskal把边按权递增排序"
+        elif mode == "drop":
+            result_claims.pop()
+        elif mode == "reorder":
+            result_claims.reverse()
+        elif mode == "append":
+            result_claims.append("每个顶点初始是独立分量")
+        options = prompt["evidence"][0]["quote_choices"]
+        choice = next(item["choice"] for item in options if (
+            "Sort edges" not in item["quote"] if mode == "bad_evidence"
+            else "Sort edges" in item["quote"] and "does not form cycle" in item["quote"]))
+        return {"evidence_scope": prompt["evidence_scope"], "frames": [{"frame_id": "f_001",
+            "citation_support": [{"sentence": n, "sentence_text": claim, "tag": "E1", "choice": choice}
+                                 for n, claim in enumerate(result_claims, 1)]}]}
+
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        llm.side_effect = reply
+        repaired = await _repair_material_citations_once(dsl, state)
+    if mode in {"rewrite", "drop", "reorder", "append"}:
+        assert repaired["frames"] == dsl["frames"]
+        assert repaired["citation_repair_audit"]["status"] == "claim_changed_in_evidence_only_repair"
+    elif mode == "preserve":
+        assert repaired["citation_repair_audit"]["status"] == "applied"
+        assert [p["sentence_text"] for p in repaired["frames"][0]["citation_support"]] == claims
+        assert check_material_citations(repaired, sources, require_support=True)[1] == []
+    else:
+        assert check_material_citations(repaired, sources, require_support=True)[1]
+    assert dsl["frames"][0]["citation_support"] == proofs
+
+
 @pytest.mark.parametrize("patch_value", [
     {"choice": True}, {"choice": 0}, {"choice": 4}, {"choice": "1"},
     {"choice": None}, {"tag": "E99"}, {"tag": "E01"},

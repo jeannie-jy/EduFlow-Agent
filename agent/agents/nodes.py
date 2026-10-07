@@ -1004,7 +1004,7 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
     if not sources:
         return dsl
     target_ids = state.get("citation_target_frame_ids")
-    _, issues = check_material_citations(
+    checked_draft, issues = check_material_citations(
         dsl, sources, frame_ids=set(target_ids) if target_ids is not None else None,
         require_support=dsl.get("citation_policy_version") == SUPPORT_POLICY,
     )
@@ -1043,6 +1043,37 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
             "frame_id": {"type": "string"}, "narration": {"type": "string", "maxLength": 360},
         }, "required": ["frame_id", "narration"]}}}, "required": ["frames"]}
     require_support = dsl.get("citation_policy_version") == SUPPORT_POLICY
+    evidence_only_claims: dict[str, list[str]] = {}
+    if require_support:
+        # For an otherwise valid atomic frame with only missing action anchors
+        # in its excerpts, repair the evidence rather than erase the claims.
+        # This is not a semantic endorsement: the normal citation gate still
+        # rejects unsupported claims if no suitable excerpt exists.
+        evidence_only_codes = {"missing_edge_order_in_quote", "missing_edge_skip_in_quote"}
+        for index in failed_indexes:
+            frame = dsl["frames"][index]
+            if frame not in frames:
+                continue
+            frame_issues = [issue for issue in issues if issue.startswith(f"frame_{index}:")]
+            if not frame_issues or any(issue.rsplit(":", 1)[-1] not in evidence_only_codes
+                                       for issue in frame_issues):
+                continue
+            proofs = frame.get("citation_support")
+            # Legacy literal proofs have no sentence_text. Use ONLY claims
+            # reconstructed by this invocation's source-bound checker, not
+            # stale persisted refs or a fresh model extraction.
+            refs = checked_draft["frames"][index].get("sentence_citation_refs") or []
+            if (isinstance(proofs, list) and len(refs) == len(proofs)
+                    and all(isinstance(proof, dict) and "sentence_text" not in proof for proof in proofs)
+                    and all(ref.get("sentence") == n for n, ref in enumerate(refs, 1))):
+                proofs = [{**proof, "sentence_text": str(ref.get("claim") or "").rstrip("。.!?！？").strip()}
+                          for proof, ref in zip(proofs, refs, strict=True)]
+            try:
+                if compose_supported_sentences(proofs) != str(frame.get("narration") or "").strip():
+                    continue
+            except (ValueError, TypeError):
+                continue
+            evidence_only_claims[str(frame.get("frame_id"))] = [proof["sentence_text"] for proof in proofs]
     evidence_scope = None
     catalog_binding = None
     if require_support:
@@ -1071,6 +1102,14 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
         )
         for row, frame in zip(prompt["frames"], frames[:12], strict=True):
             row["citation_support"] = frame.get("citation_support") or []
+            if str(frame.get("frame_id")) in evidence_only_claims:
+                row["repair_mode"] = "evidence_only"
+                row["preserve_sentence_text"] = evidence_only_claims[str(frame.get("frame_id"))]
+        if evidence_only_claims:
+            prompt["task"] += (
+                "标为evidence_only的帧仅更换证据选择：按preserve_sentence_text原样保留全部句子和顺序，"
+                "不得删减、改写或添加断言，也不能用泛化表述替代连通分量等原有对象。"
+                "若原文块不能支持这些断言，不能通过删除断言规避失败；不得伪造证据。")
         ids_available = all(quote_choices(source) for source in sources)
         if ids_available:
             evidence_scope = secrets.token_hex(8)
@@ -1130,6 +1169,12 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
             # must honor the requested atomic contract, not fall back to an
             # echoed legacy narration which hides a missing sentence_text.
             if require_support:
+                protected = evidence_only_claims.get(str(row.get("frame_id")))
+                if protected is not None and (
+                        not isinstance(proofs, list)
+                        or any(not isinstance(proof, dict) for proof in proofs)
+                        or [proof.get("sentence_text") for proof in proofs] != protected):
+                    return {**dsl, "citation_repair_audit": {"status": "claim_changed_in_evidence_only_repair"}}
                 if evidence_scope is not None:
                     proofs = resolve_quote_choices(proofs, sources, expected_binding=catalog_binding)
                 proofs = coalesce_cut_premise_proofs(proofs, sources)

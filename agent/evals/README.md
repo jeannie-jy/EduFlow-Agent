@@ -375,6 +375,10 @@ Bounded online repair-only replay selected supported quotes but removed required
 component-handling content; the coverage failure is preserved separately:
 [`reports/rag_v2_mst_repair_only_2026-10-07.md`](reports/rag_v2_mst_repair_only_2026-10-07.md).
 
+Subsequent evidence-only claim-preserving repair is tested offline against that
+saved lossy response; no new online score or semantic acceptance is claimed:
+[`reports/rag_v2_evidence_only_repair_2026-10-07.md`](reports/rag_v2_evidence_only_repair_2026-10-07.md).
+
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.
 - Every report records model, prompt, workflow, and source versions.
