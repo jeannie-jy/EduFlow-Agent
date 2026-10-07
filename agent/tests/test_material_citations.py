@@ -57,6 +57,28 @@ def test_short_choices_resolve_to_canonical_hashes_without_mutation():
     assert "quote_id" not in schema["items"]["properties"]
 
 
+@pytest.mark.parametrize("claim", ["Kruskal全局按边权升序扫描", "按权重从小到大取边",
+                                   "Take edges in weight increasing order"])
+@pytest.mark.parametrize("complete", [False, True])
+def test_kruskal_order_must_appear_in_the_exact_selected_excerpt(claim, complete):
+    strategy = "Find minimum weight edge connecting two CC in GA."
+    content = "Kruskal's Algorithm\n" + strategy + "\nSort edges into weight increasing order."
+    source = {**SOURCES[0], "content": content}
+    dsl = _dsl(claim + "【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1",
+                                            "quote": content if complete else strategy}]
+    _, issues = check_material_citations(dsl, [source], require_support=True)
+    assert ("frame_0:sentence_0:missing_edge_order_in_quote" in issues) is not complete
+
+
+def test_minimum_edge_strategy_is_not_forced_to_assert_sorted_scanning():
+    quote = "Find minimum weight edge connecting two CC in GA."
+    source = {**SOURCES[0], "content": "Kruskal's Algorithm\n" + quote}
+    dsl = _dsl("Kruskal寻找连接两个连通分量的最小权边【E1】。")
+    dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1", "quote": quote}]
+    assert check_material_citations(dsl, [source], require_support=True)[1] == []
+
+
 @pytest.mark.parametrize("patch_value", [
     {"choice": True}, {"choice": 0}, {"choice": 4}, {"choice": "1"},
     {"choice": None}, {"tag": "E99"}, {"tag": "E01"},
@@ -295,7 +317,8 @@ async def test_atomic_sentence_repair_composes_each_claim_with_its_own_proof():
         {"sentence": 2, "sentence_text": "插入可上滤", "tag": "E2",
          "quote_id": quote_choices(SOURCES[1])[0]["quote_id"]},
     ]
-    state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES}}
+    state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES},
+             "user_input": "解释堆和插入时的上滤"}
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
         llm.side_effect = _reply_in_scope({"frames": [{"frame_id": "f_001", "citation_support": proofs}]})
         repaired = await _repair_material_citations_once(dsl, state)
@@ -307,6 +330,7 @@ async def test_atomic_sentence_repair_composes_each_claim_with_its_own_proof():
     assert "quote" not in frame_schema["properties"]["citation_support"]["items"]["properties"]
     payload = json.loads(llm.call_args.kwargs["user_message"])
     assert "自带tag和choice" in payload["task"]
+    assert payload["user_request"] == state["user_input"]
     assert "quote:" not in payload["support_rule"]
     assert payload["evidence_scope"] == llm.call_args.kwargs["output_schema"]["properties"]["evidence_scope"]["enum"][0]
     assert repaired["frames"][0]["narration"] == "堆是完全二叉树【E1】。插入可上滤【E2】。"

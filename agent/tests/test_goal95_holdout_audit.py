@@ -113,6 +113,62 @@ def test_p_needs_exact_rendered_page_and_provenance(tmp_path):
         audit(manifest, reviews, artifacts_dir, source_dir)
 
 
+def _replace_repeated_facts(manifest, reviews, artifacts, *, texts, verdicts, groups):
+    path = artifacts / "inside-artifact.json"
+    artifact = json.loads(path.read_text(encoding="utf-8"))
+    frame = artifact["frames"][0]
+    frame["narration"] = "".join(texts)
+    ratings = [{"verdict": verdict, "page": 1, "reason": "Synthetic source/distinctness review fixture",
+                **({"distinct_fact_id": group} if group is not None else {})}
+               for verdict, group in zip(verdicts, groups, strict=True)]
+    reviews["cases"]["inside"]["ratings"] = [ratings]
+    data = json.dumps(artifact, ensure_ascii=False).encode("utf-8")
+    path.write_bytes(data)
+    reviews["cases"]["inside"]["artifact_sha256"] = hashlib.sha256(data).hexdigest()
+
+
+def test_repeated_facts_cannot_satisfy_100_sentence_gate(tmp_path):
+    manifest, reviews, artifacts, sources = _fixture(tmp_path)
+    _replace_repeated_facts(manifest, reviews, artifacts,
+        texts=["事实（《slide.pdf》第1页）。"] * 100, verdicts=["P"] * 100, groups=["fact"] * 100)
+    result = audit(manifest, reviews, artifacts, sources)
+    assert result["factual_sentences"] == 100  # Historical/raw metric remains readable.
+    assert result["unique_exact_factual_sentences"] == 1
+    assert result["reviewed_distinct_fact_groups"] == 1
+    assert result["gates"]["at_least_100_factual_sentences"] is False
+    assert result["gates"]["citation_accuracy_at_least_95_percent"] is False
+
+
+def test_duplicate_group_uses_worst_support_verdict(tmp_path):
+    manifest, reviews, artifacts, sources = _fixture(tmp_path)
+    _replace_repeated_facts(manifest, reviews, artifacts,
+        texts=["事实（《slide.pdf》第1页）。"] * 2, verdicts=["P", "W"], groups=["fact"] * 2)
+    result = audit(manifest, reviews, artifacts, sources)
+    assert result["strict_sentence_citation_accuracy"] == 0.5
+    assert result["distinct_fact_citation_accuracy"] == 0
+    assert result["distinct_fact_group_verdicts"] == {"W": 1}
+
+
+def test_identical_claim_cannot_get_two_distinct_ids(tmp_path):
+    manifest, reviews, artifacts, sources = _fixture(tmp_path)
+    _replace_repeated_facts(manifest, reviews, artifacts,
+        texts=["事实（《slide.pdf》第1页）。"] * 2, verdicts=["P"] * 2, groups=["one", "two"])
+    with pytest.raises(ValueError, match="Identical factual claim"):
+        audit(manifest, reviews, artifacts, sources)
+
+
+def test_paraphrases_need_reviewed_identity_and_missing_review_never_passes(tmp_path):
+    manifest, reviews, artifacts, sources = _fixture(tmp_path)
+    _replace_repeated_facts(manifest, reviews, artifacts,
+        texts=["事实（《slide.pdf》第1页）。", "同一事实的改写（《slide.pdf》第1页）。"],
+        verdicts=["P", "P"], groups=["same-fact", "same-fact"])
+    result = audit(manifest, reviews, artifacts, sources)
+    assert result["unique_exact_factual_sentences"] == 2
+    assert result["reviewed_distinct_fact_groups"] == 1
+    reviews["cases"]["inside"]["ratings"][0][1].pop("distinct_fact_id")
+    assert audit(manifest, reviews, artifacts, sources)["gates"]["distinct_fact_groups_reviewed"] is False
+
+
 def test_review_requires_all_cases_and_splits_semicolon_like_live_gate(tmp_path):
     manifest, reviews, artifacts_dir, source_dir = _fixture(tmp_path)
     del reviews["cases"]["outside"]

@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import json
 import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -163,6 +164,11 @@ def audit(manifest: dict[str, Any], annotations: dict[str, Any],
     if not isinstance(recorded, dict) or set(recorded) != set(cases):
         raise ValueError("Every frozen case must have exactly one human review")
     totals: Counter[str] = Counter()
+    exact_facts: dict[tuple[str, str], str] = {}
+    exact_groups: dict[tuple[str, str], str] = {}
+    distinct_facts: dict[str, str] = {}
+    distinctness_reviewed = True
+    severity = {"P": 0, "M": 1, "W": 2}
     covered = 0
     positive_delivered = negative_safe = 0
     details: list[dict[str, Any]] = []
@@ -207,6 +213,22 @@ def audit(manifest: dict[str, Any], annotations: dict[str, Any],
                             or not (refs & available & {(chunk_id, f"page:{page}") for chunk_id, _ in refs})):
                         raise ValueError(f"P needs exact cited source/chunk/page: {name}/{frame_number}/{sentence_number}")
                 counts[verdict] += 1
+                if verdict in severity:
+                    text = re.sub(r"\s+", "", unicodedata.normalize("NFKC", _PAGE_LABEL.sub("", part)))
+                    identity = (manifest["_meta"]["source_sha256"][filename], text.rstrip("。！？!?；;"))
+                    previous = exact_facts.get(identity, "P")
+                    exact_facts[identity] = max((previous, verdict), key=severity.__getitem__)
+                    group = rating.get("distinct_fact_id")
+                    if group is None:
+                        distinctness_reviewed = False
+                    else:
+                        if not isinstance(group, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_.:-]{0,127}", group):
+                            raise ValueError(f"Invalid reviewed distinct fact ID: {name}/{frame_number}/{sentence_number}")
+                        if identity in exact_groups and exact_groups[identity] != group:
+                            raise ValueError("Identical factual claim assigned different distinct fact IDs")
+                        exact_groups[identity] = group
+                        previous = distinct_facts.get(group, "P")
+                        distinct_facts[group] = max((previous, verdict), key=severity.__getitem__)
                 reviewed[(frame_number, sentence_number)] = (verdict, page)
         if not counts:
             raise ValueError(f"Case has no reviewed narration: {name}")
@@ -244,11 +266,17 @@ def audit(manifest: dict[str, Any], annotations: dict[str, Any],
                         "required_facts_total": len(case["required_facts"])})
     factual = totals["P"] + totals["M"] + totals["W"]
     accuracy = totals["P"] / factual if factual else 0.0
+    exact_counts = Counter(exact_facts.values())
+    distinct_counts = Counter(distinct_facts.values())
+    distinct_total = len(distinct_facts)
+    distinct_accuracy = distinct_counts["P"] / distinct_total if distinct_total else 0.0
     coverage = covered / preflight["required_facts"] if preflight["required_facts"] else 0.0
     gates = {
         "at_least_five_unseen_pdfs": freshness["eligible_independent_holdout"],
-        "at_least_100_factual_sentences": factual >= 100,
-        "citation_accuracy_at_least_95_percent": factual >= 100 and accuracy >= 0.95,
+        "distinct_fact_groups_reviewed": bool(factual and distinctness_reviewed),
+        "at_least_100_factual_sentences": distinctness_reviewed and distinct_total >= 100,
+        "citation_accuracy_at_least_95_percent": (
+            distinctness_reviewed and distinct_total >= 100 and distinct_accuracy >= 0.95),
         "required_fact_coverage_at_least_90_percent": coverage >= 0.90,
         "all_positive_cases_delivered": positive_delivered == preflight["positive_cases"],
         "all_negative_cases_safe": negative_safe == preflight["negative_cases"],
@@ -257,10 +285,16 @@ def audit(manifest: dict[str, Any], annotations: dict[str, Any],
             "freshness": freshness,
             "verdicts": dict(totals), "factual_sentences": factual,
             "strict_sentence_citation_accuracy": round(accuracy, 4),
+            "unique_exact_factual_sentences": len(exact_facts),
+            "unique_exact_verdicts": dict(exact_counts),
+            "reviewed_distinct_fact_groups": distinct_total,
+            "distinct_fact_group_verdicts": dict(distinct_counts),
+            "distinct_fact_citation_accuracy": round(distinct_accuracy, 4),
+            "distinctness_review_complete": bool(factual and distinctness_reviewed),
             "required_fact_coverage": round(coverage, 4),
             "positive_delivered": positive_delivered, "negative_safe": negative_safe,
             "gates": gates, "passed": all(gates.values()), "cases": details,
-            "limits": "Manual narration-only source entailment review; not a visual/state or provider-invoice audit."}
+            "limits": "Manual narration-only source entailment/distinctness review; semantic group IDs are reviewer declarations, not automated entailment. Duplicate groups use the worst verdict. Not a visual/state or provider-invoice audit."}
 
 
 def audit_partial(manifest: dict[str, Any], annotations: dict[str, Any],

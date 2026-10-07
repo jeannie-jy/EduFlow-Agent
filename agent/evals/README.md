@@ -264,6 +264,18 @@ call models. Supply a frozen `--manifest`, original `--source-dir`,
 can use repeated `--supplement`). Use `--partial` only for incremental review;
 it can never pass the full acceptance gate.
 
+Formal acceptance additionally requires each P/M/W rating to include a
+reviewed `distinct_fact_id` (1–128 lowercase ASCII letters/digits or `_.:-`).
+Reuse the same identity for the same complete proposition and conditions,
+including paraphrases and repeated occurrences across cases/pages/documents;
+do not assign a fresh ID merely for another sentence. Identical normalized
+claims on the same source cannot receive different IDs. The raw sentence
+accuracy remains reported for historical comparison, but the 100-fact and
+95% gates use reviewed distinct groups and the worst P/M/W verdict per group.
+Exact-text deduplication is also reported; it alone cannot recognize all
+paraphrases. Missing distinctness review cannot pass formal acceptance.
+Group identities are reviewer declarations, not an automated semantic proof.
+
 Independence now requires `--provenance` as well as document count. The JSON
 must contain `schema_version: 1`, `evaluation_manifest_digest` (the canonical
 digest returned by `manifest_digest`), `evaluation_kind` (`regression` or
@@ -324,6 +336,9 @@ Request-scoped short selectors and same-evidence premise-chain repair,
 with offline replay that still rejects the missing Kruskal premise:
 [`reports/rag_v2_scoped_short_citation_repair_2026-10-07.md`](reports/rag_v2_scoped_short_citation_repair_2026-10-07.md).
 This authored replay makes no online or semantic acceptance claim.
+The actual short-choice MST regression delivered both positive answers but
+still failed semantic support/coverage; duplicate fact review and next offline fixes:
+[`reports/rag_v2_mst_short_choice_regression_2026-10-07.md`](reports/rag_v2_mst_short_choice_regression_2026-10-07.md).
 
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.
