@@ -320,6 +320,10 @@ The CLI flags are assertions, not a substitute for human budget approval.
 The subsequent paid MST three-case regression still refused both positive
 answers (zero delivered facts); costs and quote-ID/premise failures:
 [`reports/rag_v2_mst_profile_regression_2026-10-07.md`](reports/rag_v2_mst_profile_regression_2026-10-07.md).
+Request-scoped short selectors and same-evidence premise-chain repair,
+with offline replay that still rejects the missing Kruskal premise:
+[`reports/rag_v2_scoped_short_citation_repair_2026-10-07.md`](reports/rag_v2_scoped_short_citation_repair_2026-10-07.md).
+This authored replay makes no online or semantic acceptance claim.
 
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.

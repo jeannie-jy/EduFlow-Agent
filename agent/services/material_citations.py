@@ -62,12 +62,18 @@ def support_schema() -> dict[str, Any]:
     }}
 
 
-def sentence_repair_schema(*, use_quote_ids: bool = False) -> dict[str, Any]:
+def sentence_repair_schema(*, use_quote_ids: bool = False, use_short_choices: bool = False) -> dict[str, Any]:
     """One atomic claim and its evidence together, not two parallel arrays."""
     schema = support_schema()
     schema["items"]["properties"]["sentence_text"] = {"type": "string", "minLength": 1, "maxLength": 200}
     schema["items"]["required"].append("sentence_text")
-    if use_quote_ids:
+    if use_short_choices:
+        schema["items"]["properties"].pop("quote")
+        schema["items"]["properties"].pop("quote_id")
+        schema["items"].pop("anyOf")
+        schema["items"]["properties"]["choice"] = {"type": "integer", "minimum": 1, "maximum": 3}
+        schema["items"]["required"].append("choice")
+    elif use_quote_ids:
         schema["items"]["properties"].pop("quote")
         schema["items"].pop("anyOf")
         schema["items"]["required"].append("quote_id")
@@ -132,13 +138,48 @@ def quote_choices(source: dict[str, Any]) -> list[dict[str, Any]]:
     return choices
 
 
-def citation_evidence(sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def citation_catalog_binding(sources: list[dict[str, Any]]) -> str:
+    """Bind the complete ordered catalog, not just displayed/truncated text."""
+    catalog = [[str(source.get(key) or "") for key in
+                ("chunk_id", "source_id", "version", "locator", "content")] for source in sources]
+    return hashlib.sha256(json.dumps(catalog, ensure_ascii=False,
+        separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def resolve_quote_choices(proofs: object, sources: list[dict[str, Any]], *,
+                          expected_binding: str) -> list[dict[str, Any]]:
+    """Resolve ephemeral ordinals only inside a validated request scope.
+
+    The caller must verify the response's request nonce first. Persist only
+    the canonical source-bound hash; stale catalogs and mixed selectors fail.
+    """
+    if citation_catalog_binding(sources) != expected_binding or not isinstance(proofs, list):
+        raise ValueError("Changed evidence catalog")
+    result = deepcopy(proofs)
+    for proof in result:
+        if (not isinstance(proof, dict) or "quote" in proof or "quote_id" in proof
+                or type(proof.get("choice")) is not int
+                or not isinstance(proof.get("tag"), str)
+                or not re.fullmatch(r"E[1-9][0-9]*", proof["tag"])):
+            raise ValueError("Invalid short quote choice")
+        number, choice = int(proof["tag"][1:]), proof["choice"]
+        options = quote_choices(sources[number - 1]) if 1 <= number <= len(sources) else []
+        if not 1 <= choice <= len(options):
+            raise ValueError("Unknown short quote choice")
+        proof["quote_id"] = options[choice - 1]["quote_id"]
+        proof.pop("choice")
+    return result
+
+
+def citation_evidence(sources: list[dict[str, Any]], *, use_short_choices: bool = False) -> list[dict[str, Any]]:
     """Keep E-number ordering consistent across coder, repair and reflection."""
     return [{"tag": f"E{index}", "chunk_id": source.get("chunk_id"),
              "title": str(source.get("title") or "")[:100],
              "locator": str(source.get("locator") or "")[:100],
              "content": str(source.get("content") or "")[:1200],
-             "quote_choices": quote_choices(source)}
+             "quote_choices": ([{"choice": n, **{k: v for k, v in option.items() if k != "quote_id"}}
+                                for n, option in enumerate(quote_choices(source), 1)]
+                               if use_short_choices else quote_choices(source))}
             for index, source in enumerate(sources, 1)]
 
 
@@ -267,10 +308,12 @@ def _missing_cut_safety_parts(claim: str, source: str, quote: str) -> list[str]:
         r"A.{0,15}(?:MST|最小生成树).{0,12}子集|"
         r"A\s+(?:is\s+)?(?:included\s+in|is\s+a\s+subset\s+of).{0,30}MST|"
         r"MST\s+containing\s+A", claim, re.I))
-    has_respect_claim = bool(re.search(r"割.{0,10}尊重.{0,10}A|cut\s+respect(?:s|ing)?\s+A", claim, re.I))
+    has_respect_claim = bool(re.search(r"割.{0,10}尊重.{0,10}A|尊重\s*A.{0,6}割|"
+                                      r"cut\s+respect(?:s|ing)?\s+A", claim, re.I))
     has_light_claim = bool(re.search(r"跨(?:越)?(?:该)?割.{0,8}轻边|轻边.{0,12}跨(?:越)?.{0,6}割|"
                                      r"light\s+edge\s+crossing.{0,12}cut", claim, re.I))
     negated = bool(re.search(r"割.{0,10}(?:不|未|没有)尊重|A.{0,6}不(?:包含于|属于)|"
+                             r"(?:不|未|没有)尊重\s*A.{0,6}割|"
                              r"MST.{0,6}不包含\s*A|not\s+respect(?:s|ing)?\s+A", claim, re.I))
     issues = []
     if mst_premise(body):
@@ -295,29 +338,49 @@ def coalesce_cut_premise_proofs(proofs: list[dict[str, Any]], sources: list[dict
     """Keep an explicit adjacent premise and conclusion in ONE cited claim.
 
     Never invent a premise. Only identical source-bound quote IDs are
-    eligible, and only the reviewed missing-MST-premise case is repaired.
+    eligible. Two or three adjacent claims can supply explicitly missing
+    MST/cut premises; each preceding claim must reduce missing premises.
     Full citation validation remains mandatory after composition.
     """
     compose_supported_sentences(proofs)  # Reject bad order/multiple clauses first.
     result = deepcopy(proofs)
     index = 0
     while index + 1 < len(result):
-        before, after = result[index:index + 2]
+        before = result[index]
         tag = str(before.get("tag") or "")
         number = int(tag[1:])
         source = sources[number - 1] if 1 <= number <= len(sources) else None
         choice = next((item for item in quote_choices(source or {})
                        if item["quote_id"] == before.get("quote_id")), None)
-        if (source and choice and before.get("quote_id") == after.get("quote_id")
-                and tag == after.get("tag") and "quote" not in before and "quote" not in after):
-            first, second = str(before["sentence_text"]).rstrip("。"), str(after["sentence_text"]).rstrip("。")
-            merged = first + "，" + second
-            body, quote = str(source.get("content") or ""), choice["quote"]
-            if (not re.search(r"安全|\bsafe\b|不|未|没有", first, re.I)
-                    and _missing_cut_safety_parts(second, body, quote) == ["missing_mst_subset_assumption"]
-                    and len(merged) <= 200 and not _missing_cut_safety_parts(merged, body, quote)):
-                result[index:index + 2] = [{**after, "sentence_text":merged}]
+        merged_count = 0
+        for count in (2, 3):
+            group = result[index:index + count]
+            if (len(group) != count or not source or not choice
+                    or any(row.get("tag") != tag or row.get("quote_id") != before.get("quote_id")
+                           or "quote" in row for row in group)):
                 continue
+            claims = [str(row["sentence_text"]).rstrip("。") for row in group]
+            if any(re.search(r"安全|\bsafe\b|不|未|没有|\bnot\b|\bno\b", claim, re.I) for claim in claims[:-1]):
+                continue
+            body, quote = str(source.get("content") or ""), choice["quote"]
+            missing = set(_missing_cut_safety_parts(claims[-1], body, quote))
+            allowed = {"missing_mst_subset_assumption", "missing_cut_respect_assumption"}
+            if not missing or not missing <= allowed:
+                continue
+            merged, useful = claims[-1], True
+            for premise in reversed(claims[:-1]):
+                merged = premise + "，" + merged
+                remaining = set(_missing_cut_safety_parts(merged, body, quote))
+                if not remaining < missing:
+                    useful = False
+                    break
+                missing = remaining
+            if useful and not missing and len(merged) <= 200:
+                result[index:index + count] = [{**group[-1], "sentence_text": merged}]
+                merged_count = count
+                break
+        if merged_count:
+            continue
         index += 1
     for number, proof in enumerate(result, 1):
         proof["sentence"] = number

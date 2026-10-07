@@ -1,6 +1,8 @@
 """The selected-material citation boundary never fabricates support."""
 
+import json
 import uuid
+from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -11,13 +13,101 @@ from agents.workflow_policy import needs_reflection
 from services.material_citations import (
     SUPPORT_POLICY,
     check_material_citations,
+    citation_catalog_binding,
     citation_evidence,
     coalesce_cut_premise_proofs,
     compose_supported_sentences,
     quote_choices,
+    resolve_quote_choices,
+    sentence_repair_schema,
     support_schema,
 )
 from services.project_persistence import load_canonical_project_dsl
+
+
+def _reply_in_scope(response):
+    """Explicitly model the new ephemeral request protocol in repair fixtures."""
+    def reply(**kwargs):
+        payload = json.loads(kwargs["user_message"])
+        result = deepcopy(response)
+        if "evidence_scope" in payload:
+            result["evidence_scope"] = payload["evidence_scope"]
+            for frame in result.get("frames", []):
+                for proof in frame.get("citation_support", []):
+                    if "quote" in proof or "quote_id" in proof:
+                        proof.pop("quote", None)
+                        proof.pop("quote_id", None)
+                        proof["choice"] = 1
+        return result
+    return reply
+
+
+def test_short_choices_resolve_to_canonical_hashes_without_mutation():
+    proofs = [{"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1", "choice": 1}]
+    resolved = resolve_quote_choices(proofs, SOURCES, expected_binding=citation_catalog_binding(SOURCES))
+    assert resolved == [{"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1",
+                         "quote_id": quote_choices(SOURCES[0])[0]["quote_id"]}]
+    assert "choice" in proofs[0] and "quote_id" not in proofs[0]
+    evidence = citation_evidence(SOURCES, use_short_choices=True)
+    assert evidence[0]["quote_choices"][0]["choice"] == 1
+    assert "quote_id" not in evidence[0]["quote_choices"][0]
+    assert "choice" not in citation_evidence(SOURCES)[0]["quote_choices"][0]
+    schema = sentence_repair_schema(use_short_choices=True)
+    assert "choice" in schema["items"]["required"]
+    assert "quote_id" not in schema["items"]["properties"]
+
+
+@pytest.mark.parametrize("patch_value", [
+    {"choice": True}, {"choice": 0}, {"choice": 4}, {"choice": "1"},
+    {"choice": None}, {"tag": "E99"}, {"tag": "E01"},
+    {"quote": "堆是完全二叉树。"}, {"quote_id": "Q" + "a" * 64},
+])
+def test_short_choices_reject_invalid_or_mixed_selectors(patch_value):
+    proof = {"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1", "choice": 1, **patch_value}
+    with pytest.raises(ValueError):
+        resolve_quote_choices([proof], SOURCES, expected_binding=citation_catalog_binding(SOURCES))
+
+
+@pytest.mark.parametrize("field", ["chunk_id", "source_id", "version", "locator", "content", "order"])
+def test_short_choices_reject_stale_catalog(field):
+    sources = deepcopy(SOURCES)
+    binding = citation_catalog_binding(sources)
+    if field == "order":
+        sources.reverse()
+    else:
+        sources[0][field] += "changed"
+    with pytest.raises(ValueError):
+        resolve_quote_choices([{"tag": "E1", "choice": 1}], sources, expected_binding=binding)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["missing", "stale", "mutated", "replaced", "mixed"])
+async def test_short_repair_requires_current_request_and_catalog(mode):
+    dsl = _dsl("缺引用。")
+    dsl["citation_policy_version"] = SUPPORT_POLICY
+    sources = deepcopy(SOURCES)
+    state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": sources}}
+    def reply(**kwargs):
+        scope = json.loads(kwargs["user_message"])["evidence_scope"]
+        response = {"evidence_scope": scope, "frames": [{"frame_id": "f_001", "citation_support": [
+            {"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1", "choice": 1}]}]}
+        if mode == "missing":
+            response.pop("evidence_scope")
+        elif mode == "stale":
+            response["evidence_scope"] = "previous-request"
+        elif mode == "mutated":
+            sources[0]["version"] = "changed"
+        elif mode == "replaced":
+            state["retrieval"]["sources"] = list(reversed(sources))
+        elif mode == "mixed":
+            response["frames"][0]["citation_support"][0]["quote_id"] = quote_choices(sources[0])[0]["quote_id"]
+        return response
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        llm.side_effect = reply
+        repaired = await _repair_material_citations_once(dsl, state)
+    assert repaired["frames"] == dsl["frames"]
+    assert repaired["citation_repair_audit"]["status"] == (
+        "invalid_atomic_sentences" if mode == "mixed" else "invalid_evidence_scope")
 
 
 def test_exact_quote_is_bound_to_one_sentence_chunk_and_original_offsets():
@@ -207,13 +297,18 @@ async def test_atomic_sentence_repair_composes_each_claim_with_its_own_proof():
     ]
     state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES}}
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
-        llm.return_value = {"frames": [{"frame_id": "f_001", "citation_support": proofs}]}
+        llm.side_effect = _reply_in_scope({"frames": [{"frame_id": "f_001", "citation_support": proofs}]})
         repaired = await _repair_material_citations_once(dsl, state)
     frame_schema = llm.call_args.kwargs["output_schema"]["properties"]["frames"]["items"]
     assert "narration" not in frame_schema["required"]
     assert "sentence_text" in frame_schema["properties"]["citation_support"]["items"]["required"]
-    assert "quote_id" in frame_schema["properties"]["citation_support"]["items"]["required"]
+    assert "choice" in frame_schema["properties"]["citation_support"]["items"]["required"]
+    assert "quote_id" not in frame_schema["properties"]["citation_support"]["items"]["properties"]
     assert "quote" not in frame_schema["properties"]["citation_support"]["items"]["properties"]
+    payload = json.loads(llm.call_args.kwargs["user_message"])
+    assert "自带tag和choice" in payload["task"]
+    assert "quote:" not in payload["support_rule"]
+    assert payload["evidence_scope"] == llm.call_args.kwargs["output_schema"]["properties"]["evidence_scope"]["enum"][0]
     assert repaired["frames"][0]["narration"] == "堆是完全二叉树【E1】。插入可上滤【E2】。"
     assert repaired["citation_repair_audit"]["remaining_issue_codes"] == []
     assert _apply_material_citation_gate(repaired, state)["citation_audit"]["exact_quotes_required"]
@@ -229,7 +324,7 @@ async def test_atomic_repair_refuses_partial_contract_without_changing_claims():
               {"sentence": 2, "tag": "E1", "quote": SOURCES[0]["content"]}]
     state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES}}
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
-        llm.return_value = {"frames": [{"frame_id": "f_001", "citation_support": proofs}]}
+        llm.side_effect = _reply_in_scope({"frames": [{"frame_id": "f_001", "citation_support": proofs}]})
         repaired = await _repair_material_citations_once(dsl, state)
     assert repaired["frames"] == dsl["frames"]
     assert repaired["citation_repair_audit"]["status"] == "invalid_atomic_sentences"
@@ -241,8 +336,8 @@ async def test_new_quote_repair_cannot_echo_legacy_contract():
     dsl["citation_policy_version"] = SUPPORT_POLICY
     state = {"constraints":{"knowledge_scope":"selected_materials"}, "retrieval":{"sources":SOURCES}}
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
-        llm.return_value = {"frames":[{"frame_id":"f_001", "narration":"堆是完全二叉树【E1】。",
-            "citation_support":[{"sentence":1, "tag":"E1", "quote":SOURCES[0]["content"]}]}]}
+        llm.side_effect = _reply_in_scope({"frames":[{"frame_id":"f_001", "narration":"堆是完全二叉树【E1】。",
+            "citation_support":[{"sentence":1, "tag":"E1", "quote":SOURCES[0]["content"]}]}]})
         repaired = await _repair_material_citations_once(dsl, state)
     assert repaired["frames"] == dsl["frames"]
     assert repaired["citation_repair_audit"]["status"] == "invalid_atomic_sentences"
@@ -252,11 +347,12 @@ async def test_new_quote_repair_cannot_echo_legacy_contract():
 async def test_atomic_repair_audit_distinguishes_unchanged_invalid_output():
     dsl = _dsl("插入值45【E1】。")
     dsl["citation_policy_version"] = SUPPORT_POLICY
-    proofs = [{"sentence":1, "sentence_text":"插入值45", "tag":"E1", "quote":SOURCES[0]["content"]}]
+    proofs = [{"sentence":1, "sentence_text":"插入值45", "tag":"E1",
+               "quote_id":quote_choices(SOURCES[0])[0]["quote_id"]}]
     dsl["frames"][0]["citation_support"] = proofs
     state = {"constraints":{"knowledge_scope":"selected_materials"}, "retrieval":{"sources":SOURCES}}
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
-        llm.return_value = {"frames":[{"frame_id":"f_001", "citation_support":proofs}]}
+        llm.side_effect = _reply_in_scope({"frames":[{"frame_id":"f_001", "citation_support":proofs}]})
         repaired = await _repair_material_citations_once(dsl, state)
     audit = repaired["citation_repair_audit"]
     assert audit["status"] == "unchanged"
@@ -278,8 +374,8 @@ async def test_sparse_repair_maps_zero_based_issues_to_frame_id_and_one_based_se
     ])
     state = {"constraints":{"knowledge_scope":"selected_materials"}, "retrieval":{"sources":SOURCES}}
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
-        llm.return_value = {"frames":[{"frame_id":"third", "citation_support":[
-            {**proof, "sentence_text":"堆是完全二叉树"}]}]}
+        llm.side_effect = _reply_in_scope({"frames":[{"frame_id":"third", "citation_support":[
+            {**proof, "sentence_text":"堆是完全二叉树"}]}]})
         repaired = await _repair_material_citations_once(dsl, state)
     import json
     payload = json.loads(llm.await_args.kwargs["user_message"])
@@ -304,8 +400,8 @@ async def test_quote_repair_updates_proof_even_when_narration_is_unchanged():
     dsl["citation_policy_version"] = SUPPORT_POLICY
     state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES}}
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
-        llm.return_value = {"frames": [{"frame_id": "f_001", "narration": "堆是完全二叉树【E1】。",
-            "citation_support": [{"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1", "quote": "堆是完全二叉树。"}]}]}
+        llm.side_effect = _reply_in_scope({"frames": [{"frame_id": "f_001", "narration": "堆是完全二叉树【E1】。",
+            "citation_support": [{"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1", "quote": "堆是完全二叉树。"}]}]})
         repaired = await _repair_material_citations_once(dsl, state)
     assert "citation_support" in llm.call_args.kwargs["output_schema"]["properties"]["frames"]["items"]["required"]
     assert _apply_material_citation_gate(repaired, state)["citation_audit"]["exact_quotes_required"]
@@ -322,8 +418,8 @@ async def test_scoped_quote_repair_preserves_locked_legacy_frame():
     state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES},
              "citation_target_frame_ids": ["f_001"]}
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
-        llm.return_value = {"frames": [{"frame_id": "f_001", "narration": "堆是完全二叉树【E1】。",
-            "citation_support": [{"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1", "quote": "堆是完全二叉树。"}]}]}
+        llm.side_effect = _reply_in_scope({"frames": [{"frame_id": "f_001", "narration": "堆是完全二叉树【E1】。",
+            "citation_support": [{"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1", "quote": "堆是完全二叉树。"}]}]})
         repaired = await _repair_material_citations_once(dsl, state)
     assert repaired["frames"][0] == locked
     assert _apply_material_citation_gate(repaired, state)["frames"][0] == locked
@@ -498,7 +594,7 @@ async def test_quote_repair_requests_only_failing_frames():
     response = {"frames": [{**bad, "citation_support": [
         {**good["frames"][0]["citation_support"][0], "sentence_text":"堆是完全二叉树"}]}]}
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
-        llm.return_value = response
+        llm.side_effect = _reply_in_scope(response)
         repaired = await _repair_material_citations_once(good, state)
     import json
     payload = json.loads(llm.await_args.kwargs["user_message"])
@@ -636,6 +732,19 @@ def test_cut_definition_is_not_forced_to_assert_safety_theorem():
     assert issues == []
 
 
+def test_reversed_cut_respect_wording_does_not_accept_negated_premises():
+    source = {**SOURCES[0], "content": _CUT_THEOREM}
+    for respect in ("尊重A的割", "不尊重A的割", "未尊重A的割", "没有尊重A的割"):
+        claim = f"假设A包含于某棵MST且给定{respect}，若(u,v)是跨割轻边则(u,v)对A安全"
+        dsl = _dsl(claim + "【E1】。")
+        dsl["frames"][0]["citation_support"] = [{"sentence": 1, "tag": "E1", "quote": _CUT_THEOREM}]
+        _, issues = check_material_citations(dsl, [source], require_support=True)
+        if respect == "尊重A的割":
+            assert issues == []
+        else:
+            assert any("missing_cut_respect_assumption" in issue for issue in issues)
+
+
 @pytest.mark.parametrize("mode", ["same_quote", "different_source", "literal_quote", "negated"])
 def test_cut_premise_coalescing_never_borrows_another_evidence_context(mode):
     sources = [{**SOURCES[0], "content":_CUT_THEOREM}, {**SOURCES[1], "content":_CUT_THEOREM}]
@@ -657,6 +766,33 @@ def test_cut_premise_coalescing_never_borrows_another_evidence_context(mode):
         dsl = _dsl(compose_supported_sentences(merged))
         dsl["frames"][0]["citation_support"] = merged
         assert check_material_citations(dsl,sources,require_support=True)[1] == []
+    else:
+        assert merged == proofs
+
+
+@pytest.mark.parametrize("mode", ["complete", "missing", "unrelated", "different_quote", "negated"])
+def test_cut_three_claim_chain_only_merges_explicit_useful_premises(mode):
+    source = {**SOURCES[0], "content": _CUT_THEOREM}
+    claims = ["假设A包含于某棵MST", "设(S,V−S)是任意尊重A的割", "若(u,v)是跨割轻边则(u,v)对A安全"]
+    if mode == "missing":
+        claims.pop(1)
+    if mode == "unrelated":
+        claims[0] = "这是图的定义"
+    if mode == "negated":
+        claims[0] = "假设A不包含于某棵MST"
+    proofs = [{"sentence": n, "sentence_text": text, "tag": "E1",
+               "quote_id": quote_choices(source)[0]["quote_id"]} for n, text in enumerate(claims, 1)]
+    if mode == "different_quote":
+        proofs[1]["quote_id"] = "Q" + "f" * 64
+    original = deepcopy(proofs)
+    merged = coalesce_cut_premise_proofs(proofs, [source])
+    assert proofs == original
+    if mode == "complete":
+        assert len(merged) == 1
+        assert merged[0]["sentence_text"] == "，".join(claims)
+        dsl = _dsl(compose_supported_sentences(merged))
+        dsl["frames"][0]["citation_support"] = merged
+        assert check_material_citations(dsl, [source], require_support=True)[1] == []
     else:
         assert merged == proofs
 

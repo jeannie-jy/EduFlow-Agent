@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import secrets
 from copy import deepcopy
 from typing import Any
 
@@ -22,10 +23,12 @@ from services.material_citations import (
     SUPPORT_POLICY,
     SUPPORT_RULE,
     check_material_citations,
+    citation_catalog_binding,
     citation_evidence,
     coalesce_cut_premise_proofs,
     compose_supported_sentences,
     quote_choices,
+    resolve_quote_choices,
     sentence_repair_schema,
     support_schema,
 )
@@ -1039,6 +1042,8 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
             "frame_id": {"type": "string"}, "narration": {"type": "string", "maxLength": 360},
         }, "required": ["frame_id", "narration"]}}}, "required": ["frames"]}
     require_support = dsl.get("citation_policy_version") == SUPPORT_POLICY
+    evidence_scope = None
+    catalog_binding = None
     if require_support:
         prompt["support_rule"] = SUPPORT_RULE
         prompt["task"] += (
@@ -1060,9 +1065,28 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
             row["citation_support"] = frame.get("citation_support") or []
         ids_available = all(quote_choices(source) for source in sources)
         if ids_available:
-            prompt["task"] += "本轮全部证据有quote_choices，修订只选择quote_id，不输出quote，不重新复制/整理原文。"
+            evidence_scope = secrets.token_hex(8)
+            catalog_binding = citation_catalog_binding(sources)
+            prompt["evidence"] = citation_evidence(sources, use_short_choices=True)
+            prompt["evidence_scope"] = evidence_scope
+            prompt["support_rule"] = (
+                "每项sentence_text是独立事实，tag与整数choice选择同一E片段的quote_choices连续原文块；"
+                "不生成quote或quote_id，仍须核对整句含义和全部前提。"
+                + SUPPORT_RULE[SUPPORT_RULE.index("英文原文可以"):].split("也可用 quote_id")[0])
+            prompt["task"] = prompt["task"].replace("quote_id或quote", "choice").replace("quote_id", "choice")
+            prompt["task"] += (
+                "本轮只用tag与整数choice选择该E片段中的原文块，不输出quote或quote_id。"
+                "根对象原样返回evidence_scope；编号仅对此次请求有效。"
+                "上述原文块选择要求均用choice完成，不抄写长ID。"
+                "任何安全边策略或安全边结论都要在本句写全原文要求的A包含于某棵MST等前提。")
+            for row in prompt["frames"]:
+                row["citation_support"] = [{key: value for key, value in proof.items()
+                                            if key in {"sentence", "sentence_text", "tag"}}
+                                           for proof in row["citation_support"] if isinstance(proof, dict)]
+            schema["properties"]["evidence_scope"] = {"type": "string", "enum": [evidence_scope]}
+            schema["required"].append("evidence_scope")
         schema["properties"]["frames"]["items"]["properties"]["citation_support"] = sentence_repair_schema(
-            use_quote_ids=ids_available)
+            use_short_choices=ids_available)
         schema["properties"]["frames"]["items"]["required"] = ["frame_id", "citation_support"]
     try:
         response = await call_llm_structured(
@@ -1085,6 +1109,10 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
         # Never let a repair response modify locked/unrequested frames.
         logger.warning("Material citation repair rejected: frame_set_mismatch")
         return dsl
+    if evidence_scope is not None and (response.get("evidence_scope") != evidence_scope
+            or citation_catalog_binding(sources) != catalog_binding
+            or citation_catalog_binding((state.get("retrieval") or {}).get("sources") or []) != catalog_binding):
+        return {**dsl, "citation_repair_audit": {"status": "invalid_evidence_scope"}}
     replacements = {}
     prepared_frames = deepcopy(response_frames)
     for row in prepared_frames:
@@ -1094,6 +1122,8 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
             # must honor the requested atomic contract, not fall back to an
             # echoed legacy narration which hides a missing sentence_text.
             if require_support:
+                if evidence_scope is not None:
+                    proofs = resolve_quote_choices(proofs, sources, expected_binding=catalog_binding)
                 proofs = coalesce_cut_premise_proofs(proofs, sources)
                 row["citation_support"] = proofs
                 narration = compose_supported_sentences(proofs)
