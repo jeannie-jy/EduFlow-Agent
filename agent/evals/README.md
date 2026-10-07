@@ -303,6 +303,9 @@ without changing the other 337 pages of that candidate:
 This is not semantic acceptance: other layout/variable issues remain, and
 wide URL annotations still fail upstream overlap filtering. The candidate is
 still disabled in production. Do not publish it on parser execution alone.
+Shared adapter/preview/chunk checks on a real MST PDF (offline diagnostic,
+not a version release, database transaction or semantic acceptance):
+[`reports/rag_v2_candidate_adapter_pipeline_2026-10-07.md`](reports/rag_v2_candidate_adapter_pipeline_2026-10-07.md).
 
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.
