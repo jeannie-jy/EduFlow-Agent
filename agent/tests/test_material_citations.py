@@ -234,6 +234,60 @@ async def test_atomic_repair_refuses_partial_contract_without_changing_claims():
     assert repaired["citation_repair_audit"]["status"] == "invalid_atomic_sentences"
 
 
+@pytest.mark.asyncio
+async def test_new_quote_repair_cannot_echo_legacy_contract():
+    dsl = _dsl("缺引用的旁白。")
+    dsl["citation_policy_version"] = SUPPORT_POLICY
+    state = {"constraints":{"knowledge_scope":"selected_materials"}, "retrieval":{"sources":SOURCES}}
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        llm.return_value = {"frames":[{"frame_id":"f_001", "narration":"堆是完全二叉树【E1】。",
+            "citation_support":[{"sentence":1, "tag":"E1", "quote":SOURCES[0]["content"]}]}]}
+        repaired = await _repair_material_citations_once(dsl, state)
+    assert repaired["frames"] == dsl["frames"]
+    assert repaired["citation_repair_audit"]["status"] == "invalid_atomic_sentences"
+
+
+@pytest.mark.asyncio
+async def test_atomic_repair_audit_distinguishes_unchanged_invalid_output():
+    dsl = _dsl("插入值45【E1】。")
+    dsl["citation_policy_version"] = SUPPORT_POLICY
+    proofs = [{"sentence":1, "sentence_text":"插入值45", "tag":"E1", "quote":SOURCES[0]["content"]}]
+    dsl["frames"][0]["citation_support"] = proofs
+    state = {"constraints":{"knowledge_scope":"selected_materials"}, "retrieval":{"sources":SOURCES}}
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        llm.return_value = {"frames":[{"frame_id":"f_001", "citation_support":proofs}]}
+        repaired = await _repair_material_citations_once(dsl, state)
+    audit = repaired["citation_repair_audit"]
+    assert audit["status"] == "unchanged"
+    assert audit["changed_frame_ids"] == []
+    assert audit["remaining_issue_codes"] == audit["original_issue_codes"]
+    assert any("unsupported_number" in code for code in audit["remaining_issue_codes"])
+    assert _apply_material_citation_gate(repaired, state)["citation_audit"]["status"] == "unverified"
+
+
+@pytest.mark.asyncio
+async def test_sparse_repair_maps_zero_based_issues_to_frame_id_and_one_based_sentence():
+    dsl = _dsl("堆是完全二叉树【E1】。")
+    dsl["citation_policy_version"] = SUPPORT_POLICY
+    proof = {"sentence":1, "tag":"E1", "quote":SOURCES[0]["content"]}
+    dsl["frames"][0]["citation_support"] = [proof]
+    dsl["frames"].extend([
+        {**dsl["frames"][0], "frame_id":"locked"},
+        {**dsl["frames"][0], "frame_id":"third", "narration":"插入值45【E1】。"},
+    ])
+    state = {"constraints":{"knowledge_scope":"selected_materials"}, "retrieval":{"sources":SOURCES}}
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
+        llm.return_value = {"frames":[{"frame_id":"third", "citation_support":[
+            {**proof, "sentence_text":"堆是完全二叉树"}]}]}
+        repaired = await _repair_material_citations_once(dsl, state)
+    import json
+    payload = json.loads(llm.await_args.kwargs["user_message"])
+    assert payload["failed_sentences"] == [{"frame_id":"third", "sentence":1, "issue":"unsupported_number"}]
+    assert repaired["frames"][:2] == dsl["frames"][:2]
+    assert repaired["citation_repair_audit"]["changed_frame_ids"] == ["third"]
+    assert repaired["citation_repair_audit"]["remaining_issue_codes"] == []
+
+
 def test_quote_policy_rejects_duplicate_sentence_numbers():
     dsl = _dsl("堆是完全二叉树【E1】。堆仍是完全二叉树【E1】。")
     dsl["frames"][0]["citation_support"] = [
@@ -250,7 +304,7 @@ async def test_quote_repair_updates_proof_even_when_narration_is_unchanged():
     state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": SOURCES}}
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
         llm.return_value = {"frames": [{"frame_id": "f_001", "narration": "堆是完全二叉树【E1】。",
-            "citation_support": [{"sentence": 1, "tag": "E1", "quote": "堆是完全二叉树。"}]}]}
+            "citation_support": [{"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1", "quote": "堆是完全二叉树。"}]}]}
         repaired = await _repair_material_citations_once(dsl, state)
     assert "citation_support" in llm.call_args.kwargs["output_schema"]["properties"]["frames"]["items"]["required"]
     assert _apply_material_citation_gate(repaired, state)["citation_audit"]["exact_quotes_required"]
@@ -268,7 +322,7 @@ async def test_scoped_quote_repair_preserves_locked_legacy_frame():
              "citation_target_frame_ids": ["f_001"]}
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
         llm.return_value = {"frames": [{"frame_id": "f_001", "narration": "堆是完全二叉树【E1】。",
-            "citation_support": [{"sentence": 1, "tag": "E1", "quote": "堆是完全二叉树。"}]}]}
+            "citation_support": [{"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1", "quote": "堆是完全二叉树。"}]}]}
         repaired = await _repair_material_citations_once(dsl, state)
     assert repaired["frames"][0] == locked
     assert _apply_material_citation_gate(repaired, state)["frames"][0] == locked
@@ -440,7 +494,8 @@ async def test_quote_repair_requests_only_failing_frames():
     good["frames"].append(bad)
     state = {"constraints": {"knowledge_scope": "selected_materials"},
              "retrieval": {"sources": SOURCES}}
-    response = {"frames": [{**bad, "citation_support": good["frames"][0]["citation_support"]}]}
+    response = {"frames": [{**bad, "citation_support": [
+        {**good["frames"][0]["citation_support"][0], "sentence_text":"堆是完全二叉树"}]}]}
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
         llm.return_value = response
         repaired = await _repair_material_citations_once(good, state)

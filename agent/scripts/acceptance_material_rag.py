@@ -236,13 +236,16 @@ async def execute(args):
                      "narration": str(frame.get("narration") or "")[:600],
                      "citation_support": [
                          {"sentence": proof.get("sentence"), "tag": str(proof.get("tag") or "")[:20],
+                          **({"sentence_text": str(proof["sentence_text"])[:200]} if "sentence_text" in proof else {}),
                           **({"quote": str(proof["quote"])[:600]} if "quote" in proof else {}),
                           **({"quote_id": str(proof["quote_id"])[:65]} if "quote_id" in proof else {})}
                          for proof in (frame.get("citation_support") or [])[:12]
                          if isinstance(proof, dict)
                      ] if isinstance(frame.get("citation_support"), list) else []}
                     for frame in (dsl.get("frames") or [])[:12] if isinstance(frame, dict)
-                ]})
+                ], "repair_audit": {key: dsl.get("citation_repair_audit", {}).get(key)
+                    for key in ("status", "changed_frame_ids", "original_issue_codes", "remaining_issue_codes")
+                    if key in (dsl.get("citation_repair_audit") or {})}})
         return checked
 
     try:
