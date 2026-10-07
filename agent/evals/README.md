@@ -371,6 +371,10 @@ Latest frozen MST3 action/premise regression and subsequent offline-only fixes:
 [`reports/rag_v2_mst_action_premise_regression_2026-10-07.md`](reports/rag_v2_mst_action_premise_regression_2026-10-07.md).
 It remains below the 95% gate; offline replay does not replace its failed online score.
 
+Bounded online repair-only replay selected supported quotes but removed required
+component-handling content; the coverage failure is preserved separately:
+[`reports/rag_v2_mst_repair_only_2026-10-07.md`](reports/rag_v2_mst_repair_only_2026-10-07.md).
+
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.
 - Every report records model, prompt, workflow, and source versions.
