@@ -8,9 +8,11 @@ import pytest
 from pypdf import PdfWriter
 
 from evals.runners.audit_goal95_holdout import (
+    assess_freshness,
     audit,
     audit_partial,
     clauses,
+    manifest_digest,
     merge_reviews,
     validate_manifest,
 )
@@ -155,3 +157,108 @@ def test_composite_fact_can_use_multiple_supported_sentences(tmp_path):
     reviews["cases"]["inside"]["fact_evidence"]["fact"] = []
     with pytest.raises(ValueError, match="at least one"):
         audit(manifest, reviews, artifacts_dir, source_dir)
+
+
+def _freshness_fixture():
+    manifest = {"_meta": {"source_sha256": {f"{index}.pdf": f"{index:064x}" for index in range(5)}}}
+    provenance = {"schema_version": 1, "evaluation_manifest_digest": manifest_digest(manifest),
+                  "evaluation_kind": "independent", "development_source_sha256": [],
+                  "independence_review": {"approved": True, "reviewer": "fixture reviewer",
+                                          "reason": "Synthetic reviewed inventory; not real acceptance"}}
+    return manifest, provenance
+
+
+def test_pdf_count_or_purpose_alone_cannot_establish_independence():
+    manifest, _ = _freshness_fixture()
+    manifest["_meta"]["purpose"] = "Independent!"
+    result = assess_freshness(manifest, None)
+    assert result["distinct_sources"] == 5
+    assert not result["eligible_independent_holdout"]
+    assert result["status"] == "unverified"
+
+
+def test_source_use_overlap_blocks_even_positive_independence_review():
+    manifest, provenance = _freshness_fixture()
+    provenance["development_source_sha256"] = ["0" * 64]
+    result = assess_freshness(manifest, provenance)
+    assert result["overlap_files"] == ["0.pdf"]
+    assert not result["eligible_independent_holdout"]
+
+
+def test_renaming_a_development_source_does_not_make_it_unseen():
+    manifest, provenance = _freshness_fixture()
+    manifest["_meta"]["source_sha256"]["renamed.pdf"] = manifest["_meta"]["source_sha256"].pop("0.pdf")
+    provenance["evaluation_manifest_digest"] = manifest_digest(manifest)
+    provenance["development_source_sha256"] = ["0" * 64]
+    assert assess_freshness(manifest, provenance)["overlap_files"] == ["renamed.pdf"]
+
+
+def test_duplicate_pdf_copies_do_not_count_as_five_distinct_sources():
+    manifest, provenance = _freshness_fixture()
+    manifest["_meta"]["source_sha256"] = {f"copy{index}.pdf": "0" * 64 for index in range(5)}
+    provenance["evaluation_manifest_digest"] = manifest_digest(manifest)
+    result = assess_freshness(manifest, provenance)
+    assert result["distinct_sources"] == 1
+    assert not result["eligible_independent_holdout"]
+
+
+@pytest.mark.parametrize("field", ["regression", "unapproved"])
+def test_disjoint_inventory_is_not_sufficient_without_review_and_run_kind(field):
+    manifest, provenance = _freshness_fixture()
+    if field == "regression":
+        provenance["evaluation_kind"] = "regression"
+    else:
+        provenance["independence_review"]["approved"] = False
+    assert not assess_freshness(manifest, provenance)["eligible_independent_holdout"]
+
+
+def test_reviewed_disjoint_inventory_is_only_documented_eligibility():
+    manifest, provenance = _freshness_fixture()
+    result = assess_freshness(manifest, provenance)
+    assert result["eligible_independent_holdout"]
+    assert "not independently proven" in result["limits"]
+
+
+def test_provenance_cannot_be_reused_after_manifest_changes():
+    manifest, provenance = _freshness_fixture()
+    manifest["_meta"]["purpose"] = "changed"
+    with pytest.raises(ValueError, match="mismatched"):
+        assess_freshness(manifest, provenance)
+
+
+@pytest.mark.parametrize("bad", [None, ["bad-hash"], [False]])
+def test_development_inventory_requires_valid_source_hashes(bad):
+    manifest, provenance = _freshness_fixture()
+    provenance["development_source_sha256"] = bad
+    with pytest.raises(ValueError, match="inventory"):
+        assess_freshness(manifest, provenance)
+
+
+def test_full_scoring_reports_overlap_without_changing_fact_scores(tmp_path):
+    manifest, reviews, artifacts, sources = _fixture(tmp_path)
+    provenance = {"schema_version": 1, "evaluation_manifest_digest": manifest_digest(manifest),
+                  "evaluation_kind": "regression",
+                  "development_source_sha256": list(manifest["_meta"]["source_sha256"].values()),
+                  "independence_review": {"approved": False, "reviewer": "fixture",
+                                          "reason": "Source already used for development"}}
+    result = audit(manifest, reviews, artifacts, sources, provenance=provenance)
+    assert result["freshness"]["overlap_files"] == ["slide.pdf"]
+    assert result["gates"]["at_least_five_unseen_pdfs"] is False
+    assert result["strict_sentence_citation_accuracy"] == 1
+    assert result["required_fact_coverage"] == 1
+    assert result["negative_safe"] == 1
+
+
+def test_partial_scores_bind_provenance_to_full_manifest_not_subset(tmp_path):
+    manifest, reviews, artifacts, sources = _fixture(tmp_path)
+    review = reviews["cases"]["inside"]
+    review.update(source_file="slide.pdf", source_sha256=manifest["_meta"]["source_sha256"]["slide.pdf"])
+    provenance = {"schema_version": 1, "evaluation_manifest_digest": manifest_digest(manifest),
+                  "evaluation_kind": "regression",
+                  "development_source_sha256": list(manifest["_meta"]["source_sha256"].values()),
+                  "independence_review": {"approved": False, "reviewer": "fixture",
+                                          "reason": "Known development source"}}
+    result = audit_partial(manifest, {"cases": {"inside": review}}, artifacts, sources, provenance=provenance)
+    assert result["full_set_freshness"]["status"] == "overlap"
+    assert result["freshness"]["status"] == "unverified"
+    assert not result["passed"]

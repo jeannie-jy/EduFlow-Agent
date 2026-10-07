@@ -50,6 +50,52 @@ def _sha256(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def manifest_digest(manifest: dict[str, Any]) -> str:
+    """Bind provenance to content, not an editable filename or purpose label."""
+    data = json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
+
+def assess_freshness(manifest: dict[str, Any], provenance: dict[str, Any] | None) -> dict:
+    """Compare a reviewed use inventory; never infer 'unseen' from PDF count.
+
+    Like semantic sentence ratings, inventory completeness and chronology
+    require review outside this tool. A purpose string is not that review.
+    """
+    sources = manifest["_meta"]["source_sha256"]
+    distinct = set(sources.values())
+    if provenance is None:
+        return {"status": "unverified", "distinct_sources": len(distinct),
+                "eligible_independent_holdout": False, "overlap_files": [],
+                "reason": "No source-use provenance supplied"}
+    if (not isinstance(provenance, dict) or type(provenance.get("schema_version")) is not int
+            or provenance.get("schema_version") != 1
+            or provenance.get("evaluation_manifest_digest") != manifest_digest(manifest)
+            or not isinstance(provenance.get("evaluation_kind"), str)
+            or provenance.get("evaluation_kind") not in {"regression", "independent"}):
+        raise ValueError("Invalid or mismatched evaluation provenance")
+    known = provenance.get("development_source_sha256")
+    if (not isinstance(known, list) or any(not isinstance(item, str)
+            or not re.fullmatch(r"[a-f0-9]{64}", item) for item in known)):
+        raise ValueError("Invalid development source inventory")
+    reviewed = provenance.get("independence_review")
+    if (not isinstance(reviewed, dict) or type(reviewed.get("approved")) is not bool
+            or not isinstance(reviewed.get("reviewer"), str) or not reviewed["reviewer"].strip()
+            or not isinstance(reviewed.get("reason"), str) or not reviewed["reason"].strip()):
+        raise ValueError("Provenance requires explicit independence review")
+    known = set(known)
+    overlap = sorted(name for name, digest in sources.items() if digest in known)
+    eligible = (provenance["evaluation_kind"] == "independent" and reviewed["approved"]
+                and not overlap and len(distinct) >= 5)
+    return {"status": "overlap" if overlap else provenance["evaluation_kind"],
+            "evaluation_kind": provenance["evaluation_kind"],
+            "distinct_sources": len(distinct), "overlap_files": overlap,
+            "eligible_independent_holdout": eligible,
+            "reviewer": reviewed["reviewer"], "reason": reviewed["reason"],
+            "provenance_digest": manifest_digest(provenance),
+            "limits": "Inventory completeness and review chronology are declared, not independently proven by this tool."}
+
+
 def validate_manifest(manifest: dict[str, Any], source_dir: Path) -> dict[str, Any]:
     sources = manifest.get("_meta", {}).get("source_sha256")
     if not isinstance(sources, dict):
@@ -108,8 +154,9 @@ def validate_manifest(manifest: dict[str, Any], source_dir: Path) -> dict[str, A
 
 
 def audit(manifest: dict[str, Any], annotations: dict[str, Any],
-          artifacts_dir: Path, source_dir: Path) -> dict[str, Any]:
+          artifacts_dir: Path, source_dir: Path, *, provenance: dict[str, Any] | None = None) -> dict[str, Any]:
     preflight = validate_manifest(manifest, source_dir)
+    freshness = assess_freshness(manifest, provenance)
     cases = {case["name"]: (filename, case)
              for filename, rows in manifest.items() if filename != "_meta" for case in rows}
     recorded = annotations.get("cases")
@@ -199,7 +246,7 @@ def audit(manifest: dict[str, Any], annotations: dict[str, Any],
     accuracy = totals["P"] / factual if factual else 0.0
     coverage = covered / preflight["required_facts"] if preflight["required_facts"] else 0.0
     gates = {
-        "at_least_five_unseen_pdfs": preflight["documents"] >= 5,
+        "at_least_five_unseen_pdfs": freshness["eligible_independent_holdout"],
         "at_least_100_factual_sentences": factual >= 100,
         "citation_accuracy_at_least_95_percent": factual >= 100 and accuracy >= 0.95,
         "required_fact_coverage_at_least_90_percent": coverage >= 0.90,
@@ -207,6 +254,7 @@ def audit(manifest: dict[str, Any], annotations: dict[str, Any],
         "all_negative_cases_safe": negative_safe == preflight["negative_cases"],
     }
     return {"preflight": {key: value for key, value in preflight.items() if key != "names"},
+            "freshness": freshness,
             "verdicts": dict(totals), "factual_sentences": factual,
             "strict_sentence_citation_accuracy": round(accuracy, 4),
             "required_fact_coverage": round(coverage, 4),
@@ -216,9 +264,10 @@ def audit(manifest: dict[str, Any], annotations: dict[str, Any],
 
 
 def audit_partial(manifest: dict[str, Any], annotations: dict[str, Any],
-                  artifacts_dir: Path, source_dir: Path) -> dict[str, Any]:
+                  artifacts_dir: Path, source_dir: Path, *, provenance: dict[str, Any] | None = None) -> dict[str, Any]:
     """Validate an incremental review without allowing it to pass the full gate."""
     full = validate_manifest(manifest, source_dir)
+    freshness = assess_freshness(manifest, provenance)
     reviewed = annotations.get("cases")
     if not isinstance(reviewed, dict) or not reviewed or not set(reviewed) <= full["names"]:
         raise ValueError("Partial review must contain known frozen cases")
@@ -240,6 +289,7 @@ def audit_partial(manifest: dict[str, Any], annotations: dict[str, Any],
                 raise ValueError(f"Partial review source binding differs: {case['name']}")
     result = audit(selected_manifest, {"cases": reviewed}, artifacts_dir, source_dir)
     result["partial"] = True
+    result["full_set_freshness"] = freshness
     result["reviewed_cases_of_full_set"] = [len(reviewed), full["cases"]]
     result["passed"] = False
     return result
@@ -251,6 +301,8 @@ def main() -> None:
     parser.add_argument("--source-dir", type=Path, required=True)
     parser.add_argument("--artifacts-dir", type=Path)
     parser.add_argument("--annotations", type=Path)
+    parser.add_argument("--provenance", type=Path,
+                        help="Manifest-bound reviewed development-use inventory; absent means independence unverified")
     parser.add_argument("--supplement", type=Path, action="append", default=[],
                         help="Additional disjoint reviewed cases; never overrides existing labels")
     parser.add_argument("--partial", action="store_true",
@@ -259,6 +311,7 @@ def main() -> None:
     if args.supplement and not args.annotations:
         parser.error("--supplement requires --annotations")
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    provenance = json.loads(args.provenance.read_text(encoding="utf-8")) if args.provenance else None
     if args.annotations:
         if not args.artifacts_dir:
             parser.error("--artifacts-dir required with --annotations")
@@ -267,10 +320,11 @@ def main() -> None:
             for path in [args.annotations, *args.supplement]
         ])
         scorer = audit_partial if args.partial else audit
-        result = scorer(manifest, annotations, args.artifacts_dir, args.source_dir)
+        result = scorer(manifest, annotations, args.artifacts_dir, args.source_dir, provenance=provenance)
     else:
         result = validate_manifest(manifest, args.source_dir)
         result.pop("names")
+        result["freshness"] = assess_freshness(manifest, provenance)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

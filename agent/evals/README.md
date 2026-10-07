@@ -244,6 +244,35 @@ This is an end-to-end grounding check, not a claim of factual accuracy across
 the open world; the dataset size and corpus version must be reported with any
 result.
 
+### Sentence-level 95% acceptance and source independence
+
+`python -m evals.runners.audit_goal95_holdout` scores source-bound manual
+sentence reviews of already saved artifacts; it does not generate answers or
+call models. Supply a frozen `--manifest`, original `--source-dir`,
+`--artifacts-dir`, and complete `--annotations` (additional disjoint reviews
+can use repeated `--supplement`). Use `--partial` only for incremental review;
+it can never pass the full acceptance gate.
+
+Independence now requires `--provenance` as well as document count. The JSON
+must contain `schema_version: 1`, `evaluation_manifest_digest` (the canonical
+digest returned by `manifest_digest`), `evaluation_kind` (`regression` or
+`independent`), `development_source_sha256`, and `independence_review` with
+boolean `approved`, nonempty `reviewer` and `reason`. Missing provenance means
+**unverified**, not an empty development history. Manifest changes invalidate
+the binding. Source hashes, not filenames, detect overlaps and duplicate
+copies; regression runs and overlap cannot pass the unseen-source gate even
+with a positive review flag.
+
+The same-eight post-tuning runs use
+`datasets/goal95_full8_regression_provenance_2026-10-07.json`; they are not a new
+independent study. Preserve the original frozen manifest, artifact hashes,
+ratings and historical reports. Inventory completeness and chronology still
+require reviewer evidence: this tool checks declared provenance, not a
+forensic certificate that nobody has ever seen the documents. A new
+independent acceptance run must review that history before approving its
+provenance. Likewise, valid page references are not semantic entailment,
+independent external human review, or visual-state certification.
+
 ## Evaluation policy
 
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
