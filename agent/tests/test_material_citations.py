@@ -102,7 +102,7 @@ def test_kruskal_find_definition_without_skip_claim_remains_supported():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("legacy", [False, True])
-@pytest.mark.parametrize("mode", ["preserve", "rewrite", "drop", "reorder", "append", "bad_evidence"])
+@pytest.mark.parametrize("mode", ["preserve", "selectors", "bad_number", "rewrite", "drop", "reorder", "append", "bad_evidence"])
 async def test_action_excerpt_repair_cannot_remove_atomic_claims(mode, legacy):
     strategy = "Find minimum weight edge connecting two CC in GA."
     definition = "u and v in same CC if Find(u) = Find(v)."
@@ -127,6 +127,8 @@ async def test_action_excerpt_repair_cannot_remove_atomic_claims(mode, legacy):
         prompt = json.loads(kwargs["user_message"])
         assert prompt["frames"][0]["repair_mode"] == "evidence_only"
         assert prompt["frames"][0]["preserve_sentence_text"] == claims
+        proof_schema = kwargs["output_schema"]["properties"]["frames"]["items"]["properties"]["citation_support"]["items"]
+        assert "sentence_text" not in proof_schema["required"]
         result_claims = list(claims)
         if mode == "rewrite":
             result_claims[0] = "Kruskal把边按权递增排序"
@@ -140,17 +142,26 @@ async def test_action_excerpt_repair_cannot_remove_atomic_claims(mode, legacy):
         choice = next(item["choice"] for item in options if (
             "Sort edges" not in item["quote"] if mode == "bad_evidence"
             else "Sort edges" in item["quote"] and "does not form cycle" in item["quote"]))
+        selections = [{"sentence": n, "sentence_text": claim, "tag": "E1", "choice": choice}
+                      for n, claim in enumerate(result_claims, 1)]
+        if mode == "selectors":
+            for selection in selections:
+                selection.pop("sentence_text")
+        elif mode == "bad_number":
+            selections[0]["sentence"] = True
         return {"evidence_scope": prompt["evidence_scope"], "frames": [{"frame_id": "f_001",
-            "citation_support": [{"sentence": n, "sentence_text": claim, "tag": "E1", "choice": choice}
-                                 for n, claim in enumerate(result_claims, 1)]}]}
+                                                                     "citation_support": selections}]}
 
     with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
         llm.side_effect = reply
         repaired = await _repair_material_citations_once(dsl, state)
-    if mode in {"rewrite", "drop", "reorder", "append"}:
+    if mode in {"drop", "append", "bad_number"}:
+        assert repaired["frames"] == dsl["frames"]
+        assert repaired["citation_repair_audit"]["status"] == "invalid_evidence_only_selectors"
+    elif mode in {"rewrite", "reorder"}:
         assert repaired["frames"] == dsl["frames"]
         assert repaired["citation_repair_audit"]["status"] == "claim_changed_in_evidence_only_repair"
-    elif mode == "preserve":
+    elif mode in {"preserve", "selectors"}:
         assert repaired["citation_repair_audit"]["status"] == "applied"
         assert [p["sentence_text"] for p in repaired["frames"][0]["citation_support"]] == claims
         assert check_material_citations(repaired, sources, require_support=True)[1] == []

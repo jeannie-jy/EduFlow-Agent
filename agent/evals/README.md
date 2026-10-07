@@ -379,6 +379,10 @@ Subsequent evidence-only claim-preserving repair is tested offline against that
 saved lossy response; no new online score or semantic acceptance is claimed:
 [`reports/rag_v2_evidence_only_repair_2026-10-07.md`](reports/rag_v2_evidence_only_repair_2026-10-07.md).
 
+The actual preserved-text model replay still failed its contract; the following
+selector-only change keeps claims server-side and is so far unit-tested only:
+[`reports/rag_v2_selector_only_repair_2026-10-07.md`](reports/rag_v2_selector_only_repair_2026-10-07.md).
+
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.
 - Every report records model, prompt, workflow, and source versions.
