@@ -71,7 +71,7 @@ def test_candidate_preserves_page_and_real_segment_box():
     original = _layout()
     output = reordered_pdfminer_layout(original)
     assert (output.pageid, output.bbox, output.rotate) == (4, (0, 0, 200, 100), 0)
-    assert [(item.get_text(), item.bbox) for item in output] == [("A", (10, 20, 20, 40))]
+    assert [(item.get_text(), item.bbox) for item in output] == [("A\n", (10, 20, 20, 40))]
     assert len(list(original)) == 1  # Do not mutate interpreter output.
 
 
@@ -100,3 +100,36 @@ def test_ambiguous_script_is_not_assigned_arbitrarily():
     glyphs = [Glyph("G", 0, 100, 20, 150), Glyph("H", 1, 100, 21, 150),
               Glyph("A", 20, 82, 35, 117)]
     assert ordered_segments(glyphs) == ["GH", "A"]
+
+
+def test_reordered_line_keeps_real_glyphs_for_upstream_link_mapping():
+    from pdfminer.layout import LTChar
+
+    from services.pdf_reading_order import reordered_pdfminer_layout
+
+    original = _layout()
+    char = next(iter(original))
+    box = next(iter(reordered_pdfminer_layout(original)))
+    line = next(iter(box))
+    assert [item for item in line if isinstance(item, LTChar)] == [char]
+    assert next(iter(line)) is char
+    assert char.bbox == (10, 20, 20, 40)
+    assert char.get_text() == "A"
+
+
+def test_candidate_retains_exact_individual_boxes_after_character_sort():
+    from copy import copy
+
+    from services.pdf_reading_order import reordered_pdfminer_layout
+
+    page = _layout()
+    first = next(iter(page))
+    second = copy(first)
+    second._text = "B"
+    second.set_bbox((22, 20, 32, 40))
+    page.add(second)
+    page._objs.reverse()
+    box = next(iter(reordered_pdfminer_layout(page)))
+    line = next(iter(box))
+    assert list(line)[:2] == [first, second]
+    assert line.get_text() == "AB\n"

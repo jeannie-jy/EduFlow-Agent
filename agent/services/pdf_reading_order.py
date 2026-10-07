@@ -8,7 +8,7 @@ from __future__ import annotations
 import math
 from bisect import bisect_left, bisect_right
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -18,6 +18,7 @@ class Glyph:
     y0: float
     x1: float
     y1: float
+    original: object = field(default=None, compare=False, repr=False)
 
 
 def ordered_segments(glyphs: list[Glyph]) -> list[str]:
@@ -25,6 +26,10 @@ def ordered_segments(glyphs: list[Glyph]) -> list[str]:
 
 
 def positioned_segments(glyphs: list[Glyph]) -> list[tuple[str, tuple[float, float, float, float]]]:
+    return [(text, bbox) for text, bbox, _ in _positioned_runs(glyphs)]
+
+
+def _positioned_runs(glyphs: list[Glyph]):
     """Reorder visible horizontal glyphs within a page, separating wide gaps.
 
     Geometry alone cannot establish semantic reading order (especially tables
@@ -78,13 +83,13 @@ def positioned_segments(glyphs: list[Glyph]) -> list[tuple[str, tuple[float, flo
                 destination.append(glyph)
                 owners[id(glyph)] = destination
     rows = [row for row in rows if row]
-    segments: list[tuple[str, tuple[float, float, float, float]]] = []
+    segments = []
     def append_segment(text, members):
         if text.strip():
             segments.append((text.strip(), (min(item.x0 for item in members),
                                            min(item.y0 for item in members),
                                            max(item.x1 for item in members),
-                                           max(item.y1 for item in members))))
+                                           max(item.y1 for item in members)), tuple(members)))
 
     for row in rows:
         text = ""
@@ -107,7 +112,7 @@ def positioned_segments(glyphs: list[Glyph]) -> list[tuple[str, tuple[float, flo
     def inventory(text):
         return Counter(char for char in text if not char.isspace())
 
-    if inventory("".join(text for text, _ in segments)) != inventory("".join(glyph.text for glyph in glyphs)):
+    if inventory("".join(text for text, _, _ in segments)) != inventory("".join(glyph.text for glyph in glyphs)):
         raise ValueError("PDF glyph inventory changed")
     return segments
 
@@ -133,7 +138,7 @@ def page_glyphs(layout, *, require_render_mode: bool = False) -> list[Glyph]:
                 return
             if not item.upright:
                 raise ValueError("Rotated PDF text needs separate review")
-            result.append(Glyph(item.get_text(), *item.bbox))
+            result.append(Glyph(item.get_text(), *item.bbox, original=item))
         elif isinstance(item, LTContainer):
             for child in item:
                 visit(child)
@@ -158,9 +163,23 @@ def reordered_pdfminer_layout(layout):
     )
 
     ordered = LTPage(layout.pageid, layout.bbox, layout.rotate)
-    for text, bbox in positioned_segments(page_glyphs(layout, require_render_mode=True)):
+    for text, bbox, members in _positioned_runs(page_glyphs(layout, require_render_mode=True)):
         line = LTTextLineHorizontal(word_margin=0.1)
-        LTContainer.add(line, LTAnno(text))
+        previous = None
+        for glyph in members:
+            if previous is not None:
+                gap = glyph.x0 - previous.x1
+                height = max(glyph.y1 - glyph.y0, previous.y1 - previous.y0)
+                if (gap > 0.15 * height and not previous.text[-1:].isspace()
+                        and not glyph.text[:1].isspace()):
+                    LTContainer.add(line, LTAnno(" "))
+            # Keep actual LTChar objects: upstream link-to-word mapping uses
+            # their individual boxes, not only a segment's aggregate bbox.
+            LTContainer.add(line, glyph.original)
+            previous = glyph
+        LTContainer.add(line, LTAnno("\n"))  # Flush the final word for link mapping.
+        if line.get_text().strip() != text:
+            raise ValueError("Reordered PDF line differs from checked glyph run")
         line.set_bbox(bbox)
         box = LTTextBoxHorizontal()
         box.add(line)

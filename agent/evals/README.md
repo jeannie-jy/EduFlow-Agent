@@ -286,6 +286,10 @@ independent external human review, or visual-state certification.
 
 ## Evaluation policy
 
+Candidate PDF glyph/link integration evidence (not a production switch or
+95% semantic acceptance):
+[`reports/rag_v2_pdf_link_integrity_2026-10-07.md`](reports/rag_v2_pdf_link_integrity_2026-10-07.md).
+
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.
 - Every report records model, prompt, workflow, and source versions.
