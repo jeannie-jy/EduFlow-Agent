@@ -253,8 +253,7 @@ def _missing_cut_safety_parts(claim: str, source: str, quote: str) -> list[str]:
 
     body, excerpt = compact(source), compact(quote)
     if ("cutproperty" not in body or "mst" not in body
-            or not re.search(r"安全|\bsafe\b", claim, re.I)
-            or not re.search(r"轻边|light\s+edge", claim, re.I)):
+            or not re.search(r"安全|\bsafe\b", claim, re.I)):
         return []
     def mst_premise(value: str) -> bool:
         return "mst" in value and ("included" in value or "containing" in value)
@@ -268,7 +267,9 @@ def _missing_cut_safety_parts(claim: str, source: str, quote: str) -> list[str]:
         r"A\s+(?:is\s+)?(?:included\s+in|is\s+a\s+subset\s+of).{0,30}MST|"
         r"MST\s+containing\s+A", claim, re.I))
     has_respect_claim = bool(re.search(r"割.{0,10}尊重.{0,10}A|cut\s+respect(?:s|ing)?\s+A", claim, re.I))
-    negated = bool(re.search(r"割.{0,10}不尊重|A.{0,6}不(?:包含于|属于)|"
+    has_light_claim = bool(re.search(r"跨(?:越)?(?:该)?割.{0,8}轻边|轻边.{0,12}跨(?:越)?.{0,6}割|"
+                                     r"light\s+edge\s+crossing.{0,12}cut", claim, re.I))
+    negated = bool(re.search(r"割.{0,10}(?:不|未|没有)尊重|A.{0,6}不(?:包含于|属于)|"
                              r"MST.{0,6}不包含\s*A|not\s+respect(?:s|ing)?\s+A", claim, re.I))
     issues = []
     if mst_premise(body):
@@ -281,6 +282,11 @@ def _missing_cut_safety_parts(claim: str, source: str, quote: str) -> list[str]:
             issues.append("missing_cut_respect_assumption")
         if not respect_premise(excerpt):
             issues.append("missing_cut_respect_premise_in_quote")
+    if "lightedgecrossing" in body:
+        if not has_light_claim or re.search(r"(?:不|非|不是)轻边", claim):
+            issues.append("missing_crossing_light_edge_assumption")
+        if "lightedgecrossing" not in excerpt:
+            issues.append("missing_crossing_light_edge_premise_in_quote")
     return issues
 
 

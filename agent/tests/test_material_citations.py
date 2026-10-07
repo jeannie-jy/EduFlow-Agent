@@ -546,6 +546,10 @@ _CUT_COMPLETE_CLAIM = "若A包含于某棵MST且割尊重A，(u,v)为跨割轻�
     (_CUT_COMPLETE_CLAIM, "If (u,v) is a light edge crossing the cut, then (u,v) is safe for A.", "missing_mst_subset_premise_in_quote"),
     (_CUT_COMPLETE_CLAIM, "If (u,v) is a light edge crossing the cut, then (u,v) is safe for A.", "missing_cut_respect_premise_in_quote"),
     ("若A包含于某棵MST且割不尊重A，(u,v)为跨割轻边，则对A安全", _CUT_THEOREM, "missing_cut_respect_assumption"),
+    ("因此(u,v)对A安全", _CUT_THEOREM, "missing_mst_subset_assumption"),
+    ("因此(u,v)对A安全", _CUT_THEOREM, "missing_cut_respect_assumption"),
+    ("因此(u,v)对A安全", _CUT_THEOREM, "missing_crossing_light_edge_assumption"),
+    ("若A包含于某棵MST且割没有尊重A，(u,v)为跨割轻边，则对A安全", _CUT_THEOREM, "missing_cut_respect_assumption"),
 ])
 def test_cut_safety_cannot_omit_or_borrow_theorem_premises(claim, quote, expected):
     source = {**SOURCES[0], "content":_CUT_THEOREM}
