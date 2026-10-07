@@ -15,7 +15,7 @@ _PDF_PARTITION_LOCK = RLock()
 
 
 @contextmanager
-def preserve_pdf_elements(module):
+def preserve_pdf_elements(module, *, experimental_reading_order: bool = False):
     """Temporarily skip lossy list combining, restoring even on parse failure.
 
     This is a deliberately narrow shim around a pinned private API. All local
@@ -28,8 +28,22 @@ def preserve_pdf_elements(module):
         original = getattr(module, "_combine_list_elements", None)
         if not callable(original):
             raise ParserDependencyError("Unsupported Unstructured PDF list-combiner API")
+        generator = getattr(module, "open_pdfminer_pages_generator", None)
+        if experimental_reading_order and not callable(generator):
+            raise ParserDependencyError("Unsupported Unstructured PDF page-generator API")
+
+        def reordered_pages(*args, **kwargs):
+            from services.pdf_reading_order import reordered_pdfminer_layout
+
+            for page, layout in generator(*args, **kwargs):
+                yield page, reordered_pdfminer_layout(layout)
+
         module._combine_list_elements = lambda elements, coordinate_system: elements
+        if experimental_reading_order:
+            module.open_pdfminer_pages_generator = reordered_pages
         try:
             yield
         finally:
             module._combine_list_elements = original
+            if experimental_reading_order:
+                module.open_pdfminer_pages_generator = generator

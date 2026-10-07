@@ -127,6 +127,45 @@ def test_pdf_list_preserver_refuses_unknown_upstream_api():
         pytest.fail("unsupported implementation must not parse")
 
 
+def test_reading_order_candidate_restores_generator_on_failure():
+    from services.unstructured_pdf_fast import preserve_pdf_elements
+
+    def original(*args):
+        return iter([(None, object())])
+
+    def combine(elements, coordinate_system):
+        return elements
+    module = SimpleNamespace(_combine_list_elements=combine, open_pdfminer_pages_generator=original)
+    with patch("services.pdf_reading_order.reordered_pdfminer_layout", side_effect=ValueError("unsupported")):
+        with pytest.raises(ValueError, match="unsupported"), preserve_pdf_elements(module, experimental_reading_order=True):
+            list(module.open_pdfminer_pages_generator())
+    assert module.open_pdfminer_pages_generator is original
+    assert module._combine_list_elements is combine
+
+
+def test_reading_order_default_does_not_change_generator():
+    from services.unstructured_pdf_fast import preserve_pdf_elements
+
+    def generator(*args):
+        return iter(())
+    module = SimpleNamespace(_combine_list_elements=lambda elements, coordinates: elements,
+                             open_pdfminer_pages_generator=generator)
+    with preserve_pdf_elements(module):
+        assert module.open_pdfminer_pages_generator is generator
+
+
+def test_reading_order_candidate_refuses_missing_generator():
+    from services.unstructured_material import ParserDependencyError
+    from services.unstructured_pdf_fast import preserve_pdf_elements
+
+    def combine(elements, coordinate_system):
+        return elements
+    module = SimpleNamespace(_combine_list_elements=combine)
+    with pytest.raises(ParserDependencyError, match="page-generator API"), preserve_pdf_elements(module, experimental_reading_order=True):
+        pytest.fail("unsupported candidate")
+    assert module._combine_list_elements is combine
+
+
 def test_parser_benchmark_binds_source_and_reports_missing_page_phrase(tmp_path):
     from scripts.benchmark_material_parser import measure
 

@@ -35,3 +35,48 @@ def test_equations_chinese_and_duplicate_glyphs_keep_exact_inventory():
 def test_invalid_glyph_geometry_is_rejected(box):
     with pytest.raises(ValueError, match="glyph box"):
         ordered_segments([Glyph("A", *box)])
+
+
+def _layout(*, mode=0, upright=True):
+    from pdfminer.layout import LTChar, LTPage
+
+    page = LTPage(4, (0, 0, 200, 100))
+    char = LTChar.__new__(LTChar)
+    char._text = "A"
+    char.set_bbox((10, 20, 20, 40))
+    char.upright = upright
+    if mode is not None:
+        char.rendermode = mode
+    page.add(char)
+    return page
+
+
+@pytest.mark.parametrize("mode", [3, 7])
+def test_candidate_drops_nonpainting_glyphs_before_rotation_check(mode):
+    from services.pdf_reading_order import reordered_pdfminer_layout
+
+    assert list(reordered_pdfminer_layout(_layout(mode=mode, upright=False))) == []
+
+
+def test_candidate_requires_visibility_metadata():
+    from services.pdf_reading_order import reordered_pdfminer_layout
+
+    with pytest.raises(ValueError, match="visibility metadata"):
+        reordered_pdfminer_layout(_layout(mode=None))
+
+
+def test_candidate_preserves_page_and_real_segment_box():
+    from services.pdf_reading_order import reordered_pdfminer_layout
+
+    original = _layout()
+    output = reordered_pdfminer_layout(original)
+    assert (output.pageid, output.bbox, output.rotate) == (4, (0, 0, 200, 100), 0)
+    assert [(item.get_text(), item.bbox) for item in output] == [("A", (10, 20, 20, 40))]
+    assert len(list(original)) == 1  # Do not mutate interpreter output.
+
+
+def test_candidate_rejects_visible_rotation():
+    from services.pdf_reading_order import reordered_pdfminer_layout
+
+    with pytest.raises(ValueError, match="Rotated"):
+        reordered_pdfminer_layout(_layout(upright=False))

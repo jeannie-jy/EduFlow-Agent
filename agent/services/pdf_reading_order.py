@@ -20,6 +20,10 @@ class Glyph:
 
 
 def ordered_segments(glyphs: list[Glyph]) -> list[str]:
+    return [text for text, _ in positioned_segments(glyphs)]
+
+
+def positioned_segments(glyphs: list[Glyph]) -> list[tuple[str, tuple[float, float, float, float]]]:
     """Reorder visible horizontal glyphs within a page, separating wide gaps.
 
     Geometry alone cannot establish semantic reading order (especially tables
@@ -41,33 +45,41 @@ def ordered_segments(glyphs: list[Glyph]) -> list[str]:
             rows.append([glyph])
         else:
             row.append(glyph)
-    segments: list[str] = []
+    segments: list[tuple[str, tuple[float, float, float, float]]] = []
+    def append_segment(text, members):
+        if text.strip():
+            segments.append((text.strip(), (min(item.x0 for item in members),
+                                           min(item.y0 for item in members),
+                                           max(item.x1 for item in members),
+                                           max(item.y1 for item in members))))
+
     for row in rows:
         text = ""
+        members: list[Glyph] = []
         previous: Glyph | None = None
         for glyph in sorted(row, key=lambda item: item.x0):
             if previous is not None:
                 height = max(glyph.y1 - glyph.y0, previous.y1 - previous.y0)
                 gap = glyph.x0 - previous.x1
                 if gap > 1.5 * height:
-                    if text.strip():
-                        segments.append(text.strip())
+                    append_segment(text, members)
                     text = ""
+                    members = []
                 elif gap > 0.15 * height and text and not text[-1].isspace() and not glyph.text[:1].isspace():
                     text += " "
             text += glyph.text
+            members.append(glyph)
             previous = glyph
-        if text.strip():
-            segments.append(text.strip())
+        append_segment(text, members)
     def inventory(text):
         return Counter(char for char in text if not char.isspace())
 
-    if inventory("".join(segments)) != inventory("".join(glyph.text for glyph in glyphs)):
+    if inventory("".join(text for text, _ in segments)) != inventory("".join(glyph.text for glyph in glyphs)):
         raise ValueError("PDF glyph inventory changed")
     return segments
 
 
-def page_glyphs(layout) -> list[Glyph]:
+def page_glyphs(layout, *, require_render_mode: bool = False) -> list[Glyph]:
     """Read horizontal pdfminer characters; fail closed on rotated text.
 
     Skipping hidden characters is consistent with visible-page citations.
@@ -81,7 +93,10 @@ def page_glyphs(layout) -> list[Glyph]:
 
     def visit(item):
         if isinstance(item, LTChar):
-            if getattr(item, "rendermode", 0) == 3:
+            mode = getattr(item, "rendermode", None)
+            if require_render_mode and mode not in range(8):
+                raise ValueError("PDF glyph visibility metadata missing")
+            if mode in (3, 7):
                 return
             if not item.upright:
                 raise ValueError("Rotated PDF text needs separate review")
@@ -92,3 +107,29 @@ def page_glyphs(layout) -> list[Glyph]:
 
     visit(layout)
     return result
+
+
+def reordered_pdfminer_layout(layout):
+    """Experimental trusted-interpreter page adapter for Unstructured fast.
+
+    Keep exact page dimensions and real segment boxes. No layout analysis is
+    rerun (which would undo the spatial order). Missing visibility metadata
+    or unsupported rotated text rejects this candidate, never falls back.
+    """
+    from pdfminer.layout import (
+        LTAnno,
+        LTContainer,
+        LTPage,
+        LTTextBoxHorizontal,
+        LTTextLineHorizontal,
+    )
+
+    ordered = LTPage(layout.pageid, layout.bbox, layout.rotate)
+    for text, bbox in positioned_segments(page_glyphs(layout, require_render_mode=True)):
+        line = LTTextLineHorizontal(word_margin=0.1)
+        LTContainer.add(line, LTAnno(text))
+        line.set_bbox(bbox)
+        box = LTTextBoxHorizontal()
+        box.add(line)
+        ordered.add(box)
+    return ordered
