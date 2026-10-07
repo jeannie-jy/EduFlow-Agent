@@ -203,6 +203,17 @@ therefore intentionally opt-in; `--concurrency 1` avoids provider rate-limit
 noise and makes latency comparisons reproducible. These metrics evaluate
 retrieval and abstention only, not end-to-end generated teaching quality.
 
+Workflow context packing keeps whole chunks within
+`retrieval_context_max_chars`, prioritizing a fitting primary hit and hits
+for user-written facets before filling remaining space in RRF order. It skips
+oversized chunks instead of stopping at the first one, and does not silently
+clip every source to 1000 characters. Selected-material named-topic checks
+run again after packing. `facet_hit_coverage` reports query-hit coverage, not
+semantic support; `budget_excluded_count` and
+`context_missing_named_evidence` explain context loss. A very small budget may
+produce no evidence when no full chunk fits. None of these fields certifies
+generated citations.
+
 ### End-to-end RAG groundedness benchmark
 
 The retrieval-only run does not prove that evidence reaches the generated DSL.

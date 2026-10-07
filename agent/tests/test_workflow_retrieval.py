@@ -150,6 +150,67 @@ async def test_selected_material_single_user_facet_hit_survives_primary_corrobor
     assert {s["chunk_id"] for s in result["sources"]} == {"definition", "runtime"}
 
 
+def test_context_packing_reserves_user_facet_before_redundant_primary_hits():
+    from services.retrieval import select_context_rows
+
+    rows = [{"chunk_id": str(index), "content": "x" * 200,
+             "matched_queries": ["topic"] if index < 3 else ["runtime"]} for index in range(4)]
+    result = select_context_rows(rows, max_chars=400, primary_query="topic", facets=["runtime"])
+    assert [row["chunk_id"] for row in result] == ["0", "3"]
+    assert len(rows) == 4 and all(len(row["content"]) == 200 for row in rows)
+
+
+def test_context_packing_skips_large_row_and_keeps_later_fitting_chunk():
+    from services.retrieval import select_context_rows
+
+    rows = [{"content": "x" * size, "matched_queries": ["topic"]} for size in (600, 400, 80)]
+    result = select_context_rows(rows, max_chars=500, primary_query="topic", facets=[])
+    assert [len(row["content"]) for row in result] == [400, 80]
+
+
+def test_context_packing_never_drops_tail_of_a_fitting_full_chunk():
+    from services.retrieval import select_context_rows
+
+    row = {"content": "x" * 1050 + "return T", "matched_queries": ["topic"],
+           "locator": "page:4;char:0-1058", "version": "immutable", "chunk_id": "stable"}
+    assert select_context_rows([row], max_chars=1200, primary_query="topic", facets=[]) == [row]
+
+
+def test_context_packing_never_includes_empty_or_over_budget_first_chunk():
+    from services.retrieval import select_context_rows
+
+    assert select_context_rows([{"content": ""}, {"content": "x" * 600}],
+                               max_chars=500, primary_query="topic", facets=[]) == []
+
+
+def test_context_packing_is_deterministic_with_overlapping_facet_hits():
+    from services.retrieval import select_context_rows
+
+    rows = [{"chunk_id": "shared", "content": "x" * 100, "matched_queries": ["topic", "a", "b"]},
+            {"chunk_id": "c", "content": "y" * 100, "matched_queries": ["c"]}]
+    result = select_context_rows(rows, max_chars=200, primary_query="topic", facets=["a", "b", "c"])
+    assert [row["chunk_id"] for row in result] == ["shared", "c"]
+
+
+@pytest.mark.asyncio
+async def test_named_evidence_discarded_by_budget_cannot_license_other_chunk():
+    from services.retrieval import retrieve_knowledge_context
+
+    search = AsyncMock(return_value=[
+        {"chunk_id": "named", "content": "Bellman-Ford relaxes edges. " + "x" * 600},
+        {"chunk_id": "unrelated", "content": "A path consists of edges."},
+    ])
+    with (patch("db.database.async_session_factory", return_value=AsyncMock()),
+          patch("services.knowledge_library.search_library", search),
+          patch("services.retrieval.get_settings", return_value=SimpleNamespace(
+              knowledge_search_top_k=5, retrieval_context_max_chars=500))):
+        result = await retrieve_knowledge_context("仅依据课件解释 Bellman-Ford", selected_materials_only=True)
+    assert result["status"] == "no_evidence"
+    assert result["sources"] == [] and result["context_chars"] == 0
+    assert result["context_missing_named_evidence"]
+    assert result["budget_excluded_count"] == 1
+
+
 def test_selected_material_title_page_is_not_citable_evidence():
     from services.retrieval import _has_substantive_material_content
 

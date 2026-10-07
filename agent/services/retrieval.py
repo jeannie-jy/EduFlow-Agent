@@ -94,6 +94,42 @@ def _is_abstention_intent(topic: str) -> bool:
     return any(marker.casefold() in normalized for marker in _ABSTENTION_MARKERS)
 
 
+def select_context_rows(rows: list[dict[str, Any]], *, max_chars: int,
+                        primary_query: str, facets: list[str]) -> list[dict[str, Any]]:
+    """Pack whole authorized chunks, reserving primary and user-facet hits.
+
+    A query hit is a coverage hint, NOT a proof of semantic support. Only
+    already filtered rows enter here; this never searches or expands scope.
+    Keep final RRF order so source labels have deterministic ordering.
+    """
+    selected: set[int] = set()
+    used = 0
+
+    def take(index):
+        nonlocal used
+        content = str(rows[index].get("content") or "")
+        if index in selected or not content.strip() or used + len(content) > max_chars:
+            return False
+        selected.add(index)
+        used += len(content)
+        return True
+
+    # Keep the best primary hit that fits, rather than paying the entire
+    # budget to an oversized row or silently exceeding it for the first hit.
+    for index, row in enumerate(rows):
+        if primary_query in row.get("matched_queries", []) and take(index):
+            break
+    for facet in facets:
+        if any(facet in rows[index].get("matched_queries", []) for index in selected):
+            continue
+        for index, row in enumerate(rows):
+            if facet in row.get("matched_queries", []) and take(index):
+                break
+    for index in range(len(rows)):
+        take(index)  # A large rejected row must not hide later smaller chunks.
+    return [row for index, row in enumerate(rows) if index in selected]
+
+
 def build_retrieval_queries(topic: str, teaching_plan: dict[str, Any],
                             *, max_queries: int | None = None) -> list[str]:
     """Produce bounded query variants without another paid model call."""
@@ -219,12 +255,17 @@ async def retrieve_knowledge_context(
             ),
         }
 
+    facets = [facet for facet in _explicit_topic_facets(query) if facet in search_queries] if selected_materials_only else []
+    selected_rows = select_context_rows(rows, max_chars=settings.retrieval_context_max_chars,
+                                        primary_query=search_queries[0], facets=facets)
+    budget_excluded_count = len(rows) - len(selected_rows)
+    context_missing_named_evidence = bool(selected_materials_only and _missing_selected_material_names(query, selected_rows))
+    if context_missing_named_evidence:
+        selected_rows = []  # Named evidence cannot survive only in discarded context.
     sources = []
     used_chars = 0
-    for index, row in enumerate(rows):
-        content = str(row.get("content") or "")[:1000]
-        if sources and used_chars + len(content) > settings.retrieval_context_max_chars:
-            break
+    for index, row in enumerate(selected_rows):
+        content = str(row.get("content") or "")
         source = {
             "source_id": str(
                 row.get("source_key") or row.get("id") or f"knowledge-{index}"
@@ -248,6 +289,11 @@ async def retrieve_knowledge_context(
         "candidate_count": len(rows),
         "selected_count": len(sources),
         "context_chars": used_chars,
+        "context_policy": "whole_chunks_primary_and_user_facets",
+        "budget_excluded_count": budget_excluded_count,
+        "context_missing_named_evidence": context_missing_named_evidence,
+        "facet_hit_coverage": {facet: any(facet in row.get("matched_queries", []) for row in selected_rows)
+                               for facet in facets},
         "truncated": len(sources) < len(rows),
         "sources": sources,
         "evidence_policy": "selected_materials_only" if selected_materials_only else "open",
