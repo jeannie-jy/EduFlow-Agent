@@ -7,6 +7,7 @@ import hashlib
 import json
 import logging
 import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -23,7 +24,7 @@ def bind_replay(report: dict, case_name: str, cases: list, chunks: list, source_
         raise ValueError("Replay is not the selected frozen question")
     sources = rows[0].get("retrieved") or []
     allowed = {(chunk["locator"], chunk["content"]) for chunk in chunks}
-    if not 1 <= len(sources) <= 8 or any(
+    if not 1 <= len(sources) <= 12 or any(
             source.get("scope") != "teacher" or source.get("source_key") != source_key
             or source.get("version") != f"candidate-{extraction_sha[:32]}"
             or not source.get("chunk_id")
@@ -32,7 +33,24 @@ def bind_replay(report: dict, case_name: str, cases: list, chunks: list, source_
     return rows[0]
 
 
+def require_replay_authorization(args) -> None:
+    """Fail before DB/credentials/output access; flags never grant human consent."""
+    if not getattr(args, "execute", False) or not 0 < args.budget_cny <= 1:
+        raise ValueError("Explicit --execute and budget in (0,1] required")
+    if args.pricing_checked != datetime.now(UTC).date().isoformat():
+        raise ValueError("Recheck provider pricing for the current UTC date before any paid call")
+
+
+def replay_state(row: dict) -> dict:
+    # Keep the actual frozen request in the production repair prompt. Evidence
+    # binding is performed by bind_replay first; never substitute a new question.
+    return {"user_input": row["question"],
+            "constraints": {"knowledge_scope": "selected_materials"},
+            "retrieval": {"sources": row["retrieved"]}}
+
+
 async def run(args):
+    require_replay_authorization(args)
     from agents import llm_client
     from agents.nodes import _repair_material_citations_once
     from config import get_settings
@@ -57,7 +75,8 @@ async def run(args):
         filename = material.original_filename
         expected = manifest["_meta"]["source_sha256"][filename]
         document, receipt = load_candidate(args.document, args.receipt, filename, expected,
-                                           get_settings().material_index_result_max_bytes)
+                                           get_settings().material_index_result_max_bytes,
+                                           candidate_exchange_sha256=args.candidate_exchange_sha256)
         row = bind_replay(report, args.case_name, manifest[filename], chunks_from_document(document)["chunks"],
                           teacher_source_key(material.id), receipt["extraction_sha256"])
         await verify_material_source_digest(material.storage_key, expected, get_artifact_store())
@@ -71,7 +90,7 @@ async def run(args):
     if not frames or len(frames) > 12 or len({f.get("frame_id") for f in frames}) != len(frames):
         raise ValueError("Invalid saved frame set")
     dsl = {"frames": frames, "assets": [], "citation_policy_version": SUPPORT_POLICY}
-    state = {"constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": row["retrieved"]}}
+    state = replay_state(row)
     _, before = check_material_citations(dsl, row["retrieved"], require_support=True)
     if not before:
         raise ValueError("Saved draft does not require a repair")
@@ -94,6 +113,8 @@ async def run(args):
     result = {"replay_only": True, "fresh_independent_holdout": False,
               "end_to_end_acceptance": False, "source_sha256": expected,
               "extraction_sha256": receipt["extraction_sha256"],
+              "candidate_profile": receipt.get("candidate_profile"),
+              "candidate_exchange_sha256": args.candidate_exchange_sha256,
               "source_report_sha256": hashlib.sha256(report_payload).hexdigest(), "issues_before": before,
               "source_draft_sha256": hashlib.sha256(draft_payload).hexdigest(),
               "pricing_checked": args.pricing_checked, "errors": []}
@@ -121,10 +142,14 @@ def main():
     for name in ("material-id", "case-name", "output-dir", "pricing-checked"):
         parser.add_argument(f"--{name}", required=True)
     parser.add_argument("--budget-cny", type=float, required=True)
+    parser.add_argument("--candidate-exchange-sha256",
+                        help="Trusted digest required for candidate-profile envelopes")
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
-    if not args.execute or not 0 < args.budget_cny <= 1:
-        parser.error("Explicit --execute and budget in (0,1] required")
+    try:
+        require_replay_authorization(args)
+    except ValueError as exc:
+        parser.error(str(exc))
     logging.disable(logging.CRITICAL)
     asyncio.run(run(args))
 

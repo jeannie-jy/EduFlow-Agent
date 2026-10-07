@@ -296,6 +296,33 @@ independent acceptance run must review that history before approving its
 provenance. Likewise, valid page references are not semantic entailment,
 independent external human review, or visual-state certification.
 
+## Saved citation-repair diagnostics
+
+`python -m scripts.acceptance_citation_repair --help` describes the bounded
+single-repair runner. It is **not** full graph/retrieval acceptance. Human
+authorization remains required; `--execute` and `--budget-cny` do not grant it.
+The per-run budget must be in `(0, 1]` CNY and no larger than the remaining
+authorized tranche, accounting for all earlier reservations. Pricing must be
+rechecked for the current UTC date before execution, including imported use.
+
+For a candidate-profile envelope, pass `--candidate-exchange-sha256` with the
+independently trusted envelope digest, plus its matching `--receipt`. The
+shared loader checks source/profile/implementation hashes. Without the digest,
+the old production-version receipt path remains available; candidate envelopes
+cannot silently enter through that path. The owned business material's source
+digest, frozen question, exact chunk text/locator and candidate version must
+match. At most 12 ordered sources are accepted; they are not truncated or
+renumbered. The actual frozen question is retained in the repair prompt.
+
+Use a new output directory, preserve the original rejected drafts, and review
+the new artifact against its chosen excerpts. No reindex or Embedding request
+is made by this runner. A successful repair is only a diagnostic result, not
+a new independent sample, full coverage, or 95% acceptance. Record failed
+repairs and fees as well as successes; never overwrite historical ratings.
+
+Preflight compatibility and its real saved-source offline check are recorded in
+[`reports/rag_v2_citation_replay_preflight_2026-10-07.md`](reports/rag_v2_citation_replay_preflight_2026-10-07.md).
+
 ## Evaluation policy
 
 Candidate PDF glyph/link integration evidence (not a production switch or
