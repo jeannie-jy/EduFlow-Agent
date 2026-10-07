@@ -40,6 +40,7 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     owner, other = uuid.uuid4(), uuid.uuid4()
     project, other_project, material = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    unlinked_project = uuid.uuid4()
     store = LocalArtifactStore(tmp_path / "artifacts")
     content = (
         "# 第一章\n银杏检索锚点 是一条原创测试定义。\n"
@@ -57,7 +58,7 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
                     INSERT INTO users (id, email, nickname, password_hash, role)
                     VALUES (:id, :email, :nickname, 'test-only', 'teacher')
                 """), {"id": uid, "email": f"{label}-{uid}@isolated.example", "nickname": label})
-            for pid, uid in ((project, owner), (other_project, other)):
+            for pid, uid in ((project, owner), (other_project, other), (unlinked_project, owner)):
                 await session.execute(text("""
                     INSERT INTO projects (id, title, owner_id)
                     VALUES (:id, 'index acceptance', :owner_id)
@@ -202,9 +203,14 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
                     session, "尾页独特锚点", owner_id=other, project_id=other_project,
                     scope_filter="teacher",
                 )
+                unlinked = await search_library(
+                    session, "尾页独特锚点", owner_id=owner, project_id=unlinked_project,
+                    scope_filter="teacher",
+                )
             assert tail and tail[0]["title"] == "long-lecture.md"
             assert tail[0]["locator"].startswith("section:2")
             assert cross_project == []
+            assert unlinked == []
             from api.materials import delete_material
 
             record = await session.get(Material, material)
@@ -221,5 +227,88 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
                     session, "尾页独特锚点", owner_id=owner, project_id=project,
                     scope_filter="teacher",
                 ) == []
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_staged_version_and_failed_publication_keep_old_citation_rows():
+    """Observe transaction visibility from another connection, not ORM state."""
+    from services.knowledge_library import index_source, publish_version
+
+    engine = create_async_engine(TEST_URL)
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    key = f"rollback-fixture:{uuid.uuid4()}"
+    marker = "版本切换测试锚点"
+    old_chunks = [{"section": "旧页", "locator": "page:1;char:0-20",
+                   "content": f"{marker}：旧版保留原始引用。"}]
+    new_chunks = [{"section": "新页", "locator": "page:2;char:0-20",
+                   "content": f"{marker}：新版拥有不同正文。"}]
+
+    async def visible_version():
+        async with sessions() as reader:
+            with patch("services.knowledge_library._canonical_credential_available", return_value=False):
+                rows = await search_library(reader, marker)
+            return [row["version"] for row in rows if row["source_key"] == key]
+
+    async def create(session, version, chunks, publish=False):
+        return await index_source(session, source_key=key, scope="builtin", title="事务隔离夹具",
+                                  version=version, chunks=chunks, allow_embedding=False,
+                                  publish=publish, review_status="approved")
+
+    try:
+        with patch("services.knowledge_library.generate_embedding",
+                   side_effect=AssertionError("offline test must not call embeddings")):
+            async with sessions() as session:
+                old = await create(session, "old", old_chunks, publish=True)
+                await session.commit()
+            assert await visible_version() == ["old"]
+            # Failure after the first chunk was inserted must not persist a
+            # partial new version or invalidate the previous published one.
+            async with sessions() as session:
+                with pytest.raises(KeyError):
+                    await create(session, "broken", [new_chunks[0], {"locator": "page:3"}], publish=True)
+                await session.rollback()
+            async with sessions() as reader:
+                assert await reader.scalar(text("""
+                    SELECT count(*) FROM knowledge_versions WHERE source_id=:id AND version='broken'
+                """), {"id": uuid.UUID(old["source_id"])}) == 0
+            assert await visible_version() == ["old"]
+
+            async with sessions() as session:
+                staged = await create(session, "new", new_chunks)
+                await session.commit()
+            assert await visible_version() == ["old"]
+            async with sessions() as writer:
+                await publish_version(writer, source_id=uuid.UUID(old["source_id"]),
+                                      version_id=uuid.UUID(staged["version_id"]))
+                assert await visible_version() == ["old"]  # not yet committed
+                await writer.rollback()
+            assert await visible_version() == ["old"]
+            async with sessions() as writer:
+                await publish_version(writer, source_id=uuid.UUID(old["source_id"]),
+                                      version_id=uuid.UUID(staged["version_id"]))
+                await writer.commit()
+            assert await visible_version() == ["new"]
+
+            async with sessions() as reader:
+                # Historical version/chunk rows survive switching current
+                # retrieval, keeping old page citations resolvable by ID.
+                prior = (await reader.execute(text("""
+                    SELECT v.is_current, c.locator, c.content
+                    FROM knowledge_versions v JOIN knowledge_chunks c ON c.version_id=v.id
+                    WHERE v.id=:id
+                """), {"id": uuid.UUID(old["version_id"])})).mappings().one()
+                assert not prior["is_current"]
+                assert prior["locator"] == old_chunks[0]["locator"]
+                assert prior["content"] == old_chunks[0]["content"]
+                retry = await create(reader, "new", new_chunks, publish=True)
+                assert not retry["indexed"] and retry["version_id"] == staged["version_id"]
+                await reader.commit()
+            async with sessions() as writer:
+                with pytest.raises(ValueError, match="cannot be overwritten"):
+                    await create(writer, "old", new_chunks, publish=True)
+                await writer.rollback()
+            assert await visible_version() == ["new"]
     finally:
         await engine.dispose()

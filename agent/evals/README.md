@@ -306,6 +306,10 @@ still disabled in production. Do not publish it on parser execution alone.
 Shared adapter/preview/chunk checks on a real MST PDF (offline diagnostic,
 not a version release, database transaction or semantic acceptance):
 [`reports/rag_v2_candidate_adapter_pipeline_2026-10-07.md`](reports/rag_v2_candidate_adapter_pipeline_2026-10-07.md).
+Disposable PostgreSQL rebuild/rollback and cross-connection publication
+visibility, including unlinked-project isolation and historical chunk retention:
+[`reports/rag_v2_disposable_version_rollback_2026-10-07.md`](reports/rag_v2_disposable_version_rollback_2026-10-07.md).
+These synthetic database checks are not online PDF citation acceptance.
 
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.
