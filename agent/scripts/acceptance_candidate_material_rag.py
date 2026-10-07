@@ -14,6 +14,7 @@ import logging
 import os
 import re
 import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -36,7 +37,7 @@ def disposable_url(candidate: str, business: str, acknowledged: str | None) -> s
 
 
 def load_candidate(document_path: Path, receipt_path: Path, filename: str, expected: str,
-                   max_bytes: int) -> tuple[dict, dict]:
+                   max_bytes: int, *, candidate_exchange_sha256: str | None = None) -> tuple[dict, dict]:
     from services.unstructured_material import (
         PARSER_VERSION,
         chunks_from_document,
@@ -47,6 +48,34 @@ def load_candidate(document_path: Path, receipt_path: Path, filename: str, expec
         raise ValueError("Candidate artifact exceeds limit")
     encoded = document_path.read_bytes()
     receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    if candidate_exchange_sha256 is not None:
+        from scripts.candidate_document_exchange import (
+            PROFILE,
+            decode_exchange,
+            implementation_hashes,
+        )
+        from scripts.verify_candidate_document_pipeline import check_pipeline
+
+        document = decode_exchange(encoded, expected_sha256=candidate_exchange_sha256,
+                                   source_sha256=expected, implementation=implementation_hashes(),
+                                   max_bytes=max_bytes)
+        checks = check_pipeline(document)
+        if (not isinstance(receipt, dict) or receipt.get("schema") != "candidate-pipeline-diagnostic-v1"
+                or receipt.get("candidate_enabled") is not True
+                or receipt.get("published_parser_changed") is not False
+                or receipt.get("semantic_accuracy_measured") is not False
+                or receipt.get("model_calls") != 0 or receipt.get("source_sha256") != expected
+                or receipt.get("candidate_exchange_sha256") != candidate_exchange_sha256
+                or receipt.get("implementation_sha256") != implementation_hashes()
+                or any(receipt.get(field) != checks[field]
+                       for field in ("extraction_sha256", "pages", "chunks", "total_chars"))):
+            raise ValueError("Candidate diagnostic/profile/digest mismatch")
+        if not 1 <= checks["chunks"] <= 128:
+            raise ValueError("Candidate chunk count outside authorization")
+        # The logical filename comes from the owned business material and its
+        # frozen source SHA, not an uploaded diagnostic's suggested filename.
+        return document, {**receipt, "filename": filename, "candidate_profile": PROFILE,
+                          "chunk_count": checks["chunks"], "logical_filename_bound_by_source_sha": True}
     document = validate_document(json.loads(encoded))
     if (not re.fullmatch(r"[0-9a-f]{64}", expected or "")
             or receipt.get("filename") != filename or receipt.get("source_sha256") != expected
@@ -63,7 +92,16 @@ def load_candidate(document_path: Path, receipt_path: Path, filename: str, expec
     return document, receipt
 
 
+def require_execution_authorization(args) -> None:
+    """CLI assertions do not replace the human's budget authorization."""
+    if not getattr(args, "execute", False) or not 0 < args.budget_cny <= 5:
+        raise ValueError("Explicit --execute and budget in (0,5] required")
+    if args.pricing_checked != datetime.now(UTC).date().isoformat():
+        raise ValueError("Recheck provider pricing for the current UTC date before any paid call")
+
+
 async def run(args) -> None:
+    require_execution_authorization(args)
     from agents import llm_client
     from config import get_settings
     from db.database import async_session_factory as business_sessions
@@ -99,7 +137,8 @@ async def run(args) -> None:
                                        or not set(selected_names) <= set(names))):
             raise ValueError("Unknown/duplicate frozen case selection")
         document, receipt = load_candidate(args.document, args.receipt, filename, expected,
-                                           settings.material_index_result_max_bytes)
+                                           settings.material_index_result_max_bytes,
+                                           candidate_exchange_sha256=getattr(args, "candidate_exchange_sha256", None))
         await verify_material_source_digest(original.storage_key, expected, get_artifact_store())
         generation, embedding = await resolve_user_credentials(session, owner_id)
         if (generation.provider != "deepseek" or generation.model not in {"deepseek-v4-flash", "deepseek-flash"}
@@ -136,6 +175,9 @@ async def run(args) -> None:
         async def candidate_document(requested, digest, max_bytes):
             if requested != key or digest != receipt["extraction_sha256"]:
                 raise ValueError("Unexpected extraction request")
+            encoded = json.dumps(document, ensure_ascii=False, sort_keys=True).encode("utf-8")
+            if len(encoded) > max_bytes:
+                raise ValueError("Candidate document exceeds requested size limit")
             return document
 
         async def candidate_credentials(session, requested_owner):
@@ -162,6 +204,16 @@ async def run(args) -> None:
                     material_id=original.id, source_type="teacher_material", allow_embedding=True,
                     publish=True, review_status="approved", metadata={"candidate_only": True,
                         "parser_version": document["parser_version"], "source_sha256": expected})
+                # Record the experimental implementation separately from the
+                # nested document's structure contract; never label it deployed.
+                if receipt.get("candidate_profile"):
+                    await session.execute(text("""
+                        UPDATE knowledge_sources SET metadata = metadata || CAST(:profile AS jsonb)
+                        WHERE source_key=:key AND owner_id=:owner
+                    """), {"key": f"teacher-{original.id}", "owner": owner_id,
+                           "profile": json.dumps({"candidate_profile": receipt["candidate_profile"],
+                               "candidate_exchange_sha256": receipt["candidate_exchange_sha256"],
+                               "implementation_sha256": receipt["implementation_sha256"]})})
                 await session.commit()
 
         # execute() has its own per-request ledger; reserve the whole index
@@ -181,6 +233,9 @@ async def run(args) -> None:
                 "database_cleanup_required": True, "database": database,
                 "authorized_run_limit_cny": authorized_limit,
                 "source_sha256": expected, "extraction_sha256": receipt["extraction_sha256"],
+                "candidate_profile": receipt.get("candidate_profile"),
+                "candidate_exchange_sha256": receipt.get("candidate_exchange_sha256"),
+                "implementation_sha256": receipt.get("implementation_sha256"),
                 "reserved_upper_cny": sum(x["reserved_upper_cny"] for x in ledgers),
                 "estimated_cny": sum(r.get("estimated_cny", 0) for x in ledgers for r in x["requests"]),
                 "provider_invoice_checked": False}
@@ -192,6 +247,8 @@ def main() -> None:
     parser.add_argument("--material-id", required=True)
     parser.add_argument("--document", type=Path, required=True)
     parser.add_argument("--receipt", type=Path, required=True)
+    parser.add_argument("--candidate-exchange-sha256",
+                        help="Trusted envelope SHA enables explicit experimental-profile loading")
     parser.add_argument("--cases-file", type=Path, required=True)
     parser.add_argument("--case-name", action="append", help="Optional subset, not a replacement gold set")
     parser.add_argument("--output-dir", required=True)
@@ -199,8 +256,10 @@ def main() -> None:
     parser.add_argument("--pricing-checked", required=True)
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
-    if not args.execute or not 0 < args.budget_cny <= 5:
-        parser.error("Explicit --execute and budget in (0,5] required")
+    try:
+        require_execution_authorization(args)
+    except ValueError as exc:
+        parser.error(str(exc))
     logging.disable(logging.CRITICAL)
     asyncio.run(run(args))
 

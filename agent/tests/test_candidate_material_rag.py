@@ -1,11 +1,17 @@
 """Offline preflight rejects business DBs, stale artifacts and replay."""
 import hashlib
 import json
+from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 
-from scripts.acceptance_candidate_material_rag import disposable_url, load_candidate
+from scripts.acceptance_candidate_material_rag import (
+    disposable_url,
+    load_candidate,
+    require_execution_authorization,
+)
 from scripts.acceptance_citation_repair import bind_replay
 from scripts.benchmark_material_parser import measure
 from services.unstructured_material import PARSER_VERSION
@@ -106,3 +112,65 @@ def test_replay_binds_evidence_to_candidate_and_frozen_question():
     with pytest.raises(ValueError, match="question"):
         bind_replay({"cases": [{**row, "question": "Modified question"}]}, "case", cases, chunks,
                     "teacher-material", "a" * 64)
+
+
+def exchange_pair(tmp_path):
+    from scripts.candidate_document_exchange import encode_exchange, implementation_hashes
+    from scripts.verify_candidate_document_pipeline import check_pipeline
+
+    document = {"parser_version": PARSER_VERSION, "sections": [
+        {"section": "第1页", "locator": "page:1", "content": "Literal source evidence."}],
+        "total_chars": len("Literal source evidence."), "warnings": []}
+    implementation = implementation_hashes()
+    encoded = encode_exchange(document, "a" * 64, implementation)
+    digest = hashlib.sha256(encoded).hexdigest()
+    output, receipt_path = tmp_path / "exchange.json", tmp_path / "diagnostic.json"
+    output.write_bytes(encoded)
+    receipt = {**check_pipeline(document), "schema": "candidate-pipeline-diagnostic-v1",
+               "source_sha256": "a" * 64, "candidate_exchange_sha256": digest,
+               "implementation_sha256": implementation, "candidate_enabled": True,
+               "published_parser_changed": False, "semantic_accuracy_measured": False, "model_calls": 0}
+    receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+    return output, receipt_path, digest, receipt
+
+
+def test_explicit_profile_preflight_and_legacy_rejection(tmp_path):
+    output, receipt, digest, _ = exchange_pair(tmp_path)
+    document, checked = load_candidate(output, receipt, "owned.pdf", "a" * 64, 100_000,
+                                       candidate_exchange_sha256=digest)
+    assert document["sections"][0]["locator"] == "page:1"
+    assert checked["candidate_profile"] == "pdf-reading-order-candidate-v1"
+    assert checked["filename"] == "owned.pdf" and checked["logical_filename_bound_by_source_sha"]
+    with pytest.raises(ValueError, match="version"):
+        load_candidate(output, receipt, "owned.pdf", "a" * 64, 100_000)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("candidate_exchange_sha256", "b" * 64), ("candidate_enabled", False),
+    ("source_sha256", "b" * 64), ("implementation_sha256", {}),
+    ("published_parser_changed", True), ("semantic_accuracy_measured", True),
+    ("total_chars", 0), ("chunks", 0), ("pages", 0), ("model_calls", 1),
+])
+def test_explicit_profile_rejects_diagnostic_tampering(tmp_path, field, value):
+    output, receipt, digest, report = exchange_pair(tmp_path)
+    receipt.write_text(json.dumps({**report, field: value}), encoding="utf-8")
+    with pytest.raises(ValueError, match="mismatch"):
+        load_candidate(output, receipt, "owned.pdf", "a" * 64, 100_000,
+                       candidate_exchange_sha256=digest)
+
+
+@pytest.mark.parametrize("execute,budget", [(False, 1), (True, 0), (True, 6), (True, float("nan"))])
+def test_imported_runner_cannot_bypass_execute_or_budget(execute, budget):
+    with pytest.raises(ValueError, match="execute"):
+        require_execution_authorization(SimpleNamespace(execute=execute, budget_cny=budget,
+            pricing_checked=datetime.now(UTC).date().isoformat()))
+
+
+def test_pricing_date_checked_before_indexing_not_only_generation():
+    today = datetime.now(UTC).date()
+    args = SimpleNamespace(execute=True, budget_cny=1, pricing_checked=today.isoformat())
+    require_execution_authorization(args)
+    for date in ("unchecked", (today-timedelta(days=1)).isoformat(), (today+timedelta(days=1)).isoformat()):
+        args.pricing_checked = date
+        with pytest.raises(ValueError, match="pricing"):
+            require_execution_authorization(args)

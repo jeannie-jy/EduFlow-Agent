@@ -314,6 +314,9 @@ Real MST candidate envelope handoff through isolated file storage and a
 disposable index, with source/profile/digest checks and production rejection:
 [`reports/rag_v2_real_candidate_exchange_2026-10-07.md`](reports/rag_v2_real_candidate_exchange_2026-10-07.md).
 This is not MinIO, durable-worker rollout or paid semantic acceptance.
+Explicit candidate-profile loader and pre-embedding execution/price-date gates:
+[`reports/rag_v2_candidate_profile_preflight_2026-10-07.md`](reports/rag_v2_candidate_profile_preflight_2026-10-07.md).
+The CLI flags are assertions, not a substitute for human budget approval.
 
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.
