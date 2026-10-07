@@ -80,3 +80,23 @@ def test_candidate_rejects_visible_rotation():
 
     with pytest.raises(ValueError, match="Rotated"):
         reordered_pdfminer_layout(_layout(upright=False))
+
+
+@pytest.mark.parametrize("script_y", [82, 115])
+def test_small_script_attaches_to_unique_base_without_inventing_math(script_y):
+    # Roman body anchors slightly above italic base, as in real slide fonts.
+    glyphs = [Glyph("G", 0, 100, 20, 150),
+              Glyph("A", 19, script_y, 34, script_y + 35),
+              Glyph(" = graph", 35, 117, 130, 157)]
+    assert ordered_segments(glyphs) == ["GA = graph"]
+
+
+def test_small_annotation_does_not_attach_across_column_gap():
+    glyphs = [Glyph("G", 0, 100, 20, 150), Glyph("A", 110, 82, 125, 117)]
+    assert ordered_segments(glyphs) == ["G", "A"]
+
+
+def test_ambiguous_script_is_not_assigned_arbitrarily():
+    glyphs = [Glyph("G", 0, 100, 20, 150), Glyph("H", 1, 100, 21, 150),
+              Glyph("A", 20, 82, 35, 117)]
+    assert ordered_segments(glyphs) == ["GH", "A"]

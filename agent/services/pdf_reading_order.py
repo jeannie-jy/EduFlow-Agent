@@ -6,6 +6,7 @@ output must be reviewed before integration into the Unstructured adapter.
 from __future__ import annotations
 
 import math
+from bisect import bisect_left, bisect_right
 from collections import Counter
 from dataclasses import dataclass
 
@@ -45,6 +46,38 @@ def positioned_segments(glyphs: list[Glyph]) -> list[tuple[str, tuple[float, flo
             rows.append([glyph])
         else:
             row.append(glyph)
+    # A smaller script may miss the fixed body-row anchor when italic and
+    # roman glyphs have different font boxes. Attach only to a unique nearby
+    # larger glyph, not to an entire line or a topic-specific variable name.
+    # Keep every original character; no '_'/'^' or inferred equation is added.
+    owners = {id(glyph): row for row in rows for glyph in row}
+    by_right = sorted(glyphs, key=lambda item: item.x1)
+    right_edges = [item.x1 for item in by_right]
+    max_height = max((item.y1 - item.y0 for item in glyphs), default=1)
+    for glyph in sorted(glyphs, key=lambda item: -(item.y1 - item.y0)):
+        if not glyph.text.strip():
+            continue
+        height = glyph.y1 - glyph.y0
+        candidates = []
+        nearby = by_right[bisect_left(right_edges, glyph.x0 - 0.2 * max_height):
+                          bisect_right(right_edges, glyph.x0 + 0.12 * max_height)]
+        for base in nearby:
+            base_height = base.y1 - base.y0
+            if base is glyph or not base.text.strip() or not 0.45 <= height / base_height <= 0.8:
+                continue
+            gap = glyph.x0 - base.x1
+            offset = ((glyph.y0 + glyph.y1) - (base.y0 + base.y1)) / (2 * base_height)
+            if (-0.12 * base_height <= gap <= 0.2 * base_height
+                    and 0.12 <= abs(offset) <= 0.65 and glyph.x1 - glyph.x0 <= base_height):
+                candidates.append(base)
+        if len(candidates) == 1:
+            destination = owners[id(candidates[0])]
+            origin = owners[id(glyph)]
+            if destination is not origin:
+                origin.remove(glyph)
+                destination.append(glyph)
+                owners[id(glyph)] = destination
+    rows = [row for row in rows if row]
     segments: list[tuple[str, tuple[float, float, float, float]]] = []
     def append_segment(text, members):
         if text.strip():
