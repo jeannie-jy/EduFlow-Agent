@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "candidate_commit": "c7016b1a53ebf56d5418c6577981e313f22c33fb",
+    "purpose": "One fixed MST regression; failed delivery, not independent acceptance",
+    "reviewer": "Codex; final refusal and source-bound rejected draft inspected",
+    "scope": "Final narration only; no draft sentence credited"
+  },
+  "cases": {
+    "holdout_mst_cut_property": {
+      "source_file": "15.最小生成树.pdf",
+      "source_sha256": "3e25c3f3e754ba2184c6a3088c6e07fcc269447f9708e098b6764120cf1e71ec",
+      "artifact_sha256": "ff67dc655aa343287c193eced79c6b7e173f0d5784232fd5932131c8d9f0a20c",
+      "ratings": [[{"verdict": "B", "reason": "有资料正例最终仅来源待核验提示，草稿未交付且有前提对象错误，不计事实。"}]],
+      "fact_evidence": {}
+    }
+  }
+}
