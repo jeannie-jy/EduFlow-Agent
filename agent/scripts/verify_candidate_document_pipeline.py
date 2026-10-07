@@ -64,7 +64,9 @@ def check_pipeline(document: dict) -> dict:
             "page_boundary_and_offset_checks": True, "artifact_round_trip": True}
 
 
-def verify(source: Path, expected_sha256: str) -> dict:
+def verify(source: Path, expected_sha256: str, *, exchange_output: Path | None = None) -> dict:
+    from scripts.candidate_document_exchange import encode_exchange, implementation_hashes
+
     if (source.suffix.lower() != ".pdf" or not re.fullmatch(r"[a-f0-9]{64}", expected_sha256)
             or source.stat().st_size > 50 * 1024 * 1024):
         raise ValueError("Invalid bounded PDF source")
@@ -73,6 +75,9 @@ def verify(source: Path, expected_sha256: str) -> dict:
             raise ValueError("Source changed")
     import unstructured.partition.pdf as pdf_module
 
+    implementation = implementation_hashes()
+    if exchange_output is not None and (exchange_output.exists() or exchange_output.resolve() == source.resolve()):
+        raise ValueError("Candidate exchange must be a distinct new file")
     original_generator = pdf_module.open_pdfminer_pages_generator
     original_combiner = pdf_module._combine_list_elements
     started = time.perf_counter()
@@ -87,7 +92,16 @@ def verify(source: Path, expected_sha256: str) -> dict:
     with source.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != expected_sha256:
             raise ValueError("Source changed during extraction")
+    if implementation_hashes() != implementation:
+        raise ValueError("Candidate implementation changed during extraction")
+    exchange_sha256 = None
+    if exchange_output is not None:
+        encoded = encode_exchange(document, expected_sha256, implementation)
+        with exchange_output.open("xb") as stream:
+            stream.write(encoded)
+        exchange_sha256 = hashlib.sha256(encoded).hexdigest()
     return {**result, "schema": "candidate-pipeline-diagnostic-v1", "source_sha256": expected_sha256,
+            "candidate_exchange_sha256": exchange_sha256, "implementation_sha256": implementation,
             "adapter_contract_version": document["parser_version"], "candidate_enabled": True,
             "published_parser_changed": False, "model_calls": 0, "semantic_accuracy_measured": False,
             "hooks_restored": True, "elapsed_seconds": round(time.perf_counter() - started, 3)}
@@ -98,10 +112,14 @@ def main() -> None:
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--expected-sha256", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--exchange-output", type=Path,
+                        help="Optional offline-only envelope, NOT a production extraction/receipt")
     args = parser.parse_args()
     if args.output.exists() or args.output.resolve() == args.source.resolve():
         raise ValueError("Diagnostic output must be new and distinct from the source")
-    result = verify(args.source, args.expected_sha256)
+    if args.exchange_output is not None and args.exchange_output.resolve() == args.output.resolve():
+        raise ValueError("Diagnostic and candidate exchange outputs must differ")
+    result = verify(args.source, args.expected_sha256, exchange_output=args.exchange_output)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, ensure_ascii=False, indent=2)
     print(json.dumps(result, ensure_ascii=True))

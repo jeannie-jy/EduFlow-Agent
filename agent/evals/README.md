@@ -310,6 +310,10 @@ Disposable PostgreSQL rebuild/rollback and cross-connection publication
 visibility, including unlinked-project isolation and historical chunk retention:
 [`reports/rag_v2_disposable_version_rollback_2026-10-07.md`](reports/rag_v2_disposable_version_rollback_2026-10-07.md).
 These synthetic database checks are not online PDF citation acceptance.
+Real MST candidate envelope handoff through isolated file storage and a
+disposable index, with source/profile/digest checks and production rejection:
+[`reports/rag_v2_real_candidate_exchange_2026-10-07.md`](reports/rag_v2_real_candidate_exchange_2026-10-07.md).
+This is not MinIO, durable-worker rollout or paid semantic acceptance.
 
 - Deterministic failures are blocking and cannot be overwritten by an LLM judge.
 - Online model generation and LLM judging use an explicit opt-in runner or a separately and manually dispatched workflow.

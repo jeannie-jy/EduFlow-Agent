@@ -6,6 +6,7 @@ The test uses synthetic text and never calls a model or embedding provider.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import uuid
 from pathlib import Path
@@ -227,6 +228,84 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
                     session, "尾页独特锚点", owner_id=owner, project_id=project,
                     scope_filter="teacher",
                 ) == []
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(not os.getenv("EDUFLOW_TEST_CANDIDATE_EXCHANGE"), reason="real candidate envelope not provided")
+async def test_real_candidate_store_handoff_indexes_once_and_rejects_tampering(tmp_path):
+    from scripts.candidate_document_exchange import implementation_hashes, load_exchange
+    from services.knowledge_library import index_source
+    from services.unstructured_material import chunks_from_document, load_document_artifact
+
+    path = Path(os.environ["EDUFLOW_TEST_CANDIDATE_EXCHANGE"])
+    expected = os.environ["EDUFLOW_TEST_CANDIDATE_EXCHANGE_SHA256"]
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
+    store = LocalArtifactStore(tmp_path / "candidate-store")
+    key = "candidate-exchanges/mst.json"
+    stored = await store.put_file(key, path, "application/json")
+    options = {"expected_sha256": expected,
+               "source_sha256": "3e25c3f3e754ba2184c6a3088c6e07fcc269447f9708e098b6764120cf1e71ec",
+               "implementation": implementation_hashes(), "max_bytes": 8 * 1024 * 1024}
+    assert stored.sha256 == expected
+    document = await load_exchange(store, key, **options)
+    assert len(document["sections"]) == 23 and document["sections"][-1]["locator"] == "page:23"
+    with patch("services.artifact_store.get_artifact_store", return_value=store):
+        with pytest.raises(ValueError, match="version"):
+            await load_document_artifact(key, expected, options["max_bytes"])
+    engine = create_async_engine(TEST_URL)
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    source_key = f"candidate-handoff:{uuid.uuid4()}"
+
+    async def index(session, version, chunks):
+        return await index_source(session, source_key=source_key, scope="builtin",
+            title="隔离MST候选", version=version, chunks=chunks, allow_embedding=False,
+            publish=True, review_status="approved", metadata={"candidate_only": True})
+
+    try:
+        with patch("services.knowledge_library.generate_embedding", side_effect=AssertionError("paid call")):
+            async with sessions() as session:
+                old = await index(session, "legacy-fixture", [{"content": "旧版合成占位正文",
+                    "section": "旧页", "locator": "page:1;char:0-9"}])
+                await session.commit()
+            # An appended byte changes the envelope SHA. Reject before any
+            # new index transaction; the old current version remains intact.
+            (store.root / key).write_bytes(path.read_bytes() + b" ")
+            with pytest.raises(ValueError, match="mismatch"):
+                await load_exchange(store, key, **options)
+            async with sessions() as reader:
+                assert await reader.scalar(text("""
+                    SELECT id FROM knowledge_versions WHERE source_id=:id AND is_current
+                """), {"id": uuid.UUID(old["source_id"])}) == uuid.UUID(old["version_id"])
+            await store.put_file(key, path, "application/json")
+            # Do not partition again: load the persisted source/profile-bound
+            # envelope and index its existing page chunks.
+            with patch("services.unstructured_material.extract_document", side_effect=AssertionError("reparse")):
+                document = await load_exchange(store, key, **options)
+                chunks = chunks_from_document(document)["chunks"]
+                async with sessions() as writer:
+                    result = await index(writer, expected, chunks)
+                    await writer.commit()
+                async with sessions() as writer:
+                    retry = await index(writer, expected, chunks)
+                    assert not retry["indexed"] and retry["version_id"] == result["version_id"]
+                    await writer.commit()
+            async with sessions() as reader:
+                with patch("services.knowledge_library._canonical_credential_available", return_value=False):
+                    found = await search_library(reader, "Further reading")
+                assert any(row["source_key"] == source_key and row["locator"].startswith("page:23;")
+                           for row in found)
+                await reader.execute(text("DELETE FROM knowledge_sources WHERE id=:id"),
+                                     {"id": uuid.UUID(result["source_id"])})
+                await reader.commit()
+            await store.delete(key)
+            async with sessions() as reader:
+                with patch("services.knowledge_library._canonical_credential_available", return_value=False):
+                    found = await search_library(reader, "Further reading")
+                assert all(row["source_key"] != source_key for row in found)
+            with pytest.raises(FileNotFoundError):
+                await load_exchange(store, key, **options)
     finally:
         await engine.dispose()
 
