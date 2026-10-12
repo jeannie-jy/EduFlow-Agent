@@ -337,7 +337,16 @@ def chunks_from_document(document: dict) -> dict:
 def preview_from_document(document: dict) -> dict:
     from api.materials import _extract_topics_from_text, _validate_parsed_result
 
-    preview = "\n".join(section["content"] for section in document["sections"])[:100_000]
+    if document.get("source_package"):
+        preview_parts = []
+        for section in document["sections"]:
+            for block in section["blocks"]:
+                if block["indexable"]:
+                    label = " / ".join(block["heading_path"])
+                    preview_parts.append(f"章节定位（不是独立事实）：{label}\n" + section["content"][block["start"]:block["end"]])
+        preview = "\n".join(preview_parts)[:100_000]
+    else:
+        preview = "\n".join(section["content"] for section in document["sections"])[:100_000]
     return _validate_parsed_result({"raw_text": preview, "topics": _extract_topics_from_text(preview)})
 
 

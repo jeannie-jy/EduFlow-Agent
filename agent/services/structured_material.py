@@ -107,6 +107,10 @@ def blocks_from_text(text: str, *, source_sha256: str, locator: str, format: str
             index = end
             continue
         field = _FIELD.match(line)
+        if line == "|":
+            emit(index, index + 1, "metadata")  # RST layout spacer, not a teaching fact.
+            index += 1
+            continue
         if format == "rst" and field and field[1] in _METADATA_FIELDS:
             emit(index, index + 1, "metadata")
             index += 1
@@ -180,6 +184,14 @@ def validate_structure(document: dict) -> None:
     seen = set()
     count = 0
     for section in document["sections"]:
+        origin = section.get("source_origin")
+        if origin is not None:
+            encoded = section["content"].encode("utf-8")
+            if (not isinstance(document.get("source_package"), dict) or not isinstance(origin, dict)
+                    or origin.get("sha256") != hashlib.sha256(encoded).hexdigest()
+                    or type(origin.get("bytes")) is not int or origin["bytes"] != len(encoded)
+                    or not isinstance(origin.get("path"), str) or not origin["path"]):
+                raise ValueError("Invalid package source origin")
         if not isinstance(section.get("blocks"), list):
             raise ValueError("Structured blocks required")
         previous_end = 0
@@ -199,9 +211,15 @@ def validate_structure(document: dict) -> None:
                 raise ValueError("Invalid structured identity")
             dependency = block.get("dependency")
             if dependency is not None and (kind != "directive" or not isinstance(dependency, dict)
-                                           or dependency.get("status") != "missing"
+                                           or dependency.get("status") not in {"missing", "partial", "resolved"}
                                            or not isinstance(dependency.get("target"), str) or len(dependency["target"]) > 300):
                 raise ValueError("Invalid dependency receipt")
+            if dependency is not None and dependency.get("status") != "missing":
+                package = document.get("source_package")
+                if (not isinstance(package, dict) or not re.fullmatch(r"[0-9a-f]{64}", str(package.get("manifest_sha256", "")))
+                        or dependency.get("package_manifest_sha256") != package["manifest_sha256"]
+                        or package.get("script_execution") is not False):
+                    raise ValueError("Resolved dependency requires an approved offline package")
             coordinates = block.get("coordinates")
             if coordinates is not None:
                 points = coordinates.get("points") if isinstance(coordinates, dict) else None
