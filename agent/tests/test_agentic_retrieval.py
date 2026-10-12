@@ -62,6 +62,9 @@ async def test_atomic_goal_ranking_and_parent_expansion_remain_separate_and_boun
     assert result["status"] == "ok" and result["context_chars"] <= 650
     assert {item["chunk_id"] for item in result["sources"]} == {first["chunk_id"], second["chunk_id"]}
     traces = result["trace"]["goal_traces"]
+    assert result["trace"]["case_ranking_protocol"] == "case_round_robin_top5_before_expansion_v1"
+    assert [item["chunk_id"] for item in result["trace"]["case_ranked_chunks"]][:2] == [first["chunk_id"], second["chunk_id"]]
+    assert neighbor["chunk_id"] not in {item["chunk_id"] for item in result["trace"]["case_ranked_chunks"]}
     assert traces[0]["top5_chunk_ids"][0] == first["chunk_id"]
     assert traces[1]["top5_chunk_ids"][0] == second["chunk_id"]
     assert all(neighbor["chunk_id"] not in item["top5_chunk_ids"] for item in traces)

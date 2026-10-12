@@ -135,6 +135,8 @@ async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: 
         "trace": {"schema_version": "agentic-retrieval-v1", "goal_traces": traces,
             "candidate_chunks": list(candidate_trace.values()), "ranking_unit": "per_goal_top5",
             "ranked_chunks": [trace_chunk(row) for row in ranked_rows],
+            "case_ranking_protocol": "case_round_robin_top5_before_expansion_v1",
+            "case_ranked_chunks": [trace_chunk(row) for row in ranked_rows],
             "expanded_context": [trace_chunk(row) for row in sources],
             "budget_excluded_chunk_ids": [str(row["chunk_id"]) for row in ranked_rows if _identity(row) not in selected_keys],
             "restoration_error_type": restoration_error,
