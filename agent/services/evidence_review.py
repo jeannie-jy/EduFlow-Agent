@@ -60,5 +60,6 @@ def review_input(pack: dict) -> dict:
                 spans[key] = {"span_id": key, **{k: v for k, v in ref.items() if k not in {"tag", "title"}}}
             span_ids.append(key)
         facts.append({"fact_id": fact["fact_id"], "statement": fact["statement"], "premises": fact["premises"],
-                      "component_ids": fact["component_ids"], "span_ids": span_ids})
+                      "component_ids": fact["component_ids"], "span_ids": span_ids,
+                      **({"evidence_transformations": fact["evidence_transformations"]} if fact.get("evidence_transformations") else {})})
     return {"goals": pack["goals"], "facts": facts, "spans": list(spans.values())}

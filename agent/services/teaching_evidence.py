@@ -213,8 +213,14 @@ def build_pack(raw_facts: object, sources: list[dict], plan: dict) -> dict:
             pages = {ref["locator"].split(";", 1)[0].split(":", 1)[1] for ref in refs}
             if page_claims - pages:
                 raise ValueError("wrong_page")
-            if (_unsupported_numbers(statement, [{"content": evidence}])
-                    or _unsupported_index_formulas(statement, {"content": evidence})
+            numeric_claim, equivalences = statement, []
+            if component_mode:
+                from services.evidence_math import normalize_loop_ranges
+
+                numeric_claim, equivalences = normalize_loop_ranges(statement,
+                    [{**source, "selected_quote": ref["quote"]} for source, ref in zip(cited, refs, strict=True)], evidence)
+            if (_unsupported_numbers(numeric_claim, [{"content": evidence}])
+                    or _unsupported_index_formulas(numeric_claim, {"content": evidence})
                     or any(_missing_bound_assumptions(statement, source)
                            or _missing_list_runtime_assumption(statement, source)
                            or _missing_cut_safety_parts(statement, source["content"], evidence)
@@ -235,6 +241,8 @@ def build_pack(raw_facts: object, sources: list[dict], plan: dict) -> dict:
                     "semantic_entailment_verified": False}
             if component_mode:
                 fact["component_ids"] = sorted(component_ids)
+                if equivalences:
+                    fact["evidence_transformations"] = equivalences
                 identity = {**fact, "evidence_refs": [{k: v for k, v in ref.items() if k not in {"tag", "title"}} for ref in refs]}
                 fact["fact_id"] = "F" + digest(identity)
             else:
