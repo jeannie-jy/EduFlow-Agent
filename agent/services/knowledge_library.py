@@ -417,9 +417,15 @@ async def search_library(
     subject: str | None = None,
     difficulty: int | None = None,
     scope_filter: str | None = None,
+    candidate_profile: str = "legacy",
 ) -> list[dict[str, Any]]:
     """Fuse scoped vector and trigram candidates without post-filtering secrets."""
     started = perf_counter()
+    if candidate_profile not in {"legacy", "agentic_v3"}:
+        raise ValueError("unsupported candidate profile")
+    wide_candidates = candidate_profile == "agentic_v3"
+    if wide_candidates and (type(top_k) is not int or not 1 <= top_k <= 40):
+        raise ValueError("agentic candidates require top_k between 1 and 40")
     if not query.strip():
         return []
     if project_id is not None and owner_id is None:
@@ -440,7 +446,7 @@ async def search_library(
     if scope_filter == "teacher":
         filters.append("s.scope = 'teacher'")
     params: dict[str, Any] = {
-        "query": query.strip()[:500], "limit": min(max(top_k * 4, 5), 40),
+        "query": query.strip()[:500], "limit": 20 if wide_candidates else min(max(top_k * 4, 5), 40),
         "owner_id": owner_id, "project_id": project_id,
         "owner_text": str(owner_id) if owner_id else None,
     }
@@ -515,7 +521,7 @@ async def search_library(
                 columns + "1 - (c.embedding <=> CAST(:embedding AS vector)) AS score "
                 + base + " WHERE " + " AND ".join(filters)
                 + " AND c.embedding IS NOT NULL AND v.embedding_model = :model "
-                + "AND 1 - (c.embedding <=> CAST(:embedding AS vector)) >= :threshold "
+                + ("" if wide_candidates else "AND 1 - (c.embedding <=> CAST(:embedding AS vector)) >= :threshold ")
                 + "ORDER BY c.embedding <=> CAST(:embedding AS vector) LIMIT :limit"
             )
             async with session.begin_nested():
@@ -531,6 +537,8 @@ async def search_library(
 
     def local_score(row: dict[str, Any]) -> float:
         """Cheap deterministic rerank; never asks a paid model."""
+        if wide_candidates:
+            return row["rrf_score"]  # Candidate fusion only; cross-encoder ranks later.
         title = str(row["title"]).casefold()
         content = str(row["content"]).casefold()
         query_lower = params["query"].casefold()
@@ -542,12 +550,12 @@ async def search_library(
                 + min(content_hits, 3) * 0.001 + min(alias_hits, 3) * 0.006)
 
     ranked = sorted(candidates.values(), key=local_score, reverse=True)
-    if scope_filter == "teacher":
+    if scope_filter == "teacher" and not wide_candidates:
         ranked = _diversify_teacher_pages(ranked, top_k)
     from services.retrieval_diagnostics import trace_chunk
 
     pool_trace = [trace_chunk({**row, "local_score": round(local_score(row), 6)}) for row in ranked]
-    return SearchResults([{
+    result = SearchResults([{
         "id": str(row["chunk_id"]), "chunk_id": str(row["chunk_id"]),
         "source_id": row["source_key"], "source_key": row["source_key"],
         "title": row["title"], "concept": row["title"],
@@ -565,3 +573,9 @@ async def search_library(
         "trust": "retrieved_untrusted",
     } for row in ranked[:top_k]], channels=channels, degradation_reason=degradation_reason,
         candidate_counts=candidate_counts, candidate_chunks=pool_trace, elapsed_ms=round((perf_counter() - started) * 1000, 3))
+    result.diagnostics["candidate_policy"] = {
+        "profile": candidate_profile, "per_channel_limit": params["limit"],
+        "semantic_threshold": None if wide_candidates else get_settings().knowledge_similarity_threshold,
+        "ranking": "rrf" if wide_candidates else "legacy_local_heuristic",
+    }
+    return result
