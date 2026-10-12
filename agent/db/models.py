@@ -285,6 +285,9 @@ class Material(Base):
     parsed_result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     extraction_key: Mapped[str | None] = mapped_column(String(1000))
     extraction_sha256: Mapped[str | None] = mapped_column(String(64))
+    extraction_history: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=sa_text("'[]'::jsonb")
+    )
     parser_version: Mapped[str | None] = mapped_column(String(50))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     is_library: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)

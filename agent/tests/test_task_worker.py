@@ -204,7 +204,7 @@ async def test_material_worker_parses_and_commits_only_while_holding_lease():
     write_material = SimpleNamespace(parsed_result=None, status="parse_queued")
     write_session = MagicMock()
 
-    async def write_get(model, _identity):
+    async def write_get(model, _identity, **_kwargs):
         return queued_job if "BackgroundJob" in str(model) else write_material
 
     write_session.get = write_get

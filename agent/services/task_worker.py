@@ -438,10 +438,9 @@ async def _execute_material_parse(job: dict[str, Any]) -> None:
             path.write_bytes(encoded)
             await get_artifact_store().put_file(new_key, path, "application/json")
     now = datetime.now(UTC)
-    old_key = None
     async with async_session_factory() as session:
         queued_job = await session.get(BackgroundJob, uuid.UUID(job["job_id"]))
-        material = await session.get(Material, material_id)
+        material = await session.get(Material, material_id, with_for_update=True)
         if (
             queued_job is None
             or queued_job.status != "running"
@@ -450,10 +449,12 @@ async def _execute_material_parse(job: dict[str, Any]) -> None:
             or material is None
         ):
             raise PermanentTaskError("Material parse task lost ownership or input")
-        old_key = getattr(material, "extraction_key", None)
         material.parsed_result = parsed
         material.status = "parsed"
         if new_key:
+            from services.material_extractions import register_extraction
+
+            register_extraction(material, key=new_key, digest=digest, parser_version=PARSER_VERSION)
             material.extraction_key = new_key
             material.extraction_sha256 = digest
             material.parser_version = PARSER_VERSION
@@ -498,11 +499,6 @@ async def _execute_material_parse(job: dict[str, Any]) -> None:
                         status="queued",
                     ))
         await session.commit()
-    if old_key and old_key != new_key:
-        try:
-            await get_artifact_store().delete(old_key)
-        except Exception:
-            logger.exception("obsolete material extraction cleanup failed: material=%s", material_id)
 
 
 async def _parse_material_via_sandbox(material, job: dict[str, Any]) -> dict:

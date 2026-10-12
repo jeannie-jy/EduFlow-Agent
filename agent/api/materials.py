@@ -777,8 +777,11 @@ async def delete_material(
             raise HTTPException(status_code=403, detail="Access denied")
         if target.exists():
             shutil.rmtree(target)
-    if material is not None and getattr(material, "extraction_key", None):
-        await get_artifact_store().delete(material.extraction_key)
+    if material is not None:
+        from services.material_extractions import extraction_keys
+
+        for key in extraction_keys(material):
+            await get_artifact_store().delete(key)
     if material is not None:
         await session.delete(material)
     record_audit(

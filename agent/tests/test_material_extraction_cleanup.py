@@ -19,6 +19,10 @@ async def test_owned_material_delete_removes_source_and_extraction():
         id=material_id, owner_id=owner,
         storage_key=f"materials/{material_id}/source.pdf",
         extraction_key=f"material-extractions/{material_id}/unstructured-v1.json",
+        extraction_history=[
+            {"storage_key": f"material-extractions/{material_id}/previous.json"},
+            {"storage_key": f"material-extractions/{material_id}/unstructured-v1.json"},
+        ],
     )
     session = MagicMock()
     session.get = AsyncMock(return_value=material)
@@ -31,5 +35,6 @@ async def test_owned_material_delete_removes_source_and_extraction():
 
     assert [call.args[0] for call in store.delete.await_args_list] == [
         material.storage_key, material.extraction_key,
+        f"material-extractions/{material_id}/previous.json",
     ]
     session.delete.assert_awaited_once_with(material)

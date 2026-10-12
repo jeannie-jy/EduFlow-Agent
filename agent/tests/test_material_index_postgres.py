@@ -36,7 +36,11 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.mark.asyncio
-async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero_recall(tmp_path):
+@pytest.mark.parametrize("parser_version", ["unstructured-v2", "structured-v3"])
+async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero_recall(tmp_path, monkeypatch, parser_version):
+    from config import get_settings
+
+    monkeypatch.setattr(get_settings(), "structured_material_enabled", parser_version == "structured-v3")
     engine = create_async_engine(TEST_URL)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     owner, other = uuid.uuid4(), uuid.uuid4()
@@ -127,7 +131,7 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
             row.status = "parsed"
             task = await session.scalar(select(BackgroundJob).where(
                 BackgroundJob.kind == "material_parse",
-                BackgroundJob.idempotency_key == f"{material}:unstructured-v2",
+                BackgroundJob.idempotency_key == f"{material}:{parser_version}",
             ))
             task.status = "running"
             task.worker_id = TASK_WORKER_ID
@@ -157,7 +161,7 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
         async with sessions() as session:
             task = await session.scalar(select(BackgroundJob).where(
                 BackgroundJob.kind == "material_parse",
-                BackgroundJob.idempotency_key.like(f"{material}:unstructured-v2:retry:%"),
+                BackgroundJob.idempotency_key.like(f"{material}:{parser_version}:retry:%"),
             ))
             task.status = "running"
             task.worker_id = TASK_WORKER_ID
@@ -177,7 +181,7 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
         embedding.assert_not_called()
         async with sessions() as session:
             row = await session.get(Material, material)
-            assert row.parser_version == "unstructured-v2" and row.extraction_key
+            assert row.parser_version == parser_version and row.extraction_key
             assert len(row.parsed_result["raw_text"]) == 100_000
 
         # Indexing must read the complete cache, never download/partition again.
@@ -209,7 +213,7 @@ async def test_long_markdown_worker_index_retry_is_idempotent_and_delete_is_zero
                     scope_filter="teacher",
                 )
             assert tail and tail[0]["title"] == "long-lecture.md"
-            assert tail[0]["locator"].startswith("section:2")
+            assert tail[0]["locator"].startswith("section:1" if parser_version == "structured-v3" else "section:2")
             assert cross_project == []
             assert unlinked == []
             from api.materials import delete_material
@@ -389,5 +393,102 @@ async def test_staged_version_and_failed_publication_keep_old_citation_rows():
                     await create(writer, "old", new_chunks, publish=True)
                 await writer.rollback()
             assert await visible_version() == ["new"]
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_worker_reparse_retains_exact_originals_for_rollback_until_owner_deletion(tmp_path, monkeypatch):
+    import json
+
+    from config import get_settings
+    from services.knowledge_library import publish_version
+    from services.material_extractions import extraction_keys
+    from services.unstructured_material import load_document_artifact
+
+    monkeypatch.setattr(get_settings(), "material_parse_execution_mode", "native")
+    engine = create_async_engine(TEST_URL)
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    owner, material_id = uuid.uuid4(), uuid.uuid4()
+    store = LocalArtifactStore(tmp_path / "artifacts")
+    snapshots, versions = [], []
+    content = ""
+
+    async def copy_fixture(_material, destination):
+        destination.write_text(content, encoding="utf-8")
+
+    async def running_job(kind, payload, sequence):
+        jid = uuid.uuid4()
+        async with sessions() as session:
+            session.add(BackgroundJob(id=jid, owner_id=owner, kind=kind, payload=payload,
+                idempotency_key=f"retention:{material_id}:{sequence}:{kind}",
+                status="running", worker_id=TASK_WORKER_ID, attempt_count=1))
+            session.add(BackgroundJobAttempt(id=uuid.uuid4(), job_id=jid, attempt_no=1,
+                worker_id=TASK_WORKER_ID, status="running"))
+            await session.commit()
+        return {"job_id": str(jid), "owner_id": str(owner), "attempt_no": 1, "payload": payload}
+
+    try:
+        async with sessions() as session:
+            await session.execute(text("""
+                INSERT INTO users (id,email,nickname,password_hash,role)
+                VALUES (:id,:email,'retention','test-only','teacher')
+            """), {"id": owner, "email": f"{owner}@isolated.example"})
+            session.add(Material(id=material_id, owner_id=owner, original_filename="versions.md",
+                stored_filename="versions.md", media_type="text/markdown", size_bytes=100, status="uploaded"))
+            await session.commit()
+            await enable_library_material(session, material_id=material_id, owner_id=owner)
+            await session.commit()
+        with (
+            patch("db.database.async_session_factory", sessions),
+            patch("api.materials._copy_material_to", side_effect=copy_fixture),
+            patch("services.artifact_store.get_artifact_store", return_value=store),
+            patch("services.knowledge_library.generate_embedding", side_effect=AssertionError("paid call")),
+        ):
+            for sequence, parser in enumerate(("unstructured-v2", "structured-v3")):
+                monkeypatch.setattr(get_settings(), "structured_material_enabled", parser == "structured-v3")
+                content = f"# 定义\n版本原文锚点：第{sequence}版完整说明。\n"
+                parse_job = await running_job("material_parse", {
+                    "material_id": str(material_id), "parser_version": parser}, sequence)
+                await _execute_material_parse(parse_job)
+                async with sessions() as session:
+                    row = await session.get(Material, material_id)
+                    document = await load_document_artifact(row.extraction_key, row.extraction_sha256, 1_000_000)
+                    assert document["parser_version"] == parser
+                    encoded = (store.root / row.extraction_key).read_bytes()
+                    assert hashlib.sha256(encoded).hexdigest() == row.extraction_sha256
+                    snapshots.append((row.extraction_key, row.extraction_sha256, encoded))
+                index_job = await running_job("material_index", {
+                    "material_id": str(material_id), "allow_embedding": False}, sequence)
+                with patch("services.unstructured_material.extract_document", side_effect=AssertionError("reparse")):
+                    await _execute_material_index(index_job)
+                async with sessions() as session:
+                    versions.append((await session.execute(text("""
+                        SELECT v.source_id,v.id FROM knowledge_versions v JOIN knowledge_sources s ON s.id=v.source_id
+                        WHERE s.material_id=:id AND v.is_current
+                    """), {"id": material_id})).one())
+
+            assert versions[0].id != versions[1].id
+            for key, digest, encoded in snapshots:
+                assert (store.root / key).read_bytes() == encoded
+                assert await load_document_artifact(key, digest, 1_000_000) == json.loads(encoded)
+            async with sessions() as session:
+                await publish_version(session, source_id=versions[0].source_id, version_id=versions[0].id)
+                await session.commit()
+                assert await session.scalar(text("SELECT is_current FROM knowledge_versions WHERE id=:id"),
+                                            {"id": versions[0].id})
+                row = await session.get(Material, material_id)
+                assert set(extraction_keys(row)) == {snapshot[0] for snapshot in snapshots}
+                from api.materials import delete_material
+
+                user = await session.get(User, owner)
+                with patch("api.materials.get_artifact_store", return_value=store):
+                    await delete_material(str(material_id), session=session, current_user=user, _editor=user)
+                await session.commit()
+                assert await session.scalar(text("""
+                    SELECT count(*) FROM knowledge_versions WHERE source_id=:id
+                """), {"id": versions[0].source_id}) == 0
+            for key, _, _ in snapshots:
+                assert not (store.root / key).exists()
     finally:
         await engine.dispose()
