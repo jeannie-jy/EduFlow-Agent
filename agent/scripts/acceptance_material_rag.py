@@ -107,6 +107,11 @@ class ReservedBudget:
         try:
             response = await call(**kwargs)
             usage = getattr(response, "usage", None)
+            prompt = getattr(usage, "prompt_tokens", None)
+            completion = 0 if operation == "embedding" else getattr(usage, "completion_tokens", None)
+            total = getattr(usage, "total_tokens", None)
+            row["usage_complete"] = (all(type(value) is int for value in (prompt, completion, total))
+                                     and prompt > 0 and completion >= 0 and total == prompt + completion)
             row.update(status="completed", input_tokens=int(getattr(usage, "prompt_tokens", 0) or 0),
                        output_tokens=int(getattr(usage, "completion_tokens", 0) or 0))
             row["estimated_cny"] = (row["input_tokens"] * input_price + row["output_tokens"] * output_price) / 1_000_000

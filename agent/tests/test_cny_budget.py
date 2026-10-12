@@ -1,5 +1,6 @@
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 
 import pytest
 
@@ -68,3 +69,59 @@ def test_fractional_requests_cannot_exploit_floating_point_rounding(tmp_path):
     assert ledger.snapshot()["stage_reserved_cny"]["candidate"] == 15
     with pytest.raises(ValueError):
         ledger.reserve("candidate", 0.0000000001, "overflow")
+
+
+def confirmed(**changes):
+    return {"operation": "generation", "requested_model": "deepseek-v4-flash", "served_model": "deepseek-flash",
+            "prompt_tokens": 1000, "completion_tokens": 100, "total_tokens": 1100,
+            "usage_complete": True, "pricing_checked": datetime.now(UTC).date().isoformat(), **changes}
+
+
+def test_only_future_opt_in_usage_can_reduce_charge_and_history_is_preserved(tmp_path):
+    ledger = CNYAuthorization(tmp_path / "usage.sqlite3")
+    ledger.reserve("development", 1, "old")
+    with pytest.raises(ValueError, match="future"):
+        ledger.settle_confirmed_usage("old", confirmed())
+    ledger.reserve("development", 1, "new", allow_usage_settlement=True)
+    assert ledger.settle_confirmed_usage("new", confirmed()) == .0042
+    assert ledger.settle_confirmed_usage("new", confirmed()) == .0042
+    snapshot = ledger.snapshot()
+    assert snapshot["original_reserved_upper_cny"] == 2
+    assert snapshot["reserved_upper_cny"] == 1.0042
+    assert snapshot["confirmed_usage_settlement_count"] == 1
+    assert not snapshot["provider_invoice_checked"]
+    with sqlite3.connect(ledger.path) as connection:
+        assert connection.execute("SELECT amount FROM reservations WHERE request_id='new'").fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("change", [{"usage_complete": False}, {"total_tokens": 9}, {"prompt_tokens": 0},
+                                    {"prompt_tokens": True}, {"served_model": "unpriced"},
+                                    {"pricing_checked": "2020-01-01"}])
+def test_incomplete_changed_or_unpriced_usage_keeps_full_upper(tmp_path, change):
+    ledger = CNYAuthorization(tmp_path / "unknown.sqlite3")
+    ledger.reserve("development", 1, "request", allow_usage_settlement=True)
+    with pytest.raises(ValueError):
+        ledger.settle_confirmed_usage("request", confirmed(**change))
+    assert ledger.snapshot()["reserved_upper_cny"] == 1
+
+
+def test_usage_over_original_bound_and_changed_receipts_fail_closed(tmp_path):
+    ledger = CNYAuthorization(tmp_path / "over.sqlite3")
+    ledger.reserve("development", .001, "small", allow_usage_settlement=True)
+    with pytest.raises(ValueError, match="worst-case"):
+        ledger.settle_confirmed_usage("small", confirmed())
+    ledger.reserve("development", 1, "good", allow_usage_settlement=True)
+    ledger.settle_confirmed_usage("good", confirmed())
+    with pytest.raises(ValueError, match="cannot be changed"):
+        ledger.settle_confirmed_usage("good", confirmed(completion_tokens=101, total_tokens=1101))
+
+
+def test_concurrent_settlement_is_idempotent_and_new_reservations_use_effective_charge(tmp_path):
+    path = tmp_path / "parallel.sqlite3"
+    ledger = CNYAuthorization(path)
+    ledger.reserve("candidate", 15, "new", allow_usage_settlement=True)
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        list(executor.map(lambda _: CNYAuthorization(path).settle_confirmed_usage("new", confirmed()), range(8)))
+    assert ledger.snapshot()["confirmed_usage_settlement_count"] == 1
+    ledger.reserve("candidate", 14.99, "next-unknown")
+    assert ledger.snapshot()["reserved_upper_cny"] == 14.9942

@@ -28,6 +28,12 @@ async def run(args):
     import config
 
     settings = config.Settings(_env_file=str(root / ".env"))
+    if args.agentic_v3:
+        if implementation != root or args.stage != "development":
+            raise ValueError("Agentic V3 is currently a development diagnostic only")
+        settings.structured_material_enabled = True
+        settings.agentic_rag_enabled = True
+        settings.teaching_evidence_enabled = True
     if hasattr(settings, "teaching_evidence_enabled") and args.stage == "candidate":
         settings.teaching_evidence_enabled = True
     config.get_settings = lambda: settings
@@ -42,7 +48,11 @@ async def run(args):
     from services.knowledge_library import index_source
     from services.provider_credentials import credential_scope, resolve_user_credentials
     from services.teacher_library import attach_material_to_project
-    from services.unstructured_material import chunks_from_document, validate_document
+    from services.unstructured_material import (
+        chunks_from_document,
+        preview_from_document,
+        validate_document,
+    )
 
     importlib.import_module("generators.frames_generator")
     importlib.import_module("generators.video_generator")
@@ -65,21 +75,42 @@ async def run(args):
             or embedding.endpoint.rstrip("/") != "https://dashscope.aliyuncs.com/compatible-mode/v1"):
         raise ValueError("Models outside reviewed rates")
     output.mkdir(parents=True)
-    budget = ReservedBudget(output / "cost-ledger.json", args.budget_cny)
     authorization = authorization_module.CNYAuthorization(authorization_module.DEFAULT_AUTHORIZATION_LEDGER)
+    if args.agentic_v3:
+        from evals.provider_budget import AuthorizedProviderBudget
+
+        budget = AuthorizedProviderBudget(output / "cost-ledger.json", args.budget_cny,
+            authorization=authorization, stage=args.stage, pricing_checked=args.pricing_checked)
+    else:
+        budget = ReservedBudget(output / "cost-ledger.json", args.budget_cny)
+    budget.save()
     report = {"schema_version": "public-teaching-run-v1", "manifest_sha256": digest(manifest),
               "implementation": str(implementation), "business_modified": False, "results": {},
               "semantic_review_complete": False, "quality_acceptance_passed": False}
+    report.update(agentic_v3=args.agentic_v3, independent_acceptance=False,
+                  pricing_checked=args.pricing_checked,
+                  base_revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=implementation, text=True).strip())
     files = ["agents/nodes.py", "services/knowledge_library.py", "services/retrieval.py", "services/module_dispatcher.py",
              "generators/frames_generator.py", "generators/video_generator.py"]
     if (implementation / "agent/services/teaching_evidence.py").exists():
         files.append("services/teaching_evidence.py")
+    if args.agentic_v3:
+        files.extend(["services/query_plan.py", "services/agentic_retrieval.py", "services/local_reranker.py",
+                      "services/structured_material.py", "services/fact_revision.py", "services/evidence_review.py",
+                      "evals/cny_budget.py", "evals/provider_budget.py", "scripts/run_public_teaching_bench.py"])
     report["implementation_sha256"] = {file: hashlib.sha256((implementation / "agent" / file).read_bytes()).hexdigest() for file in files}
     raw_chat, raw_embedding = llm_client._get_llm_client, llm_client._get_embedding_client
 
     async def paid(operation, call, kwargs):
         if operation == "generation":
             kwargs["max_tokens"] = min(kwargs.get("max_tokens", 3072), 3072)
+        if args.agentic_v3:
+            response = await budget.call(operation, call, kwargs)
+            if operation == "generation":
+                report["served_model"] = getattr(response, "model", None)
+                with (output / f"response-{len(budget.requests):04d}.json").open("x", encoding="utf-8") as handle:
+                    json.dump(response.model_dump(mode="json"), handle, ensure_ascii=False, indent=2)
+            return response
 
         async def reserved_call(**bounded):
             authorization.reserve("embedding" if operation == "embedding" else args.stage,
@@ -111,6 +142,8 @@ async def run(args):
         return SimpleNamespace(embeddings=SimpleNamespace(create=create))
 
     database = "public_teaching_" + uuid.uuid4().hex[:16]
+    if make_url(settings.database_url).host not in {"localhost", "127.0.0.1"}:
+        raise ValueError("Disposable diagnostics require local PostgreSQL")
     url = make_url(settings.database_url).set(database=database).render_as_string(hide_password=False)
 
     def psql(sql):
@@ -126,7 +159,7 @@ async def run(args):
                            env={**os.environ, "DATABASE_URL": url}, stdout=log, stderr=subprocess.STDOUT, check=True)
         engine = create_async_engine(url)
         sessions = async_sessionmaker(engine, expire_on_commit=False)
-        material_ids = {}
+        material_ids, documents = {}, {}
         with (credential_scope(generation, embedding), patch("db.database.async_session_factory", sessions),
               patch("agents.llm_client._get_llm_client", chat_factory),
               patch("agents.llm_client._get_embedding_client", embedding_factory)):
@@ -142,6 +175,7 @@ async def run(args):
                             or hashlib.sha256(document_path.read_bytes()).hexdigest() != source["document_sha256"]):
                         raise ValueError("Frozen source or extraction changed")
                     document = validate_document(json.loads(document_path.read_text(encoding="utf-8")))
+                    documents[name] = document
                     mid = uuid.uuid4()
                     material_ids[name] = mid
                     session.add(Material(id=mid, owner_id=owner, original_filename=source["filename"],
@@ -164,13 +198,15 @@ async def run(args):
                 print(f"START {case['case_id']} reserved={budget.reserved:.3f}", flush=True)
                 try:
                     # The user-written task is visible; gold answers remain outside the prompt.
-                    state = await get_graph().ainvoke({"workflow_entry": "knowledge", "project_id": str(pid),
+                    state = await get_graph().ainvoke({"workflow_entry": "planner" if args.agentic_v3 else "knowledge", "project_id": str(pid),
                         "actor_id": str(owner), "user_input": case["question"], "enable_retrieval": True,
                         "selected_modules": ["frames", "video"], "approval_mode": False, "coder_batch_mode": True,
+                        "materials": [{"content_text": preview_from_document(documents[case["source_id"]])["raw_text"]}]
+                                      if args.agentic_v3 else [],
                         "teaching_plan": {"objectives": [case["question"]], "outline": [
                             {"title": "解释", "key_points": [case["question"]], "estimated_frames": 3}],
                             "estimated_total_frames": 3},
-                        "constraints": {"knowledge_scope": "selected_materials", "eval_output_profile": "compact",
+                        "constraints": {**case.get("constraints", {}), "knowledge_scope": "selected_materials", "eval_output_profile": "compact",
                                         "eval_max_frames": 3, "min_frames": 2, "max_frames": 3, "eval_deterministic": True}},
                         {"configurable": {"thread_id": uuid.uuid4().hex}})
                     from agents.nodes import _apply_material_citation_gate
@@ -178,6 +214,8 @@ async def run(args):
                     artifact = _apply_material_citation_gate(state.get("dsl", {}), state, render=True)
                     source = next(source for source in manifest["sources"] if source["source_id"] == case["source_id"])
                     result = {"artifact": artifact, "retrieval": state.get("retrieval", {}),
+                              "teaching_plan": state.get("teaching_plan"), "teaching_evidence_pack": state.get("teaching_evidence_pack"),
+                              "raw_coder_output": state.get("raw_coder_output"),
                               "source_sha256": source["sha256"], "manifest_sha256": digest(manifest),
                               "module_errors": state.get("module_errors", {})}
                     (output / f"{case['case_id']}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -207,7 +245,8 @@ def main():
     parser.add_argument("--credential-material-id", required=True)
     parser.add_argument("--implementation", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--stage", choices=["baseline", "candidate"], required=True)
+    parser.add_argument("--stage", choices=["baseline", "candidate", "development"], required=True)
+    parser.add_argument("--agentic-v3", action="store_true", help="Current-code development diagnostic, with actual Planner and local reranking")
     parser.add_argument("--budget-cny", type=float, required=True)
     parser.add_argument("--pricing-checked", required=True)
     parser.add_argument("--execute", action="store_true")

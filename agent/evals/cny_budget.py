@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import UTC, datetime
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
@@ -32,6 +33,11 @@ class CNYAuthorization:
             columns = {row[1] for row in connection.execute("PRAGMA table_info(reservations)")}
             if "upper_nano" not in columns:
                 connection.execute("ALTER TABLE reservations ADD COLUMN upper_nano INTEGER")
+            if "usage_settlement_allowed" not in columns:
+                connection.execute("ALTER TABLE reservations ADD COLUMN usage_settlement_allowed INTEGER NOT NULL DEFAULT 0")
+            connection.execute("""CREATE TABLE IF NOT EXISTS usage_settlements (
+                request_id TEXT PRIMARY KEY, upper_nano INTEGER NOT NULL, receipt_json TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
             # Preserve original amounts and IDs; only add conservative integer accounting.
             for rowid, amount in connection.execute("SELECT rowid,amount FROM reservations WHERE upper_nano IS NULL").fetchall():
                 connection.execute("UPDATE reservations SET upper_nano=? WHERE rowid=?", (_units(amount), rowid))
@@ -57,7 +63,8 @@ class CNYAuthorization:
                 if existing[1] != encoded or existing[0] != current[0]:
                     raise ValueError("Allocation identity changed or superseded")
             else:
-                spent = dict(connection.execute("SELECT stage,SUM(upper_nano) FROM reservations GROUP BY stage"))
+                spent = dict(connection.execute("""SELECT r.stage,SUM(COALESCE(u.upper_nano,r.upper_nano))
+                    FROM reservations r LEFT JOIN usage_settlements u USING(request_id) GROUP BY r.stage"""))
                 caps = {stage: spent.get(stage, 0) + amount for stage, amount in allocated.items()}
                 if sum(caps.values()) > TOTAL:
                     raise ValueError("Allocation exceeds remaining 50 CNY authorization")
@@ -65,26 +72,75 @@ class CNYAuthorization:
                                    (policy, json.dumps(caps, sort_keys=True), encoded, current[0]))
         return self.snapshot()
 
-    def reserve(self, stage: str, amount: float, request_id: str) -> None:
-        if stage not in CAPS or not request_id:
+    def reserve(self, stage: str, amount: float, request_id: str, *, allow_usage_settlement: bool = False) -> None:
+        if stage not in CAPS or not request_id or type(allow_usage_settlement) is not bool:
             raise ValueError("Invalid reservation")
         upper = _units(amount)
         with sqlite3.connect(self.path, timeout=15) as connection:
             connection.execute("BEGIN IMMEDIATE")
             caps = json.loads(connection.execute("SELECT caps_json FROM budget_policies ORDER BY id DESC LIMIT 1").fetchone()[0])
-            total = connection.execute("SELECT COALESCE(SUM(upper_nano),0) FROM reservations").fetchone()[0]
-            subtotal = connection.execute("SELECT COALESCE(SUM(upper_nano),0) FROM reservations WHERE stage=?", (stage,)).fetchone()[0]
+            total = connection.execute("""SELECT COALESCE(SUM(COALESCE(u.upper_nano,r.upper_nano)),0)
+                FROM reservations r LEFT JOIN usage_settlements u USING(request_id)""").fetchone()[0]
+            subtotal = connection.execute("""SELECT COALESCE(SUM(COALESCE(u.upper_nano,r.upper_nano)),0)
+                FROM reservations r LEFT JOIN usage_settlements u USING(request_id) WHERE r.stage=?""", (stage,)).fetchone()[0]
             if total + upper > TOTAL or subtotal + upper > caps[stage]:
                 raise ModelBudgetExceeded("New 50 CNY authorization or stage ceiling exceeded")
-            connection.execute("INSERT INTO reservations(stage,amount,request_id,upper_nano) VALUES (?,?,?,?)", (stage, amount, request_id, upper))
+            connection.execute("""INSERT INTO reservations(stage,amount,request_id,upper_nano,usage_settlement_allowed)
+                VALUES (?,?,?,?,?)""", (stage, amount, request_id, upper, int(allow_usage_settlement)))
+
+    def settle_confirmed_usage(self, request_id: str, receipt: dict) -> float:
+        """Future opt-in requests only; unknown historical charges stay intact.
+
+        Use peak prices, no cache discount, and conservative 10 CNY/USD. This is
+        still an upper estimate, not an invoice or a refund from the provider.
+        """
+        if receipt.get("pricing_checked") != datetime.now(UTC).date().isoformat():
+            raise ValueError("Current verified pricing required")
+        operation, requested, served = (receipt.get(k) for k in ("operation", "requested_model", "served_model"))
+        prompt, completion, total = (receipt.get(k) for k in ("prompt_tokens", "completion_tokens", "total_tokens"))
+        if (any(type(value) is not int for value in (prompt, completion, total))
+                or prompt <= 0 or completion < 0 or total != prompt + completion
+                or receipt.get("usage_complete") is not True):
+            raise ValueError("Complete positive provider usage required")
+        flash = {"deepseek-flash", "deepseek-v4-flash"}
+        if operation == "generation" and requested in flash and served in flash:
+            input_price, output_price = 3, 12
+        elif operation == "embedding" and requested == served == "text-embedding-v4" and completion == 0:
+            input_price, output_price = Decimal("0.5"), 0
+        else:
+            raise ValueError("Unreviewed model or operation")
+        upper = _units((Decimal(prompt) * input_price + Decimal(completion) * output_price) / 1_000_000, zero=True)
+        encoded = json.dumps(receipt, sort_keys=True, allow_nan=False)
+        with sqlite3.connect(self.path, timeout=15) as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            original = connection.execute("SELECT upper_nano,usage_settlement_allowed,stage FROM reservations WHERE request_id=?",
+                                          (request_id,)).fetchone()
+            if not original or not original[1]:
+                raise ValueError("Only explicitly linked future requests may settle")
+            if (operation == "embedding") != (original[2] == "embedding"):
+                raise ValueError("Usage operation must match reserved stage")
+            if upper > original[0]:
+                raise ModelBudgetExceeded("Confirmed usage exceeds original worst-case reservation")
+            existing = connection.execute("SELECT receipt_json FROM usage_settlements WHERE request_id=?", (request_id,)).fetchone()
+            if existing:
+                if existing[0] != encoded:
+                    raise ValueError("Confirmed receipt cannot be changed")
+                return upper / NANO_CNY
+            connection.execute("INSERT INTO usage_settlements(request_id,upper_nano,receipt_json) VALUES (?,?,?)",
+                               (request_id, upper, encoded))
+        return upper / NANO_CNY
 
     def snapshot(self) -> dict:
         with sqlite3.connect(self.path) as connection:
             connection.execute("BEGIN")
-            rows = connection.execute("SELECT stage,SUM(upper_nano) FROM reservations GROUP BY stage").fetchall()
+            rows = connection.execute("""SELECT r.stage,SUM(COALESCE(u.upper_nano,r.upper_nano))
+                FROM reservations r LEFT JOIN usage_settlements u USING(request_id) GROUP BY r.stage""").fetchall()
+            original = connection.execute("SELECT COALESCE(SUM(upper_nano),0) FROM reservations").fetchone()[0]
+            settled = connection.execute("SELECT COUNT(*) FROM usage_settlements").fetchone()[0]
             policy, encoded = connection.execute("SELECT name,caps_json FROM budget_policies ORDER BY id DESC LIMIT 1").fetchone()
         reserved, caps = dict(rows), json.loads(encoded)
         return {"authorization_cny": 50, "reserved_upper_cny": sum(reserved.values()) / NANO_CNY,
+                "original_reserved_upper_cny": original / NANO_CNY, "confirmed_usage_settlement_count": settled,
                 "stage_reserved_cny": {k: v / NANO_CNY for k, v in reserved.items()},
                 "allocation_policy": policy, "stage_caps_cny": {k: v / NANO_CNY for k, v in caps.items()},
                 "stage_remaining_cny": {k: (v - reserved.get(k, 0)) / NANO_CNY for k, v in caps.items()},
