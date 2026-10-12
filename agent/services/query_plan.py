@@ -103,3 +103,37 @@ def validate_query_plan(plan, topic: str | None = None) -> dict:
     if rebuilt["goals"] != goals:
         raise ValueError("changed_query_plan_components")
     return json.loads(json.dumps(plan, ensure_ascii=False))
+
+
+def gap_query_plan(plan: dict, topic: str, missing_component_ids: list[str], *, round_no: int) -> tuple[dict, list[str]]:
+    """Keep goal/component identities; refine only missing goals, with two queries."""
+    original = validate_query_plan(plan, topic)
+    if round_no not in {1, 2}:
+        raise ValueError("retrieval_round_budget")
+    valid = {item["component_id"] for goal in original["goals"] if goal["kind"] == "material" for item in goal["components"]}
+    if not set(missing_component_ids) <= valid:
+        raise ValueError("unknown_missing_component")
+    missing, raw, focus = set(missing_component_ids), [], []
+    for goal in original["goals"]:
+        targets = [item for item in goal["components"] if item["component_id"] in missing]
+        queries = goal["queries"]
+        if targets:
+            focus.append(goal["goal_id"])
+            # Rotate requests when more than two components are missing; never
+            # delete them from the original teaching requirements.
+            start = ((round_no - 1) * 2) % len(targets)
+            rotated = targets[start:] + targets[:start]
+            queries = list(dict.fromkeys([item["description"] for item in rotated[:2]]))
+            if round_no == 2:
+                queries = []
+                for i, item in enumerate(rotated[:2]):
+                    contextual = f"{goal['description']} {item['description']}"
+                    query = contextual if len(contextual) <= 400 else goal["queries"][i % len(goal["queries"])]
+                    if query.casefold() not in {value.casefold() for value in queries}:
+                        queries.append(query)
+            if len(queries) == 1 and goal["description"].casefold() != queries[0].casefold():
+                queries.append(goal["description"])
+        raw.append({"description": goal["description"], "kind": goal["kind"], "queries": queries,
+                    "requirements": [item["description"] for item in goal["components"] if item["role"] == "required_fact"],
+                    "premises": [item["description"] for item in goal["components"] if item["role"] == "premise"]})
+    return build_query_plan(raw, topic), focus

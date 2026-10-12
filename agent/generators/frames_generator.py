@@ -267,6 +267,14 @@ class FramesGenerator(BaseGenerator):
             _prompt_json,
             _prompt_text,
         )
+        pack = knowledge_graph.get("teaching_evidence_pack")
+        if pack and pack.get("schema_version") == "teaching_evidence_v2" and (
+            not pack.get("facts") or knowledge_graph.get("generation_stop_reason") == "budget_exceeded"
+        ):
+            from services.teaching_evidence import partial_pack_dsl
+
+            return partial_pack_dsl(pack, knowledge_graph.get("sources", []), topic=user_input, project_id=project_id,
+                                    reason=knowledge_graph.get("generation_stop_reason", "no_accepted_facts"))
         if constraints.get("knowledge_scope") == "selected_materials" and not knowledge_graph.get("sources"):
             return {"schema_version": "1.0", "project_id": project_id, "topic": user_input,
                     "frames": _evidence_boundary_frames(user_input), "assets": [], "parameters": [],
@@ -411,9 +419,7 @@ class FramesGenerator(BaseGenerator):
         if strict:
             from agents.nodes import _apply_material_citation_gate, _repair_material_citations_once
             from services.material_citations import SUPPORT_POLICY
-            from services.teaching_evidence import POLICY
-
-            dsl["citation_policy_version"] = POLICY if pack else SUPPORT_POLICY
+            dsl["citation_policy_version"] = pack["schema_version"] if pack else SUPPORT_POLICY
             if pack:
                 dsl["teaching_evidence_pack"] = pack
             evidence_state = {"constraints": constraints, "knowledge_graph": knowledge_graph,

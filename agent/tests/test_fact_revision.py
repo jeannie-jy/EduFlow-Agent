@@ -1,0 +1,209 @@
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
+
+import pytest
+
+from services.evidence_review import apply_advisory_review, review_input
+from services.fact_revision import revise_facts_bounded
+from services.model_budget import ModelBudgetExceeded
+from services.query_plan import build_query_plan
+from services.teaching_evidence import build_pack, ensure_exportable, partial_pack_dsl
+
+
+@pytest.fixture
+def fixture():
+    topic = "解释Dijkstra的机制和前提"
+    plan = {"query_plan": build_query_plan([{"description": topic, "kind": "material",
+        "requirements": ["松弛更新暂定距离", "选取暂定距离最小的未定顶点"], "premises": ["非负边权"],
+        "queries": ["Dijkstra relaxation", "Dijkstra non-negative edge weights"]}], topic)}
+    content = ["Relaxation updates the tentative distance.", "Dijkstra requires non-negative edge weights.",
+               "Choose the unsettled vertex with the smallest tentative distance."]
+    sources = [{"source_id": "course", "chunk_id": f"c{i}", "version": "v3", "title": "lecture",
+        "locator": f"page:{i+1};char:0-100", "content_kind": "paragraph", "content": text} for i, text in enumerate(content)]
+    initial = [{"statement": "松弛更新暂定距离", "premises": [], "goal_ids": ["g1"], "component_ids": ["g1.c1"],
+                "evidence_refs": [{"tag": "E1", "quote": content[0]}]}]
+    return topic, plan, sources, initial
+
+
+async def supported(pack, _sources):
+    return {"reviews": [{"fact_id": fact["fact_id"], "verdict": "supported", "supported_component_ids": fact["component_ids"],
+                         "reason": "Synthetic review fixture, not acceptance proof."} for fact in pack["facts"]]}
+
+
+def additions(sources):
+    positions = {row["chunk_id"]: i for i, row in enumerate(sources, 1)}
+    return [{"statement": "Dijkstra要求非负边权", "premises": ["非负边权"], "goal_ids": ["g1"], "component_ids": ["g1.p1"],
+             "evidence_refs": [{"tag": f"E{positions['c1']}", "quote": next(row["content"] for row in sources if row["chunk_id"] == "c1")}]},
+            {"statement": "选取暂定距离最小的未定顶点", "premises": [], "goal_ids": ["g1"], "component_ids": ["g1.c2"],
+             "evidence_refs": [{"tag": f"E{positions['c2']}", "quote": next(row["content"] for row in sources if row["chunk_id"] == "c2")}]}]
+
+
+@pytest.mark.asyncio
+async def test_two_retrievals_one_additive_repair_keep_initial_fact_and_full_requirements(fixture):
+    topic, plan, sources, initial = fixture
+    retrieve = AsyncMock(side_effect=[{"status": "ok", "sources": [sources[1]], "trace": {"round": 1}},
+                                     {"status": "ok", "sources": [sources[2]], "trace": {"round": 2}}])
+    async def repaired(pack, catalog):
+        assert pack["missing_component_ids"] == ["g1.c2", "g1.p1"]
+        return additions(catalog)
+    repair, review = AsyncMock(side_effect=repaired), AsyncMock(side_effect=supported)
+    original = build_pack(initial, sources[:1], plan)
+    pack, result = await revise_facts_bounded(topic, plan, {"sources": sources[:1]}, initial,
+                                             retrieve=retrieve, repair=repair, review=review)
+    assert retrieve.await_count == 2 and repair.await_count == 1 and review.await_count == 2
+    assert not pack["missing_component_ids"] and len(pack["facts"]) == 3
+    assert original["facts"][0]["fact_id"] in {fact["fact_id"] for fact in pack["facts"]}
+    assert pack["goals"] == original["goals"] and not pack["semantic_entailment_verified"]
+    assert result["fact_revision"]["retrieval_attempts"] == 2
+    assert result["trace"]["expanded_context"][0]["chunk_id"] == "c0"
+    assert {row["chunk_id"] for row in result["sources"]} == {"c0", "c1", "c2"}
+
+
+@pytest.mark.asyncio
+async def test_repeated_evidence_stops_search_but_allows_one_omission_repair(fixture):
+    topic, plan, sources, initial = fixture
+    retrieve = AsyncMock(return_value={"status": "ok", "sources": sources})
+    repair = AsyncMock(side_effect=lambda pack, catalog: additions(catalog))
+    pack, result = await revise_facts_bounded(topic, plan, {"sources": sources}, initial,
+        retrieve=retrieve, repair=repair, review=supported)
+    assert retrieve.await_count == 1 and repair.await_count == 1
+    assert result["fact_revision"]["retrieval_stop_reason"] == "no_new_evidence"
+    assert not pack["missing_goal_ids"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("stage", ["initial_review", "retrieval", "repair"])
+async def test_budget_stop_preserves_evidence_and_never_attempts_later_model_work(fixture, stage):
+    topic, plan, sources, initial = fixture
+    retrieve = AsyncMock(return_value={"status": "ok", "sources": sources})
+    repair = AsyncMock(return_value=[])
+    review = AsyncMock(side_effect=supported)
+    if stage == "initial_review":
+        review.side_effect = ModelBudgetExceeded("synthetic budget")
+    elif stage == "retrieval":
+        retrieve.return_value = {"status": "budget_exceeded", "sources": []}
+    else:
+        repair.side_effect = ModelBudgetExceeded("synthetic budget")
+    pack, result = await revise_facts_bounded(topic, plan, {"sources": sources}, initial,
+        retrieve=retrieve, repair=repair, review=review)
+    assert result["fact_revision"]["stop_reason"] == "budget_exceeded"
+    if stage != "repair":
+        repair.assert_not_awaited()
+    if stage == "initial_review":
+        retrieve.assert_not_awaited()
+        assert result["fact_revision"]["drafts"][0]["pack"]["facts"]
+    else:
+        assert pack["facts"][0]["base_statement"] == "松弛更新暂定距离"
+    assert pack["missing_goal_ids"] == ["g1"]
+    with pytest.raises(ValueError):
+        ensure_exportable(partial_pack_dsl(pack, result["sources"], topic=topic, project_id="test", reason="budget_exceeded"))
+
+
+def test_advisory_review_cannot_reassign_an_unrelated_fact_or_claim_release_proof(fixture):
+    _, plan, sources, initial = fixture
+    pack = build_pack(initial, sources, plan)
+    fid = pack["facts"][0]["fact_id"]
+    response = {"reviews": [{"fact_id": fid, "verdict": "supported", "supported_component_ids": ["g1.p1"], "reason": "unbound"}]}
+    with pytest.raises(ValueError):
+        apply_advisory_review(pack, sources, response, plan)
+    response["reviews"][0]["supported_component_ids"] = []
+    filtered, receipt = apply_advisory_review(pack, sources, response, plan)
+    assert not filtered["facts"] and receipt["release_authority"] is False
+    assert receipt["semantic_entailment_verified"] is False
+    assert len(review_input(pack)["spans"]) == 1
+
+
+@pytest.mark.asyncio
+async def test_outage_and_failed_repair_cannot_erase_accepted_facts(fixture):
+    topic, plan, sources, initial = fixture
+    for status in ("unavailable", "ok"):
+        retrieve = AsyncMock(return_value={"status": status, "sources": sources, "error_type": "ConnectionError"})
+        repair = AsyncMock(side_effect=RuntimeError("must not appear in trace"))
+        pack, result = await revise_facts_bounded(topic, plan, {"sources": sources}, initial,
+            retrieve=retrieve, repair=repair, review=supported)
+        assert pack["facts"] and pack["missing_goal_ids"] == ["g1"]
+        assert "must not appear" not in str(result["fact_revision"])
+        if status == "unavailable":
+            repair.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_context_limit_preserves_accepted_fact_and_reports_remaining_targets(fixture):
+    topic, plan, sources, initial = fixture
+    retrieve = AsyncMock(return_value={"status": "ok", "sources": sources[1:]})
+    repair = AsyncMock(return_value=[])
+    with patch("services.fact_revision.get_settings", return_value=SimpleNamespace(retrieval_context_max_chars=1)):
+        pack, result = await revise_facts_bounded(topic, plan, {"sources": sources[:1]}, initial,
+            retrieve=retrieve, repair=repair, review=supported)
+    assert pack["facts"] and result["fact_revision"]["stop_reason"] == "protected_context_exceeds_budget"
+    repair.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_main_node_uses_components_and_bounded_review_repair_without_legacy_fallback(fixture, monkeypatch):
+    import json
+
+    from agents.nodes import knowledge_node
+    from config import get_settings
+
+    topic, plan, sources, initial = fixture
+    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
+    monkeypatch.setattr(get_settings(), "teaching_evidence_enabled", False)
+    retrieve = AsyncMock(side_effect=[{"status": "ok", "sources": sources[:1]},
+                                     {"status": "ok", "sources": sources[1:]}])
+    calls = []
+    async def model(**kwargs):
+        calls.append(kwargs)
+        assert kwargs["max_attempts"] == 1
+        if "reviews" in kwargs["output_schema"]["properties"]:
+            payload = json.loads(kwargs["user_message"].split("\n", 1)[1])
+            return {"reviews": [{"fact_id": fact["fact_id"], "verdict": "supported",
+                "supported_component_ids": fact["component_ids"], "reason": "synthetic mock"} for fact in payload["facts"]]}
+        if len(calls) == 1:
+            return {"concepts": [{"id": "unsafe", "name": "未审核概念", "type": "definition"}],
+                    "edges": [], "key_terms": [], "teaching_facts": initial}
+        payload = json.loads(kwargs["user_message"].split("\n", 1)[1])
+        evidence = [{"chunk_id": item["chunk_id"], "content": item["content"]} for item in payload["evidence"]]
+        return {"concepts": [], "edges": [], "key_terms": [], "teaching_facts": additions(evidence)}
+    # Return all evidence on the first retry, then repeat it on the second.
+    retrieve.side_effect = [{"status": "ok", "sources": sources[:1]},
+                            {"status": "ok", "sources": sources[1:]},
+                            {"status": "ok", "sources": sources[1:]}]
+    with (
+        patch("services.agentic_retrieval.retrieve_agentic_context", retrieve),
+        patch("services.retrieval.retrieve_knowledge_context", new=AsyncMock(side_effect=AssertionError("legacy bypass"))),
+        patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=model)),
+    ):
+        result = await knowledge_node({"user_input": topic, "teaching_plan": plan,
+            "constraints": {"knowledge_scope": "selected_materials"}, "actor_id": "owner", "project_id": "project"})
+    assert len(calls) == 4 and retrieve.await_count == 3
+    pack = result["teaching_evidence_pack"]
+    assert pack["schema_version"] == "teaching_evidence_v2" and not pack["missing_goal_ids"]
+    assert result["knowledge_graph"]["sources"] == result["retrieval"]["sources"]
+    assert all(item["name"] != "未审核概念" for item in result["knowledge_graph"]["concepts"])
+    assert result["retrieval"]["fact_revision"]["repair_attempts"] == 1
+
+
+@pytest.mark.asyncio
+async def test_budget_partial_blocks_coder_module_and_quality_model_calls(fixture):
+    from agents.nodes import coder_node, quality_node
+    from generators.frames_generator import FramesGenerator
+
+    topic, plan, sources, initial = fixture
+    pack = build_pack(initial, sources, plan)
+    knowledge = {"sources": sources, "teaching_evidence_pack": pack, "generation_stop_reason": "budget_exceeded"}
+    state = {"user_input": topic, "teaching_plan": plan, "knowledge_graph": knowledge,
+             "constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": sources}, "project_id": "project"}
+    with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=AssertionError("billing after budget stop"))) as calls:
+        coded = await coder_node(state)
+        quality = await quality_node({**state, "dsl": coded["dsl"]})
+    calls.assert_not_awaited()
+    assert coded["dsl"]["frames"] and quality["quality_report"]["is_blocking"]
+    assert quality["quality_report"]["scores"]["completeness"] == 0
+    with patch("agents.llm_client.call_llm_structured", new=AsyncMock(side_effect=AssertionError("module billing after stop"))) as calls:
+        module = await FramesGenerator().generate(teaching_plan=plan, knowledge_graph=knowledge, user_input=topic,
+            constraints=state["constraints"], project_id="project")
+    calls.assert_not_awaited()
+    assert module["frames"] and module["citation_audit"]["status"] == "incomplete"
+    with pytest.raises(ValueError):
+        ensure_exportable(module)

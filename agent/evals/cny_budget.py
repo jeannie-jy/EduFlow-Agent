@@ -7,6 +7,8 @@ import sqlite3
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
+from services.model_budget import ModelBudgetExceeded
+
 CAPS = {"embedding": 5.0, "development": 10.0, "baseline": 15.0, "candidate": 15.0, "reserve": 5.0}
 DEFAULT_AUTHORIZATION_LEDGER = Path(__file__).resolve().parents[2] / "tmp/rag-teaching-20261012/authorization-50cny.sqlite3"
 NANO_CNY = 1_000_000_000
@@ -73,7 +75,7 @@ class CNYAuthorization:
             total = connection.execute("SELECT COALESCE(SUM(upper_nano),0) FROM reservations").fetchone()[0]
             subtotal = connection.execute("SELECT COALESCE(SUM(upper_nano),0) FROM reservations WHERE stage=?", (stage,)).fetchone()[0]
             if total + upper > TOTAL or subtotal + upper > caps[stage]:
-                raise ValueError("New 50 CNY authorization or stage ceiling exceeded")
+                raise ModelBudgetExceeded("New 50 CNY authorization or stage ceiling exceeded")
             connection.execute("INSERT INTO reservations(stage,amount,request_id,upper_nano) VALUES (?,?,?,?)", (stage, amount, request_id, upper))
 
     def snapshot(self) -> dict:

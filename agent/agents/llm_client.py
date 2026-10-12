@@ -309,6 +309,7 @@ async def call_llm_structured(
     routing_key: str | None = None,
     disable_thinking: bool = True,
     json_mode: bool = True,
+    max_attempts: int = 2,
 ) -> dict[str, Any]:
     """调用 LLM 并以结构化 JSON 格式输出。
 
@@ -317,6 +318,8 @@ async def call_llm_structured(
     同时启用 OpenAI-compatible JSON mode，function calling 仍保留给真正的
     Tool Runtime，避免把数据生成伪装成工具调用。
     """
+    if type(max_attempts) is not int or max_attempts not in (1, 2):
+        raise ValueError("Structured attempts must be one or two")
     settings = get_settings()
     client = _get_llm_client("primary")
     selected_model = _routed_model(settings, model, routing_key)
@@ -347,7 +350,6 @@ async def call_llm_structured(
     # JSON mode + non-thinking 下，一次有界重试足以覆盖偶发空响应、截断
     # 和 JSON-looking syntax error；继续指数扩容会放大延迟和费用。
     # 继续进行 4 次指数扩容只会放大延迟和费用，且掩盖无界 schema 问题。
-    max_attempts = 2
     hard_max_tokens = 32768
     current_max_tokens = min(max_tokens, hard_max_tokens)
     prev_max_tokens = 0

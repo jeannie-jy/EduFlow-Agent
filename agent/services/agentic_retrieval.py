@@ -32,7 +32,8 @@ def fuse_goal_candidates(searches: list[tuple[str, list[dict]]]) -> tuple[list[d
     return ranked[:40], ranked[40:]
 
 
-async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: str, owner_id: str) -> dict:
+async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: str, owner_id: str,
+                                   focus_goal_ids: list[str] | None = None) -> dict:
     from db.database import async_session_factory
     from services.knowledge_library import search_library
     from services.local_reranker import rerank_candidates
@@ -48,6 +49,10 @@ async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: 
         raise PermissionError("agentic material retrieval requires an owned project")
     project, owner = uuid.UUID(project_id), uuid.UUID(owner_id)
     goals = [goal for goal in plan["goals"] if goal["kind"] == "material"]
+    if focus_goal_ids is not None:
+        if not set(focus_goal_ids) <= {goal["goal_id"] for goal in goals}:
+            raise ValueError("unknown_focused_goal")
+        goals = [goal for goal in goals if goal["goal_id"] in focus_goal_ids]
     traces, pools, query_cache = [], [], {}
     try:
         async with async_session_factory() as session:
@@ -67,7 +72,8 @@ async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: 
                     "union_budget_excluded": [trace_chunk(row) for row in excluded],
                     "evidence_status": "semantic_grading_pending" if pool else "no_retrieved_evidence"})
     except Exception as error:
-        return {"status": "unavailable", "query": topic, "sources": [], "query_plan": plan,
+        status = "budget_exceeded" if getattr(error, "code", None) == "budget_exceeded" else "unavailable"
+        return {"status": status, "query": topic, "sources": [], "query_plan": plan,
                 "error_type": type(error).__name__, "trace": {"schema_version": "agentic-retrieval-v1",
                 "goal_traces": traces, "elapsed_ms": round((perf_counter() - started) * 1000, 3)}}
 

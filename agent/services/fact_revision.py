@@ -1,0 +1,115 @@
+"""At most two focused retrievals and one additive fact repair."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+
+from config import get_settings
+from services.evidence_review import apply_advisory_review
+from services.evidence_revision import (
+    merge_evidence_catalog,
+    raw_facts_for_catalog,
+    source_identity,
+)
+from services.query_plan import gap_query_plan
+from services.teaching_evidence import build_pack
+
+
+async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, repair, review):
+    sources = list(retrieval["sources"])
+    draft = build_pack(raw_facts, sources, plan)
+    trace = {"schema_version": "fact-revision-v1", "retrieval_limit": 2, "repair_limit": 1,
+        "retrieval_attempts": 0, "repair_attempts": 0, "review_attempts": 0, "drafts": [],
+        "retrievals": [], "reviews": [], "semantic_entailment_verified": False, "release_authority": False}
+    trace["drafts"].append({"phase": "initial", "raw_facts": deepcopy(raw_facts), "pack": deepcopy(draft)})
+    pack = build_pack([], sources, plan)
+
+    async def reviewed(candidate):
+        if not candidate["facts"]:
+            return candidate
+        trace["review_attempts"] += 1
+        response = await review(candidate, sources)
+        accepted, receipt = apply_advisory_review(candidate, sources, response, plan)
+        trace["reviews"].append(receipt)
+        return accepted
+
+    def finish(reason):
+        from services.retrieval_diagnostics import trace_chunk
+
+        trace["stop_reason"] = reason
+        trace["missing_component_ids"] = pack["missing_component_ids"]
+        trace["retained_fact_ids"] = [fact["fact_id"] for fact in pack["facts"]]
+        result = {**retrieval, "sources": sources, "context_chars": sum(len(source["content"]) for source in sources),
+                  "fact_revision": trace, "semantic_coverage_verified": False}
+        result["trace"] = {**retrieval.get("trace", {}), "initial_expanded_context": retrieval.get("trace", {}).get("expanded_context"),
+                           "expanded_context": [trace_chunk(source) for source in sources]}
+        return pack, result
+
+    def failure(error, stage):
+        reason = "budget_exceeded" if getattr(error, "code", None) == "budget_exceeded" else f"{stage}_error"
+        trace["error_type"] = type(error).__name__
+        return finish(reason)
+
+    try:
+        pack = await reviewed(draft)
+    except Exception as error:
+        return failure(error, "initial_review")
+    if not pack["missing_component_ids"]:
+        return finish("material_components_present_not_independently_verified")
+
+    seen = {source_identity(source) for source in sources}
+    for round_no in (1, 2):
+        focused_plan, focus = gap_query_plan(plan["query_plan"], topic, pack["missing_component_ids"], round_no=round_no)
+        trace["retrieval_attempts"] += 1
+        try:
+            additional = await retrieve(focused_plan, focus)
+        except Exception as error:
+            return failure(error, "retrieval")
+        event = {"round": round_no, "focus_goal_ids": focus, "query_plan": focused_plan,
+                 "status": additional.get("status"), "trace": additional.get("trace")}
+        trace["retrievals"].append(event)
+        if additional.get("status") == "budget_exceeded":
+            return finish("budget_exceeded")
+        if additional.get("status") == "unavailable":
+            trace["retrieval_error_type"] = additional.get("error_type")
+            return finish("retrieval_unavailable")
+        try:
+            merged, merge_trace = merge_evidence_catalog(pack, sources, additional.get("sources", []),
+                                                         max_chars=get_settings().retrieval_context_max_chars)
+            event["merge"] = merge_trace
+            if merge_trace["status"] != "ok":
+                return finish(merge_trace["status"])
+            novel = {source_identity(source) for source in merged} - seen
+            pack = build_pack(raw_facts_for_catalog(pack, merged), merged, plan)
+            sources = merged
+            seen.update(source_identity(source) for source in additional.get("sources", []))
+            if not novel:
+                trace["retrieval_stop_reason"] = "no_new_evidence"
+                break
+        except Exception as error:
+            return failure(error, "evidence_merge")
+
+    trace["repair_attempts"] = 1
+    try:
+        repaired_raw = await repair(pack, sources)
+        candidate = build_pack(repaired_raw, sources, plan)
+        trace["drafts"].append({"phase": "repair", "raw_facts": deepcopy(repaired_raw), "pack": deepcopy(candidate)})
+        old_ids = {fact["fact_id"] for fact in pack["facts"]}
+        new_facts = [item for item, fact in zip(raw_facts_for_catalog(candidate, sources), candidate["facts"], strict=True)
+                     if fact["fact_id"] not in old_ids]
+        if not new_facts:
+            return finish("no_new_valid_facts")
+        candidate = await reviewed(build_pack(new_facts, sources, plan))
+        existing = raw_facts_for_catalog(pack, sources)
+        additions = [item for item, fact in zip(raw_facts_for_catalog(candidate, sources), candidate["facts"], strict=True)
+                     if fact["fact_id"] not in old_ids]
+        capacity = 24 - len(existing)
+        trace["fact_budget_excluded_count"] = max(0, len(additions) - capacity)
+        combined = build_pack([*existing, *additions[:capacity]], sources, plan)
+        if combined["issues"] or not old_ids <= {fact["fact_id"] for fact in combined["facts"]}:
+            return finish("repair_would_lose_protected_facts")
+        pack = combined
+    except Exception as error:
+        return failure(error, "repair")
+    return finish("material_components_present_not_independently_verified" if not pack["missing_component_ids"]
+                  else "missing_components_after_repair")

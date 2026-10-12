@@ -22,7 +22,7 @@ from sqlalchemy import select, text
 
 
 class AcceptanceBudgetError(RuntimeError):
-    pass
+    code = "budget_exceeded"
 
 
 async def verify_material_source_digest(storage_key: str | None, expected: str, store) -> None:

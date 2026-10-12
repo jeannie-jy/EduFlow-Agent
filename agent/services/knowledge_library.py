@@ -532,6 +532,8 @@ async def search_library(
             channels.append("semantic")
             degradation_reason = None
         except Exception as exc:
+            if getattr(exc, "code", None) == "budget_exceeded":
+                raise
             degradation_reason = f"semantic_search_failed:{type(exc).__name__}"
             logger.warning("semantic knowledge search failed; keyword evidence retained: %s", exc)
 

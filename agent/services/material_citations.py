@@ -185,7 +185,7 @@ def citation_evidence(sources: list[dict[str, Any]], *, use_short_choices: bool 
             for index, source in enumerate(sources, 1)]
 
 
-def _quote_span(content: str, quote: str) -> tuple[int, int] | None:
+def _quote_span(content: str, quote: str, *, min_chars: int = 8) -> tuple[int, int] | None:
     """Locate copied text despite PDF whitespace/ligatures, without fuzzy matching."""
     normalized, offsets = [], []
     for index, char in enumerate(content):
@@ -195,7 +195,7 @@ def _quote_span(content: str, quote: str) -> tuple[int, int] | None:
                 offsets.append(index)
     needle = "".join(value for char in quote for value in unicodedata.normalize("NFKC", char)
                      if not value.isspace())
-    if len(needle) < 8 or len(quote) > 600:
+    if len(needle) < min_chars or len(quote) > 600:
         return None
     start = "".join(normalized).find(needle)
     return (offsets[start], offsets[start + len(needle) - 1] + 1) if start >= 0 else None

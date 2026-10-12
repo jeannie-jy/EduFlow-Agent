@@ -1,8 +1,9 @@
 """Actual local ranking + scoped PG retrieval; synthetic evidence, no paid calls."""
 
+import json
 import os
 import uuid
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from sqlalchemy import text
@@ -22,7 +23,7 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.mark.asyncio
-async def test_actual_goal_retrieval_rank_restore_and_owner_project_scope():
+async def test_actual_goal_retrieval_rank_restore_and_owner_project_scope(monkeypatch):
     engine = create_async_engine(os.environ["EDUFLOW_TEST_DATABASE_URL"])
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     owner, other, project, unlinked, foreign, material = [uuid.uuid4() for _ in range(6)]
@@ -77,6 +78,36 @@ async def test_actual_goal_retrieval_rank_restore_and_owner_project_scope():
             for row in found["sources"]:
                 start, end = map(int, row["locator"].split("char:")[1].split("-"))
                 assert row["content"] == raw[start:end]
+            # Real SQL/local ranking and main-node wiring, with synthetic model
+            # fixtures. This checks the protocol, never semantic acceptance.
+            from agents.nodes import knowledge_node
+            from config import get_settings
+
+            monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
+            async def model(**kwargs):
+                assert kwargs["max_attempts"] == 1
+                if "reviews" in kwargs["output_schema"]["properties"]:
+                    payload = json.loads(kwargs["user_message"].split("\n", 1)[1])
+                    return {"reviews": [{"fact_id": fact["fact_id"], "verdict": "supported",
+                        "supported_component_ids": fact["component_ids"], "reason": "synthetic fixture"}
+                        for fact in payload["facts"]]}
+                payload, _ = json.JSONDecoder().raw_decode(kwargs["user_message"].rsplit("\n片段：", 1)[1])
+                queue = next(item for item in payload if "first-in first-out" in item["content"])
+                runtime = next(item for item in payload if "O(V+E)" in item["content"])
+                facts = [{"statement": queue["content"], "premises": [], "goal_ids": ["g1"],
+                          "component_ids": ["g1.c1"], "evidence_refs": [{"tag": queue["tag"], "quote": queue["content"]}]},
+                         {"statement": runtime["content"], "premises": ["adjacency list"], "goal_ids": ["g2"],
+                          "component_ids": ["g2.c1", "g2.p1"],
+                          "evidence_refs": [{"tag": runtime["tag"], "quote": runtime["content"]}]}]
+                return {"concepts": [], "edges": [], "key_terms": [], "teaching_facts": facts}
+            with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=model)) as mocked:
+                state = await knowledge_node({"user_input": topic, "teaching_plan": {"query_plan": plan},
+                    "constraints": {"knowledge_scope": "selected_materials"}, "actor_id": str(owner), "project_id": str(project)})
+            assert mocked.await_count == 2
+            assert state["teaching_evidence_pack"]["schema_version"] == "teaching_evidence_v2"
+            assert not state["teaching_evidence_pack"]["missing_component_ids"]
+            assert state["retrieval"]["fact_revision"]["repair_attempts"] == 0
+            assert not state["teaching_evidence_pack"]["semantic_entailment_verified"]
             for pid, uid in ((unlinked, owner), (foreign, other), (project, other)):
                 denied = await retrieve_agentic_context(topic, plan, project_id=str(pid), owner_id=str(uid))
                 assert denied["status"] == "no_evidence" and not denied["sources"]
