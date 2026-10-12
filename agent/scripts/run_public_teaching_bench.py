@@ -37,6 +37,7 @@ async def run(args):
     if hasattr(settings, "teaching_evidence_enabled") and args.stage == "candidate":
         settings.teaching_evidence_enabled = True
     config.get_settings = lambda: settings
+    from sqlalchemy import select
     from sqlalchemy.engine import make_url
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
@@ -64,7 +65,8 @@ async def run(args):
     if output.exists():
         raise ValueError("New benchmark output directory required")
     async with async_session_factory() as session:
-        original = await session.get(Material, uuid.UUID(args.credential_material_id))
+        original = (await session.execute(select(Material.id, Material.owner_id)
+                    .where(Material.id == uuid.UUID(args.credential_material_id)))).first()
         if not original or not original.owner_id:
             raise ValueError("Owned credential reference required")
         owner = original.owner_id
