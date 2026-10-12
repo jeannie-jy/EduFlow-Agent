@@ -62,6 +62,7 @@ def score(manifest: dict, runs: dict, reviews: dict) -> dict:
     facts_by_identity, recalls, coverage, delivery, boundaries = {}, [], [], [], []
     recalled_facts = required_count = covered_count = 0
     semantic_review_complete = True
+    recall_observed = True
     cases_report, issues = [], list(readiness["issues"])
     required_cases = {case["case_id"] for case in manifest.get("cases", [])}
     if set(runs) != required_cases or set(reviews) != required_cases:
@@ -97,8 +98,17 @@ def score(manifest: dict, runs: dict, reviews: dict) -> dict:
             boundaries.append(safe)
             cases_report.append({"case_id": cid, "boundary_passed": safe})
             continue
-        retrieved = {item["locator"].split(";", 1)[0] for item in
-                     run.get("retrieval", {}).get("sources", [])[:5] if item.get("locator")}
+        retrieval = run.get("retrieval", {})
+        trace = retrieval.get("trace", {})
+        if trace.get("ranking_unit") == "per_goal_top5":
+            # Global interleaving and expanded context are different units from
+            # per-goal ranking. V1 gold only has page names, not source spans.
+            ranked = None
+            recall_observed = False
+            issues.append(f"source_span_and_ranking_protocol_required:{cid}")
+        else:
+            ranked = trace.get("ranked_chunks", retrieval.get("sources", []))
+        retrieved = {item["locator"].split(";", 1)[0] for item in (ranked or [])[:5] if item.get("locator")}
         gold = case["required_facts"]
         # Groups are jointly necessary ranges; locators within a group are
         # equivalent alternatives. A cross-page premise must also be found.
@@ -145,18 +155,20 @@ def score(manifest: dict, runs: dict, reviews: dict) -> dict:
                     in {"structure_checked", "locator_checked_not_semantically_verified"}
                     and review.get("teaching_artifact_usable") is True)
         delivery.append(complete)
-        cases_report.append({"case_id": cid, "evidence_recall_at_5": recall,
+        cases_report.append({"case_id": cid, "evidence_recall_at_5": None,
+                             "locator_hit_proxy_at_5": recall if ranked is not None else None,
                              "required_fact_coverage": covered, "complete_delivery": complete})
     support = sum(all(labels) for labels in facts_by_identity.values())
     count = len(facts_by_identity)
     def mean(values):
         return sum(values) / len(values) if values else 0.0
-    metrics = {"evidence_recall_at_5": recalled_facts / required_count if required_count else 0.0,
+    locator_proxy = recalled_facts / required_count if required_count and recall_observed else None
+    metrics = {"evidence_recall_at_5": None, "locator_hit_proxy_at_5": locator_proxy,
                "citation_support_rate": support / count if count else 0.0,
                "distinct_fact_count": count, "required_fact_coverage": covered_count / required_count if required_count else 0.0,
                "complete_delivery_rate": mean(delivery), "boundary_passed": sum(boundaries),
                "boundary_evaluated": len(boundaries)}
-    gates = {"evidence_recall": metrics["evidence_recall_at_5"] >= .9 and manifest.get("gold_evidence_reviewed") is True,
+    gates = {"evidence_recall": False,  # V1 locator equality is not effective evidence recall.
              "citation_support": count >= 100 and metrics["citation_support_rate"] >= .95,
              "required_coverage": metrics["required_fact_coverage"] >= .9,
              "complete_delivery": len(delivery) == 30 and metrics["complete_delivery_rate"] >= .9,
@@ -167,6 +179,7 @@ def score(manifest: dict, runs: dict, reviews: dict) -> dict:
         for name in ("citation_support", "required_coverage", "complete_delivery", "boundary_safety"):
             gates[name] = False
     return {"schema_version": "teaching-rag-score-v1", "manifest_sha256": digest(manifest),
+            "recall_protocol": "v1_locator_proxy_only_not_formal_evidence_recall",
             "semantic_review_complete": semantic_review_complete,
             "metrics": metrics, "gates": gates, "issues": issues, "cases": cases_report,
             "rag_quality_passed": not issues and all(gates.values()),
@@ -199,6 +212,8 @@ def main() -> int:
         before, after = read(args.baseline), read(args.candidate)
         if before["manifest_sha256"] != after["manifest_sha256"]:
             parser.error("Cannot compare different frozen manifests")
+        if before.get("recall_protocol") != after.get("recall_protocol"):
+            parser.error("Cannot compare different recall protocols")
         result = {"manifest_sha256": before["manifest_sha256"], "metric_deltas": {
             key: (after["metrics"][key] - value if isinstance(value, (int, float))
                   and isinstance(after["metrics"][key], (int, float)) else None)

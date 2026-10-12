@@ -302,7 +302,9 @@ def apply_pack(dsl: dict, pack: dict, sources: list[dict], *, render: bool = Fal
                     visual["label"] = "教学构造图（无向）" if visual.get("directed") is False else "教学构造图（有向）"
             frame["example_provenance"] = {
                 "provenance_type": "simulated_example", "label": "教学构造例子，非课件原始例子",
-                "algorithm": compilation.get("algorithm"), "simulator_version": "algorithm-trace-v1",
+                "algorithm": compilation.get("algorithm"),
+                "simulator_version": compilation.get("compiler_version", "algorithm-trace-v1"),
+                **({"implementation_variant": compilation["variant"]} if compilation.get("variant") else {}),
                 "state_sha256": digest(frame.get("state_snapshot", {})), "rule_fact_ids": ids,
                 "material_example_claimed": False,
             }

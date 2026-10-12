@@ -42,3 +42,13 @@ def test_successful_empty_semantic_channel_is_not_a_contributing_channel():
     assert result.diagnostics["returned_count"] == 0
     record = trace_chunk({"id": "c", "content": "body", "embedding": [1, 2], "api_key": "secret"})
     assert "embedding" not in record and "api_key" not in record
+
+
+def test_per_goal_rankings_cannot_be_scored_as_the_first_five_global_context_chunks():
+    evidence = [{"locator": "page:1"}, {"locator": "page:3"}]
+    trace = {"ranking_unit": "per_goal_top5", "ranked_chunks": evidence, "expanded_context": evidence,
+             "candidate_chunks": evidence, "goal_traces": []}
+    result = diagnose(_data(), {"case": {"retrieval": {"trace": trace}}})
+    assert result["top5_locator_recall"] is None and result["context_locator_recall"] == 1
+    assert result["cases"][0]["ranking_basis"] == "per_goal_protocol_unscored"
+    assert result["failures"][0]["stage"] == "ranking_protocol_unknown"

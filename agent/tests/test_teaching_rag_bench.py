@@ -50,7 +50,8 @@ def test_repeated_fact_in_thirty_tasks_is_one_fact_and_equivalent_pages_count():
             "facts": [{"frame_id": "f1", "sentence": 1, "claim": "固定定义", "distinct_fact_id": "same-definition",
                        "label": "supported", "covers_gold_fact_ids": ["definition"]}] if positive else []}
     result = score(data, runs, reviews)
-    assert result["metrics"]["evidence_recall_at_5"] == 1
+    assert result["metrics"]["locator_hit_proxy_at_5"] == 1
+    assert result["metrics"]["evidence_recall_at_5"] is None
     assert result["metrics"]["distinct_fact_count"] == 1
     assert not result["gates"]["citation_support"]
     # Conflicting reviews of repetitions use the conservative result.
@@ -86,6 +87,23 @@ def test_recall_counts_facts_and_requires_all_cross_page_groups():
         reviews[case["case_id"]] = {"artifact_sha256": digest(artifact), "source_sha256": sha,
                                   "reviewer_type": "self_source_review", "facts": [], "teaching_artifact_usable": None}
     result = score(data, runs, reviews)
-    assert result["metrics"]["evidence_recall_at_5"] == .25
+    assert result["metrics"]["locator_hit_proxy_at_5"] == .25
     assert result["metrics"]["complete_delivery_rate"] is None
+    assert not result["gates"]["evidence_recall"]
+
+
+def test_per_goal_protocol_cannot_report_global_context_as_evidence_recall():
+    data = manifest()
+    data["cases"] = data["cases"][:1]
+    case = data["cases"][0]
+    artifact = {"frames": []}
+    source_sha = data["sources"][0]["sha256"]
+    runs = {case["case_id"]: {"artifact": artifact, "source_sha256": source_sha, "manifest_sha256": digest(data),
+        "retrieval": {"sources": [{"locator": "page:1"}], "trace": {"ranking_unit": "per_goal_top5",
+                      "ranked_chunks": [{"locator": "page:1"}]}}}}
+    reviews = {case["case_id"]: {"artifact_sha256": digest(artifact), "source_sha256": source_sha,
+        "reviewer_type": "self_source_review", "facts": [], "teaching_artifact_usable": False}}
+    result = score(data, runs, reviews)
+    assert result["metrics"]["evidence_recall_at_5"] is None
+    assert result["metrics"]["locator_hit_proxy_at_5"] is None
     assert not result["gates"]["evidence_recall"]
