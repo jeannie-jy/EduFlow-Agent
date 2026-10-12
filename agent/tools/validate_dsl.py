@@ -1450,6 +1450,15 @@ def check_sorting_invariants(
                     "frame_id": frame_id,
                     "description": "排序数组改变了元素多重集合，出现元素丢失、重复或凭空新增",
                 })
+            suffix = snapshot.get("sorted_suffix")
+            if suffix is not None:
+                expected_order = sorted(snapshot_array, key=lambda value: (
+                    0 if isinstance(value, (int, float)) and not isinstance(value, bool) else 1,
+                    value if isinstance(value, (int, float)) and not isinstance(value, bool) else str(value)))
+                if type(suffix) is not int or not 0 <= suffix <= len(snapshot_array) or (
+                    suffix and snapshot_array[-suffix:] != expected_order[-suffix:]
+                ):
+                    issues.append({"frame_id": frame_id, "description": "已就位后缀不等于最终排序结果的对应后缀"})
 
         for visual in frame.get("visual_objects", []):
             if not isinstance(visual, dict) or visual.get("type") != "array":
@@ -1488,7 +1497,7 @@ def check_sorting_invariants(
             baseline,
             key=lambda value: (
                 0 if isinstance(value, (int, float)) and not isinstance(value, bool) else 1,
-                float(value)
+                value
                 if isinstance(value, (int, float)) and not isinstance(value, bool)
                 else str(value),
             ),

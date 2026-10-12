@@ -1519,7 +1519,7 @@ def _compact_coder_context(
         "constraints": {
             key: value
             for key, value in (constraints or {}).items()
-            if key in {"difficulty", "authoritative_user_definition", "eval_case_id"}
+            if key in {"difficulty", "authoritative_user_definition", "eval_case_id", "bubble_early_stop"}
         },
     }
     if (constraints or {}).get("knowledge_scope") == "selected_materials":
@@ -2250,6 +2250,9 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
         if knowledge_graph.get("teaching_evidence_pack"):
             dsl["citation_policy_version"] = knowledge_graph["teaching_evidence_pack"]["schema_version"]
             dsl["teaching_evidence_pack"] = knowledge_graph["teaching_evidence_pack"]
+
+    if "bubble_early_stop" in constraints:
+        dsl.setdefault("constraints", {})["bubble_early_stop"] = constraints["bubble_early_stop"]
 
     dsl = _sanitize_eval_forbidden_claims(dsl, constraints=constraints)
     if knowledge_graph.get("teaching_evidence_pack") and not regeneration_scope:

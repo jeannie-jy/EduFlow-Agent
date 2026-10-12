@@ -120,3 +120,51 @@ def test_insertion_compiler_never_exposes_temporary_duplicate_values():
 
     for frame in compiled["frames"]:
         assert sorted(frame["state_snapshot"]["array"]) == [1, 2, 3, 4]
+
+
+def test_bubble_settled_suffix_matches_independent_final_positions_in_every_state():
+    import random
+
+    from tools.sorting_trace_compiler import _bubble_states
+
+    randomizer = random.Random(20261013)
+    cases = [[1], [1, 2, 3, 4], [5, 4, 3, 2, 1], [2, 2, -1, 0], [2**54 + 1, 2**54]]
+    cases += [[randomizer.randint(-9, 9) for _ in range(size)] for size in range(2, 10)]
+    for values in cases:
+        expected = sorted(values)
+        for early_stop in (True, False):
+            states = _bubble_states(values, early_stop=early_stop)
+            for state in states:
+                assert sorted(state["array"]) == expected
+                settled = state["sorted_suffix"]
+                assert not settled or state["array"][-settled:] == expected[-settled:]
+            assert states[-1]["sorted_suffix"] == len(values) and states[-1]["phase"] == "done"
+            assert states[-1]["array"] == expected
+            if not early_stop:
+                assert states[-1]["comparisons"] == len(values) * (len(values) - 1) // 2
+
+
+def test_bubble_variants_report_actual_comparisons_for_sorted_input():
+    optimized = compile_algorithm_trace(_dsl("冒泡排序"), algorithm_input={"values": [1, 2, 3, 4, 5], "early_stop": True})
+    classic = compile_algorithm_trace(_dsl("冒泡排序"), algorithm_input={"values": [1, 2, 3, 4, 5], "early_stop": False})
+    assert optimized["sorting_trace_compilation"]["comparisons"] == 4
+    assert classic["sorting_trace_compilation"]["comparisons"] == 10
+    assert optimized["sorting_trace_compilation"]["variant"] == "bubble_early_stop"
+    assert classic["sorting_trace_compilation"]["variant"] == "bubble_fixed_pass"
+    assert classic["frames"][-1]["state_snapshot"]["sorted_suffix"] == 5
+    assert check_sorting_invariants(classic["frames"], topic="冒泡排序")["consistent"]
+
+
+def test_requested_bubble_algorithm_is_not_replaced_by_a_comparison_to_insertion():
+    script = _dsl("讲解冒泡排序")
+    script["frames"][0]["narration"] = "教材比较冒泡排序和插入排序的交换次数。"
+    compiled = compile_algorithm_trace(script, algorithm_input={"values": [3, 2, 1]})
+    assert compiled["sorting_trace_compilation"]["algorithm"] == "bubble_sort"
+
+
+def test_false_settled_suffix_is_rejected_even_when_values_and_visuals_are_consistent():
+    frames = [{"frame_id": "first-pass", "state_snapshot": {"array": [4, 3, 2, 1, 5], "sorted_suffix": 2},
+               "visual_objects": []}]
+    result = check_sorting_invariants(frames, topic="冒泡排序")
+    assert not result["consistent"]
+    assert any("已就位后缀" in issue["description"] for issue in result["issues"])

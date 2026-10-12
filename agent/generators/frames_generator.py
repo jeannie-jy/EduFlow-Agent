@@ -410,6 +410,8 @@ class FramesGenerator(BaseGenerator):
             "constraints": {"knowledge_scope": "selected_materials"} if strict else {},
         }
 
+        if "bubble_early_stop" in constraints:
+            dsl["constraints"]["bubble_early_stop"] = constraints["bubble_early_stop"]
         if pack:
             from services.teaching_evidence import complete_fact_selection, finish_teaching_trace
 
