@@ -28,7 +28,10 @@ def raw_facts_for_catalog(pack: dict, sources: list[dict]) -> list[dict]:
                     or hashlib.sha256(source["content"].encode()).hexdigest() != ref["content_sha256"]
                     or source["content"][ref["start"]:ref["end"]] != ref["quote"]):
                 raise ValueError("protected_fact_evidence_changed")
-            refs.append({"tag": f"E{position}", "quote": ref["quote"]})
+            resolved = {"tag": f"E{position}", "quote": ref["quote"]}
+            if pack.get("schema_version") == "teaching_evidence_v2":
+                resolved.update(quote_start=ref["start"], quote_end=ref["end"])
+            refs.append(resolved)
         raw.append({"statement": fact["base_statement"], "premises": fact["premises"],
                     "goal_ids": fact["goal_ids"], "evidence_refs": refs,
                     **({"component_ids": fact["component_ids"]} if "component_ids" in fact else {})})

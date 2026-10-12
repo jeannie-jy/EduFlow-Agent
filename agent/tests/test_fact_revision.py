@@ -161,10 +161,12 @@ async def test_main_node_uses_components_and_bounded_review_repair_without_legac
                 "supported_component_ids": fact["component_ids"], "reason": "synthetic mock"} for fact in payload["facts"]]}
         if len(calls) == 1:
             return {"concepts": [{"id": "unsafe", "name": "未审核概念", "type": "definition"}],
-                    "edges": [], "key_terms": [], "teaching_facts": initial}
-        payload = json.loads(kwargs["user_message"].split("\n", 1)[1])
-        evidence = [{"chunk_id": item["chunk_id"], "content": item["content"]} for item in payload["evidence"]]
-        return {"concepts": [], "edges": [], "key_terms": [], "teaching_facts": additions(evidence)}
+                    "edges": [], "key_terms": [], "evidence_scope": kwargs["output_schema"]["properties"]["evidence_scope"]["enum"][0],
+                    "teaching_facts": [{**initial[0], "evidence_refs": [{"tag": "E1", "choice": 1}]}]}
+        return {"concepts": [], "edges": [], "key_terms": [],
+                "evidence_scope": kwargs["output_schema"]["properties"]["evidence_scope"]["enum"][0],
+                "teaching_facts": [{**fact, "evidence_refs": [{"tag": fact["evidence_refs"][0]["tag"], "choice": 1}]}
+                                   for fact in additions(sources)]}
     # Return all evidence on the first retry, then repeat it on the second.
     retrieve.side_effect = [{"status": "ok", "sources": sources[:1]},
                             {"status": "ok", "sources": sources[1:]},

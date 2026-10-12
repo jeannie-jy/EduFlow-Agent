@@ -191,7 +191,13 @@ def build_pack(raw_facts: object, sources: list[dict], plan: dict) -> dict:
                 whole_typed_block = (component_mode and isinstance(quote, str)
                     and source.get("content_kind") in {"paragraph", "code", "formula", "table", "caption"}
                     and quote.strip() == content.strip())
-                span = _quote_span(content, quote, min_chars=1 if whole_typed_block else 8) if isinstance(quote, str) else None
+                if component_mode and ("quote_start" in ref or "quote_end" in ref):
+                    start, end = ref.get("quote_start"), ref.get("quote_end")
+                    span = ((start, end) if type(start) is int and type(end) is int
+                            and 0 <= start < end <= len(content) and content[start:end] == quote
+                            and _quote_span(quote, quote, min_chars=1 if whole_typed_block else 8) is not None else None)
+                else:
+                    span = _quote_span(content, quote, min_chars=1 if whole_typed_block else 8) if isinstance(quote, str) else None
                 if span is None:
                     raise ValueError("noncontiguous_quote")
                 refs.append({"tag": ref["tag"], "source_id": source.get("source_id"),
@@ -258,7 +264,9 @@ def validate_pack(pack: dict, sources: list[dict]) -> dict:
         plan["query_plan"] = pack["query_plan"]
     rebuilt = build_pack([{"statement": fact["base_statement"], "premises": fact["premises"], "goal_ids": fact["goal_ids"],
         **({"component_ids": fact["component_ids"]} if component_mode else {}),
-        "evidence_refs": [{"tag": ref["tag"], "quote": ref["quote"]} for ref in fact["evidence_refs"]]
+        "evidence_refs": [{"tag": ref["tag"], "quote": ref["quote"],
+                           **({"quote_start": ref["start"], "quote_end": ref["end"]} if component_mode else {})}
+                          for ref in fact["evidence_refs"]]
     } for fact in pack["facts"]], sources, plan)
     if rebuilt["issues"] or rebuilt["facts"] != pack["facts"] or rebuilt["goals"] != pack["goals"]:
         raise ValueError("changed_teaching_facts")

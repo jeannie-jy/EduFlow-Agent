@@ -92,14 +92,15 @@ async def test_actual_goal_retrieval_rank_restore_and_owner_project_scope(monkey
                         "supported_component_ids": fact["component_ids"], "reason": "synthetic fixture"}
                         for fact in payload["facts"]]}
                 payload, _ = json.JSONDecoder().raw_decode(kwargs["user_message"].rsplit("\n片段：", 1)[1])
-                queue = next(item for item in payload if "first-in first-out" in item["content"])
-                runtime = next(item for item in payload if "O(V+E)" in item["content"])
-                facts = [{"statement": queue["content"], "premises": [], "goal_ids": ["g1"],
-                          "component_ids": ["g1.c1"], "evidence_refs": [{"tag": queue["tag"], "quote": queue["content"]}]},
-                         {"statement": runtime["content"], "premises": ["adjacency list"], "goal_ids": ["g2"],
+                queue = next(item for item in payload if "first-in first-out" in item["quote_choices"][0]["quote"])
+                runtime = next(item for item in payload if "O(V+E)" in item["quote_choices"][0]["quote"])
+                facts = [{"statement": queue["quote_choices"][0]["quote"], "premises": [], "goal_ids": ["g1"],
+                          "component_ids": ["g1.c1"], "evidence_refs": [{"tag": queue["tag"], "choice": 1}]},
+                         {"statement": runtime["quote_choices"][0]["quote"], "premises": ["adjacency list"], "goal_ids": ["g2"],
                           "component_ids": ["g2.c1", "g2.p1"],
-                          "evidence_refs": [{"tag": runtime["tag"], "quote": runtime["content"]}]}]
-                return {"concepts": [], "edges": [], "key_terms": [], "teaching_facts": facts}
+                          "evidence_refs": [{"tag": runtime["tag"], "choice": 1}]}]
+                return {"concepts": [], "edges": [], "key_terms": [], "teaching_facts": facts,
+                        "evidence_scope": kwargs["output_schema"]["properties"]["evidence_scope"]["enum"][0]}
             with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=model)) as mocked:
                 state = await knowledge_node({"user_input": topic, "teaching_plan": {"query_plan": plan},
                     "constraints": {"knowledge_scope": "selected_materials"}, "actor_id": str(owner), "project_id": str(project)})
