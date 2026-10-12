@@ -143,6 +143,9 @@ class Settings(BaseSettings):
     knowledge_v2_enabled: bool = False
     teaching_evidence_enabled: bool = False  # Candidate rollout; semantic/coverage acceptance required before enabling.
     structured_material_enabled: bool = False  # Versioned v3 candidate; keep old parser readable during rollout.
+    agentic_rag_enabled: bool = False  # Goal-level retrieval/repair candidate; acceptance required.
+    reranker_model_dir: Path = Path(__file__).resolve().parent / ".cache/models/bge-reranker-v2-m3"
+    reranker_device: Literal["auto", "cpu", "cuda"] = "auto"
 
     # ── 知识库 ────────────────────────────────────────────
     knowledge_search_top_k: int = 5
