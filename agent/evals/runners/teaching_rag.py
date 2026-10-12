@@ -16,7 +16,11 @@ from services.teaching_evidence import digest
 TOPICS = {"bubble_sort", "bfs", "dijkstra"}
 
 
-def preflight(manifest: dict) -> dict:
+def preflight(manifest: dict, documents: dict | None = None) -> dict:
+    if manifest.get("schema_version") == "teaching-rag-bench-v2":
+        from evals.runners.teaching_rag_v2 import preflight as preflight_v2
+
+        return preflight_v2(manifest, documents)
     issues = []
     sources, cases = manifest.get("sources", []), manifest.get("cases", [])
     if manifest.get("schema_version") != "teaching-rag-bench-v1":
@@ -57,7 +61,11 @@ def preflight(manifest: dict) -> dict:
             "model_calls": 0, "semantic_accuracy_measured": False}
 
 
-def score(manifest: dict, runs: dict, reviews: dict) -> dict:
+def score(manifest: dict, runs: dict, reviews: dict, documents: dict | None = None) -> dict:
+    if manifest.get("schema_version") == "teaching-rag-bench-v2":
+        from evals.runners.teaching_rag_v2 import score as score_v2
+
+        return score_v2(manifest, runs, reviews, documents)
     readiness = preflight(manifest)
     facts_by_identity, recalls, coverage, delivery, boundaries = {}, [], [], [], []
     recalled_facts = required_count = covered_count = 0
@@ -193,6 +201,7 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--runs", type=Path)
     parser.add_argument("--reviews", type=Path)
+    parser.add_argument("--documents", type=Path, help="V2 frozen canonical source documents")
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--candidate", type=Path)
     parser.add_argument("--output", type=Path, required=True)
@@ -207,7 +216,10 @@ def main() -> int:
     if args.action == "diagnose":
         from evals.graders.retrieval_stages import diagnose
 
-        result = diagnose(read(args.manifest), read(args.runs))
+        manifest = read(args.manifest)
+        if manifest.get("schema_version") == "teaching-rag-bench-v2":
+            parser.error("V2 source-range diagnostics are included in score; use --documents and --reviews")
+        result = diagnose(manifest, read(args.runs))
     elif args.action == "compare":
         before, after = read(args.baseline), read(args.candidate)
         if before["manifest_sha256"] != after["manifest_sha256"]:
@@ -221,7 +233,8 @@ def main() -> int:
             "baseline_quality_passed": before["rag_quality_passed"], "candidate_quality_passed": after["rag_quality_passed"]}
     else:
         manifest = read(args.manifest)
-        result = preflight(manifest) if args.action == "preflight" else score(manifest, read(args.runs), read(args.reviews))
+        documents = read(args.documents) if args.documents else None
+        result = preflight(manifest, documents) if args.action == "preflight" else score(manifest, read(args.runs), read(args.reviews), documents)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as handle:
         json.dump(result, handle, ensure_ascii=False, indent=2)
