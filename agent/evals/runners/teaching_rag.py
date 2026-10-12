@@ -176,7 +176,7 @@ def score(manifest: dict, runs: dict, reviews: dict) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["preflight", "score", "compare"])
+    parser.add_argument("action", choices=["preflight", "score", "compare", "diagnose"])
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--runs", type=Path)
     parser.add_argument("--reviews", type=Path)
@@ -191,7 +191,11 @@ def main() -> int:
         return json.loads(path.read_text(encoding="utf-8"))
     if args.output.exists():
         parser.error("Output exists; reports must not overwrite previous evidence")
-    if args.action == "compare":
+    if args.action == "diagnose":
+        from evals.graders.retrieval_stages import diagnose
+
+        result = diagnose(read(args.manifest), read(args.runs))
+    elif args.action == "compare":
         before, after = read(args.baseline), read(args.candidate)
         if before["manifest_sha256"] != after["manifest_sha256"]:
             parser.error("Cannot compare different frozen manifests")
@@ -207,7 +211,7 @@ def main() -> int:
     with args.output.open("x", encoding="utf-8") as handle:
         json.dump(result, handle, ensure_ascii=False, indent=2)
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("passed", result.get("rag_quality_passed", args.action == "compare")) else 1
+    return 0 if result.get("passed", result.get("rag_quality_passed", args.action in {"compare", "diagnose"})) else 1
 
 
 if __name__ == "__main__":

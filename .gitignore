@@ -406,4 +406,5 @@ benchmark_reports/
 agent/evals/reports/*
 !agent/evals/reports/rag_teaching_implementation_2026-10-12.md
 !agent/evals/reports/rag_teaching_videos_2026-10-12.json
+!agent/evals/reports/rag_agentic_v3_baseline_diagnosis_2026-10-12.json
 eval_results/

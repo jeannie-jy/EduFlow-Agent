@@ -8,6 +8,7 @@ import logging
 import re
 import uuid
 from datetime import UTC, datetime
+from time import perf_counter
 from typing import Any
 
 from sqlalchemy import text
@@ -376,6 +377,7 @@ async def search_library(
     scope_filter: str | None = None,
 ) -> list[dict[str, Any]]:
     """Fuse scoped vector and trigram candidates without post-filtering secrets."""
+    started = perf_counter()
     if not query.strip():
         return []
     if project_id is not None and owner_id is None:
@@ -418,9 +420,11 @@ async def search_library(
                c.ordinal, c.section, c.locator, c.content,
     """
     candidates: dict[str, dict[str, Any]] = {}
+    candidate_counts: dict[str, int] = {}
 
     async def add_rows(sql: str, bind: dict[str, Any], channel: str) -> None:
         rows = (await session.execute(text(sql), bind)).mappings().all()
+        candidate_counts[channel] = len(rows)
         for rank, row in enumerate(rows, 1):
             key = str(row["chunk_id"])
             entry = candidates.setdefault(key, dict(row))
@@ -498,6 +502,9 @@ async def search_library(
     ranked = sorted(candidates.values(), key=local_score, reverse=True)
     if scope_filter == "teacher":
         ranked = _diversify_teacher_pages(ranked, top_k)
+    from services.retrieval_diagnostics import trace_chunk
+
+    pool_trace = [trace_chunk({**row, "local_score": round(local_score(row), 6)}) for row in ranked]
     return SearchResults([{
         "id": str(row["chunk_id"]), "chunk_id": str(row["chunk_id"]),
         "source_id": row["source_key"], "source_key": row["source_key"],
@@ -512,4 +519,5 @@ async def search_library(
         "author": row["author"], "license": row["license"],
         "source_type": row["source_type"], "metadata": row["metadata"],
         "trust": "retrieved_untrusted",
-    } for row in ranked[:top_k]], channels=channels, degradation_reason=degradation_reason)
+    } for row in ranked[:top_k]], channels=channels, degradation_reason=degradation_reason,
+        candidate_counts=candidate_counts, candidate_chunks=pool_trace, elapsed_ms=round((perf_counter() - started) * 1000, 3))

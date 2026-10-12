@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 import re
 import unicodedata
+from time import perf_counter
 from typing import Any
 
 from config import get_settings
@@ -178,6 +179,7 @@ async def retrieve_knowledge_context(
 ) -> dict[str, Any]:
     settings = get_settings()
     search_queries = queries or [query]
+    started = perf_counter()
     search_diagnostics = []
     embedding_degraded = False
     # Credential scoping is request-local. A missing embedding credential is
@@ -273,6 +275,8 @@ async def retrieve_knowledge_context(
             "query": query,
             "sources": [],
             "error_type": type(exc).__name__,
+            "trace": {"schema_version": "retrieval-trace-v1", "status": "unavailable",
+                      "elapsed_ms": round((perf_counter() - started) * 1000, 3), "searches": search_diagnostics},
             **(
                 {
                     "mode": "keyword",
@@ -311,12 +315,34 @@ async def retrieve_knowledge_context(
         sources.append(source)
         used_chars += len(content)
     channels = sorted({channel for item in search_diagnostics for channel in item["successful_channels"]})
+    candidate_channels = sorted({channel for item in search_diagnostics
+                                 for channel in (item.get("contributing_channels") or [])})
+    if search_diagnostics and all(item.get("channel_candidate_counts") is not None for item in search_diagnostics):
+        mode_channels = candidate_channels
+    else:
+        mode_channels = channels
     reasons = sorted({item["degradation_reason"] for item in search_diagnostics if item["degradation_reason"]})
     if search_diagnostics:
         embedding_degraded = "semantic" not in channels
-    mode = "hybrid" if set(channels) == {"keyword", "semantic"} else (
-        channels[0] if len(channels) == 1 else ("keyword" if embedding_degraded else "unknown")
+    mode = "hybrid" if set(mode_channels) == {"keyword", "semantic"} else (
+        mode_channels[0] if len(mode_channels) == 1 else ("keyword" if embedding_degraded else "unknown")
     )
+    from services.retrieval_diagnostics import trace_chunk
+
+    pool = {}
+    for search in search_diagnostics:
+        for chunk in search.get("candidate_chunks") or []:
+            pool[(chunk["source_key"], chunk["version"], chunk["chunk_id"])] = chunk
+    selected_ids = {str(row.get("chunk_id")) for row in selected_rows}
+    trace = {"schema_version": "retrieval-trace-v1", "status": "ok" if sources else "no_evidence",
+             "elapsed_ms": round((perf_counter() - started) * 1000, 3),
+             "searches": search_diagnostics, "candidate_chunks": list(pool.values()) if pool else None,
+             "ranked_chunks": [trace_chunk(row) for row in rows if not row.get("context_supplement")],
+             "expanded_context": [trace_chunk(row) for row in selected_rows],
+             "budget_excluded_chunk_ids": [str(row.get("chunk_id")) for row in rows if str(row.get("chunk_id")) not in selected_ids],
+             "candidate_contributing_channels": candidate_channels,
+             "selected_channel_counts": {channel: sum(channel in row.get("matched_by", []) for row in selected_rows)
+                                         for channel in ("keyword", "semantic", "authorized_neighbor")}}
     return {
         "status": "ok" if sources else "no_evidence",
         "query": query,
@@ -334,6 +360,7 @@ async def retrieve_knowledge_context(
         "evidence_policy": "selected_materials_only" if selected_materials_only else "open",
         "mode": mode,
         "search_diagnostics": search_diagnostics,
+        "trace": trace,
         "successful_channels": channels,
         "degradation_reasons": reasons,
         **(
