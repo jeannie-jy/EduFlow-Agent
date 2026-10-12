@@ -215,6 +215,10 @@ async def index_source(
         raise ValueError("teacher knowledge requires an owner and material")
     if not source_key or len(source_key) > 240 or not chunks:
         raise ValueError("source key and nonempty chunks are required")
+    from services.material_indexing import validate_chunk_structure
+
+    for chunk in chunks:
+        validate_chunk_structure(chunk)
     if allow_embedding and not _canonical_credential_available():
         raise ValueError("the active embedding model does not match the knowledge index")
     digest = hashlib.sha256(
@@ -257,7 +261,9 @@ async def index_source(
     vectors: list[str | None] = []
     if allow_embedding:
         for chunk in chunks:
-            vectors.append(_vector_literal(await generate_embedding(f"{title}: {chunk['content']}", allow_retries=False)))
+            heading = " / ".join(chunk.get("heading_path", []))
+            index_text = f"{title}: {heading}\n{chunk['content']}" if heading else f"{title}: {chunk['content']}"
+            vectors.append(_vector_literal(await generate_embedding(index_text, allow_retries=False)))
     else:
         vectors = [None] * len(chunks)
     if previous is not None:
@@ -290,14 +296,17 @@ async def index_source(
     for ordinal, (chunk, vector) in enumerate(zip(chunks, vectors, strict=True)):
         await session.execute(text("""
             INSERT INTO knowledge_chunks
-                (id, version_id, ordinal, section, locator, content, embedding)
+                (id, version_id, ordinal, section, locator, content, embedding, content_kind, parent_key, block_id, heading_path)
             VALUES
-                (:id, :version_id, :ordinal, :section, :locator, :content, CAST(:embedding AS vector))
+                (:id, :version_id, :ordinal, :section, :locator, :content, CAST(:embedding AS vector),
+                 :content_kind, :parent_key, :block_id, CAST(:heading_path AS jsonb))
         """), {
             "id": uuid.uuid4(), "version_id": version_id, "ordinal": ordinal,
             "section": chunk.get("section", "")[:500],
             "locator": chunk.get("locator", "")[:100],
             "content": chunk["content"], "embedding": vector,
+            "content_kind": chunk.get("content_kind", "legacy"), "parent_key": chunk.get("parent_key"),
+            "block_id": chunk.get("block_id"), "heading_path": json.dumps(chunk.get("heading_path", []), ensure_ascii=False),
         })
     if publish:
         await publish_version(session, source_id=source_id, version_id=version_id)
@@ -365,6 +374,39 @@ async def material_context_neighbors(session: AsyncSession, anchors: list[dict],
     return rows
 
 
+async def material_parent_context(session: AsyncSession, anchors: list[dict], *, project_id: str, owner_id: str) -> list[dict]:
+    """Recover nearest siblings inside an authorized/current parent; never merge quotes."""
+    if not project_id or not owner_id:
+        raise PermissionError("parent context requires an owned project")
+    rows, seen = [], set()
+    for anchor in anchors[:3]:
+        if not anchor.get("parent_key"):
+            continue
+        result = await session.execute(text("""
+            SELECT c.id AS chunk_id, s.source_key, s.title, c.content, c.section, c.locator,
+                   c.content_kind, c.parent_key, c.block_id, c.heading_path,
+                   v.version, s.scope, s.subject, s.difficulty, s.source_url, s.author, s.license
+            FROM knowledge_chunks c
+            JOIN knowledge_versions v ON v.id = c.version_id AND v.is_current
+            JOIN knowledge_sources s ON s.id = v.source_id
+            JOIN knowledge_chunks a ON a.version_id = v.id AND a.id = :anchor_id
+            JOIN project_knowledge_sources pks ON pks.source_id = s.id AND pks.project_id = :project_id
+            JOIN projects p ON p.id = pks.project_id AND p.owner_id = :owner_text
+            WHERE s.scope = 'teacher' AND s.status = 'published' AND s.owner_id = :owner_id
+              AND s.source_key = :source_key AND v.version = :version
+              AND a.parent_key = :parent_key AND c.parent_key = a.parent_key AND c.id != a.id
+            ORDER BY ABS(c.ordinal - a.ordinal), c.ordinal, c.id LIMIT 8
+        """), {"anchor_id": uuid.UUID(str(anchor["chunk_id"])), "project_id": uuid.UUID(project_id),
+                "owner_id": uuid.UUID(owner_id), "owner_text": owner_id, "source_key": anchor["source_key"],
+                "version": anchor["version"], "parent_key": anchor["parent_key"]})
+        for row in result.mappings().all():
+            if str(row["chunk_id"]) not in seen:
+                rows.append({**dict(row), "chunk_id": str(row["chunk_id"]), "source_id": row["source_key"],
+                             "similarity": 0.0, "matched_by": ["authorized_parent"]})
+                seen.add(str(row["chunk_id"]))
+    return rows
+
+
 async def search_library(
     session: AsyncSession,
     query: str,
@@ -417,7 +459,7 @@ async def search_library(
         SELECT s.source_key, s.title, s.scope, s.source_url, s.source_type,
                s.author, s.license, s.metadata,
                s.subject, s.difficulty, v.version, c.id AS chunk_id,
-               c.ordinal, c.section, c.locator, c.content,
+               c.ordinal, c.section, c.locator, c.content, c.content_kind, c.parent_key, c.block_id, c.heading_path,
     """
     candidates: dict[str, dict[str, Any]] = {}
     candidate_counts: dict[str, int] = {}
@@ -518,6 +560,8 @@ async def search_library(
         "locator": row["locator"], "source_url": row["source_url"],
         "author": row["author"], "license": row["license"],
         "source_type": row["source_type"], "metadata": row["metadata"],
+        "content_kind": row.get("content_kind", "legacy"), "parent_key": row.get("parent_key"),
+        "block_id": row.get("block_id"), "heading_path": row.get("heading_path", []),
         "trust": "retrieved_untrusted",
     } for row in ranked[:top_k]], channels=channels, degradation_reason=degradation_reason,
         candidate_counts=candidate_counts, candidate_chunks=pool_trace, elapsed_ms=round((perf_counter() - started) * 1000, 3))

@@ -81,6 +81,10 @@ def _explicit_topic_facets(topic: str) -> list[str]:
 def _has_substantive_material_content(row: dict[str, Any]) -> bool:
     """A cover/section-title slide is not evidence for the named mechanism."""
     content = str(row.get("content") or "").strip()
+    if row.get("content_kind") in {"paragraph", "code", "formula", "table", "caption"}:
+        return bool(content)  # A typed short definition must not be removed by a length heuristic.
+    if row.get("content_kind") in {"metadata", "heading", "directive"}:
+        return False
     if content.startswith(".. This file") and ".. avmetadata::" in content:
         return False  # Authoring metadata is provenance, not an algorithm explanation.
     lines = content.splitlines()
@@ -159,9 +163,15 @@ def build_retrieval_queries(topic: str, teaching_plan: dict[str, Any],
 
 async def _supplement_material_context(session, rows, *, project_id: str, owner_id: str):
     """One bounded pass; neighbors must independently pass owner/project/version filters."""
-    from services.knowledge_library import material_context_neighbors
+    from services.knowledge_library import material_context_neighbors, material_parent_context
 
-    neighbors = await material_context_neighbors(session, rows[:3], project_id=project_id, owner_id=owner_id)
+    parents = [row for row in rows[:3] if row.get("parent_key")]
+    legacy = [row for row in rows[:3] if not row.get("parent_key")]
+    neighbors = []
+    if parents:
+        neighbors.extend(await material_parent_context(session, parents, project_id=project_id, owner_id=owner_id))
+    if legacy:
+        neighbors.extend(await material_context_neighbors(session, legacy, project_id=project_id, owner_id=owner_id))
     known = {str(row.get("chunk_id")) for row in rows}
     for neighbor in neighbors:
         if str(neighbor["chunk_id"]) not in known:
@@ -309,7 +319,7 @@ async def retrieve_knowledge_context(
             "matched_queries": row.get("matched_queries", []),
             "trust": "retrieved_untrusted",
         }
-        for key in ("source_key", "chunk_id", "scope", "version", "section", "locator", "source_url", "author", "license", "subject", "difficulty", "matched_by", "context_supplement"):
+        for key in ("source_key", "chunk_id", "scope", "version", "section", "locator", "source_url", "author", "license", "subject", "difficulty", "matched_by", "context_supplement", "content_kind", "parent_key", "block_id", "heading_path"):
             if row.get(key) is not None:
                 source[key] = row[key]
         sources.append(source)
@@ -342,7 +352,7 @@ async def retrieve_knowledge_context(
              "budget_excluded_chunk_ids": [str(row.get("chunk_id")) for row in rows if str(row.get("chunk_id")) not in selected_ids],
              "candidate_contributing_channels": candidate_channels,
              "selected_channel_counts": {channel: sum(channel in row.get("matched_by", []) for row in selected_rows)
-                                         for channel in ("keyword", "semantic", "authorized_neighbor")}}
+                                         for channel in ("keyword", "semantic", "authorized_neighbor", "authorized_parent")}}
     return {
         "status": "ok" if sources else "no_evidence",
         "query": query,

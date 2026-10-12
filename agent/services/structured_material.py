@@ -8,6 +8,7 @@ independent retrieval candidates. Every leaf points into canonical source text.
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 
 VERSION = "structured-v3"
@@ -139,10 +140,34 @@ def from_text(text: str, *, format: str, source_sha256: str | None = None) -> di
 def annotate_sections(document: dict, *, source_sha256: str) -> dict:
     """Add structural ranges to located PDF/Office extraction without changing text."""
     sections, warnings = [], list(document["warnings"])
+    heading_path, heading_levels = [], []
+    categories = {"Title": "heading", "Header": "metadata", "Footer": "metadata",
+                  "CodeSnippet": "code", "Formula": "formula", "Equation": "formula",
+                  "Table": "table", "FigureCaption": "caption", "ImageCaption": "caption"}
     for section in document["sections"]:
-        blocks, extra = blocks_from_text(section["content"], source_sha256=source_sha256,
-                                        locator=section["locator"], format="txt")
-        sections.append({**section, "blocks": blocks})
+        elements = section.get("element_spans")
+        if elements is None:
+            blocks, extra = blocks_from_text(section["content"], source_sha256=source_sha256,
+                                            locator=section["locator"], format="txt")
+        else:
+            blocks, extra = [], []
+            for element in elements:
+                start, end = element["start"], element["end"]
+                body = section["content"][start:end]
+                kind = categories.get(element["category"], "paragraph")
+                if _LICENSE.match(body) or (kind == "heading" and re.search(r"^.*(?:School of|学院).*$", body, re.I)):
+                    kind = "metadata"
+                if kind == "heading":
+                    level = element.get("heading_level", 1)
+                    heading_levels = [(depth, title) for depth, title in heading_levels if depth < level]
+                    heading_levels.append((level, body[:200]))
+                    heading_path = [title for _, title in heading_levels]
+                blocks.append({"block_id": _identity(source_sha256, section["locator"], start, end, kind),
+                               "kind": kind, "start": start, "end": end, "heading_path": list(heading_path),
+                               "parent_key": _identity(source_sha256, *heading_path), "indexable": kind in INDEX_KINDS,
+                               **({"coordinates": element["coordinates"]} if element.get("coordinates") else {})})
+        clean = {key: value for key, value in section.items() if key != "element_spans"}
+        sections.append({**clean, "blocks": blocks})
         warnings.extend(extra)
     return {**document, "parser_version": VERSION, "source_sha256": source_sha256,
             "sections": sections, "warnings": warnings}
@@ -177,6 +202,16 @@ def validate_structure(document: dict) -> None:
                                            or dependency.get("status") != "missing"
                                            or not isinstance(dependency.get("target"), str) or len(dependency["target"]) > 300):
                 raise ValueError("Invalid dependency receipt")
+            coordinates = block.get("coordinates")
+            if coordinates is not None:
+                points = coordinates.get("points") if isinstance(coordinates, dict) else None
+                if (not isinstance(points, list) or not 2 <= len(points) <= 4
+                        or not isinstance(coordinates.get("system"), str) or len(coordinates["system"]) > 80
+                        or any(not isinstance(point, list) or len(point) != 2
+                               or any(not isinstance(value, (int, float)) or not math.isfinite(value) for value in point) for point in points)
+                        or any(not isinstance(coordinates[key], (int, float)) or not math.isfinite(coordinates[key]) or coordinates[key] <= 0
+                               for key in ("layout_width", "layout_height") if key in coordinates)):
+                    raise ValueError("Invalid element coordinates")
             seen.add(expected_id)
             previous_end = end
 

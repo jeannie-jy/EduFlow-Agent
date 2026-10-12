@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import tempfile
@@ -94,7 +95,34 @@ def _element_page(element: object) -> int | None:
     return value if isinstance(value, int) and value > 0 else None
 
 
-def _pdf_sections(path: Path) -> tuple[list[dict[str, str]], list[str]]:
+def _append_element(section: dict, element: object) -> None:
+    body = _element_text(element)
+    if not body:
+        return
+    prefix = "\n" if section["content"] else ""
+    start = len(section["content"]) + len(prefix)
+    section["content"] += prefix + body
+    span = {"start": start, "end": start + len(body), "category": getattr(element, "category", type(element).__name__)}
+    depth = getattr(getattr(element, "metadata", None), "category_depth", None)
+    if type(depth) is int and 0 <= depth < 8:
+        span["heading_level"] = depth + 1
+    coordinates = getattr(getattr(element, "metadata", None), "coordinates", None)
+    if coordinates is not None and callable(getattr(coordinates, "to_dict", None)):
+        data = coordinates.to_dict()
+        points = data.get("points") if isinstance(data, dict) else None
+        if (isinstance(points, (list, tuple)) and 2 <= len(points) <= 4
+                and all(isinstance(point, (list, tuple)) and len(point) == 2
+                        and all(isinstance(value, (int, float)) and math.isfinite(value) for value in point) for point in points)):
+            span["coordinates"] = {"points": [[float(value) for value in point] for point in points],
+                                   "system": str(data.get("system", "unknown"))[:80]}
+            for key in ("layout_width", "layout_height"):
+                value = data.get(key)
+                if isinstance(value, (int, float)) and math.isfinite(value) and value > 0:
+                    span["coordinates"][key] = float(value)
+    section.setdefault("element_spans", []).append(span)
+
+
+def _pdf_sections(path: Path, *, structured: bool = False) -> tuple[list[dict], list[str]]:
     try:
         from pypdf import PdfReader, PdfWriter
     except ImportError as exc:
@@ -103,18 +131,21 @@ def _pdf_sections(path: Path) -> tuple[list[dict[str, str]], list[str]]:
     if reader.is_encrypted:
         raise ValueError("Encrypted PDF is not supported")
     page_count = len(reader.pages)
-    by_page: dict[int, list[str]] = {page: [] for page in range(1, page_count + 1)}
+    by_page: dict[int, list[object]] = {page: [] for page in range(1, page_count + 1)}
     warnings: list[str] = []
     for element in _partition(path, strategy="fast"):
         text = _element_text(element)
         page = _element_page(element)
         if text and page is not None and page in by_page:
-            by_page[page].append(text)
+            by_page[page].append(element)
         elif text:
             warnings.append("pdf:unlocated_element_dropped")
     sections: list[dict[str, str]] = []
     for page in range(1, page_count + 1):
-        content = "\n".join(by_page[page]).strip()
+        elements = by_page[page]
+        content = "\n".join(_element_text(item) for item in elements).strip()
+        if structured and reader.pages[page - 1].rotation:
+            warnings.append(f"page:{page}:rotated_text_review_required")
         if len("".join(content.split())) < 40:
             writer = PdfWriter()
             writer.add_page(reader.pages[page - 1])
@@ -128,12 +159,43 @@ def _pdf_sections(path: Path) -> tuple[list[dict[str, str]], list[str]]:
                 ocr_content = "\n".join(filter(None, (_element_text(item) for item in ocr))).strip()
                 if ocr_content:
                     content = ocr_content
+                    elements = [item for item in ocr if _element_text(item)]
             except (ImportError, ModuleNotFoundError) as exc:
                 raise ParserDependencyError(f"Missing OCR dependency: {exc.name}") from exc
         if content:
-            sections.append({"section": f"第 {page} 页", "locator": f"page:{page}", "content": content})
+            section = {"section": f"第 {page} 页", "locator": f"page:{page}", "content": content}
+            if structured:
+                section["content"] = ""
+                for element in elements:
+                    _append_element(section, element)
+                if "�" in section["content"]:
+                    warnings.append(f"page:{page}:damaged_glyph_review_required")
+            sections.append(section)
         else:
             warnings.append(f"page:{page}:ocr_no_text")
+    return sections, warnings
+
+
+def _office_sections(path: Path) -> tuple[list[dict], list[str]]:
+    sections, warnings, current = [], [], None
+    for element in _partition(path):
+        body = _element_text(element)
+        if not body:
+            continue
+        if path.suffix.lower() == ".pptx":
+            page = _element_page(element)
+            if page is None:
+                warnings.append("slide:unknown:unlocated_element_dropped")
+                continue
+            locator, title = f"slide:{page}", f"幻灯片 {page}"
+        else:
+            title_element = getattr(element, "category", "") == "Title"
+            locator = f"section:{len(sections) + 1}" if current is None or title_element else current["locator"]
+            title = body[:500] if title_element else current["section"] if current else "正文"
+        if current is None or current["locator"] != locator:
+            current = {"section": title, "locator": locator, "content": ""}
+            sections.append(current)
+        _append_element(current, element)
     return sections, warnings
 
 
@@ -161,7 +223,9 @@ def extract_document(path: Path, *, parser_version: str | None = None) -> dict:
         format = "md" if suffix == ".md" else "rst" if re.search(r"^\.\.\s+[\w-]+::", source_text, re.M) else "txt"
         return validate_document(from_text(source_text, format=format, source_sha256=hashlib.sha256(raw).hexdigest()))
     if suffix == ".pdf":
-        sections, warnings = _pdf_sections(path)
+        sections, warnings = _pdf_sections(path, structured=requested_version == "structured-v3")
+    elif requested_version == "structured-v3":
+        sections, warnings = _office_sections(path)
     else:
         sections, warnings = [], []
         heading = "正文"

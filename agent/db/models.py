@@ -343,6 +343,11 @@ class KnowledgeChunk(Base):
     __table_args__ = (
         UniqueConstraint("version_id", "ordinal", name="uq_knowledge_chunk_ordinal"),
         Index("ix_knowledge_chunks_version", "version_id"),
+        Index("ix_knowledge_chunks_parent", "version_id", "parent_key"),
+        CheckConstraint("content_kind IN ('legacy','paragraph','code','formula','table','caption')", name="ck_knowledge_chunk_kind"),
+        CheckConstraint("parent_key IS NULL OR parent_key ~ '^[0-9a-f]{64}$'", name="ck_knowledge_chunk_parent"),
+        CheckConstraint("block_id IS NULL OR block_id ~ '^[0-9a-f]{64}$'", name="ck_knowledge_chunk_block"),
+        CheckConstraint("content_kind = 'legacy' OR (parent_key IS NOT NULL AND block_id IS NOT NULL)", name="ck_knowledge_chunk_structure"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
@@ -351,6 +356,10 @@ class KnowledgeChunk(Base):
     section: Mapped[str | None] = mapped_column(String(500))
     locator: Mapped[str | None] = mapped_column(String(100))
     content: Mapped[str] = mapped_column(Text, nullable=False)
+    content_kind: Mapped[str] = mapped_column(String(24), nullable=False, default="legacy", server_default="legacy")
+    parent_key: Mapped[str | None] = mapped_column(String(64))
+    block_id: Mapped[str | None] = mapped_column(String(64))
+    heading_path: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list, server_default=sa_text("'[]'::jsonb"))
     # The pgvector column is managed by Alembic and raw SQL. ORM callers need
     # metadata and text only; mapping a generic type here would cast it badly.
 
