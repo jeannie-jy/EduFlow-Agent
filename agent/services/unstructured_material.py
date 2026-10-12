@@ -15,7 +15,7 @@ from services.knowledge_library import split_text
 from services.material_indexing import MAX_INDEX_CHARS, MAX_INDEX_CHUNKS, validate_index_result
 
 PARSER_VERSION = "unstructured-v2"
-READABLE_PARSER_VERSIONS = frozenset({"unstructured-v1", PARSER_VERSION})
+READABLE_PARSER_VERSIONS = frozenset({"unstructured-v1", PARSER_VERSION, "structured-v3"})
 INDEXABLE = frozenset({".pdf", ".pptx", ".docx", ".md", ".txt"})
 
 
@@ -137,11 +137,29 @@ def _pdf_sections(path: Path) -> tuple[list[dict[str, str]], list[str]]:
     return sections, warnings
 
 
-def extract_document(path: Path) -> dict:
+def active_parser_version() -> str:
+    from config import get_settings
+
+    return "structured-v3" if getattr(get_settings(), "structured_material_enabled", False) else PARSER_VERSION
+
+
+def extract_document(path: Path, *, parser_version: str | None = None) -> dict:
     """Return a complete bounded, located extraction; never invoke a remote API."""
     suffix = path.suffix.lower()
+    requested_version = parser_version or active_parser_version()
+    if requested_version not in {PARSER_VERSION, "structured-v3"}:
+        raise ValueError("Unsupported parser execution version")
     if suffix not in INDEXABLE:
         raise ValueError(f"unsupported indexable material type: {suffix}")
+    if requested_version == "structured-v3" and suffix in {".md", ".txt"}:
+        from services.structured_material import from_text
+
+        raw = path.read_bytes()
+        source_text = raw.decode("utf-8-sig")
+        if len(source_text) > MAX_INDEX_CHARS:
+            raise ExtractionTooLargeError("material text exceeds the indexing limit")
+        format = "md" if suffix == ".md" else "rst" if re.search(r"^\.\.\s+[\w-]+::", source_text, re.M) else "txt"
+        return validate_document(from_text(source_text, format=format, source_sha256=hashlib.sha256(raw).hexdigest()))
     if suffix == ".pdf":
         sections, warnings = _pdf_sections(path)
     else:
@@ -194,7 +212,12 @@ def extract_document(path: Path) -> dict:
         raise ExtractionTooLargeError("material text exceeds the indexing limit")
     if not sections:
         warnings.append("no_extractable_text")
-    return {"parser_version": PARSER_VERSION, "sections": sections, "warnings": warnings, "total_chars": total}
+    document = {"parser_version": PARSER_VERSION, "sections": sections, "warnings": warnings, "total_chars": total}
+    if requested_version == "structured-v3":
+        from services.structured_material import annotate_sections
+
+        document = annotate_sections(document, source_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    return validate_document(document)
 
 
 def validate_document(value: object) -> dict:
@@ -222,10 +245,18 @@ def validate_document(value: object) -> dict:
         actual += len(section["content"])
     if actual != total:
         raise ValueError("Extraction character count mismatch")
+    if value["parser_version"] == "structured-v3":
+        from services.structured_material import validate_structure
+
+        validate_structure(value)
     return value
 
 
 def chunks_from_document(document: dict) -> dict:
+    if document.get("parser_version") == "structured-v3":
+        from services.structured_material import chunks_from_structure
+
+        return chunks_from_structure(document)
     chunks: list[dict[str, str]] = []
     for section in document["sections"]:
         for part in split_text(section["content"]):

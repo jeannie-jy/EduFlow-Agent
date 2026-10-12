@@ -392,7 +392,8 @@ async def _execute_material_parse(job: dict[str, Any]) -> None:
     from db.models import BackgroundJob, BackgroundJobAttempt, KnowledgeSource, Material
     from services.artifact_store import get_artifact_store
     from services.unstructured_material import (
-        PARSER_VERSION,
+        READABLE_PARSER_VERSIONS,
+        active_parser_version,
         preview_from_document,
         validate_document,
     )
@@ -414,12 +415,13 @@ async def _execute_material_parse(job: dict[str, Any]) -> None:
     if get_settings().material_parse_execution_mode == "sandbox":
         parsed = await _parse_material_via_sandbox(material, job)
     else:
-        parsed = await parse_material_record(material)
+        parsed = await parse_material_record(material, parser_version=job["payload"].get("parser_version") or active_parser_version())
 
     document = None
     new_key = None
-    if isinstance(parsed, dict) and parsed.get("parser_version") == PARSER_VERSION:
+    if isinstance(parsed, dict) and parsed.get("parser_version") in READABLE_PARSER_VERSIONS:
         document = validate_document(parsed)
+        PARSER_VERSION = document["parser_version"]
         if not document["sections"]:
             raise PermanentTaskError(
                 "material_ocr_no_text" if any("ocr_no_text" in warning for warning in document["warnings"])
@@ -530,6 +532,7 @@ async def _parse_material_via_sandbox(material, job: dict[str, Any]) -> dict:
                     "attempt_id": attempt_id,
                     "source_name": source_path.name,
                     "source_sha256": source_sha256,
+                    "parser_version": job.get("payload", {}).get("parser_version"),
                 }
             ),
             encoding="utf-8",
@@ -582,6 +585,7 @@ async def _extract_index_via_sandbox(material, job: dict[str, Any]) -> dict:
     """Receive a bounded, checksummed chunk spool from the credential-free sidecar."""
     from api.materials import _copy_material_to
     from services.material_indexing import validate_index_result
+    from services.unstructured_material import active_parser_version
 
     settings = get_settings()
     root = settings.material_sandbox_dir.resolve()
@@ -603,6 +607,7 @@ async def _extract_index_via_sandbox(material, job: dict[str, Any]) -> dict:
         request_tmp.write_text(json.dumps({
             "attempt_id": attempt_id, "operation": "index",
             "source_name": source_path.name, "source_sha256": source_sha256,
+            "parser_version": active_parser_version(),
         }), encoding="utf-8")
         request_tmp.replace(job_dir / "parse-request.json")
         deadline = asyncio.get_running_loop().time() + settings.material_parse_timeout_seconds
@@ -675,11 +680,13 @@ async def _execute_material_index_scoped(job: dict[str, Any]) -> None:
     from services.material_indexing import extract_index_chunks
     from services.teacher_library import teacher_source_key
     from services.unstructured_material import (
-        PARSER_VERSION,
+        READABLE_PARSER_VERSIONS,
+        active_parser_version,
         chunks_from_document,
         load_document_artifact,
     )
 
+    PARSER_VERSION = active_parser_version()
     try:
         material_id = uuid.UUID(str(job["payload"].get("material_id", "")))
         owner_id = uuid.UUID(str(job["owner_id"]))
@@ -699,7 +706,7 @@ async def _execute_material_index_scoped(job: dict[str, Any]) -> None:
             or material.extraction_sha256 != job["payload"].get("extraction_sha256")
         ):
             raise PermanentTaskError("material_embedding_content_changed")
-    if material.parser_version == PARSER_VERSION and material.extraction_key:
+    if material.parser_version in READABLE_PARSER_VERSIONS and material.extraction_key:
         try:
             document = await load_document_artifact(
                 material.extraction_key, material.extraction_sha256,
@@ -792,7 +799,9 @@ async def queue_material_rebuilds() -> int:
 
     from db.database import async_session_factory
     from db.models import BackgroundJob, Material
-    from services.unstructured_material import INDEXABLE, PARSER_VERSION
+    from services.unstructured_material import INDEXABLE, active_parser_version
+
+    PARSER_VERSION = active_parser_version()
 
     now = datetime.now(UTC)
     async with async_session_factory() as session:

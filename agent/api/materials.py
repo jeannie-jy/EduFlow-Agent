@@ -53,7 +53,9 @@ async def queue_material_embedding(
     from db.models import BackgroundJob
     from services.knowledge_library import INDEX_EMBEDDING_MODEL
     from services.provider_credentials import selected_provider_credential
-    from services.unstructured_material import PARSER_VERSION
+    from services.unstructured_material import active_parser_version
+
+    PARSER_VERSION = active_parser_version()
 
     owner_id = _require_library_owner(current_user)
     material = await session.get(Material, _material_uuid(material_id), with_for_update=True)
@@ -134,7 +136,9 @@ async def list_teacher_library(
     """List only the signed-in owner's persistent materials."""
     from sqlalchemy import text
 
-    from services.unstructured_material import PARSER_VERSION
+    from services.unstructured_material import active_parser_version
+
+    PARSER_VERSION = active_parser_version()
 
     owner_id = _require_library_owner(current_user)
     rows = (await session.execute(text("""
@@ -467,7 +471,7 @@ async def _copy_material_to(material: Material, destination: Path) -> None:
     await asyncio.to_thread(shutil.copy2, legacy, destination)
 
 
-async def parse_material_record(material: Material) -> dict:
+async def parse_material_record(material: Material, *, parser_version: str | None = None) -> dict:
     """Download a material to an isolated temp directory and parse off-loop."""
     suffix = Path(material.stored_filename).suffix.lower()
     with tempfile.TemporaryDirectory(prefix="eduflow-parse-") as temp_dir:
@@ -476,7 +480,7 @@ async def parse_material_record(material: Material) -> dict:
         if suffix in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
             from services.unstructured_material import extract_document
 
-            return await asyncio.to_thread(extract_document, local_path)
+            return await asyncio.to_thread(extract_document, local_path, parser_version=parser_version)
         return await asyncio.to_thread(_parse_material_path, local_path)
 
 
@@ -495,7 +499,9 @@ async def parse_material(
     material = await _authorize_material(material_id, current_user, session)
     if material is None:
         raise HTTPException(status_code=404, detail="Material not found")
-    from services.unstructured_material import INDEXABLE, PARSER_VERSION
+    from services.unstructured_material import INDEXABLE, active_parser_version
+
+    PARSER_VERSION = active_parser_version()
 
     indexable = Path(getattr(material, "stored_filename", "")).suffix.lower() in INDEXABLE
     if (material.status == "parsed" and material.parsed_result is not None
@@ -579,7 +585,9 @@ async def get_material_parse_status(
     from sqlalchemy import select
 
     from db.models import BackgroundJob
-    from services.unstructured_material import PARSER_VERSION
+    from services.unstructured_material import active_parser_version
+
+    PARSER_VERSION = active_parser_version()
 
     material = await _authorize_material(material_id, current_user, session)
     if material is None:

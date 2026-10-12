@@ -42,8 +42,8 @@ def validate_index_result(value: object) -> dict:
     return {"chunks": chunks, "warnings": warnings, "total_chars": total_chars}
 
 
-def extract_index_chunks(path: Path) -> dict:
+def extract_index_chunks(path: Path, *, parser_version: str | None = None) -> dict:
     """Return all text chunks with stable parent location and OCR warnings."""
     from services.unstructured_material import chunks_from_document, extract_document
 
-    return chunks_from_document(extract_document(path))
+    return chunks_from_document(extract_document(path, parser_version=parser_version))

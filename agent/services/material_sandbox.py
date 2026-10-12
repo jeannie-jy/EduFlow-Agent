@@ -114,7 +114,7 @@ def process_one_request(root: Path, *, job_dir: Path | None = None) -> bool:
                 if source_path.suffix.lower() in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
                     from services.unstructured_material import extract_document, validate_document
 
-                    document = validate_document(extract_document(source_path))
+                    document = validate_document(extract_document(source_path, parser_version=request.get("parser_version")))
                     if not document["sections"]:
                         raise MaterialIndexNoTextError("No extractable text")
                     encoded = json.dumps(document, ensure_ascii=False).encode("utf-8")
@@ -142,7 +142,7 @@ def process_one_request(root: Path, *, job_dir: Path | None = None) -> bool:
 
                 if source_path.suffix.lower() not in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
                     raise MaterialIntegrityError("Material type is not indexable")
-                index_data = extract_index_chunks(source_path)
+                index_data = extract_index_chunks(source_path, parser_version=request.get("parser_version"))
                 if not index_data["chunks"]:
                     raise MaterialIndexNoTextError("No extractable text")
                 encoded = json.dumps(index_data, ensure_ascii=False).encode("utf-8")
