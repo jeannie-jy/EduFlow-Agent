@@ -105,7 +105,8 @@ async def run(args):
 
     async def paid(operation, call, kwargs):
         if operation == "generation":
-            kwargs["max_tokens"] = min(kwargs.get("max_tokens", 3072), 3072)
+            cap = 8192 if args.agentic_v3 else 3072
+            kwargs["max_tokens"] = min(kwargs.get("max_tokens", cap), cap)
         if args.agentic_v3:
             response = await budget.call(operation, call, kwargs)
             if operation == "generation":
