@@ -31,4 +31,5 @@ def trace_chunk(row: dict) -> dict:
         "rrf_score": float(row.get("rrf_score", 0)), "local_score": row.get("local_score"),
         "content_kind": row.get("content_kind", "legacy"), "parent_key": row.get("parent_key"),
         "heading_path": row.get("heading_path", []), "block_id": row.get("block_id"),
+        "rerank_score": row.get("rerank_score"), "rerank_window": row.get("rerank_window"),
     }

@@ -415,6 +415,20 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
             "required": ["objectives", "outline", "teaching_approach", "estimated_total_frames"],
         }
 
+    agentic_plan = getattr(get_settings(), "agentic_rag_enabled", False) and constraints.get("knowledge_scope") == "selected_materials"
+    if agentic_plan:
+        from services.query_plan import query_goals_schema
+
+        output_schema["properties"]["query_goals"] = query_goals_schema()
+        output_schema["required"].append("query_goals")
+        user_message += (
+            "\n同时给出 query_goals：将用户要求拆成最多8个可独立检索的教学目标，"
+            "各目标有1至4项必答事实 requirements 和至多3项需要来源支持的适用前提 premises。"
+            "不要将全部问题笼统写成一个理解目标。机制、步骤、复杂度等不同问题分别保留。"
+            "每目标1至2条含明确主题的检索 queries，允许中英等价表达。"
+            "kind 区分 material 课件事实、simulation 程序推演、example_provenance 构造例子归属。"
+            "仅从用户需求和教学组织规划目标，不预设课件已经给出答案，不使用评测答案。"
+        )
     try:
         teaching_plan = await call_llm_structured(
             system_prompt=PLANNER_SYSTEM_PROMPT,
@@ -444,6 +458,15 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
         }
 
     teaching_plan = _bounded_teaching_plan(teaching_plan)
+    if agentic_plan:
+        from services.query_plan import build_query_plan
+
+        try:
+            teaching_plan["query_plan"] = build_query_plan(teaching_plan.pop("query_goals", None), user_input)
+        except ValueError as error:
+            teaching_plan.pop("query_goals", None)
+            teaching_plan.pop("query_plan", None)
+            teaching_plan["query_plan_error"] = str(error)
 
     # Feed benchmark frame-range expectations into planning before the Coder
     # batches are sized. This is scoped to eval_case_id, so normal production
