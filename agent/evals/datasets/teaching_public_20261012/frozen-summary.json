@@ -1,0 +1,54 @@
+{
+  "manifest_sha256": "d65b86ad7a1a7f0ae16badbb7522598093a9ed51eb157dea22ae30c09237252e",
+  "cases": 40,
+  "positive_cases": 30,
+  "boundary_cases": 10,
+  "semantic_review_complete": false,
+  "quality_acceptance_passed": false,
+  "source_collection_count": 1,
+  "distinct_negative_questions": 2,
+  "runs": {
+    "baseline": {
+      "boundary_envelope_passed": 0,
+      "citation_status_counts": {
+        "unverified": 30,
+        "none": 10
+      },
+      "evidence_recall_at_5_provisional": 0.5,
+      "gold_evidence_locations_independently_reviewed": false,
+      "fact_occurrences": 0,
+      "unique_exact_claim_texts": 0,
+      "reserved_upper_cny": 11.289236,
+      "token_estimated_cny": 2.4293575,
+      "database_cleaned": true,
+      "evidence_recall_at_5_fact_weighted_provisional": 0.547945205479452,
+      "required_fact_slots": 73,
+      "positive_without_module_errors": 30,
+      "structure_positive_count": 0
+    },
+    "candidate": {
+      "boundary_envelope_passed": 10,
+      "citation_status_counts": {
+        "structure_checked": 30,
+        "no_evidence": 10
+      },
+      "evidence_recall_at_5_provisional": 0.5333333333333333,
+      "gold_evidence_locations_independently_reviewed": false,
+      "fact_occurrences": 146,
+      "unique_exact_claim_texts": 115,
+      "reserved_upper_cny": 12.600235500000004,
+      "token_estimated_cny": 3.5456945,
+      "database_cleaned": true,
+      "evidence_recall_at_5_fact_weighted_provisional": 0.589041095890411,
+      "required_fact_slots": 73,
+      "positive_without_module_errors": 27,
+      "structure_positive_count": 30
+    }
+  },
+  "limitations": [
+    "Structure and matching pages/sections do not certify entailment or answer completeness",
+    "Exact text uniqueness is not semantic fact deduplication",
+    "Legacy baseline rejects section locators; comparison includes text-format support",
+    "Post-run fixes are not evaluated by this frozen result"
+  ]
+}

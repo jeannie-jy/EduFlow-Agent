@@ -93,7 +93,10 @@ def merge_dsl_snapshot(
     if dsl is not None:
         snap.update(dsl)
     if teaching_plan is not None:
-        snap["teaching_plan"] = teaching_plan
+        if dsl is not None and dsl.get("teaching_evidence_pack") and dsl.get("teaching_plan"):
+            snap["teaching_plan"] = {**teaching_plan, "evidence_lesson": dsl["teaching_plan"]}
+        else:
+            snap["teaching_plan"] = teaching_plan
     if quality_report is not None:
         snap["quality_report"] = quality_report
     if knowledge_graph is not None:
@@ -245,6 +248,12 @@ async def load_canonical_project_dsl(project, session: AsyncSession) -> dict[str
         citation_stale = False
         for frame in canonical_frames:
             stored = stored_frames.get(frame["frame_id"], {})
+            if stored.get("fact_ids"):
+                if all(frame.get(key) == stored.get(key) for key in
+                       ("title", "learning_goal", "narration", "visual_objects", "state_snapshot", "animations")):
+                    frame["fact_ids"] = deepcopy(stored["fact_ids"])
+                else:
+                    citation_stale = True
             refs = stored.get("citation_refs")
             if not isinstance(refs, list) or not refs:
                 continue

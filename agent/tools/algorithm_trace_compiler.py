@@ -575,6 +575,7 @@ def compile_algorithm_trace(
                 for issue in hard_issues
             )
         frame["state_snapshot"] = _merge_expected(snapshot, expected)
+        _bind_state_tables(frame, expected)
         report["frames_compiled"] += 1
         if isinstance(snapshot.get("events"), list) and snapshot["events"]:
             report["event_frames"] += 1
@@ -589,3 +590,30 @@ def compile_algorithm_trace(
 
 
 __all__ = ["compile_algorithm_trace"]
+
+
+def _bind_state_tables(frame: dict[str, Any], state: dict[str, Any]) -> None:
+    """Derived display tables must use the same state as graph labels."""
+    for visual in frame.get("visual_objects", []):
+        if not isinstance(visual, dict) or visual.get("type") != "table":
+            continue
+        headers = [str(value).casefold() for value in visual.get("headers", [])]
+        if any(value in {"dist", "distance", "距离"} for value in headers):
+            rows = []
+            for vertex, distance in state.get("dist", {}).items():
+                row = []
+                for index, header in enumerate(headers):
+                    if header in {"dist", "distance", "距离"}:
+                        row.append("∞" if distance is None else distance)
+                    elif header in {"parent", "prev", "predecessor", "前驱"}:
+                        row.append(state.get("predecessor", {}).get(vertex) or "NIL")
+                    elif index == 0:
+                        row.append(vertex)
+                    else:
+                        row.append("")
+                rows.append(row)
+            visual["rows"] = rows
+        elif headers == ["队首", "队尾"]:
+            queue = state.get("queue", [])
+            ids = [entry.get("vertex", entry.get("node", "")) if isinstance(entry, dict) else entry for entry in queue]
+            visual["rows"] = [[ids[0], ids[-1]]] if ids else [["∅", "∅"]]

@@ -108,12 +108,17 @@ class VideoGenerator(BaseGenerator):
                 "config": {},
             }
 
+        from services.teaching_evidence import digest, ensure_exportable
         from tools.compile_video_storyboard import compile_video_storyboard
 
+        if constraints.get("knowledge_scope") == "selected_materials":
+            dsl = {**dsl, "constraints": {"knowledge_scope": "selected_materials"}}
+        ensure_exportable(dsl)
         video_dsl = compile_video_storyboard(dsl)
         return {
             "schema_version": "1.0",
             "source_frames_version": str(dsl.get("artifact_version", "")),
+            "source_dsl_sha256": digest(dsl),
             "status": "ready",
             "storyboard": video_dsl.get("frames", []),
             "storyboard_report": video_dsl.get("video_storyboard_report", {}),

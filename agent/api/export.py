@@ -54,10 +54,12 @@ class ExportWorkspaceLimitError(RuntimeError):
 
 def _prepare_dsl_for_export(dsl: dict) -> dict:
     """Recompile persisted model output at the final trusted boundary."""
+    from services.teaching_evidence import ensure_exportable
     from tools.compile_video_storyboard import compile_video_storyboard
     from tools.finalize_dsl import finalize_dsl
     from tools.validate_dsl import check_visual_completeness
 
+    ensure_exportable(dsl)
     prepared = finalize_dsl(dsl, compile_sorting=True)
     prepared = compile_video_storyboard(prepared)
     visual_result = check_visual_completeness(prepared.get("frames", []))
@@ -280,6 +282,12 @@ async def create_export_job(
     dsl = await load_canonical_project_dsl(project, session)
     if dsl is None:
         raise HTTPException(status_code=400, detail="Project has no frames to export")
+    from services.teaching_evidence import ensure_exportable
+
+    try:
+        ensure_exportable(dsl)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(status_code=409, detail="资料证据不完整或已过期，请重新核验后导出") from exc
 
     # Freeze the canonical Frames-table view before enqueueing. The worker must
     # render this immutable version instead of whichever project state happens

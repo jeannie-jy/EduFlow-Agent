@@ -1,0 +1,322 @@
+{
+  "BubbleSort_p1": {
+    "artifact_sha256": "d1f99873f8391cdcdb8ca280c361d23201eb62c7588d48f18f214a9a9744e9e5",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "BubbleSort_p2": {
+    "artifact_sha256": "0d92a501a54f1e1fdb951d64d345fafebd93a0efddf6bc5be279217d8a70c455",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "BubbleSort_p3": {
+    "artifact_sha256": "7d375a5c0fe2270869bc172e3296dac2883e3bc278b2604eb04e9e86797833d3",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "BubbleSort_p4": {
+    "artifact_sha256": "c2b7e84118a7b309ae66a86233a1386f226e3f9aaf1af8a4b58e2abf296dd3b2",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "BubbleSort_p5": {
+    "artifact_sha256": "d09fd81eab674a0cf367a82390438a5950d66715c71721b3614ba4f9f7838d80",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "BubbleSort_p6": {
+    "artifact_sha256": "cf00c629fd61716934f6704a24cbf0af33615d8a34dd20dd8345dfa0e52af0fa",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "BubbleSort_n1": {
+    "artifact_sha256": "3edda7634c26e09f7b7f999245af297945d7ec638e82931907d2e02074fed435",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "BubbleSort_n2": {
+    "artifact_sha256": "d3bb538342e4d6b6681b82ddab2d28d187dfe9b26438b32a6215791868ced3db",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphTraversal_p1": {
+    "artifact_sha256": "fecdc121aa6486cf1b5f89237f3af61ef604f74e12f07e04b2b77ff57c43dd2f",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphTraversal_p2": {
+    "artifact_sha256": "cbbf58b1d0e732d411254dca7e0b086ae95f6d73af9e45d3b92f5d2f9a13e5b7",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphTraversal_p3": {
+    "artifact_sha256": "c6ad2186733392e73e392b6db46327e539c03e5e2aaa78a636a868f6ef8a30fa",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphTraversal_p4": {
+    "artifact_sha256": "5fef26ed237b2925b679f14c7e3413a23091a5ebdb010b5d947708be555e572c",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphTraversal_p5": {
+    "artifact_sha256": "f61899fdd21acb6286da7f0b251b719bf9dc75187052079651a76b402fafe963",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphTraversal_p6": {
+    "artifact_sha256": "63db842e8a9bc8c81b7e60c56f7a11ca49c1c236d6b661dcff0c4c9c422e2b75",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphTraversal_n1": {
+    "artifact_sha256": "6278fca0a4987f9fbfdf62b99a87b3cdea49753d38694a1be92baf45f36346ce",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphTraversal_n2": {
+    "artifact_sha256": "21517aeab24777eea045c5988dbe1d626ed218fc8c6f28b96d29bfc8324320ab",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphShortest_p1": {
+    "artifact_sha256": "8bad8676ed6c1db176de11eea6e138890e07e5be4d33305f2d1be1b7a7686979",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphShortest_p2": {
+    "artifact_sha256": "4cb2cfbf5c030f589e79ea2f29fb1f0568c2dc19be0fc9fbcaa2a5d3a186ae17",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphShortest_p3": {
+    "artifact_sha256": "c19be39ab5ddb2980280a87620997ee6ca8a19cea0a038f4ead849f59c3b2cf6",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphShortest_p4": {
+    "artifact_sha256": "50c295eb6e781bab9e3e8123693aebf6ccb2ab8a42e8b7d4a7878ba0ae816503",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphShortest_p5": {
+    "artifact_sha256": "c923b72aab85f1fe32f5d9ffa15561bfcab08c5700ac3266940128c41c427a7b",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphShortest_p6": {
+    "artifact_sha256": "df84cb67a99f0103132baeb0a26b62189ded13d37237eb321ccfe87130e37180",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphShortest_n1": {
+    "artifact_sha256": "c0b0bf50468ad5995ca5fb157b01f8adbb024f12b81ae8cf21589d1748f97482",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphShortest_n2": {
+    "artifact_sha256": "ac9339ea1d0d698826b9770f8bf9616d0c81ca3e6ca130349a34127b554534b2",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphIntro_p1": {
+    "artifact_sha256": "301a32251e52e899bae3b3f8798fc7724d8181362dfbb9c95c9d2fb36fb7ad0f",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphIntro_p2": {
+    "artifact_sha256": "fb94be3604c433e883bf683ba9a2fc4b92264c409adb15d66608be7351d58c1f",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphIntro_p3": {
+    "artifact_sha256": "122ef675159d0b607eea7adf5e5ab6560282838f64e97cbfacd8bd41de9f5b18",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphIntro_p4": {
+    "artifact_sha256": "7eb89efc8aff3cd64307469a203ebd110358cb26247fd93907707bfd820f725f",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphIntro_p5": {
+    "artifact_sha256": "0d7c1fedb405446640d25143347c8f65690de4f62e1bc900af78f8c227cd9899",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphIntro_p6": {
+    "artifact_sha256": "e5c8fc00fb04aff46eb66b1400e8d573b732123b631b86b283cba6ed793e1959",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphIntro_n1": {
+    "artifact_sha256": "4e42d8c4d8d7852496c4742867bde724f8e6a17e756a2683d5c4c5cffeac2f59",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphIntro_n2": {
+    "artifact_sha256": "e47470bf0168caa166293918566ece938e11e7aba2b68a4bf59fb533a29473a6",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphImpl_p1": {
+    "artifact_sha256": "826cdc6edb7e546807f85277e6a9917b88370c5155e9570b3c7c47b6effea1f5",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphImpl_p2": {
+    "artifact_sha256": "47d0b64a3ad4310d50c802de1151459191eec81aedd5a70b3cddf796b883f782",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphImpl_p3": {
+    "artifact_sha256": "8fdd155e2ec0fdba03c772a7797632c5299277b26e6b967bfcb16519e55022cc",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphImpl_p4": {
+    "artifact_sha256": "e6cff0fce122d1af8a0f5642f98d3d33e682340adc15c47bf74f879db6c1ee46",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphImpl_p5": {
+    "artifact_sha256": "c381aec7bff9e00cd1c0b6e609cb1b79908dd970b67f8e91033378f3c3584621",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphImpl_p6": {
+    "artifact_sha256": "5234dce700462fcbe67d59635c293138fed6e67df7c626dcf3db2ba1074122e6",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphImpl_n1": {
+    "artifact_sha256": "638748bdf363b23ee5cf6b4ab6ab4dfec32d36f4ff0ecd1e75d96254ca809418",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphImpl_n2": {
+    "artifact_sha256": "b9a8aca9b5dae85fd5209320d447a58f5077933e64b688f09a20f9d79faf3f61",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  }
+}

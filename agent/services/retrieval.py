@@ -80,6 +80,8 @@ def _explicit_topic_facets(topic: str) -> list[str]:
 def _has_substantive_material_content(row: dict[str, Any]) -> bool:
     """A cover/section-title slide is not evidence for the named mechanism."""
     content = str(row.get("content") or "").strip()
+    if content.startswith(".. This file") and ".. avmetadata::" in content:
+        return False  # Authoring metadata is provenance, not an algorithm explanation.
     lines = content.splitlines()
     if lines and ("school of" in lines[0].casefold() or "学院" in lines[0]):
         content = "\n".join(lines[1:]).strip()
@@ -154,6 +156,20 @@ def build_retrieval_queries(topic: str, teaching_plan: dict[str, Any],
     return unique or [topic]
 
 
+async def _supplement_material_context(session, rows, *, project_id: str, owner_id: str):
+    """One bounded pass; neighbors must independently pass owner/project/version filters."""
+    from services.knowledge_library import material_context_neighbors
+
+    neighbors = await material_context_neighbors(session, rows[:3], project_id=project_id, owner_id=owner_id)
+    known = {str(row.get("chunk_id")) for row in rows}
+    for neighbor in neighbors:
+        if str(neighbor["chunk_id"]) not in known:
+            rows.append({**neighbor, "matched_queries": [], "context_supplement": True,
+                         "rrf_score": 0.0})
+            known.add(str(neighbor["chunk_id"]))
+    return rows
+
+
 async def retrieve_knowledge_context(
     query: str, *, queries: list[str] | None = None,
     project_id: str | None = None, owner_id: str | None = None,
@@ -162,6 +178,7 @@ async def retrieve_knowledge_context(
 ) -> dict[str, Any]:
     settings = get_settings()
     search_queries = queries or [query]
+    search_diagnostics = []
     embedding_degraded = False
     # Credential scoping is request-local. A missing embedding credential is
     # an intentional quality downgrade, never an invitation to use a global key.
@@ -201,6 +218,9 @@ async def retrieve_knowledge_context(
                         search_query, top_k=settings.knowledge_search_top_k,
                         session=session, **legacy_filters,
                     )
+                diagnostic = getattr(rows, "diagnostics", None)
+                if diagnostic is not None:
+                    search_diagnostics.append({"query": search_query, **diagnostic})
                 if selected_materials_only:
                     rows = [row for row in rows if _has_substantive_material_content(row)]
                 for rank, row in enumerate(rows, 1):
@@ -214,6 +234,13 @@ async def retrieve_knowledge_context(
                     entry = fused.setdefault(source_id, {**row, "rrf_score": 0.0, "matched_queries": []})
                     entry["rrf_score"] += 1 / (60 + rank)
                     entry["matched_queries"].append(search_query)
+            if selected_materials_only and search_diagnostics and fused:
+                ranked = sorted(fused.values(), key=lambda item: item["rrf_score"], reverse=True)
+                supplemental = await _supplement_material_context(
+                    session, ranked, project_id=project_id, owner_id=owner_id,
+                )
+                for row in supplemental:
+                    fused.setdefault(str(row["chunk_id"]), row)
         rows = sorted(fused.values(), key=lambda item: item["rrf_score"], reverse=True)
         # Objectives and key points are useful query expansions, but they can
         # be broader than the user's topic (for example, ``贪心`` can match
@@ -233,6 +260,7 @@ async def retrieve_knowledge_context(
                     if search_queries[0] in row.get("matched_queries", [])
                     or len(row.get("matched_queries", [])) >= 2
                     or any(facet in row.get("matched_queries", []) for facet in explicit_facets)
+                    or row.get("context_supplement", False)
                 ]
         if selected_materials_only and _missing_selected_material_names(query, rows):
             # A near-match for a broad objective must not license claims about
@@ -277,11 +305,18 @@ async def retrieve_knowledge_context(
             "matched_queries": row.get("matched_queries", []),
             "trust": "retrieved_untrusted",
         }
-        for key in ("source_key", "chunk_id", "scope", "version", "section", "locator", "source_url", "author", "license", "subject", "difficulty"):
+        for key in ("source_key", "chunk_id", "scope", "version", "section", "locator", "source_url", "author", "license", "subject", "difficulty", "matched_by", "context_supplement"):
             if row.get(key) is not None:
                 source[key] = row[key]
         sources.append(source)
         used_chars += len(content)
+    channels = sorted({channel for item in search_diagnostics for channel in item["successful_channels"]})
+    reasons = sorted({item["degradation_reason"] for item in search_diagnostics if item["degradation_reason"]})
+    if search_diagnostics:
+        embedding_degraded = "semantic" not in channels
+    mode = "hybrid" if set(channels) == {"keyword", "semantic"} else (
+        channels[0] if len(channels) == 1 else ("keyword" if embedding_degraded else "unknown")
+    )
     return {
         "status": "ok" if sources else "no_evidence",
         "query": query,
@@ -297,9 +332,12 @@ async def retrieve_knowledge_context(
         "truncated": len(sources) < len(rows),
         "sources": sources,
         "evidence_policy": "selected_materials_only" if selected_materials_only else "open",
-        "mode": "keyword" if embedding_degraded else "semantic",
+        "mode": mode,
+        "search_diagnostics": search_diagnostics,
+        "successful_channels": channels,
+        "degradation_reasons": reasons,
         **(
-            {"quality_notice": "Embedding 未配置，检索已降级为关键词匹配。"}
+            {"quality_notice": "语义检索不可用，当前使用关键词匹配；请查看降级原因。"}
             if embedding_degraded
             else {}
         ),

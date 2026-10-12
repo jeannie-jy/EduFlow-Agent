@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+from copy import deepcopy
 from typing import Any
 
 from tools.finalize_dsl import finalize_dsl
@@ -261,10 +262,17 @@ class FramesGenerator(BaseGenerator):
         from agents.llm_client import call_llm_structured
         from agents.nodes import (
             _bounded_coder_output,
+            _evidence_boundary_frames,
             _generate_coder_batches,
             _prompt_json,
             _prompt_text,
         )
+        if constraints.get("knowledge_scope") == "selected_materials" and not knowledge_graph.get("sources"):
+            return {"schema_version": "1.0", "project_id": project_id, "topic": user_input,
+                    "frames": _evidence_boundary_frames(user_input), "assets": [], "parameters": [],
+                    "constraints": {"knowledge_scope": "selected_materials"},
+                    "knowledge_graph": {"concepts": [], "edges": [], "sources": []},
+                    "citation_audit": {"status": "no_evidence", "semantic_entailment_verified": False}}
 
         # ── 构建上下文（与 coder_node 一致）──
         user_message_parts = [
@@ -288,12 +296,28 @@ class FramesGenerator(BaseGenerator):
         )
 
         user_message = "\n\n".join(user_message_parts)
+        schema = deepcopy(self.get_output_schema())
+        strict = constraints.get("knowledge_scope") == "selected_materials"
+        pack = knowledge_graph.get("teaching_evidence_pack")
+        if strict:
+            from services.material_citations import SUPPORT_RULE, citation_evidence, support_schema
+
+            user_message += "\n" + SUPPORT_RULE + "\n" + _prompt_json(citation_evidence(knowledge_graph.get("sources", [])))
+            frame_schema = schema["properties"]["frames"]["items"]
+            if pack:
+                frame_schema["properties"]["fact_ids"] = {"type": "array", "minItems": 1, "maxItems": 8,
+                                                           "items": {"type": "string"}}
+                frame_schema["required"].append("fact_ids")
+                user_message += "\n事实包模式优先：每帧只选 fact_ids，旁白由服务端组装，覆盖所有有证据目标。\n" + _prompt_json(pack)
+            else:
+                frame_schema["properties"]["citation_support"] = support_schema()
+                frame_schema["required"].append("citation_support")
 
         # ── LLM 调用 ──────────────────────────────────────
         try:
             result = await _generate_coder_batches(
                 user_message=user_message,
-                output_schema=self.get_output_schema(),
+                output_schema=schema,
                 teaching_plan=teaching_plan,
                 knowledge_graph=knowledge_graph,
                 constraints=constraints,
@@ -375,9 +399,27 @@ class FramesGenerator(BaseGenerator):
             "frames": result.get("frames", []),
             "assets": validated_assets,
             "export_targets": ["web", "manim_video"],
+            "constraints": {"knowledge_scope": "selected_materials"} if strict else {},
         }
 
+        if pack:
+            from services.teaching_evidence import complete_fact_selection, finish_teaching_trace
+
+            dsl = finish_teaching_trace(dsl)
+            dsl = complete_fact_selection(dsl, pack)
         dsl = finalize_dsl(dsl)
+        if strict:
+            from agents.nodes import _apply_material_citation_gate, _repair_material_citations_once
+            from services.material_citations import SUPPORT_POLICY
+            from services.teaching_evidence import POLICY
+
+            dsl["citation_policy_version"] = POLICY if pack else SUPPORT_POLICY
+            if pack:
+                dsl["teaching_evidence_pack"] = pack
+            evidence_state = {"constraints": constraints, "knowledge_graph": knowledge_graph,
+                              "retrieval": {"sources": knowledge_graph.get("sources", [])}}
+            dsl = await _repair_material_citations_once(dsl, evidence_state)
+            dsl = _apply_material_citation_gate(dsl, evidence_state)
 
         version_payload = json.dumps(
             dsl["frames"], ensure_ascii=False, sort_keys=True, default=str

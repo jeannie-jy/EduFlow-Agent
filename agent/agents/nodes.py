@@ -578,7 +578,8 @@ async def modules_node(state: AgentState) -> dict[str, Any]:
         "module_errors": final.get("module_errors") or {},
         "module_dependencies": final.get("module_dependencies") or {},
         "dsl": frames_output if isinstance(frames_output, dict) else state.get("dsl", {}),
-        "status": "done" if outputs else "failed",
+        "status": ("citation_unverified" if (frames_output or {}).get("citation_audit", {}).get("status") == "incomplete"
+                   else ("done" if outputs else "failed")),
     }
 
 
@@ -629,6 +630,7 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
     selected_materials_only = (
         (state.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
     )
+    use_teaching_pack = selected_materials_only and getattr(get_settings(), "teaching_evidence_enabled", False)
     use_tools = bool(
         state.get("enable_tools", False)
         and settings.tool_calling_enabled
@@ -773,6 +775,21 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
         "required": ["concepts", "edges", "key_terms"],
     }
 
+    if use_teaching_pack:
+        from services.teaching_evidence import fact_schema, objectives
+
+        output_schema["properties"]["teaching_facts"] = fact_schema()
+        output_schema["required"].append("teaching_facts")
+        user_message += (
+            "\n同时返回 teaching_facts：先选择支持完整事实的连续原文，再写中文 statement。"
+            "premises 只列适用条件，不列操作步骤；服务端会将前提保留在最终事实中。goal_ids 只能选下列目标。"
+            "evidence_refs 使用 E 标签与连续原文 quote。跨页条件分别引用，不拼接摘录。"
+            "缺证目标不得补造，构造例子的具体计算交给程序。"
+            "事实必须回答用户问题中的机制、条件或步骤；作者、许可、课程前置要求、脚本路径和"
+            "可视化嵌入指令不属于这些教学问题的答案，不要把它们当作已覆盖目标。"
+            f"\n目标：{_prompt_json(objectives(teaching_plan))}"
+            f"\n片段：{_prompt_json(citation_evidence(retrieval['sources']))}"
+        )
     try:
         knowledge_graph = await call_llm_structured(
             system_prompt=KNOWLEDGE_SYSTEM_PROMPT,
@@ -793,6 +810,44 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
         }
 
     knowledge_graph = _bounded_knowledge_graph(knowledge_graph)
+    if use_teaching_pack:
+        from services.teaching_evidence import build_pack
+
+        knowledge_graph["teaching_evidence_pack"] = build_pack(
+            knowledge_graph.pop("teaching_facts", []), retrieval["sources"], teaching_plan,
+        )
+        pack = knowledge_graph["teaching_evidence_pack"]
+        if pack["missing_goal_ids"]:
+            from services.material_citations import citation_catalog_binding
+            from services.retrieval import retrieve_knowledge_context
+
+            missing_queries = [goal["description"] for goal in pack["goals"]
+                               if goal["goal_id"] in pack["missing_goal_ids"] and goal["kind"] == "material"]
+            retry = await retrieve_knowledge_context(
+                user_input, queries=[user_input, *missing_queries[:3]],
+                project_id=state.get("project_id"), owner_id=state.get("actor_id"), selected_materials_only=True,
+            )
+            retrieval["coverage_retrieval_attempts"] = 1
+            retrieval["coverage_retry_status"] = retry.get("status")
+            if (retry.get("sources") and citation_catalog_binding(retry["sources"]) != pack["catalog_binding"]):
+                try:
+                    revised = await call_llm_structured(
+                        system_prompt=KNOWLEDGE_SYSTEM_PROMPT,
+                        user_message=("只依据以下新片段构建概念与 teaching_facts，保留全部前提，"
+                                      "使用给定目标和E标签；缺证不补造。\n"
+                                      + _prompt_json({"topic": user_input, "goals": pack["goals"],
+                                                      "evidence": citation_evidence(retry["sources"])})),
+                        output_schema=output_schema, temperature=_llm_temperature(state.get("constraints"), 0.2),
+                        max_tokens=6144, routing_key="knowledge",
+                    )
+                    revised = _bounded_knowledge_graph(revised)
+                    revised_pack = build_pack(revised.pop("teaching_facts", []), retry["sources"], teaching_plan)
+                    if len(revised_pack["missing_goal_ids"]) < len(pack["missing_goal_ids"]):
+                        retry["coverage_retrieval_attempts"] = 1
+                        retrieval, knowledge_graph = retry, revised
+                        knowledge_graph["teaching_evidence_pack"] = revised_pack
+                except Exception as exc:
+                    retrieval["coverage_repair_error"] = type(exc).__name__
     key_terms = knowledge_graph.pop("key_terms", [])
     knowledge_graph["sources"] = retrieval.get("sources", [])
     if not knowledge_graph["sources"]:
@@ -808,6 +863,7 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
         "key_terms": key_terms,
         "retrieval": retrieval,
         "tool_calls": tool_calls,
+        **({"teaching_evidence_pack": knowledge_graph["teaching_evidence_pack"]} if use_teaching_pack else {}),
     }
 
 
@@ -956,6 +1012,11 @@ def _apply_material_citation_gate(
     """Suppress unverified selected-material claims, including visual payloads."""
     if (state.get("constraints") or {}).get("knowledge_scope") != "selected_materials":
         return dsl
+    from services.teaching_evidence import POLICY, apply_pack
+
+    pack = dsl.get("teaching_evidence_pack") or (state.get("knowledge_graph") or {}).get("teaching_evidence_pack")
+    if pack and dsl.get("citation_policy_version") == POLICY:
+        return apply_pack(dsl, pack, (state.get("retrieval") or {}).get("sources", []), render=render)
     if (dsl.get("citation_audit") or {}).get("status") == "unverified":
         # A previously rejected draft must not expose the candidate source
         # catalog or its unsupported concept graph as evidence for a refusal.
@@ -998,6 +1059,10 @@ async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState
     retrieved snippets and may edit narration only. The citation gate still
     decides whether any repaired content is visible.
     """
+    from services.teaching_evidence import POLICY
+
+    if dsl.get("citation_policy_version") == POLICY:
+        return dsl  # Fixed facts are selected by ID; legacy paraphrase repair cannot rewrite them.
     if (state.get("constraints") or {}).get("knowledge_scope") != "selected_materials":
         return dsl
     sources = (state.get("retrieval") or {}).get("sources") or []
@@ -1376,6 +1441,12 @@ def _compact_coder_context(
             "不要写片段中未出现的具体数字、概率式或编号列表。"
             "不得猜页码或把自拟示例称为课件原例。"
         ) + SUPPORT_RULE
+        if knowledge_graph.get("teaching_evidence_pack"):
+            compact["teaching_evidence_pack"] = knowledge_graph["teaching_evidence_pack"]
+            compact["citation_rule"] = (
+                "每帧返回 fact_ids，只选事实包中的 fact_id。旁白由服务端固定事实组装；"
+                "覆盖全部有证据的目标。视觉只表示这些事实或明确的教学构造例子。"
+            )
     return compact
 
 
@@ -1449,6 +1520,7 @@ async def _generate_coder_batches(
                     "title",
                     "narration",
                     "citation_support",
+                    "fact_ids",
                     "visual_objects",
                     "state_snapshot",
                     "animations",
@@ -1463,6 +1535,7 @@ async def _generate_coder_batches(
                     "title",
                     "narration",
                     "citation_support",
+                    "fact_ids",
                     "visual_objects",
                     "state_snapshot",
                 )
@@ -1933,6 +2006,16 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
         frame_schema = output_schema["properties"]["frames"]["items"]
         frame_schema["properties"]["citation_support"] = support_schema()
         frame_schema["required"].append("citation_support")
+        if knowledge_graph.get("teaching_evidence_pack"):
+            frame_schema["properties"]["fact_ids"] = {"type": "array", "minItems": 1, "maxItems": 8,
+                                                       "items": {"type": "string"}}
+            frame_schema["required"].remove("citation_support")
+            frame_schema["required"].append("fact_ids")
+            user_message += (
+                "\n事实包模式优先：每帧返回 fact_ids，引用共享事实，旁白将由服务端组装。"
+                "必须覆盖全部有证据的目标，不能改写或新增事实。\n"
+                + _prompt_json(knowledge_graph["teaching_evidence_pack"])
+            )
 
     try:
         retrieval = state.get("retrieval") or {}
@@ -2061,8 +2144,18 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
 
     if constraints.get("knowledge_scope") == "selected_materials" and retrieval.get("sources"):
         dsl["citation_policy_version"] = SUPPORT_POLICY
+        if knowledge_graph.get("teaching_evidence_pack"):
+            from services.teaching_evidence import POLICY
+
+            dsl["citation_policy_version"] = POLICY
+            dsl["teaching_evidence_pack"] = knowledge_graph["teaching_evidence_pack"]
 
     dsl = _sanitize_eval_forbidden_claims(dsl, constraints=constraints)
+    if knowledge_graph.get("teaching_evidence_pack") and not regeneration_scope:
+        from services.teaching_evidence import complete_fact_selection, finish_teaching_trace
+
+        dsl = finish_teaching_trace(dsl)
+        dsl = complete_fact_selection(dsl, knowledge_graph["teaching_evidence_pack"])
     # Never expose a model-authored artifact directly.  The final boundary
     # canonicalizes legacy shapes, compiles executable algorithm state and
     # deterministically replaces an irreparable frame with renderable text.

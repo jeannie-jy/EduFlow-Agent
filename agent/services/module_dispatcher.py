@@ -53,6 +53,15 @@ async def dispatch_modules(
     # they had been regenerated.
     module_outputs: dict[str, Any] = {}
     dependency_outputs = dict(existing_outputs or {})
+    if (state.get("constraints") or {}).get("knowledge_scope") == "selected_materials":
+        from services.teaching_evidence import ensure_exportable
+
+        for dependency, output in list(dependency_outputs.items()):
+            if dependency == "frames":
+                try:
+                    ensure_exportable({**output, "constraints": {"knowledge_scope": "selected_materials"}})
+                except (ValueError, KeyError, TypeError):
+                    dependency_outputs.pop(dependency)
     module_errors: dict[str, str] = {}
     module_dependencies: dict[str, list[str]] = {}
     # 初次模块批次始终包含通用逐帧 DSL。单模块重试会显式关闭该行为，
@@ -88,7 +97,7 @@ async def dispatch_modules(
     try:
             # ── 1. Knowledge Node：所有模块的共享前置 ──────────────────
         kg = state.get("knowledge_graph")
-        if not kg or not kg.get("concepts"):
+        if (not kg or not kg.get("concepts")) and (state.get("retrieval") or {}).get("status") not in {"no_evidence", "unavailable"}:
             yield _sse("progress", {
                 "phase": "knowledge",
                 "message": "正在构建知识图谱...",
@@ -216,11 +225,14 @@ async def dispatch_modules(
                 finished += 1
                 gen = generators[mod_id]
                 if error is not None:
+                    if output is not None:
+                        module_outputs[mod_id] = output  # Retain valid partial facts; dependency remains blocked.
                     module_errors[mod_id] = error
                     yield _sse("module_error", {
                         "module_id": mod_id,
                         "display_name": gen.display_name,
                         "error": error,
+                        "output": output,
                         "pct": _pct_for_index(finished, total),
                     })
                 else:
@@ -316,12 +328,41 @@ async def _run_module(mod_id: str, gen, *, semaphore: asyncio.Semaphore, **kwarg
     try:
         from services.json_safety import normalize_json_value
 
+        strict = (kwargs.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
+        if strict and mod_id not in {"frames", "video"}:
+            return mod_id, None, [], "该模块尚未支持逐事实资料核验，请使用教案、推演和视频链路"
+
         async with semaphore:
             output = await gen.generate(**kwargs)
         # LLM JSON parsers commonly accept non-standard NaN/Infinity tokens.
         # Normalize before validation, persistence, and SSE fan-out so one
         # artifact cannot terminate the complete module batch in PostgreSQL.
         output = normalize_json_value(output)
+        if strict and mod_id == "frames":
+            from services.material_citations import citation_catalog_binding
+            from services.teaching_evidence import ensure_exportable
+
+            output["constraints"] = {"knowledge_scope": "selected_materials"}
+            expected_sources = (kwargs.get("knowledge_graph") or {}).get("sources", [])
+            if citation_catalog_binding((output.get("knowledge_graph") or {}).get("sources", [])) != citation_catalog_binding(expected_sources):
+                raise ValueError("Module evidence differs from the authorized retrieval catalog")
+            try:
+                ensure_exportable(output)
+            except (ValueError, KeyError, TypeError):
+                if (output.get("citation_audit") or {}).get("status") == "no_evidence":
+                    return mod_id, output, [], "指定资料未找到可核验的主题证据，请补充资料"
+                if output.get("teaching_evidence_pack") and output.get("frames"):
+                    return mod_id, output, [], "部分事实可用，但教学目标或证据不完整，视频依赖已阻止"
+                raise
+        if strict and mod_id == "video":
+            from services.teaching_evidence import digest, ensure_exportable
+
+            dependency = (kwargs.get("existing_outputs") or {}).get("frames")
+            if not isinstance(dependency, dict):
+                raise ValueError("Checked frames dependency required")
+            ensure_exportable(dependency)
+            if output.get("source_dsl_sha256") != digest(dependency):
+                raise ValueError("Video manifest is not bound to the checked frames")
         issues = gen.validate(output)
         blocking = [issue for issue in issues if issue.get("severity") == "high"]
         if blocking:

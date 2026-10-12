@@ -29,6 +29,7 @@ class AgentState(TypedDict, total=False):
     knowledge_graph: dict              # 概念节点 + 关系边
     key_terms: list[str]
     retrieval: dict                    # 检索状态、来源 ID 和证据片段
+    teaching_evidence_pack: dict       # Versioned teaching facts; structure checks are not entailment
     tool_calls: list[dict]             # 有界 Tool Calling 执行记录（不含敏感原文）
 
     # ── Coder 产出 ───────────────────────────────────────

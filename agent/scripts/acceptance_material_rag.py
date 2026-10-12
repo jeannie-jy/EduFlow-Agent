@@ -58,7 +58,7 @@ def grade_case(gold: set[str], sources: list[dict], cited: list[dict],
     citation_status = str((artifact.get("citation_audit") or {}).get("status") or "none")
     delivered = (
         retrieval_passed and not boundary_only
-        and citation_status == "locator_checked_not_semantically_verified"
+        and citation_status in {"locator_checked_not_semantically_verified", "structure_checked"}
         and bool(gold & cited_pages) and bool(cited_chunks)
         and cited_chunks <= retrieved_chunks
     ) if gold else (retrieval_passed and boundary_only)

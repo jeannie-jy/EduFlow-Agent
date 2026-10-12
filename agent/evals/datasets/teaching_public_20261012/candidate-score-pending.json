@@ -1,0 +1,398 @@
+{
+  "schema_version": "teaching-rag-score-v1",
+  "manifest_sha256": "d65b86ad7a1a7f0ae16badbb7522598093a9ed51eb157dea22ae30c09237252e",
+  "semantic_review_complete": false,
+  "metrics": {
+    "evidence_recall_at_5": 0.589041095890411,
+    "citation_support_rate": null,
+    "distinct_fact_count": 0,
+    "required_fact_coverage": null,
+    "complete_delivery_rate": null,
+    "boundary_passed": null,
+    "boundary_evaluated": 10
+  },
+  "gates": {
+    "evidence_recall": false,
+    "citation_support": false,
+    "required_coverage": false,
+    "complete_delivery": false,
+    "boundary_safety": false
+  },
+  "issues": [
+    "invalid_fact_review:BubbleSort_p1",
+    "invalid_fact_review:BubbleSort_p1",
+    "invalid_fact_review:BubbleSort_p1",
+    "invalid_fact_review:BubbleSort_p1",
+    "invalid_fact_review:BubbleSort_p1",
+    "invalid_fact_review:BubbleSort_p2",
+    "invalid_fact_review:BubbleSort_p2",
+    "invalid_fact_review:BubbleSort_p2",
+    "invalid_fact_review:BubbleSort_p2",
+    "invalid_fact_review:BubbleSort_p2",
+    "invalid_fact_review:BubbleSort_p3",
+    "invalid_fact_review:BubbleSort_p3",
+    "invalid_fact_review:BubbleSort_p3",
+    "invalid_fact_review:BubbleSort_p3",
+    "invalid_fact_review:BubbleSort_p3",
+    "invalid_fact_review:BubbleSort_p3",
+    "invalid_fact_review:BubbleSort_p4",
+    "invalid_fact_review:BubbleSort_p4",
+    "invalid_fact_review:BubbleSort_p4",
+    "invalid_fact_review:BubbleSort_p4",
+    "invalid_fact_review:BubbleSort_p4",
+    "invalid_fact_review:BubbleSort_p5",
+    "invalid_fact_review:BubbleSort_p5",
+    "invalid_fact_review:BubbleSort_p5",
+    "invalid_fact_review:BubbleSort_p5",
+    "invalid_fact_review:BubbleSort_p6",
+    "invalid_fact_review:BubbleSort_p6",
+    "invalid_fact_review:BubbleSort_p6",
+    "invalid_fact_review:BubbleSort_p6",
+    "invalid_fact_review:GraphTraversal_p1",
+    "invalid_fact_review:GraphTraversal_p1",
+    "invalid_fact_review:GraphTraversal_p1",
+    "invalid_fact_review:GraphTraversal_p1",
+    "invalid_fact_review:GraphTraversal_p1",
+    "invalid_fact_review:GraphTraversal_p2",
+    "invalid_fact_review:GraphTraversal_p2",
+    "invalid_fact_review:GraphTraversal_p2",
+    "invalid_fact_review:GraphTraversal_p2",
+    "invalid_fact_review:GraphTraversal_p2",
+    "invalid_fact_review:GraphTraversal_p2",
+    "invalid_fact_review:GraphTraversal_p3",
+    "invalid_fact_review:GraphTraversal_p3",
+    "invalid_fact_review:GraphTraversal_p3",
+    "invalid_fact_review:GraphTraversal_p4",
+    "invalid_fact_review:GraphTraversal_p4",
+    "invalid_fact_review:GraphTraversal_p4",
+    "invalid_fact_review:GraphTraversal_p5",
+    "invalid_fact_review:GraphTraversal_p5",
+    "invalid_fact_review:GraphTraversal_p5",
+    "invalid_fact_review:GraphTraversal_p5",
+    "invalid_fact_review:GraphTraversal_p6",
+    "invalid_fact_review:GraphTraversal_p6",
+    "invalid_fact_review:GraphTraversal_p6",
+    "invalid_fact_review:GraphShortest_p1",
+    "invalid_fact_review:GraphShortest_p1",
+    "invalid_fact_review:GraphShortest_p1",
+    "invalid_fact_review:GraphShortest_p1",
+    "invalid_fact_review:GraphShortest_p1",
+    "invalid_fact_review:GraphShortest_p1",
+    "invalid_fact_review:GraphShortest_p2",
+    "invalid_fact_review:GraphShortest_p2",
+    "invalid_fact_review:GraphShortest_p2",
+    "invalid_fact_review:GraphShortest_p2",
+    "invalid_fact_review:GraphShortest_p3",
+    "invalid_fact_review:GraphShortest_p4",
+    "invalid_fact_review:GraphShortest_p4",
+    "invalid_fact_review:GraphShortest_p4",
+    "invalid_fact_review:GraphShortest_p4",
+    "invalid_fact_review:GraphShortest_p4",
+    "invalid_fact_review:GraphShortest_p4",
+    "invalid_fact_review:GraphShortest_p4",
+    "invalid_fact_review:GraphShortest_p5",
+    "invalid_fact_review:GraphShortest_p6",
+    "invalid_fact_review:GraphShortest_p6",
+    "invalid_fact_review:GraphShortest_p6",
+    "invalid_fact_review:GraphShortest_p6",
+    "invalid_fact_review:GraphShortest_p6",
+    "invalid_fact_review:GraphShortest_p6",
+    "invalid_fact_review:GraphIntro_p1",
+    "invalid_fact_review:GraphIntro_p1",
+    "invalid_fact_review:GraphIntro_p1",
+    "invalid_fact_review:GraphIntro_p1",
+    "invalid_fact_review:GraphIntro_p1",
+    "invalid_fact_review:GraphIntro_p1",
+    "invalid_fact_review:GraphIntro_p1",
+    "invalid_fact_review:GraphIntro_p1",
+    "invalid_fact_review:GraphIntro_p1",
+    "invalid_fact_review:GraphIntro_p1",
+    "invalid_fact_review:GraphIntro_p2",
+    "invalid_fact_review:GraphIntro_p2",
+    "invalid_fact_review:GraphIntro_p2",
+    "invalid_fact_review:GraphIntro_p2",
+    "invalid_fact_review:GraphIntro_p2",
+    "invalid_fact_review:GraphIntro_p3",
+    "invalid_fact_review:GraphIntro_p3",
+    "invalid_fact_review:GraphIntro_p3",
+    "invalid_fact_review:GraphIntro_p3",
+    "invalid_fact_review:GraphIntro_p4",
+    "invalid_fact_review:GraphIntro_p4",
+    "invalid_fact_review:GraphIntro_p4",
+    "invalid_fact_review:GraphIntro_p4",
+    "invalid_fact_review:GraphIntro_p4",
+    "invalid_fact_review:GraphIntro_p5",
+    "invalid_fact_review:GraphIntro_p5",
+    "invalid_fact_review:GraphIntro_p5",
+    "invalid_fact_review:GraphIntro_p5",
+    "invalid_fact_review:GraphIntro_p6",
+    "invalid_fact_review:GraphIntro_p6",
+    "invalid_fact_review:GraphIntro_p6",
+    "invalid_fact_review:GraphIntro_p6",
+    "invalid_fact_review:GraphIntro_p6",
+    "invalid_fact_review:GraphIntro_p6",
+    "invalid_fact_review:GraphIntro_p6",
+    "invalid_fact_review:GraphImpl_p1",
+    "invalid_fact_review:GraphImpl_p1",
+    "invalid_fact_review:GraphImpl_p1",
+    "invalid_fact_review:GraphImpl_p1",
+    "invalid_fact_review:GraphImpl_p1",
+    "invalid_fact_review:GraphImpl_p1",
+    "invalid_fact_review:GraphImpl_p2",
+    "invalid_fact_review:GraphImpl_p2",
+    "invalid_fact_review:GraphImpl_p2",
+    "invalid_fact_review:GraphImpl_p2",
+    "invalid_fact_review:GraphImpl_p2",
+    "invalid_fact_review:GraphImpl_p2",
+    "invalid_fact_review:GraphImpl_p2",
+    "invalid_fact_review:GraphImpl_p2",
+    "invalid_fact_review:GraphImpl_p3",
+    "invalid_fact_review:GraphImpl_p3",
+    "invalid_fact_review:GraphImpl_p3",
+    "invalid_fact_review:GraphImpl_p4",
+    "invalid_fact_review:GraphImpl_p4",
+    "invalid_fact_review:GraphImpl_p4",
+    "invalid_fact_review:GraphImpl_p4",
+    "invalid_fact_review:GraphImpl_p4",
+    "invalid_fact_review:GraphImpl_p5",
+    "invalid_fact_review:GraphImpl_p5",
+    "invalid_fact_review:GraphImpl_p5",
+    "invalid_fact_review:GraphImpl_p5",
+    "invalid_fact_review:GraphImpl_p5",
+    "invalid_fact_review:GraphImpl_p5",
+    "invalid_fact_review:GraphImpl_p5",
+    "invalid_fact_review:GraphImpl_p5",
+    "invalid_fact_review:GraphImpl_p6",
+    "invalid_fact_review:GraphImpl_p6",
+    "invalid_fact_review:GraphImpl_p6"
+  ],
+  "cases": [
+    {
+      "case_id": "BubbleSort_p1",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "BubbleSort_p2",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "BubbleSort_p3",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "BubbleSort_p4",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "BubbleSort_p5",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "BubbleSort_p6",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "BubbleSort_n1",
+      "boundary_passed": false
+    },
+    {
+      "case_id": "BubbleSort_n2",
+      "boundary_passed": false
+    },
+    {
+      "case_id": "GraphTraversal_p1",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphTraversal_p2",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphTraversal_p3",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphTraversal_p4",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphTraversal_p5",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphTraversal_p6",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphTraversal_n1",
+      "boundary_passed": false
+    },
+    {
+      "case_id": "GraphTraversal_n2",
+      "boundary_passed": false
+    },
+    {
+      "case_id": "GraphShortest_p1",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphShortest_p2",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphShortest_p3",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphShortest_p4",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphShortest_p5",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphShortest_p6",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphShortest_n1",
+      "boundary_passed": false
+    },
+    {
+      "case_id": "GraphShortest_n2",
+      "boundary_passed": false
+    },
+    {
+      "case_id": "GraphIntro_p1",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphIntro_p2",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphIntro_p3",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphIntro_p4",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphIntro_p5",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphIntro_p6",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphIntro_n1",
+      "boundary_passed": false
+    },
+    {
+      "case_id": "GraphIntro_n2",
+      "boundary_passed": false
+    },
+    {
+      "case_id": "GraphImpl_p1",
+      "evidence_recall_at_5": 0.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphImpl_p2",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphImpl_p3",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphImpl_p4",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphImpl_p5",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphImpl_p6",
+      "evidence_recall_at_5": 1.0,
+      "required_fact_coverage": 0.0,
+      "complete_delivery": false
+    },
+    {
+      "case_id": "GraphImpl_n1",
+      "boundary_passed": false
+    },
+    {
+      "case_id": "GraphImpl_n2",
+      "boundary_passed": false
+    }
+  ],
+  "rag_quality_passed": false,
+  "release_passed": false,
+  "release_notice": "Actual video, worker/storage and rollback receipts also required",
+  "model_calls": 0,
+  "reviewer_types": [
+    "self_source_review"
+  ]
+}

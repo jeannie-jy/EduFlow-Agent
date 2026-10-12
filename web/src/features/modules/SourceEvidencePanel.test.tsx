@@ -15,6 +15,19 @@ function project(graph: Record<string, unknown>, scope = "open") {
 }
 
 describe("SourceEvidencePanel", () => {
+  it("shows separate cross-page excerpts and missing goals without claiming semantic certification", () => {
+    const value: ProjectDetailResponse = project({ sources: [] }, "selected_materials");
+    value.dsl = { constraints: { knowledge_scope: "selected_materials" },
+      teaching_evidence_pack: { facts: [{ fact_id: "f1", statement: "非负权前提下进行松弛", premises: ["非负权"],
+        evidence_refs: [{ title: "lecture.pdf", locator: "page:2", quote: "nonnegative weights" },
+          { title: "lecture.pdf", locator: "page:3", quote: "relax the distance" }] }], missing_goal_ids: ["g2"] },
+      citation_audit: { status: "incomplete" } };
+    render(<SourceEvidencePanel project={value} />);
+    expect(screen.getByText(/事实含义仍需教师核对/)).toBeInTheDocument();
+    expect(screen.getByText(/缺证教学目标：g2/)).toBeInTheDocument();
+    expect(screen.getByText("nonnegative weights")).toBeInTheDocument();
+    expect(screen.getByText("relax the distance")).toBeInTheDocument();
+  });
   it("shows material title, section locator and version without losing separate pages", () => {
     render(<SourceEvidencePanel project={project({ sources: [
       { source_id: "teacher-1", chunk_id: "page-2", title: "lecture.pdf",

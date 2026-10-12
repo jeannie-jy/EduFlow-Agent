@@ -141,6 +141,7 @@ class Settings(BaseSettings):
     # Every persisted vector in the shared knowledge index uses this model.
     knowledge_embedding_model: str = "text-embedding-v4"
     knowledge_v2_enabled: bool = False
+    teaching_evidence_enabled: bool = False  # Candidate rollout; semantic/coverage acceptance required before enabling.
 
     # ── 知识库 ────────────────────────────────────────────
     knowledge_search_top_k: int = 5

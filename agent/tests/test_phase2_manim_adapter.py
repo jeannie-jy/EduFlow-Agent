@@ -727,7 +727,7 @@ class TestRenderConfig:
             "topic": "layout",
             "frames": [{
                 "frame_id": "f_layout",
-                "narration": "n" * 201,
+                "narration": "n" * 4001,
                 "visual_objects": [
                     {
                         "id": "clipped",

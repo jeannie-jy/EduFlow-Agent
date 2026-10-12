@@ -548,7 +548,7 @@ async def _parse_material_via_sandbox(material, job: dict[str, Any]) -> dict:
                     ):
                         raise PermanentTaskError("Material sandbox result is oversized")
                     result = json.loads(result_path.read_text(encoding="utf-8"))
-                except json.JSONDecodeError:
+                except (json.JSONDecodeError, PermissionError, FileNotFoundError):
                     result = None
                 if isinstance(result, dict) and result.get("attempt_id") == attempt_id:
                     if result.get("status") == "completed" and isinstance(
@@ -613,7 +613,7 @@ async def _extract_index_via_sandbox(material, job: dict[str, Any]) -> dict:
                     raise PermanentTaskError("Material sandbox manifest is oversized")
                 try:
                     result = json.loads(result_path.read_text(encoding="utf-8"))
-                except json.JSONDecodeError:
+                except (json.JSONDecodeError, PermissionError, FileNotFoundError):
                     result = None
                 if isinstance(result, dict) and result.get("attempt_id") == attempt_id:
                     if result.get("status") == "completed":

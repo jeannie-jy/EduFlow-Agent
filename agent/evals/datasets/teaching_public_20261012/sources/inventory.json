@@ -1,0 +1,46 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/master/MIT-license.txt",
+    "file": "MIT-license.txt",
+    "sha256": "a4d83bb66f3f9058c49a9795583fe20a4256def38e9bc365c76c40affaf20709",
+    "bytes": 1135,
+    "license_review_complete": false,
+    "independence_certified": false
+  },
+  {
+    "url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/master/RST/en/Sorting/BubbleSort.rst",
+    "file": "BubbleSort.rst",
+    "sha256": "04e915eec9920cca04ec24d6a16b89d338e922151607720a9dd3f5ec84e86fdd",
+    "bytes": 4380,
+    "license_review_complete": false,
+    "independence_certified": false
+  },
+  {
+    "url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/master/RST/en/Graph/GraphTraversal.rst",
+    "file": "GraphTraversal.rst",
+    "sha256": "abd9ba30cbcae7f6e257e37d7f6ba9fce42369ceb71284d7496404786c9d6863",
+    "bytes": 7430,
+    "license_review_complete": false,
+    "independence_certified": false
+  },
+  {
+    "url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/master/RST/en/Graph/GraphShortest.rst",
+    "file": "GraphShortest.rst",
+    "sha256": "e9296787a9c70492bdb79cc45c679eec1a51cec3743a682c1c8b1502f3e8e3e8",
+    "bytes": 10761,
+    "license_review_complete": false,
+    "independence_certified": false
+  },
+  {
+    "url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/master/RST/en/Graph/GraphIntro.rst",
+    "file": "GraphIntro.rst",
+    "sha256": "87f056f0edb89980fa657445c48c3c209b88877576fe5fde5f61694d5be35f9b",
+    "bytes": 13967,
+    "license_review_complete": false,
+    "independence_certified": false
+  },
+  {
+    "url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/master/RST/en/Graph/GraphRep.rst",
+    "error_type": "HTTPError"
+  }
+]

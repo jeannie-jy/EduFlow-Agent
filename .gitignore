@@ -400,4 +400,10 @@ agent/data/exports/
 
 # Benchmark reports (generated)
 benchmark_reports/
+
+# Keep the teaching RAG acceptance record; raw/generated reports stay local.
+!agent/evals/reports/
+agent/evals/reports/*
+!agent/evals/reports/rag_teaching_implementation_2026-10-12.md
+!agent/evals/reports/rag_teaching_videos_2026-10-12.json
 eval_results/

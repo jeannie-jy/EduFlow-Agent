@@ -75,7 +75,7 @@ def test_material_aliases_cover_common_bilingual_runtime_and_early_stop_phrases(
     assert _material_cross_language_terms("BFS 的运行时间和负环检测") == [
         "runtime", "negative cycle",
     ]
-    assert _material_cross_language_terms("BFS 的 FIFO 队列") == []
+    assert _material_cross_language_terms("BFS 的 FIFO 队列") == ["queue"]
     assert _material_cross_language_terms("比较邻接矩阵与邻接表") == [
         "adjacency matrix", "adjacency list",
     ]

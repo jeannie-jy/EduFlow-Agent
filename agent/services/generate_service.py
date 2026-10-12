@@ -158,7 +158,9 @@ async def _load_pending_module_recovery(
             # the browser disconnected, but never reached graph finalization.
             # Close that durable project now instead of leaving it stuck in
             # ``generating`` forever.
-            project.status = "done"
+            project.status = "failed" if (snapshot.get("citation_audit") or {}).get("status") in {
+                "unverified", "incomplete", "no_evidence", "stale_after_frame_edit",
+            } else "done"
             await session.commit()
         state: AgentState = {
             "workflow_entry": "modules",
@@ -526,7 +528,7 @@ async def _finalize_done(
             quality_report = values.get("quality_report", {})
             if (
                 values.get("regenerate_scope")
-                and (dsl.get("citation_audit") or {}).get("status") == "unverified"
+                and (dsl.get("citation_audit") or {}).get("status") in {"unverified", "incomplete", "no_evidence", "stale_after_frame_edit"}
             ):
                 yield _sse_event("error", {
                     "phase": "error", "message": "新生成帧的资料引用未通过核验，原有推演保持不变",
@@ -744,7 +746,9 @@ async def _persist_dsl_result(
                     quality_report=quality_report,
                     teaching_plan=teaching_plan,
                 )
-                project.status = "done"
+                project.status = "failed" if (dsl.get("citation_audit") or {}).get("status") in {
+                    "unverified", "incomplete", "no_evidence", "stale_after_frame_edit",
+                } else "done"
                 await persist_frames_to_table(
                     project_id, dsl.get("frames", []), db_session
                 )
@@ -813,7 +817,9 @@ async def _persist_module_result(
                     change_summary,
                     db_session,
                 )
-                project.status = "done"
+                project.status = "failed" if (frames_dsl or {}).get("citation_audit", {}).get("status") in {
+                    "unverified", "incomplete", "no_evidence", "stale_after_frame_edit",
+                } else "done"
             elif module_errors:
                 project.status = "failed"
             await db_session.commit()

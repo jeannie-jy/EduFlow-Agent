@@ -1,0 +1,224 @@
+"""Frozen public-source module benchmark. No business writes or automatic acceptance."""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import importlib
+import importlib.util
+import json
+import logging
+import os
+import subprocess
+import sys
+import uuid
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+
+
+async def run(args):
+    root = Path(__file__).resolve().parents[2]
+    implementation = args.implementation.resolve() if args.implementation else root
+    sys.path.insert(0, str(implementation / "agent"))
+    import config
+
+    settings = config.Settings(_env_file=str(root / ".env"))
+    if hasattr(settings, "teaching_evidence_enabled") and args.stage == "candidate":
+        settings.teaching_evidence_enabled = True
+    config.get_settings = lambda: settings
+    from sqlalchemy.engine import make_url
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+    from agents import llm_client
+    from agents.graph import get_graph
+    from db.database import async_session_factory
+    from db.models import Material, Project, User
+    from scripts.acceptance_material_rag import ReservedBudget
+    from services.knowledge_library import index_source
+    from services.provider_credentials import credential_scope, resolve_user_credentials
+    from services.teacher_library import attach_material_to_project
+    from services.unstructured_material import chunks_from_document, validate_document
+
+    importlib.import_module("generators.frames_generator")
+    importlib.import_module("generators.video_generator")
+    spec = importlib.util.spec_from_file_location("new_authorization", root / "agent/evals/cny_budget.py")
+    authorization_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(authorization_module)
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    output = args.output_dir.resolve()
+    if output.exists():
+        raise ValueError("New benchmark output directory required")
+    async with async_session_factory() as session:
+        original = await session.get(Material, uuid.UUID(args.credential_material_id))
+        if not original or not original.owner_id:
+            raise ValueError("Owned credential reference required")
+        owner = original.owner_id
+        generation, embedding = await resolve_user_credentials(session, owner)
+    if (generation.provider != "deepseek" or generation.model not in {"deepseek-v4-flash", "deepseek-flash"}
+            or generation.endpoint.rstrip("/") != "https://api.deepseek.com/v1"
+            or not embedding or embedding.model != "text-embedding-v4"
+            or embedding.endpoint.rstrip("/") != "https://dashscope.aliyuncs.com/compatible-mode/v1"):
+        raise ValueError("Models outside reviewed rates")
+    output.mkdir(parents=True)
+    budget = ReservedBudget(output / "cost-ledger.json", args.budget_cny)
+    authorization = authorization_module.CNYAuthorization(authorization_module.DEFAULT_AUTHORIZATION_LEDGER)
+    report = {"schema_version": "public-teaching-run-v1", "manifest_sha256": digest(manifest),
+              "implementation": str(implementation), "business_modified": False, "results": {},
+              "semantic_review_complete": False, "quality_acceptance_passed": False}
+    files = ["agents/nodes.py", "services/knowledge_library.py", "services/retrieval.py", "services/module_dispatcher.py",
+             "generators/frames_generator.py", "generators/video_generator.py"]
+    if (implementation / "agent/services/teaching_evidence.py").exists():
+        files.append("services/teaching_evidence.py")
+    report["implementation_sha256"] = {file: hashlib.sha256((implementation / "agent" / file).read_bytes()).hexdigest() for file in files}
+    raw_chat, raw_embedding = llm_client._get_llm_client, llm_client._get_embedding_client
+
+    async def paid(operation, call, kwargs):
+        if operation == "generation":
+            kwargs["max_tokens"] = min(kwargs.get("max_tokens", 3072), 3072)
+
+        async def reserved_call(**bounded):
+            authorization.reserve("embedding" if operation == "embedding" else args.stage,
+                                  budget.requests[-1]["upper_cny"], uuid.uuid4().hex)
+            return await call(**bounded)
+
+        return await budget.call(operation, reserved_call, kwargs)
+
+    def chat_factory(kind="primary"):
+        if kind != "primary":
+            raise ValueError("Unpriced fallback refused")
+        client = raw_chat(kind).with_options(max_retries=0)
+
+        async def create(**kwargs):
+            if kwargs["model"] != generation.model:
+                raise ValueError("Unexpected generation model")
+            return await paid("generation", client.chat.completions.create, kwargs)
+
+        return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+
+    def embedding_factory():
+        client = raw_embedding().with_options(max_retries=0)
+
+        async def create(**kwargs):
+            if kwargs["model"] != embedding.model:
+                raise ValueError("Unexpected embedding model")
+            return await paid("embedding", client.embeddings.create, kwargs)
+
+        return SimpleNamespace(embeddings=SimpleNamespace(create=create))
+
+    database = "public_teaching_" + uuid.uuid4().hex[:16]
+    url = make_url(settings.database_url).set(database=database).render_as_string(hide_password=False)
+
+    def psql(sql):
+        subprocess.run(["docker", "compose", "exec", "-T", "postgres", "psql", "-U", "agent", "-d", "eduflow",
+                        "-v", "ON_ERROR_STOP=1", "-c", sql], cwd=root, check=True, stdout=subprocess.DEVNULL)
+
+    engine, created = None, False
+    try:
+        psql(f"CREATE DATABASE {database}")
+        created = True
+        with (output / "migration.log").open("x", encoding="utf-8") as log:
+            subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=implementation / "agent",
+                           env={**os.environ, "DATABASE_URL": url}, stdout=log, stderr=subprocess.STDOUT, check=True)
+        engine = create_async_engine(url)
+        sessions = async_sessionmaker(engine, expire_on_commit=False)
+        material_ids = {}
+        with (credential_scope(generation, embedding), patch("db.database.async_session_factory", sessions),
+              patch("agents.llm_client._get_llm_client", chat_factory),
+              patch("agents.llm_client._get_embedding_client", embedding_factory)):
+            async with sessions() as session:
+                session.add(User(id=owner, email=f"{owner}@isolated.invalid", nickname="公开资料隔离验收",
+                                 password_hash="disabled", is_active=False, role="student"))
+                await session.flush()
+                for source in manifest["sources"]:
+                    name = source["source_id"]
+                    path = args.source_dir / source["filename"]
+                    document_path = args.source_dir / f"{name}.document.json"
+                    if (hashlib.sha256(path.read_bytes()).hexdigest() != source["sha256"]
+                            or hashlib.sha256(document_path.read_bytes()).hexdigest() != source["document_sha256"]):
+                        raise ValueError("Frozen source or extraction changed")
+                    document = validate_document(json.loads(document_path.read_text(encoding="utf-8")))
+                    mid = uuid.uuid4()
+                    material_ids[name] = mid
+                    session.add(Material(id=mid, owner_id=owner, original_filename=source["filename"],
+                                         stored_filename=source["filename"], storage_key="isolated-only",
+                                         media_type="text/plain", size_bytes=path.stat().st_size,
+                                         is_library=True, status="parsed"))
+                    await session.flush()
+                    await index_source(session, source_key=f"teacher-{mid}", scope="teacher", title=source["filename"],
+                                       version=f"public-{source['sha256'][:24]}", chunks=chunks_from_document(document)["chunks"],
+                                       owner_id=owner, material_id=mid, allow_embedding=True, publish=True, review_status="approved",
+                                       metadata={"source_sha256": source["sha256"], "license": source["license"]})
+                await session.commit()
+            for case in manifest["cases"]:
+                pid = uuid.uuid4()
+                async with sessions() as session:
+                    session.add(Project(id=pid, title=case["case_id"], owner_id=str(owner)))
+                    await session.flush()
+                    await attach_material_to_project(session, project_id=pid, material_id=material_ids[case["source_id"]], owner_id=owner)
+                    await session.commit()
+                print(f"START {case['case_id']} reserved={budget.reserved:.3f}", flush=True)
+                try:
+                    # The user-written task is visible; gold answers remain outside the prompt.
+                    state = await get_graph().ainvoke({"workflow_entry": "knowledge", "project_id": str(pid),
+                        "actor_id": str(owner), "user_input": case["question"], "enable_retrieval": True,
+                        "selected_modules": ["frames", "video"], "approval_mode": False, "coder_batch_mode": True,
+                        "teaching_plan": {"objectives": [case["question"]], "outline": [
+                            {"title": "解释", "key_points": [case["question"]], "estimated_frames": 3}],
+                            "estimated_total_frames": 3},
+                        "constraints": {"knowledge_scope": "selected_materials", "eval_output_profile": "compact",
+                                        "eval_max_frames": 3, "min_frames": 2, "max_frames": 3, "eval_deterministic": True}},
+                        {"configurable": {"thread_id": uuid.uuid4().hex}})
+                    from agents.nodes import _apply_material_citation_gate
+
+                    artifact = _apply_material_citation_gate(state.get("dsl", {}), state, render=True)
+                    source = next(source for source in manifest["sources"] if source["source_id"] == case["source_id"])
+                    result = {"artifact": artifact, "retrieval": state.get("retrieval", {}),
+                              "source_sha256": source["sha256"], "manifest_sha256": digest(manifest),
+                              "module_errors": state.get("module_errors", {})}
+                    (output / f"{case['case_id']}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+                    report["results"][case["case_id"]] = {"artifact_sha256": digest(artifact),
+                        "citation_audit": artifact.get("citation_audit"), "module_errors": state.get("module_errors", {})}
+                except Exception as exc:
+                    report["results"][case["case_id"]] = {"error_type": type(exc).__name__}
+                    raise
+                finally:
+                    (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    finally:
+        if engine:
+            await engine.dispose()
+        if created:
+            psql(f"DROP DATABASE {database}")
+        report.update({"database_cleaned": created, "reserved_upper_cny": budget.reserved,
+                       "estimated_cny": sum(row.get("estimated_cny", 0) for row in budget.requests),
+                       "authorization": authorization.snapshot()})
+        (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(json.dumps({key: report[key] for key in ("database_cleaned", "reserved_upper_cny", "estimated_cny", "authorization")}, indent=2))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--source-dir", type=Path, required=True)
+    parser.add_argument("--credential-material-id", required=True)
+    parser.add_argument("--implementation", type=Path)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--stage", choices=["baseline", "candidate"], required=True)
+    parser.add_argument("--budget-cny", type=float, required=True)
+    parser.add_argument("--pricing-checked", required=True)
+    parser.add_argument("--execute", action="store_true")
+    args = parser.parse_args()
+    from datetime import UTC, datetime
+
+    if not args.execute or not 0 < args.budget_cny <= 15 or args.pricing_checked != datetime.now(UTC).date().isoformat():
+        parser.error("Explicit execution, current price verification and stage limit <=15 CNY required")
+    logging.disable(logging.CRITICAL)
+    asyncio.run(run(args))
+
+
+if __name__ == "__main__":
+    main()

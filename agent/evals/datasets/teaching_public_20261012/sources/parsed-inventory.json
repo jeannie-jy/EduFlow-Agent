@@ -1,0 +1,72 @@
+[
+  {
+    "source_id": "BubbleSort",
+    "filename": "BubbleSort.txt",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "raw_source_sha256": "04e915eec9920cca04ec24d6a16b89d338e922151607720a9dd3f5ec84e86fdd",
+    "document_sha256": "88fa0d637c80a6d7b166c3c11694cb66805acd5759318b65ff318c626bc7922b",
+    "sections": 11,
+    "model_calls": 0,
+    "prior_development_use": false,
+    "license": "MIT",
+    "source_url": "https://github.com/OpenDSA/OpenDSA/blob/master/RST/en/Sorting/BubbleSort.rst",
+    "parser_version": "unstructured-v2",
+    "model_processing_authorized": true
+  },
+  {
+    "source_id": "GraphTraversal",
+    "filename": "GraphTraversal.txt",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "raw_source_sha256": "abd9ba30cbcae7f6e257e37d7f6ba9fce42369ceb71284d7496404786c9d6863",
+    "document_sha256": "5a2e02289a592fa684858260c3fd60e576ecfe246a47f34fa9a59544fdcd468d",
+    "sections": 29,
+    "model_calls": 0,
+    "prior_development_use": false,
+    "license": "MIT",
+    "source_url": "https://github.com/OpenDSA/OpenDSA/blob/master/RST/en/Graph/GraphTraversal.rst",
+    "parser_version": "unstructured-v2",
+    "model_processing_authorized": true
+  },
+  {
+    "source_id": "GraphShortest",
+    "filename": "GraphShortest.txt",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "raw_source_sha256": "e9296787a9c70492bdb79cc45c679eec1a51cec3743a682c1c8b1502f3e8e3e8",
+    "document_sha256": "aded4f0b662463e4f6dd8359e3074305b37e7edd67d1e713c95294bc0ff1a190",
+    "sections": 40,
+    "model_calls": 0,
+    "prior_development_use": false,
+    "license": "MIT",
+    "source_url": "https://github.com/OpenDSA/OpenDSA/blob/master/RST/en/Graph/GraphShortest.rst",
+    "parser_version": "unstructured-v2",
+    "model_processing_authorized": true
+  },
+  {
+    "source_id": "GraphIntro",
+    "filename": "GraphIntro.txt",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "raw_source_sha256": "87f056f0edb89980fa657445c48c3c209b88877576fe5fde5f61694d5be35f9b",
+    "document_sha256": "7c61476428515e93c8b14cca5b5b20c98b2126129b350cbd235ad1793c682725",
+    "sections": 60,
+    "model_calls": 0,
+    "prior_development_use": false,
+    "license": "MIT",
+    "source_url": "https://github.com/OpenDSA/OpenDSA/blob/master/RST/en/Graph/GraphIntro.rst",
+    "parser_version": "unstructured-v2",
+    "model_processing_authorized": true
+  },
+  {
+    "source_id": "GraphImpl",
+    "filename": "GraphImpl.txt",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "raw_source_sha256": "56bc1678af41097973c43cab0302a8adcbfb5b629b8d642db173f80aa2bcd5f8",
+    "document_sha256": "2d9ea97657e0d2d31b763436295e9802f78b3293ec3d80c75e3306b30abe6fde",
+    "sections": 13,
+    "model_calls": 0,
+    "prior_development_use": false,
+    "license": "MIT",
+    "source_url": "https://github.com/OpenDSA/OpenDSA/blob/master/RST/en/Graph/GraphImpl.rst",
+    "parser_version": "unstructured-v2",
+    "model_processing_authorized": true
+  }
+]

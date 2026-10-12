@@ -316,6 +316,12 @@ def compile_sorting_trace(
         for visual in frame.get("visual_objects", []):
             if isinstance(visual, dict) and visual.get("type") == "array":
                 _compile_visual_array(visual, expected)
+                if frame_index == 0:
+                    input_label = "教学构造输入：" + json.dumps(values, ensure_ascii=False, separators=(",", ":"))
+                    visual["label"] = input_label if len(input_label) <= 20 else "教学构造数组（当前状态）"
+                else:
+                    settled = expected.get("sorted_suffix", expected.get("sorted_prefix"))
+                    visual["label"] = f"已就位：{settled}项（教学构造）" if settled is not None else "教学构造数组（当前状态）"
         report["frames_compiled"] += 1
     report["state_count"] = len(states)
     report["applied"] = report["frames_compiled"] > 0

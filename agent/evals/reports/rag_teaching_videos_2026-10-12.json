@@ -1,0 +1,139 @@
+{
+  "schema_version": "teaching-video-regression-v1",
+  "video_count": 6,
+  "videos": [
+    {
+      "topic": "bubble_sort",
+      "variant": 1,
+      "video": "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\final-videos\\bubble_sort-1.mp4",
+      "video_sha256": "8159f627337e529ccd6dfc4ebed1f9d4458fbe9971fe4f9df5060ae8b5ecb1aa",
+      "source_dsl_sha256": "09d00343479c44051306343de8a7a3593602222f8af8f42d96f8afdb4ea89715",
+      "duration_seconds": 61.4,
+      "whole_video_decoded": true,
+      "subtitle_text_complete": true,
+      "visual_review_type": "assistant_sample_inspection",
+      "visual_samples": [
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v6\\render-v6-bubble_sort-1-first.png",
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v6\\render-v6-bubble_sort-1-middle.png",
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v6\\render-v6-bubble_sort-1-last.png"
+      ],
+      "visual_samples_passed": true,
+      "provenance": "saved_model_replay",
+      "model_calls": 0,
+      "independent_rag_acceptance": false,
+      "semantic_support_certified": false,
+      "audio": "silent_subtitle_video"
+    },
+    {
+      "topic": "bubble_sort",
+      "variant": 2,
+      "video": "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\final-videos\\bubble_sort-2.mp4",
+      "video_sha256": "f1e1e3df8acf46a52642a84072dc02e992753f4a515079eff7d05d97c9d5326b",
+      "source_dsl_sha256": "d110aad7f5c755776e62b2f03048823fec78c587abd97e4937aef7f8f36c229f",
+      "duration_seconds": 61.4,
+      "whole_video_decoded": true,
+      "subtitle_text_complete": true,
+      "visual_review_type": "assistant_sample_inspection",
+      "visual_samples": [
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v6\\render-v6-bubble_sort-2-first.png",
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v6\\render-v6-bubble_sort-2-middle.png",
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v6\\render-v6-bubble_sort-2-last.png"
+      ],
+      "visual_samples_passed": true,
+      "provenance": "controlled_input_variant",
+      "model_calls": 0,
+      "independent_rag_acceptance": false,
+      "semantic_support_certified": false,
+      "audio": "silent_subtitle_video"
+    },
+    {
+      "topic": "dijkstra",
+      "variant": 1,
+      "video": "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\final-videos\\dijkstra-1.mp4",
+      "video_sha256": "5456ec446456755438e2fef09fe9850979836c90ff640c8e6f4bb2f8a5bfd5e1",
+      "source_dsl_sha256": "9efd34584a4f8187b0f7fac33110cc4556a9993bf3e5a1ad415d28dac947420a",
+      "duration_seconds": 71.532357,
+      "whole_video_decoded": true,
+      "subtitle_text_complete": true,
+      "visual_review_type": "assistant_sample_inspection",
+      "visual_samples": [
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v5\\render-v5-dijkstra-1-first.png",
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v5\\render-v5-dijkstra-1-middle.png",
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v5\\render-v5-dijkstra-1-last.png"
+      ],
+      "visual_samples_passed": true,
+      "provenance": "saved_model_replay",
+      "model_calls": 0,
+      "independent_rag_acceptance": false,
+      "semantic_support_certified": false,
+      "audio": "silent_subtitle_video"
+    },
+    {
+      "topic": "dijkstra",
+      "variant": 2,
+      "video": "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\final-videos\\dijkstra-2.mp4",
+      "video_sha256": "3e3c430c89dbd0160891c170d1a609c4c116b1525f5a2d1d6004e4ecea1ff98e",
+      "source_dsl_sha256": "c56608aed173e9af67390820ec597e94e79ca891adfeab1e89c6e82c38cbf61a",
+      "duration_seconds": 71.532357,
+      "whole_video_decoded": true,
+      "subtitle_text_complete": true,
+      "visual_review_type": "assistant_sample_inspection",
+      "visual_samples": [
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v5\\render-v5-dijkstra-2-first.png",
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v5\\render-v5-dijkstra-2-middle.png",
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v5\\render-v5-dijkstra-2-last.png"
+      ],
+      "visual_samples_passed": true,
+      "provenance": "controlled_input_variant",
+      "model_calls": 0,
+      "independent_rag_acceptance": false,
+      "semantic_support_certified": false,
+      "audio": "silent_subtitle_video"
+    },
+    {
+      "topic": "bfs",
+      "variant": 1,
+      "video": "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\final-videos\\bfs-1.mp4",
+      "video_sha256": "af061811316f2b14ebae7674939048773c108ef168e698aa24e7b4c00b221526",
+      "source_dsl_sha256": "672b24db46dbd55244da6fbf6c84b29fd68f9262f2d83ce95d0751e037f0078c",
+      "duration_seconds": 45.533333,
+      "whole_video_decoded": true,
+      "subtitle_text_complete": true,
+      "visual_review_type": "assistant_sample_inspection",
+      "visual_samples": [
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v5\\render-v5-bfs-1-first.png",
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v5\\render-v5-bfs-1-middle.png",
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v5\\render-v5-bfs-1-last.png"
+      ],
+      "visual_samples_passed": true,
+      "provenance": "saved_model_replay",
+      "model_calls": 0,
+      "independent_rag_acceptance": false,
+      "semantic_support_certified": false,
+      "audio": "silent_subtitle_video"
+    },
+    {
+      "topic": "bfs",
+      "variant": 2,
+      "video": "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\final-videos\\bfs-2.mp4",
+      "video_sha256": "7b9de8e18b4ba601bd5a5b3f1ea2d47a0bfab5dd9377cae7ae1abe2c59f41c06",
+      "source_dsl_sha256": "38e5e51109de361973e77ea41265420be23687c00def71dfc976a751fb2d92c3",
+      "duration_seconds": 45.533333,
+      "whole_video_decoded": true,
+      "subtitle_text_complete": true,
+      "visual_review_type": "assistant_sample_inspection",
+      "visual_samples": [
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v5\\render-v5-bfs-2-first.png",
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v5\\render-v5-bfs-2-middle.png",
+        "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-20261012\\video-review-v5\\render-v5-bfs-2-last.png"
+      ],
+      "visual_samples_passed": true,
+      "provenance": "controlled_input_variant",
+      "model_calls": 0,
+      "independent_rag_acceptance": false,
+      "semantic_support_certified": false,
+      "audio": "silent_subtitle_video"
+    }
+  ],
+  "independent_acceptance": false
+}

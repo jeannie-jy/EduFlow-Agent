@@ -1,0 +1,158 @@
+"""Source binding, delivery completeness and export boundary regressions."""
+
+from copy import deepcopy
+
+import pytest
+
+from services.teaching_evidence import apply_pack, build_pack, ensure_exportable, validate_pack
+
+
+@pytest.fixture
+def sources():
+    return [{"chunk_id": "c1", "source_id": "lecture", "version": "v1", "title": "lecture.pdf",
+             "locator": "page:2;char:0-200", "content": "Dijkstra requires nonnegative edge weights."},
+            {"chunk_id": "c2", "source_id": "lecture", "version": "v1", "title": "lecture.pdf",
+             "locator": "page:3;char:0-200", "content": "Relaxation updates the tentative distance."}]
+
+
+def make_pack(sources, *, second_goal=False):
+    return build_pack([{
+        "statement": "在非负边权条件下，Dijkstra 使用松弛更新暂定距离",
+        "premises": ["非负边权"], "goal_ids": ["g1"],
+        "evidence_refs": [{"tag": "E1", "quote": sources[0]["content"]},
+                          {"tag": "E2", "quote": sources[1]["content"]}],
+    }], sources, {"objectives": ["解释前提与松弛"] + (["解释复杂度"] if second_goal else [])})
+
+
+def artifact(pack, sources):
+    return {"constraints": {"knowledge_scope": "selected_materials"},
+            "knowledge_graph": {"sources": sources},
+            "frames": [{"frame_id": "f1", "narration": "未经支持的新结论",
+                        "fact_ids": [pack["facts"][0]["fact_id"]], "visual_objects": []}]}
+
+
+def test_cross_page_fact_preserves_separate_quotes_and_fixed_statement(sources):
+    pack = make_pack(sources)
+    assert not pack["issues"]
+    checked = apply_pack(artifact(pack, sources), pack, sources)
+    assert checked["citation_audit"]["status"] == "structure_checked"
+    assert "未经支持" not in checked["frames"][0]["narration"]
+    assert "【E1】【E2】" in checked["frames"][0]["narration"]
+    assert len(checked["teaching_plan"]["facts"][0]["evidence_refs"]) == 2
+    assert checked["citation_audit"]["semantic_entailment_verified"] is False
+    ensure_exportable(checked)
+
+
+@pytest.mark.parametrize("change", ["body", "version", "locator", "order", "statement", "span"])
+def test_stale_or_tampered_pack_is_rejected(sources, change):
+    pack = make_pack(sources)
+    if change == "order":
+        sources.reverse()
+    elif change in {"body", "version", "locator"}:
+        sources[0][{"body": "content", "version": "version", "locator": "locator"}[change]] += "changed"
+    elif change == "statement":
+        pack["facts"][0]["statement"] = "改写结论"
+    else:
+        pack["facts"][0]["evidence_refs"][0]["end"] -= 1
+    with pytest.raises(ValueError):
+        validate_pack(pack, sources)
+
+
+def test_missing_required_goal_preserves_valid_frames_but_blocks_export(sources):
+    pack = make_pack(sources, second_goal=True)
+    checked = apply_pack(artifact(pack, sources), pack, sources)
+    assert checked["frames"]
+    assert checked["citation_audit"]["status"] == "incomplete"
+    assert checked["teaching_plan"]["missing_goal_ids"] == ["g2"]
+    with pytest.raises(ValueError):
+        ensure_exportable(checked)
+
+
+def test_server_preserves_a_premise_without_requiring_model_to_echo_it(sources):
+    raw = {"statement": "Dijkstra 使用松弛更新暂定距离", "premises": ["非负边权"], "goal_ids": ["g1"],
+           "evidence_refs": [{"tag": "E1", "quote": sources[0]["content"]}, {"tag": "E2", "quote": sources[1]["content"]}]}
+    pack = build_pack([raw], sources, {"objectives": ["说明前提与松弛"]})
+    assert pack["facts"][0]["statement"].startswith("适用前提：非负边权。")
+    assert validate_pack(pack, sources)["facts"] == pack["facts"]
+
+
+def test_omitted_available_goal_fact_can_be_selected_but_missing_evidence_cannot(sources):
+    from services.teaching_evidence import complete_fact_selection
+
+    plan = {"objectives": ["说明前提", "说明松弛", "解释缺证复杂度"]}
+    raw = [{"statement": source["content"], "premises": [], "goal_ids": [f"g{i}"],
+            "evidence_refs": [{"tag": f"E{i}", "quote": source["content"]}]} for i, source in enumerate(sources, 1)]
+    pack = build_pack(raw, sources, plan)
+    dsl = artifact(pack, sources)
+    selected = complete_fact_selection(dsl, pack)
+    assert selected["frames"][0]["fact_ids"] == [fact["fact_id"] for fact in pack["facts"]]
+    assert apply_pack(selected, pack, sources)["citation_audit"]["missing_goal_ids"] == ["g3"]
+
+
+def test_unknown_fact_cannot_become_dependency(sources):
+    pack = make_pack(sources)
+    dsl = artifact(pack, sources)
+    dsl["frames"][0]["fact_ids"] = ["invented"]
+    checked = apply_pack(dsl, pack, sources)
+    assert not checked["frames"]
+    with pytest.raises(ValueError):
+        ensure_exportable(checked)
+
+
+def test_noncontiguous_or_wrong_chunk_quotes_rejected(sources):
+    for quote in ("Dijkstra edge weights", sources[1]["content"]):
+        raw = {"statement": "非负边权", "premises": [], "goal_ids": ["g1"],
+               "evidence_refs": [{"tag": "E1", "quote": quote}]}
+        pack = build_pack([raw], sources, {"objectives": ["解释前提"]})
+        assert not pack["facts"]
+        assert pack["missing_goal_ids"] == ["g1"]
+
+
+def test_render_is_idempotent_and_edits_invalidate_export(sources):
+    pack = make_pack(sources)
+    checked = apply_pack(artifact(pack, sources), pack, sources, render=True)
+    assert apply_pack(checked, pack, sources, render=True) == checked
+    ensure_exportable(checked)
+    changed = deepcopy(checked)
+    changed["frames"][0]["narration"] += "新事实"
+    with pytest.raises(ValueError):
+        ensure_exportable(changed)
+
+
+@pytest.mark.asyncio
+async def test_strict_module_cannot_persist_or_feed_unverified_frames():
+    import asyncio
+
+    from services.module_dispatcher import _run_module
+
+    class Generator:
+        async def generate(self, **kwargs):
+            return {"frames": [{"frame_id": "f1", "narration": "没有证据"}]}
+
+        def validate(self, output):
+            return []
+
+    _, output, _, error = await _run_module("frames", Generator(), semaphore=asyncio.Semaphore(1),
+                                          constraints={"knowledge_scope": "selected_materials"})
+    assert output is None and error
+
+
+@pytest.mark.asyncio
+async def test_generator_cannot_replace_the_authorized_source_catalog(sources):
+    import asyncio
+
+    from services.module_dispatcher import _run_module
+
+    pack = make_pack(sources)
+    checked = apply_pack(artifact(pack, sources), pack, sources)
+
+    class Generator:
+        async def generate(self, **kwargs):
+            return checked
+
+        def validate(self, output):
+            return []
+
+    _, output, _, error = await _run_module("frames", Generator(), semaphore=asyncio.Semaphore(1),
+        constraints={"knowledge_scope": "selected_materials"}, knowledge_graph={"sources": []})
+    assert output is None and error

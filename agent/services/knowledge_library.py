@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from agents.llm_client import generate_embedding
 from config import get_settings
 from services.provider_credentials import current_embedding_credential
+from services.retrieval_diagnostics import SearchResults
 
 logger = logging.getLogger(__name__)
 INDEX_EMBEDDING_MODEL = "text-embedding-v4"
@@ -166,7 +167,19 @@ def _material_cross_language_terms(query: str) -> list[str]:
         terms.append("light edge")
     if "尊重" in query and "割" in query:
         terms.append("respects")
-    return list(dict.fromkeys(terms))
+    # User-written mechanism facets rank ahead of a repeated course/algorithm
+    # name. This is bilingual vocabulary, never model-authored evidence.
+    mechanism_terms = []
+    early_stop = any(term in query for term in ("没有交换", "无交换", "未发生交换"))
+    supported_topic = bool(re.search(r"\bBFS\b|Dijkstra|冒泡排序|bubble\s*sort|广度优先", query, re.I))
+    for chinese, english in (
+        ("相邻", "adjacent"), ("比较", "compar"), ("交换", "swap"), ("最大", "largest"),
+        ("松弛", "relax"), ("最小", "minimum"), ("队列", "queue"), ("按层", "level"),
+        ("初始化", "initial"), ("父节点", "parent"), ("父结点", "parent"),
+    ):
+        if supported_topic and chinese in query and not (chinese == "交换" and early_stop):
+            mechanism_terms.append(english)
+    return list(dict.fromkeys(terms + mechanism_terms if early_stop else mechanism_terms + terms))
 
 
 async def index_source(
@@ -320,6 +333,37 @@ async def publish_version(
     """), {"source_id": source_id, "updated_at": datetime.now(UTC)})
 
 
+async def material_context_neighbors(session: AsyncSession, anchors: list[dict], *, project_id: str, owner_id: str) -> list[dict]:
+    """Fetch at most six same/adjacent-page chunks, with SQL authorization before LIMIT."""
+    if not project_id or not owner_id:
+        raise PermissionError("material context requires an owned project")
+    rows, seen = [], set()
+    for anchor in anchors[:3]:
+        result = await session.execute(text("""
+            SELECT c.id AS chunk_id, s.source_key, s.title, c.content, c.section, c.locator,
+                   v.version, s.scope, s.subject, s.difficulty, s.source_url, s.author, s.license
+            FROM knowledge_chunks c
+            JOIN knowledge_versions v ON v.id = c.version_id AND v.is_current
+            JOIN knowledge_sources s ON s.id = v.source_id
+            JOIN knowledge_chunks a ON a.version_id = v.id AND a.id = :anchor_id
+            JOIN project_knowledge_sources pks ON pks.source_id = s.id AND pks.project_id = :project_id
+            JOIN projects p ON p.id = pks.project_id AND p.owner_id = :owner_text
+            WHERE s.scope = 'teacher' AND s.status = 'published' AND s.owner_id = :owner_id
+              AND s.source_key = :source_key AND v.version = :version
+              AND c.id != a.id AND ABS(c.ordinal - a.ordinal) <= 1
+            ORDER BY ABS(c.ordinal - a.ordinal), c.ordinal, c.id LIMIT 2
+        """), {"anchor_id": uuid.UUID(str(anchor["chunk_id"])), "project_id": uuid.UUID(project_id),
+                "owner_id": uuid.UUID(owner_id), "owner_text": owner_id,
+                "source_key": anchor["source_key"], "version": anchor["version"]})
+        for row in result.mappings().all():
+            if str(row["chunk_id"]) not in seen:
+                rows.append({**dict(row), "chunk_id": str(row["chunk_id"]),
+                             "source_id": row["source_key"], "similarity": 0.0,
+                             "matched_by": ["authorized_neighbor"]})
+                seen.add(str(row["chunk_id"]))
+    return rows
+
+
 async def search_library(
     session: AsyncSession,
     query: str,
@@ -416,6 +460,8 @@ async def search_library(
     )
     await add_rows(lexical_sql, params, "keyword")
 
+    channels = ["keyword"]
+    degradation_reason = "embedding_not_configured_or_incompatible"
     if _canonical_credential_available():
         try:
             vector = _vector_literal(await generate_embedding(params["query"]))
@@ -431,7 +477,10 @@ async def search_library(
                     **params, "embedding": vector, "model": get_settings().knowledge_embedding_model,
                     "threshold": get_settings().knowledge_similarity_threshold,
                 }, "semantic")
+            channels.append("semantic")
+            degradation_reason = None
         except Exception as exc:
+            degradation_reason = f"semantic_search_failed:{type(exc).__name__}"
             logger.warning("semantic knowledge search failed; keyword evidence retained: %s", exc)
 
     def local_score(row: dict[str, Any]) -> float:
@@ -449,11 +498,11 @@ async def search_library(
     ranked = sorted(candidates.values(), key=local_score, reverse=True)
     if scope_filter == "teacher":
         ranked = _diversify_teacher_pages(ranked, top_k)
-    return [{
+    return SearchResults([{
         "id": str(row["chunk_id"]), "chunk_id": str(row["chunk_id"]),
         "source_id": row["source_key"], "source_key": row["source_key"],
         "title": row["title"], "concept": row["title"],
-        "content": row["content"][:1000], "subject": row["subject"],
+        "content": row["content"], "subject": row["subject"],
         "difficulty": row["difficulty"], "similarity": float(row["score"]),
         "rrf_score": round(row["rrf_score"], 6),
         "local_score": round(local_score(row), 6),
@@ -463,4 +512,4 @@ async def search_library(
         "author": row["author"], "license": row["license"],
         "source_type": row["source_type"], "metadata": row["metadata"],
         "trust": "retrieved_untrusted",
-    } for row in ranked[:top_k]]
+    } for row in ranked[:top_k]], channels=channels, degradation_reason=degradation_reason)
