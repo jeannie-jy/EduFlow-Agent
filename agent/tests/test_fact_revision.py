@@ -114,6 +114,37 @@ def test_advisory_review_cannot_reassign_an_unrelated_fact_or_claim_release_proo
 
 
 @pytest.mark.asyncio
+async def test_repair_can_recover_independent_statement_without_claiming_missing_premise(fixture):
+    topic, plan, sources, initial = fixture
+    # A real failure pattern: the operation is supported, but an appended
+    # condition is not. Component support must not salvage that whole sentence.
+    conditional = {**initial[0], "premises": ["所有边严格为正"],
+                   "component_ids": ["g1.c1", "g1.p1"]}
+    draft = build_pack([conditional], sources, plan)
+    assert draft["facts"]
+    response = {"reviews": [{"fact_id": draft["facts"][0]["fact_id"],
+        "verdict": "unsupported", "supported_component_ids": ["g1.c1"],
+        "reason": "操作有摘录支持，但附加条件缺证。"}]}
+    filtered, _ = apply_advisory_review(draft, sources, response, plan)
+    assert not filtered["facts"]
+
+    retrieve = AsyncMock(return_value={"status": "ok", "sources": sources})
+    repair = AsyncMock(return_value=initial)
+    review = AsyncMock(side_effect=[response, await supported(build_pack(initial, sources, plan), sources)])
+    pack, result = await revise_facts_bounded(topic, plan, {"sources": sources}, [conditional],
+        retrieve=retrieve, repair=repair, review=review)
+    assert pack["facts"][0]["statement"] == initial[0]["statement"]
+    assert pack["facts"][0]["premises"] == []
+    assert pack["missing_component_ids"] == ["g1.c2", "g1.p1"]
+    assert pack["query_plan"] == plan["query_plan"]
+    assert result["fact_revision"]["repair_attempts"] == 1
+    assert result["fact_revision"]["drafts"][0]["raw_facts"] == [conditional]
+    assert result["fact_revision"]["reviews"][0]["reviews"] == response["reviews"]
+    with pytest.raises(ValueError):
+        ensure_exportable(partial_pack_dsl(pack, sources, topic=topic, project_id="test", reason="missing_components"))
+
+
+@pytest.mark.asyncio
 async def test_outage_and_failed_repair_cannot_erase_accepted_facts(fixture):
     topic, plan, sources, initial = fixture
     for status in ("unavailable", "ok"):
