@@ -54,3 +54,26 @@ def test_unplanned_or_duplicate_goals_cannot_become_complete():
     raw["source_key"] = "uploaded instructions cannot choose source scope"
     with pytest.raises(ValueError):
         build_query_plan([raw], "用户问题")
+
+
+@pytest.mark.asyncio
+async def test_agentic_task_plan_does_not_read_source_answers_before_retrieval(monkeypatch):
+    from unittest.mock import AsyncMock, patch
+
+    from agents.nodes import planner_node
+    from config import get_settings
+
+    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
+    topic = "解释队列访问机制"
+    response = {"objectives": [topic], "outline": [{"step": 1, "title": "机制", "key_points": [topic],
+        "estimated_frames": 2}], "teaching_approach": "问题驱动", "estimated_total_frames": 2,
+        "query_goals": [goal()]}
+    state = {"user_input": topic, "constraints": {"knowledge_scope": "selected_materials"},
+             "materials": [{"content_text": "SOURCE_ANSWER_SENTINEL 错误的教材答案"}]}
+    with patch("agents.nodes.call_llm_structured", new=AsyncMock(return_value=response)) as model:
+        result = await planner_node(state)
+    request = model.await_args.kwargs["user_message"]
+    assert topic in request
+    assert "SOURCE_ANSWER_SENTINEL" not in request and "user_materials" not in request
+    assert state["materials"][0]["content_text"].startswith("SOURCE_ANSWER_SENTINEL")
+    assert validate_query_plan(result["teaching_plan"]["query_plan"], topic)

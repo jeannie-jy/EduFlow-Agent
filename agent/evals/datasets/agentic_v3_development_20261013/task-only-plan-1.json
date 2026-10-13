@@ -1,0 +1,284 @@
+{
+  "input_manifest_sha256": "c0890361185f70b5a9e012672a2da9bc998245c874a3b59c94cbc74e14fd7100",
+  "state": {
+    "user_input": "根据所选资料给本科生讲解BFS：FIFO队列的作用、未访问邻居的标记和入队顺序、避免重复入队，以及单起点遍历和非连通图的区别。构造有环图演示，明确构造例子不来自课件。",
+    "constraints": {
+      "knowledge_scope": "selected_materials",
+      "eval_output_profile": "compact",
+      "eval_deterministic": true
+    },
+    "selected_modules": [
+      "frames",
+      "video"
+    ],
+    "materials": [
+      {
+        "content_text": "SOURCE_ANSWER_SENTINEL 图遍历要按拓扑顺序访问。"
+      }
+    ]
+  },
+  "independent_acceptance": false,
+  "semantic_entailment_verified": false,
+  "code_sha256": "eba82100e4120ed83a00041b465497c66e38c84e797c2f66f0263410d9c6ddcd",
+  "result": {
+    "teaching_plan": {
+      "objectives": [
+        "解释BFS中FIFO队列在控制访问顺序上的作用",
+        "说明未访问邻居的标记时机与入队顺序之间的关系",
+        "说明如何避免同一顶点被重复入队",
+        "区分单起点遍历结果与非连通图整体遍历结果"
+      ],
+      "outline": [
+        {
+          "step": 1,
+          "title": "问题引入：从单起点出发能到达哪些顶点",
+          "key_points": [
+            "以有环图为例提出可达性问题",
+            "明确BFS按层扩展的直观目标",
+            "引出需要一种结构管理待访问顶点"
+          ],
+          "estimated_frames": 2
+        },
+        {
+          "step": 2,
+          "title": "FIFO队列的作用",
+          "key_points": [
+            "队列的先进先出特性如何决定访问次序",
+            "入队与出队操作在遍历中的位置",
+            "队列为空意味着什么"
+          ],
+          "estimated_frames": 2
+        },
+        {
+          "step": 3,
+          "title": "标记与入队：避免重复",
+          "key_points": [
+            "顶点在何时被标记为已访问",
+            "标记与入队的先后关系",
+            "重复入队会带来什么问题"
+          ],
+          "estimated_frames": 2
+        },
+        {
+          "step": 4,
+          "title": "有环图演示与非连通图对比",
+          "key_points": [
+            "在有环图上逐步演示队列变化",
+            "单起点遍历覆盖范围",
+            "非连通图中未访问分量的处理"
+          ],
+          "estimated_frames": 2
+        }
+      ],
+      "teaching_approach": "直觉先行：先建立按层扩展的直观图景，再逐步细化队列操作与标记规则，最后用有环图和非连通图对比巩固",
+      "estimated_total_frames": 8,
+      "prerequisites": [],
+      "risk_notes": [],
+      "suggested_parameters": [
+        {
+          "key": "input_size",
+          "label": "输入规模",
+          "param_type": "number",
+          "default_value": 8,
+          "constraints": {
+            "min": 3,
+            "max": 100,
+            "step": 1
+          },
+          "visibility": "student",
+          "recompute_scope": "all_frames"
+        },
+        {
+          "key": "show_pseudocode",
+          "label": "显示伪代码",
+          "param_type": "boolean",
+          "default_value": true,
+          "constraints": {},
+          "visibility": "student",
+          "recompute_scope": "local"
+        },
+        {
+          "key": "animation_speed",
+          "label": "动画速度",
+          "param_type": "number",
+          "default_value": 1.0,
+          "constraints": {
+            "min": 0.25,
+            "max": 3.0,
+            "step": 0.25
+          },
+          "visibility": "student",
+          "recompute_scope": "local"
+        }
+      ],
+      "difficulty_curve": "",
+      "query_plan": {
+        "schema_version": "query-plan-v1",
+        "topic_sha256": "8269e905631967cd13511a3c59434134e08b3b0766ce42dbe692c710a0132e2f",
+        "goals": [
+          {
+            "goal_id": "g1",
+            "description": "确认课件中BFS使用FIFO队列控制访问顺序的相关事实",
+            "kind": "material",
+            "components": [
+              {
+                "component_id": "g1.c1",
+                "description": "课件中BFS使用什么数据结构管理待访问顶点",
+                "role": "required_fact"
+              },
+              {
+                "component_id": "g1.c2",
+                "description": "该结构的出队顺序如何影响顶点被访问的次序",
+                "role": "required_fact"
+              }
+            ],
+            "queries": [
+              "BFS FIFO队列 访问顺序",
+              "breadth-first search queue order"
+            ]
+          },
+          {
+            "goal_id": "g2",
+            "description": "确认课件中顶点标记与入队时机的相关规则",
+            "kind": "material",
+            "components": [
+              {
+                "component_id": "g2.c1",
+                "description": "顶点在BFS中何时被标记为已访问",
+                "role": "required_fact"
+              },
+              {
+                "component_id": "g2.c2",
+                "description": "标记操作与入队操作的先后关系是什么",
+                "role": "required_fact"
+              }
+            ],
+            "queries": [
+              "BFS 标记已访问 入队时机",
+              "BFS mark visited enqueue order"
+            ]
+          },
+          {
+            "goal_id": "g3",
+            "description": "确认课件中避免重复入队的机制",
+            "kind": "material",
+            "components": [
+              {
+                "component_id": "g3.c1",
+                "description": "课件如何防止同一顶点被多次加入队列",
+                "role": "required_fact"
+              },
+              {
+                "component_id": "g3.c2",
+                "description": "重复入队会导致什么后果",
+                "role": "required_fact"
+              }
+            ],
+            "queries": [
+              "BFS 避免重复入队",
+              "BFS avoid duplicate enqueue"
+            ]
+          },
+          {
+            "goal_id": "g4",
+            "description": "确认课件中单起点遍历与非连通图处理的相关事实",
+            "kind": "material",
+            "components": [
+              {
+                "component_id": "g4.c1",
+                "description": "单起点BFS能访问到哪些顶点",
+                "role": "required_fact"
+              },
+              {
+                "component_id": "g4.c2",
+                "description": "非连通图中未被访问的顶点如何处理",
+                "role": "required_fact"
+              }
+            ],
+            "queries": [
+              "BFS 单起点 非连通图",
+              "BFS single source disconnected graph"
+            ]
+          },
+          {
+            "goal_id": "g5",
+            "description": "在有环图上推演BFS队列与标记过程",
+            "kind": "simulation",
+            "components": [
+              {
+                "component_id": "g5.c1",
+                "description": "按课件规则在有环图上逐步执行入队出队",
+                "role": "required_fact"
+              },
+              {
+                "component_id": "g5.c2",
+                "description": "观察标记如何阻止重复入队",
+                "role": "required_fact"
+              },
+              {
+                "component_id": "g5.p1",
+                "description": "该推演依赖课件给出的BFS操作规则",
+                "role": "premise"
+              }
+            ],
+            "queries": [
+              "BFS 有环图 队列推演",
+              "BFS cycle graph queue simulation"
+            ]
+          },
+          {
+            "goal_id": "g6",
+            "description": "说明演示用有环图的构造来源",
+            "kind": "example_provenance",
+            "components": [
+              {
+                "component_id": "g6.c1",
+                "description": "该有环图由谁构造、是否来自课件",
+                "role": "required_fact"
+              }
+            ],
+            "queries": [
+              "有环图 构造来源 非课件",
+              "cycle graph example provenance"
+            ]
+          }
+        ],
+        "semantic_coverage_verified": false,
+        "plan_digest": "d765f08f7ac9c57eb8df675b522a686e15710d94646d764f1123a000fe8cf98b"
+      }
+    },
+    "plan_rejected": false,
+    "pending_approval": null,
+    "status": "planning"
+  },
+  "model_calls": 1,
+  "reserved_upper_cny": 0.013962,
+  "authorization": {
+    "authorization_cny": 50,
+    "reserved_upper_cny": 32.7080295,
+    "original_reserved_upper_cny": 39.8623395,
+    "confirmed_usage_settlement_count": 342,
+    "stage_reserved_cny": {
+      "baseline": 10.953267,
+      "candidate": 12.275094,
+      "development": 8.126514,
+      "embedding": 1.3531545
+    },
+    "allocation_policy": "agentic-v3-20261012",
+    "stage_caps_cny": {
+      "baseline": 17.453267,
+      "candidate": 18.775094,
+      "development": 8.384892,
+      "embedding": 2.8446375,
+      "reserve": 2.54
+    },
+    "stage_remaining_cny": {
+      "baseline": 6.5,
+      "candidate": 6.5,
+      "development": 0.258378,
+      "embedding": 1.491483,
+      "reserve": 2.54
+    },
+    "provider_invoice_checked": false
+  }
+}

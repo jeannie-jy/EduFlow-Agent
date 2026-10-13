@@ -113,6 +113,16 @@ def test_advisory_review_cannot_reassign_an_unrelated_fact_or_claim_release_proo
     assert len(review_input(pack)["spans"]) == 1
 
 
+def test_review_binds_each_fact_to_its_actual_question_not_just_a_component_number(fixture):
+    _, plan, sources, initial = fixture
+    pack = build_pack(initial, sources, plan)
+    payload = review_input(pack)
+    assert payload["facts"][0]["component_targets"] == [plan["query_plan"]["goals"][0]["components"][0]]
+    assert payload["facts"][0]["component_targets"][0]["description"] == "松弛更新暂定距离"
+    assert all(target["component_id"] in fact["component_ids"]
+               for fact in payload["facts"] for target in fact["component_targets"])
+
+
 @pytest.mark.asyncio
 async def test_repair_can_recover_independent_statement_without_claiming_missing_premise(fixture):
     topic, plan, sources, initial = fixture

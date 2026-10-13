@@ -1,0 +1,86 @@
+{
+  "schema_version": "public-teaching-run-v1",
+  "manifest_sha256": "fae467dc7c15eba1f936e20668c93240f3b32c558c1a5680e36bedcd5a4b0e8a",
+  "implementation": "G:\\github\\EduFlow-Agent",
+  "business_modified": false,
+  "results": {
+    "dev-bfs-discovery": {
+      "artifact_sha256": "cae13c00b8292d806573bf2955a6bb3e4aba5ed3ce1504b927d81078a1e9395e",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g1",
+          "g2"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.p1",
+          "g2.p1",
+          "g2.p2"
+        ]
+      },
+      "module_errors": {
+        "frames": "部分事实可用，但教学目标或证据不完整，视频依赖已阻止",
+        "video": "依赖模块未成功: frames"
+      }
+    }
+  },
+  "semantic_review_complete": false,
+  "quality_acceptance_passed": false,
+  "agentic_v3": true,
+  "independent_acceptance": false,
+  "pricing_checked": "2026-10-13",
+  "base_revision": "21dcb5fcf190b267463c6d029977cb21f169da11",
+  "implementation_sha256": {
+    "agents/nodes.py": "5dfde493f65fe4cd60b22cb922c01caae91149b0b421f689e07a0af571922c02",
+    "services/knowledge_library.py": "c7d344cbb345bfd2aa92593b8f220756c5b38d48ec333cc3c6ae20a496a4ece9",
+    "services/retrieval.py": "39fb8fbe1bee113a604988ac3ad51f82af034f4ae46a145dd3228a3ac553c593",
+    "services/module_dispatcher.py": "b2d2228f0559f0207e7db1d0137e1fac1029913f9ec16f207ec6ea4ce5df13f5",
+    "generators/frames_generator.py": "67e5d96ece4686b5054f138feed5f233752f2f8091e10da4d901edbc41d3d64f",
+    "generators/video_generator.py": "826ca9c6938f967874e6936b1dbbceb70595fd7c2867b928e7c2568e02931f6d",
+    "services/teaching_evidence.py": "707e57a4c95ae89d118cbc7305cf0d49610d28b0f91547539f4d61f207a62294",
+    "services/query_plan.py": "1736a54bb82c5a3dbe6fcd28a521c1ba6309c8d771d5275fb00cc2a6d42408ad",
+    "services/agentic_retrieval.py": "25ad247b3c1d8fff4c5eb3e6268459b16153fbbdae994574e6a01a59e39ed2ed",
+    "services/local_reranker.py": "7ef04e0ad658086e52a28fe40aee0f95e90643d16c339f398f389208aedda575",
+    "services/structured_material.py": "ddce5ca32e6e821d11eabbfb5fc92bdd50b3b3ee6cc1f99ae3be9043e2375fe2",
+    "services/fact_revision.py": "8486f22dde7a86d3e130c364e7da72b35bd02fc69c2a990b349c2827841c23f7",
+    "services/evidence_review.py": "8fdbdb2148a8bdc7f40ede8951160733c3dc490897121a4592e899f801229a5c",
+    "evals/cny_budget.py": "1b5ca3d10d54c4b516b2c91e5a07131595da2fdda2b030bcb3046703d4dcff72",
+    "evals/provider_budget.py": "3a29c1e83194e78d45e445cca520edb4a675277474bd927d192932beed589647",
+    "scripts/run_public_teaching_bench.py": "ab61dab27fc45de92c09d7ed1e2b33a4704b87f574c205e37a74c74422041923"
+  },
+  "served_model": "deepseek-flash",
+  "database_cleaned": true,
+  "reserved_upper_cny": 0.357422,
+  "estimated_cny": 0.357422,
+  "authorization": {
+    "authorization_cny": 50,
+    "reserved_upper_cny": 32.6638245,
+    "original_reserved_upper_cny": 39.6844695,
+    "confirmed_usage_settlement_count": 340,
+    "stage_reserved_cny": {
+      "baseline": 10.953267,
+      "candidate": 12.275094,
+      "development": 8.082309,
+      "embedding": 1.3531545
+    },
+    "allocation_policy": "agentic-v3-20261012",
+    "stage_caps_cny": {
+      "baseline": 17.453267,
+      "candidate": 18.775094,
+      "development": 8.384892,
+      "embedding": 2.8446375,
+      "reserve": 2.54
+    },
+    "stage_remaining_cny": {
+      "baseline": 6.5,
+      "candidate": 6.5,
+      "development": 0.302583,
+      "embedding": 1.491483,
+      "reserve": 2.54
+    },
+    "provider_invoice_checked": false
+  }
+}
