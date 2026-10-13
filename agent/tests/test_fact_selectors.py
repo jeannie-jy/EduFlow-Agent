@@ -55,6 +55,19 @@ def test_request_nonce_and_catalog_version_both_bound():
         request.resolve(response(request), changed)
 
 
+def test_repair_schema_replaces_previous_scope_and_missing_scope_still_fails_closed():
+    sources, _, request = setup("A literal source formula.")
+    repair = FactSelectorRequest(request.schema, sources)
+    assert next(iter(repair.schema["properties"])) == "evidence_scope"
+    assert repair.schema["required"][0] == "evidence_scope"
+    assert repair.schema["required"].count("evidence_scope") == 1
+    assert repair.schema["properties"]["evidence_scope"]["enum"] == [repair.scope]
+    assert repair.scope != request.scope
+    for invalid in (response(request), {"teaching_facts": response(repair)["teaching_facts"]}):
+        with pytest.raises(ValueError, match="stale"):
+            repair.resolve(invalid, sources)
+
+
 @pytest.mark.parametrize("choice", [0, 999, True, "1"])
 def test_invalid_selector_retains_missing_targets(choice):
     sources, plan, request = setup("A literal source formula.")

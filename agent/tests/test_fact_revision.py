@@ -188,6 +188,7 @@ async def test_main_node_uses_components_and_bounded_review_repair_without_legac
     from config import get_settings
 
     topic, plan, sources, initial = fixture
+    sources[0]["metadata"] = {"diagnostic": "RANKING_METADATA_SENTINEL" * 300}
     monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
     monkeypatch.setattr(get_settings(), "teaching_evidence_enabled", False)
     retrieve = AsyncMock(side_effect=[{"status": "ok", "sources": sources[:1]},
@@ -220,6 +221,10 @@ async def test_main_node_uses_components_and_bounded_review_repair_without_legac
         result = await knowledge_node({"user_input": topic, "teaching_plan": plan,
             "constraints": {"knowledge_scope": "selected_materials"}, "actor_id": "owner", "project_id": "project"})
     assert len(calls) == 4 and retrieve.await_count == 3
+    first = calls[0]
+    assert "RANKING_METADATA_SENTINEL" not in first["user_message"]
+    assert sources[0]["content"] in first["user_message"]
+    assert set(first["output_schema"]["properties"]) == {"teaching_facts", "evidence_scope"}
     pack = result["teaching_evidence_pack"]
     assert pack["schema_version"] == "teaching_evidence_v2" and not pack["missing_goal_ids"]
     assert result["knowledge_graph"]["sources"] == result["retrieval"]["sources"]
