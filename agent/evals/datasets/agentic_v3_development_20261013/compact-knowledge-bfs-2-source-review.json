@@ -1,0 +1,216 @@
+{
+  "schema_version": "pack-source-review-development-v1",
+  "reviewer_type": "self_source_review",
+  "input_archive_sha256": "879baa952e70f09ed7c279b93464ec19463ac0a51dba5a5b5dac1ad3a22a0487",
+  "input_pack_sha256": "39033e08047020b275b5a89fd3c79d7238070ebdb30c87ea72a39714b4d763b3",
+  "catalog_binding": "4ad156e3b89e42545284e1ef511124c02ba2790299e1b937b852fea81c1eeec1",
+  "query_plan_sha256": "9a3a87cc94648f42e1e6fa5d2b465f1ab01abe41c9ee04ad995b909750c49d23",
+  "all_pack_facts_reviewed": true,
+  "all_material_claims_in_final_artifact_reviewed": false,
+  "premises_checked": true,
+  "identity_dedup_checked": true,
+  "facts": [
+    {
+      "index": 0,
+      "fact_id": "F521f74aa0d99ecc6d9c047d6a6c9f7a820590da75560f7ce1667affcfd94bd61",
+      "statement": "BFS使用队列（queue）替代DFS的递归栈来实现，即用FIFO队列管理待访问顶点。",
+      "fact_sha256": "1c6407d6ffa993a27a6813facc9af3fd0cd628484391dfcc5ccd0cd58a7edb29",
+      "evidence_refs_sha256": "d2316ffc61f5f0c273bef8be9fd7382184a23c0cc6a8ab02c6a8c28798d4e064",
+      "label": "unsupported",
+      "distinct_fact_id": "bfs-queue-fifo-claim",
+      "answered_component_ids": [],
+      "reason": "引用只说明队列替代递归栈，未给FIFO定义或LQueue语义；整句额外FIFO断言缺证。"
+    },
+    {
+      "index": 1,
+      "fact_id": "Fed44105f2a3f0c7a1826efa10b542ad81612ea0e2e764f73f99cdfabed4a7c99",
+      "statement": "BFS会先检查与起始顶点相连的所有顶点，然后才访问更远的顶点，因此队列的出队顺序使顶点按由近及远的层次次序被访问。",
+      "fact_sha256": "641830c1bf6df744e2a19d1567bd158d1e1ceb5e2dd3133754194b59b0a44d00",
+      "evidence_refs_sha256": "d2316ffc61f5f0c273bef8be9fd7382184a23c0cc6a8ab02c6a8c28798d4e064",
+      "label": "unsupported",
+      "distinct_fact_id": "bfs-layer-order-queue-causality",
+      "answered_component_ids": [],
+      "reason": "原文给访问顺序，但未解释FIFO出队如何产生该顺序；因果结论缺队列操作语义证据。"
+    },
+    {
+      "index": 2,
+      "fact_id": "Fce67c8ac5c7ff7837bc7114ec900225f9b027cce14e3eda679492758f35b04fb",
+      "statement": "在BFS实现中，起始顶点v先入队，随后立即被标记为VISITED。",
+      "fact_sha256": "e18f8b3b3fedaf66f5683aa0f0cebfc978bba3eb0f6a9a0f84a3805768593049",
+      "evidence_refs_sha256": "e10e039639251509bef7d803e2337e0fa20b8ddba9758b1e136f22d5e64167e4",
+      "label": "supported",
+      "distinct_fact_id": "bfs-start-enqueue-before-mark",
+      "answered_component_ids": [
+        "g2.c1",
+        "g2.c2"
+      ],
+      "reason": "代码连续两行enqueue(v)再setValue(v,VISITED)，精确支持起点先后关系。"
+    },
+    {
+      "index": 3,
+      "fact_id": "F4bca7118f5bc06950cecdd82f58ed14a4850e7af3e986123352f636fab1e2cd2",
+      "statement": "当从队列出队一个顶点并检查其邻居时，若某邻居未被标记为VISITED，则先将其标记为VISITED，再将其入队。",
+      "fact_sha256": "d10160833c89bf914b515f396800b030a770db192aa3b1bcae70bca0d15d117b",
+      "evidence_refs_sha256": "e10e039639251509bef7d803e2337e0fa20b8ddba9758b1e136f22d5e64167e4",
+      "label": "supported",
+      "distinct_fact_id": "bfs-unvisited-neighbor-mark-before-enqueue",
+      "answered_component_ids": [
+        "g2.c1",
+        "g2.c2",
+        "g3.c1"
+      ],
+      "reason": "代码给未VISITED判断、标记、入队顺序；陈述完整保留判断和顺序，可回答防重复的操作机制。"
+    },
+    {
+      "index": 4,
+      "fact_id": "Fed09762fd9826c8be1b3e76c2bfb2d856472b40f9da1263047b4ec123853cdd1",
+      "statement": "单起点遍历可能无法到达所有顶点，这种情况发生在图不连通时。",
+      "fact_sha256": "a9040bcea5a45e96c2823753b55401ec554a82f695535f9d759bf3524bec3353",
+      "evidence_refs_sha256": "9e66d65712f67baf05ce002242c5f504dffedd117614e8585e16e00dea96f801",
+      "label": "supported",
+      "distinct_fact_id": "traversal-disconnected-single-start",
+      "answered_component_ids": [
+        "g4.c1"
+      ],
+      "reason": "原文明确非连通时起点可能无法到达全部顶点。"
+    },
+    {
+      "index": 5,
+      "fact_id": "F5963241f6e521b5cd1dcc25bced906128b5c6d0f47c7eb39d59ed541537825ca",
+      "statement": "遍历完成后可检查是否所有顶点都已被处理（即是否设置了VISITED标志）；若并非所有顶点都被标记，则可从另一个未访问顶点继续遍历。",
+      "fact_sha256": "5c3f65c1d6aff7ed9bd0e295066292ecb8ecc56ce90b2a2ea89f5c3c2d6eca56",
+      "evidence_refs_sha256": "c32801e2957a17a942aba6ef6019392bf0100dc2cf4498fd1912dfaeea3387ae",
+      "label": "supported",
+      "distinct_fact_id": "traversal-restart-at-unvisited",
+      "answered_component_ids": [
+        "g4.c2"
+      ],
+      "reason": "原文明确检查VISITED并从另一未访问顶点继续。"
+    },
+    {
+      "index": 6,
+      "fact_id": "Ff4da865fdb4051491f43be4d3af8e3eef8dd3106c88ffa43062aee52e8e0b577",
+      "statement": "graphTraverse先将所有顶点初始化为UNVISITED，然后逐个检查顶点，对尚未被标记为VISITED的顶点调用doTraversal，从而保证访问所有顶点。",
+      "fact_sha256": "4a410f01416fad445ccc5e97b43ee27da330f713b0ef9d41b0bf6fcf208b62c6",
+      "evidence_refs_sha256": "aa8b692a37c307029d99608b3c5a6af747cd58f6a4471f60b0181bfbb82f0075",
+      "label": "unsupported",
+      "distinct_fact_id": "traverse-guarantees-all-vertices",
+      "answered_component_ids": [],
+      "reason": "所选代码给初始化与条件调用，但不含doTraversal实现或保证访问全部顶点的文字；保证性结论需另引用规则/条件。"
+    },
+    {
+      "index": 7,
+      "fact_id": "F33a73d81cc2af60665b24e15809c866f51e157c58b235b72ec72195e56a83b75",
+      "statement": "BFS使用队列替代DFS的递归栈来实现。",
+      "fact_sha256": "d3a6c47dc2d0c81b0fcfbb4c9faf8331e82ab30b7b3120fc7bdc4aca181084ca",
+      "evidence_refs_sha256": "d2316ffc61f5f0c273bef8be9fd7382184a23c0cc6a8ab02c6a8c28798d4e064",
+      "label": "supported",
+      "distinct_fact_id": "bfs-queue-replaces-dfs-stack",
+      "answered_component_ids": [
+        "g1.c1"
+      ],
+      "reason": "原文直接明确队列替代递归栈；本句没有额外FIFO定义。"
+    },
+    {
+      "index": 8,
+      "fact_id": "F86370bbd12a8d6a0ee3eeeabade1c5cd8cfedd9b9d6b10f315c3103702695253",
+      "statement": "BFS会先检查与起始顶点相连的所有顶点，再访问更远的顶点。",
+      "fact_sha256": "a7511dbe40988701204aa1c8decadbfba3dec54ade2ebff1f1f1b0f693576118",
+      "evidence_refs_sha256": "d2316ffc61f5f0c273bef8be9fd7382184a23c0cc6a8ab02c6a8c28798d4e064",
+      "label": "supported",
+      "distinct_fact_id": "bfs-near-before-far-order",
+      "answered_component_ids": [],
+      "reason": "访问顺序受原文直接支持，但当前g1.c2问队列出队如何影响次序，本句未解释机制，不计为回答该组件。"
+    },
+    {
+      "index": 9,
+      "fact_id": "F99ebc2727ec731157952f8dcb446255581f3d16cabc8360ea9e3bfec8319e894",
+      "statement": "BFS实现中，起始顶点v先入队，然后被标记为VISITED。",
+      "fact_sha256": "a5cab9450c3f600b6a38d967ce690d8bf1c8e923b09354430975d91a84d73101",
+      "evidence_refs_sha256": "e10e039639251509bef7d803e2337e0fa20b8ddba9758b1e136f22d5e64167e4",
+      "label": "supported",
+      "distinct_fact_id": "bfs-start-enqueue-before-mark",
+      "answered_component_ids": [
+        "g2.c1",
+        "g2.c2"
+      ],
+      "reason": "与索引2同义；对应代码两行先enqueue再setValue。"
+    },
+    {
+      "index": 10,
+      "fact_id": "F97e3ea48f35e74d36fe652af02ebbe41e395a2fced8cbea653ae6c0429fe315c",
+      "statement": "BFS实现中，对每个出队顶点v，检查其邻居；若邻居未被标记为VISITED，则先将该邻居标记为VISITED，再将其入队。",
+      "fact_sha256": "989c8bb45cb66c811461e96c85014013f2852db181a4f8db18dee836cf99e964",
+      "evidence_refs_sha256": "e10e039639251509bef7d803e2337e0fa20b8ddba9758b1e136f22d5e64167e4",
+      "label": "supported",
+      "distinct_fact_id": "bfs-unvisited-neighbor-mark-before-enqueue",
+      "answered_component_ids": [
+        "g2.c1",
+        "g2.c2",
+        "g3.c1"
+      ],
+      "reason": "与索引3同义；完整保留未VISITED条件及邻居先标记后入队。"
+    },
+    {
+      "index": 11,
+      "fact_id": "Fc8473bf4fd0083f14237300a8628cf174bbb73f5d64d5d552f5abeb1a9ac7445",
+      "statement": "遍历算法从起始顶点开始，尝试访问其余顶点；当图不连通时，可能无法从起始顶点到达所有顶点。",
+      "fact_sha256": "b357008761686e166bd4a0a616ca5a8864311dbb943601102366e4eed5c3e082",
+      "evidence_refs_sha256": "9e66d65712f67baf05ce002242c5f504dffedd117614e8585e16e00dea96f801",
+      "label": "supported",
+      "distinct_fact_id": "traversal-disconnected-single-start",
+      "answered_component_ids": [
+        "g4.c1"
+      ],
+      "reason": "与索引4同义，原文明确从起点尝试遍历及非连通限制。"
+    },
+    {
+      "index": 12,
+      "fact_id": "F637e6436998dddbaf7288c29797c99ea5f0872ecf5c666d57a8b1f13f909041c",
+      "statement": "遍历完成后，可以检查所有顶点是否都已处理（即是否设置了VISITED标志）；若并非所有顶点都被标记，可以从另一个未访问顶点继续遍历。",
+      "fact_sha256": "efb9a1da26494107eff3004094361e53c145296280840d5317f721319d1df103",
+      "evidence_refs_sha256": "c32801e2957a17a942aba6ef6019392bf0100dc2cf4498fd1912dfaeea3387ae",
+      "label": "supported",
+      "distinct_fact_id": "traversal-restart-at-unvisited",
+      "answered_component_ids": [
+        "g4.c2"
+      ],
+      "reason": "与索引5同义，原文明确遍历后检查VISITED及再次启动。"
+    },
+    {
+      "index": 13,
+      "fact_id": "F9ab65284ab3958785ba0f754751ef1b2f32bf231a9c669e77023f2d6a4ff77b0",
+      "statement": "graphTraverse实现先将所有顶点初始化为UNVISITED，然后对每个顶点，若其值不为VISITED，则从该顶点调用doTraversal。",
+      "fact_sha256": "0ae9e6a798516e2a2799e708879d42cc99148add8aec7f264b7848b96cfd96ae",
+      "evidence_refs_sha256": "aa8b692a37c307029d99608b3c5a6af747cd58f6a4471f60b0181bfbb82f0075",
+      "label": "supported",
+      "distinct_fact_id": "traverse-initialize-and-conditionally-call",
+      "answered_component_ids": [
+        "g4.c2"
+      ],
+      "reason": "逐个UNVISITED初始化与状态检查后调用doTraversal受代码直接支持；本句未声称未知函数保证性。"
+    }
+  ],
+  "summary": {
+    "fact_occurrences": 14,
+    "supported_occurrences": 11,
+    "distinct_reviewed_statements": 10,
+    "supported_distinct_statements": 7,
+    "answered_pack_components": [
+      "g1.c1",
+      "g2.c1",
+      "g2.c2",
+      "g3.c1",
+      "g4.c1",
+      "g4.c2"
+    ],
+    "missing_or_not_answered_pack_components": [
+      "g1.c2",
+      "g3.c2"
+    ]
+  },
+  "model_calls": 0,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "measurement_scope": "Saved generated pack only; no final lesson/video claims or independent 100-fact metric."
+}

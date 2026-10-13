@@ -1,0 +1,149 @@
+{
+  "status": "source_preparation_not_frozen_acceptance",
+  "candidate_revision_at_acquisition": "bbce704",
+  "sources": [
+    {
+      "collection_id": "runestone-pythonds",
+      "path": "runestone/LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/RunestoneInteractive/pythonds/946c02ed651768bc99ea9751961fabd20bb8194d/LICENSE.txt",
+      "upstream_commit": "946c02ed651768bc99ea9751961fabd20bb8194d",
+      "bytes": 202,
+      "sha256": "90e9ef4bcf0eb8e9b770aa357da597047b7e36dafa02366dae5cf743a9390393",
+      "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "license"
+    },
+    {
+      "collection_id": "runestone-pythonds",
+      "path": "runestone/README.rst",
+      "url": "https://raw.githubusercontent.com/RunestoneInteractive/pythonds/946c02ed651768bc99ea9751961fabd20bb8194d/README.rst",
+      "upstream_commit": "946c02ed651768bc99ea9751961fabd20bb8194d",
+      "bytes": 1826,
+      "sha256": "2e6611c474293f50e685f9657c8a55575cf298d75666accc1f821719a03aa0ee",
+      "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "attribution"
+    },
+    {
+      "collection_id": "runestone-pythonds",
+      "path": "runestone/_sources/SortSearch/TheBubbleSort.rst",
+      "url": "https://raw.githubusercontent.com/RunestoneInteractive/pythonds/946c02ed651768bc99ea9751961fabd20bb8194d/_sources/SortSearch/TheBubbleSort.rst",
+      "upstream_commit": "946c02ed651768bc99ea9751961fabd20bb8194d",
+      "bytes": 8234,
+      "sha256": "c08b40d3229c086e0635dc187a1b531410b3d629b1a89f54f2d00baf79fe1968",
+      "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "candidate_source"
+    },
+    {
+      "collection_id": "runestone-pythonds",
+      "path": "runestone/_sources/Graphs/ImplementingBreadthFirstSearch.rst",
+      "url": "https://raw.githubusercontent.com/RunestoneInteractive/pythonds/946c02ed651768bc99ea9751961fabd20bb8194d/_sources/Graphs/ImplementingBreadthFirstSearch.rst",
+      "upstream_commit": "946c02ed651768bc99ea9751961fabd20bb8194d",
+      "bytes": 7168,
+      "sha256": "1bf0d4d4647b20b898c91f3cd17f4eae9a1d126c395ffc9dc7ad1324b79f5ab6",
+      "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "candidate_source"
+    },
+    {
+      "collection_id": "runestone-pythonds",
+      "path": "runestone/_sources/Graphs/BreadthFirstSearchAnalysis.rst",
+      "url": "https://raw.githubusercontent.com/RunestoneInteractive/pythonds/946c02ed651768bc99ea9751961fabd20bb8194d/_sources/Graphs/BreadthFirstSearchAnalysis.rst",
+      "upstream_commit": "946c02ed651768bc99ea9751961fabd20bb8194d",
+      "bytes": 1731,
+      "sha256": "b93ed95616a44c81498a2f5b7bf1ad2773801b8559fe89c1003c368b26fd10e9",
+      "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "candidate_source"
+    },
+    {
+      "collection_id": "runestone-pythonds",
+      "path": "runestone/_sources/Graphs/DijkstrasAlgorithm.rst",
+      "url": "https://raw.githubusercontent.com/RunestoneInteractive/pythonds/946c02ed651768bc99ea9751961fabd20bb8194d/_sources/Graphs/DijkstrasAlgorithm.rst",
+      "upstream_commit": "946c02ed651768bc99ea9751961fabd20bb8194d",
+      "bytes": 7126,
+      "sha256": "4d66aa5f2949ecb318ab83ee9dcbf4ac0ce4e7beb847f43519ad6eec9e880ff9",
+      "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "candidate_source"
+    },
+    {
+      "collection_id": "runestone-pythonds",
+      "path": "runestone/_sources/Graphs/AnalysisofDijkstrasAlgorithm.rst",
+      "url": "https://raw.githubusercontent.com/RunestoneInteractive/pythonds/946c02ed651768bc99ea9751961fabd20bb8194d/_sources/Graphs/AnalysisofDijkstrasAlgorithm.rst",
+      "upstream_commit": "946c02ed651768bc99ea9751961fabd20bb8194d",
+      "bytes": 1112,
+      "sha256": "a5cbfe9aaefe38b61571133e5f4f40ae7c65b671976fad759ff98c25a29eb816",
+      "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "candidate_source"
+    },
+    {
+      "collection_id": "erickson-algorithms-2019",
+      "path": "erickson/index.html",
+      "url": "https://jeffe.web.engr.illinois.edu/teaching/algorithms/index.html",
+      "bytes": 13663,
+      "sha256": "f82cd7b38f78deb0726793e4e0ea89ebf3fdf08031b6693a0acae838382e0d41",
+      "usage_basis": "CC-BY-4.0; Jeff Erickson; attribution to author textbook page; unmodified source snapshot",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "attribution_and_license"
+    },
+    {
+      "collection_id": "erickson-algorithms-2019",
+      "path": "erickson/book/!!-frontmatter.pdf",
+      "url": "https://jeffe.web.engr.illinois.edu/teaching/algorithms/book/!!-frontmatter.pdf",
+      "bytes": 1160317,
+      "sha256": "0dd39c13eb74325d9280514dcf86038b565a64bb9b37715afbfe30662573f51a",
+      "usage_basis": "CC-BY-4.0; Jeff Erickson; attribution to author textbook page; unmodified source snapshot",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "attribution_and_license"
+    },
+    {
+      "collection_id": "erickson-algorithms-2019",
+      "path": "erickson/book/08-sssp.pdf",
+      "url": "https://jeffe.web.engr.illinois.edu/teaching/algorithms/book/08-sssp.pdf",
+      "bytes": 1718735,
+      "sha256": "1651550e14ec0d4b4d069841689bdc966311f4344c4a3db489805f0ab387d77b",
+      "usage_basis": "CC-BY-4.0; Jeff Erickson; attribution to author textbook page; unmodified source snapshot",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "candidate_source"
+    },
+    {
+      "collection_id": "erickson-algorithms-2019",
+      "path": "erickson/book/05-graphs.pdf",
+      "url": "https://jeffe.web.engr.illinois.edu/teaching/algorithms/book/05-graphs.pdf",
+      "bytes": 13398813,
+      "sha256": "3280c352e480d633b69175a8e984fb6a7a5f811d2793d2506b9cad5948deaea1",
+      "usage_basis": "CC-BY-4.0; Jeff Erickson; attribution to author textbook page; unmodified source snapshot",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "candidate_source"
+    }
+  ],
+  "model_calls": 0,
+  "gold_annotation_complete": false,
+  "independent_preflight_passed": false,
+  "verification": {
+    "all_acquired_source_hashes_verified": true,
+    "distinct_candidate_source_count": 7,
+    "collections": [
+      "erickson-algorithms-2019",
+      "runestone-pythonds"
+    ],
+    "canonical_documents_complete": false,
+    "gold_annotation_complete": false,
+    "formal_preflight_passed": false,
+    "model_calls": 0
+  }
+}

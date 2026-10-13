@@ -7,3 +7,9 @@ OpenDSA公共MIT资料的BFS第三轮运行、一次审校重放和一次任务�
 原始输入、响应和费用账本仍在仓库`tmp/`中的相应运行目录；压缩公共产物保留了来源范围、原始事实、检索、审校及失败原因。服务密钥未归档。语义字段false以及独立验收false不能改写成true；审校“supported”仍需逐条来源复核。
 
 `compaction-archive.json`另存请求去重离线回放及两次保存目录事实层验证的摘要，详情见`../../reports/agentic_v3_input_cost_2026-10-13.md`。它们没有实时召回、Frames或视频，不替代三专题完整复测。`candidate-40-output-budget-diagnosis.json`仅证明当前候选最坏费用上界的输出部分已超过阶段余额，不是独立集完整预检或实付预测。
+
+`compact-knowledge-bfs-2-source-review.json`逐条复核保存的 BFS 事实层：14 条事实出现、10 个去重声明；11 条出现有完整来源支持，去重后为 7 条。八个材料子问题实际回答六个。没有复核最终教案全部声明，也不是独立验收。
+
+`development-ranking-input-1.json.gz`保存第二轮三个真实开发检索轨迹、对应规范来源文本和诊断后标注的 15 条窄范围证据。`development-ranking-result-1.json`对照每目标同一候选池的 RRF 顺序与本地重排顺序，再按实际 round-robin 协议取全任务前五。冒泡命中从 0/5 到 5/5，BFS 为 5/5 到 5/5，Dijkstra 从 4/5 到 0/5；总计 9/15 到 10/15。三个任务的扩展上下文都包含这五条证据，但这只是观察诊断，不能证明扩展或修复的因果效果。标注不覆盖任务全部事实、固定比较次数或 BFS 非连通图等要求，不代表完整任务成绩。
+
+运行 `cd agent` 后使用 `python -m evals.runners.development_ranking_ablation --input evals/datasets/agentic_v3_development_20261013/development-ranking-input-1.json.gz --output <新输出文件>`。输出路径必须不存在。`development-ranking-validation-1.json`记录结果重现，以及候选池、内容、RRF 顺序与来源绑定篡改检查。没有新模型调用；没有向量单通道、解析、生成或完整流水线消融结论。
