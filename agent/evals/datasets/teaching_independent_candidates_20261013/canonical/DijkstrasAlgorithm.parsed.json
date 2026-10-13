@@ -1,0 +1,358 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "4d66aa5f2949ecb318ab83ee9dcbf4ac0ce4e7beb847f43519ad6eec9e880ff9",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "..  Copyright (C)  Brad Miller, David Ranum\n    This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License. To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/.\n\n\nDijkstra’s Algorithm\n~~~~~~~~~~~~~~~~~~~~\n\nThe algorithm we are going to use to determine the shortest path is\ncalled Dijkstra’s algorithm. Dijkstra’s algorithm is an iterative\nalgorithm that provides us with the shortest path from one particular\nstarting node to all other nodes in the graph. Again this is similar to\nthe results of a breadth-first search.\n\nTo keep track of the total cost from the start node to each destination,\nwe will make use of the ``distance`` instance variable in the ``Vertex`` class.\nThe ``distance`` instance variable will contain the current total weight of\nthe smallest weight path from the start to the vertex in question. The\nalgorithm iterates once for every vertex in the graph; however, the\norder that it iterates over the vertices is controlled by a priority\nqueue. The value that is used to determine the order of the objects in\nthe priority queue is ``distance``. When a vertex is first created, ``distance``\nis set to a very large number. Theoretically you would set ``distance`` to\ninfinity, but in practice we just set it to a number that is larger than\nany real distance we would have in the problem we are trying to solve.\n\nThe code for Dijkstra’s algorithm is shown in :ref:`Listing 1 <lst_shortpath>`. When the algorithm finishes, the distances are set\ncorrectly as are the predecessor links for each vertex in the graph.\n\n.. _lst_shortpath:\n\n**Listing 1**\n\n::\n\n   from pythonds3.graphs import PriorityQueue\n\n   def dijkstra(graph, start):\n      pq = PriorityQueue()\n      start.distance = 0\n      pq.heapify([(v.distance, v) for v in graph])\n      while pq:\n         distance, current_v = pq.delete()\n         for next_v in current_v.get_neighbors():\n               new_distance = current_v.distance + current_v.get_neighbor(next_v)\n               if new_distance < next_v.distance:\n                  next_v.distance = new_distance\n                  next_v.previous = current_v\n                  pq.change_priority(next_v, new_distance)\n\n\nDijkstra’s algorithm uses a priority queue. You may recall that a\npriority queue is based on the heap that we implemented in Chapter 6. \nThere are a couple of differences between that\nsimple implementation and the implementation we\nuse for Dijkstra’s algorithm, however. First, the ``PriorityQueue`` class stores\ntuples of (priority, key) pairs. This is an important point,\nbecause Dijkstra's algorithm requires the key in the priority queue to match\nthe key of the vertex in the graph.\nThe priority is used for deciding the position of the key\nin the priority queue. In this implementation we\nuse the distance to the vertex as the priority because as we will see\nwhen we are exploring the next vertex, we always want to explore the\nvertex that has the smallest distance. The second difference is the\naddition of the ``change_priority`` method. As you can see in line 17,\nthis method is used when the distance to a vertex that\nis already in the queue is reduced,\nand thus the vertex is moved toward the front of the queue.\n\n\n\nLet’s walk through an application of Dijkstra’s algorithm one vertex at\na time using the following sequence of figures as our guide. We begin with the vertex\n:math:`u`. The three vertices adjacent to :math:`u` are\n:math:`v, w,` and :math:`x`. Since the initial distances to\n:math:`v, w,` and :math:`x` are all initialized to ``sys.maxsize``,\nthe new costs to get to them through the start node are all their direct\ncosts. So we update the costs to each of these three nodes. We also set\nthe predecessor for each node to :math:`u` and we add each node to the\npriority queue. We use the distance as the key for the priority queue.\nThe state of the algorithm is shown in :ref:`Figure 3 <fig_dija>`.\n\nIn the next iteration of the ``while`` loop we examine the vertices that\nare adjacent to :math:`x`. The vertex :math:`x` is next because it\nhas the lowest overall cost and therefore bubbled its way to the\nbeginning of the priority queue. At :math:`x` we look at its neighbors\n:math:`u, v, w,` and :math:`y`. For each neighboring vertex we check to\nsee if the distance to that vertex through :math:`x` is smaller than\nthe previously known distance. Obviously this is the case for\n:math:`y` since its distance was ``sys.maxsize``. It is not the case\nfor :math:`u` or :math:`v` since their distances are 0 and 2\nrespectively. However, we now learn that the distance to :math:`w` is\nsmaller if we go through :math:`x` than from :math:`u` directly to\n:math:`w`. Since that is the case we update :math:`w` with a new\ndistance and change the predecessor for :math:`w` from :math:`u` to\n:math:`x`. See :ref:`Figure 4 <fig_dijb>` for the state of all the vertices.\n\nThe next step is to look at the vertices neighboring :math:`v` (see :ref:`Figure 5 <fig_dijc>`). This\nstep results in no changes to the graph, so we move on to node\n:math:`y`. At node :math:`y` (see :ref:`Figure 6 <fig_dijd>`) we discover that it is cheaper to get\nto both :math:`w` and :math:`z`, so we adjust the distances and\npredecessor links accordingly. Finally we check nodes :math:`w` and\n:math:`z` (see :ref:`Figure 6 <fig_dije>` and :ref:`Figure 8 <fig_dijf>`). However, no additional changes are found and so the\npriority queue is empty and Dijkstra’s algorithm exits.\n\n   \n.. _fig_dija:\n\n.. figure:: Figures/dijkstraa.png\n   :align: center\n\n   Figure 3: Tracing Dijkstra’s Algorithm      \n   \n.. _fig_dijb:\n\n.. figure:: Figures/dijkstrab.png\n   :align: center\n\n   Figure 4: Tracing Dijkstra’s Algorithm     \n   \n.. _fig_dijc:\n\n.. figure:: Figures/dijkstrac.png\n   :align: center\n\n   Figure 5: Tracing Dijkstra’s Algorithm      \n   \n.. _fig_dijd:\n\n.. figure:: Figures/dijkstrad.png\n   :align: center\n\n   Figure 6: Tracing Dijkstra’s Algorithm      \n   \n.. _fig_dije:\n\n.. figure:: Figures/dijkstrae.png\n   :align: center\n\n   Figure 7: Tracing Dijkstra’s Algorithm      \n   \n.. _fig_dijf:\n\n.. figure:: Figures/dijkstraf.png\n   :align: center\n\n   Figure 8: Tracing Dijkstra’s Algorithm      \n\n\n\nIt is important to note that Dijkstra’s algorithm works only when the\nweights are all positive. You should convince yourself that if you\nintroduced a negative weight on one of the edges of the graph\nin :ref:`Figure 2 <fig_network>`, the algorithm would never exit.\n\nWe will note that to route messages through the internet, other\nalgorithms are used for finding the shortest path. One of the problems\nwith using Dijkstra’s algorithm on the internet is that you must have a\ncomplete representation of the graph in order for the algorithm to run.\nThe implication of this is that every router has a complete map of all\nthe routers in the internet. In practice this is not the case and other\nvariations of the algorithm allow each router to discover the graph as\nthey go. One such algorithm that you may want to read about is called\nthe *distance vector* routing algorithm.\n\n",
+      "blocks": [
+        {
+          "block_id": "b767f14faed9403ad6bccd5b5d527c8432ed806edcb0a98ce0286ad1c14eaced",
+          "kind": "metadata",
+          "start": 0,
+          "end": 249,
+          "heading_path": [],
+          "parent_key": "6dc343489c1b6ec1e2e6a6f80cd36bea54e4a58ae7edf4b783a75a7cc336c10b",
+          "indexable": false
+        },
+        {
+          "block_id": "e8467068668db41ec80e8504be66d19756f6a05fa3e3e9473a906cc8de629fad",
+          "kind": "heading",
+          "start": 252,
+          "end": 293,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false
+        },
+        {
+          "block_id": "d7dc007064437f64503c2df490f50fb21789c13bd32b2e4f095dbdfc34fdf0b3",
+          "kind": "paragraph",
+          "start": 295,
+          "end": 609,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        },
+        {
+          "block_id": "add03c3208088b3302cc5a98f3f14381384f42175e257eddc4e419d9aa309bbd",
+          "kind": "paragraph",
+          "start": 611,
+          "end": 1418,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        },
+        {
+          "block_id": "22208392735882a009d85007415409a0862531767fb02681d5bda8dbd1e80c4f",
+          "kind": "paragraph",
+          "start": 1420,
+          "end": 1619,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        },
+        {
+          "block_id": "c3415a6ea6fdc96f7eb1cc517d0732250991862871c020d243913bed4d36e248",
+          "kind": "metadata",
+          "start": 1621,
+          "end": 1639,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false
+        },
+        {
+          "block_id": "1b05cc697dbcb3f1d8caf2d27dd744de385133229e5ed16657d2f2f59c3c4aa0",
+          "kind": "paragraph",
+          "start": 1641,
+          "end": 1654,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        },
+        {
+          "block_id": "a4bff7ec999b021e953d705d9b7c3bcdae0d8d03eef5bb493af87e0f259bd7d0",
+          "kind": "paragraph",
+          "start": 1656,
+          "end": 1658,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        },
+        {
+          "block_id": "a943099a8fc406083a456da47938826790467c6831aea6743421b36229835e5f",
+          "kind": "paragraph",
+          "start": 1660,
+          "end": 1705,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        },
+        {
+          "block_id": "42c450389152847edd75fe3c906cbe790f15f59ffff26ff376b5918f13c1255d",
+          "kind": "paragraph",
+          "start": 1707,
+          "end": 2235,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        },
+        {
+          "block_id": "43b7f2f44ad6e735f2821d59876a02b70b3c2a8a555524999035032c2f27b298",
+          "kind": "paragraph",
+          "start": 2238,
+          "end": 3260,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        },
+        {
+          "block_id": "8b76beb6832f76b30be726edaacd83ecffafbcd7baa76cbedacd5e84837805ca",
+          "kind": "paragraph",
+          "start": 3264,
+          "end": 3959,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        },
+        {
+          "block_id": "835b5182c97d463aa39040d31af2c77fe813f625943cdfd0f324779237ec6c3e",
+          "kind": "paragraph",
+          "start": 3961,
+          "end": 4916,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        },
+        {
+          "block_id": "ca97a88569d4f97ed5af941712df3c3dccc9dcc5e1bfdf7f9eb202919785b47a",
+          "kind": "paragraph",
+          "start": 4918,
+          "end": 5497,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        },
+        {
+          "block_id": "bfaa7e5b1111863e20a77e2e4d5b743bae58f5c0da51dea79ea95431ebd39d69",
+          "kind": "metadata",
+          "start": 5503,
+          "end": 5516,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false
+        },
+        {
+          "block_id": "f8024d5050815e90454e606f522171a492fe082d088865b665b155b47ea33c30",
+          "kind": "directive",
+          "start": 5518,
+          "end": 5622,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false,
+          "dependency": {
+            "kind": "figure",
+            "target": "Figures/dijkstraa.png",
+            "status": "missing"
+          }
+        },
+        {
+          "block_id": "1c5d2fa01d28479ca3c4b9f54db2f2d654140639c71c6fa68d84ee14211891b6",
+          "kind": "metadata",
+          "start": 5623,
+          "end": 5636,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false
+        },
+        {
+          "block_id": "32a5c1779f106fbad259b55bc204d57a1f8ef5fef658136125a1500a2744b1e3",
+          "kind": "directive",
+          "start": 5638,
+          "end": 5741,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false,
+          "dependency": {
+            "kind": "figure",
+            "target": "Figures/dijkstrab.png",
+            "status": "missing"
+          }
+        },
+        {
+          "block_id": "2057c0b18448b21ca115a81bbbe98ad450c603519714fac525080f035a3c0421",
+          "kind": "metadata",
+          "start": 5742,
+          "end": 5755,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false
+        },
+        {
+          "block_id": "85f30d85c8973fbcd84af04a806329c3523f8917d6a0d3b4c4f59f3ca230d682",
+          "kind": "directive",
+          "start": 5757,
+          "end": 5861,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false,
+          "dependency": {
+            "kind": "figure",
+            "target": "Figures/dijkstrac.png",
+            "status": "missing"
+          }
+        },
+        {
+          "block_id": "048c067de568f44f6fd764bb39f071200a3a75b507545202a33db6a671d3f57a",
+          "kind": "metadata",
+          "start": 5862,
+          "end": 5875,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false
+        },
+        {
+          "block_id": "d2ad7948c6fa0c6481e997c22f0a4b064f73db689c83e1ad1d1bec1ec4b067af",
+          "kind": "directive",
+          "start": 5877,
+          "end": 5981,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false,
+          "dependency": {
+            "kind": "figure",
+            "target": "Figures/dijkstrad.png",
+            "status": "missing"
+          }
+        },
+        {
+          "block_id": "b70a216e3b1418cd2dfdf0fcd10ad0bf0fca51f4936cf94d31c4fce45414d59c",
+          "kind": "metadata",
+          "start": 5982,
+          "end": 5995,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false
+        },
+        {
+          "block_id": "128e1bd3abefe3e3746444e5bc5b935051c296c61fcfc91faa9a4c1e9c2ecbf8",
+          "kind": "directive",
+          "start": 5997,
+          "end": 6101,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false,
+          "dependency": {
+            "kind": "figure",
+            "target": "Figures/dijkstrae.png",
+            "status": "missing"
+          }
+        },
+        {
+          "block_id": "1a0b76209008e0a19a053d37953d433a445864f2e3ac1bfdce1117fb720b1b2f",
+          "kind": "metadata",
+          "start": 6102,
+          "end": 6115,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false
+        },
+        {
+          "block_id": "0bf87f452659e83ed2531aa59d2f13dc10bbc3a1c13121f821fea6cf598717b8",
+          "kind": "directive",
+          "start": 6117,
+          "end": 6217,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": false,
+          "dependency": {
+            "kind": "figure",
+            "target": "Figures/dijkstraf.png",
+            "status": "missing"
+          }
+        },
+        {
+          "block_id": "b58e7ebcf290c297e0fd7e13742e8c91caa9cc0a530bd66ffaf725f1cd9ef8d8",
+          "kind": "paragraph",
+          "start": 6221,
+          "end": 6485,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        },
+        {
+          "block_id": "b377d5026f604443238825b3a7942d2024d8e9578383987dc82a81603f1de8cc",
+          "kind": "paragraph",
+          "start": 6487,
+          "end": 7090,
+          "heading_path": [
+            "Dijkstra’s Algorithm"
+          ],
+          "parent_key": "ddf66e89e1e026aff0ee707cb1a915d6d34bd5ad2432acdb79f0ac2749bc1a2d",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "dependency_missing:figure:Figures/dijkstraa.png",
+    "dependency_missing:figure:Figures/dijkstrab.png",
+    "dependency_missing:figure:Figures/dijkstrac.png",
+    "dependency_missing:figure:Figures/dijkstrad.png",
+    "dependency_missing:figure:Figures/dijkstrae.png",
+    "dependency_missing:figure:Figures/dijkstraf.png"
+  ],
+  "total_chars": 7092
+}

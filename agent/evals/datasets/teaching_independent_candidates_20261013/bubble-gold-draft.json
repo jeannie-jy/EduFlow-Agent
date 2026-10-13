@@ -1,0 +1,448 @@
+{
+  "status": "source_reviewed_draft_not_frozen",
+  "source_id": "TheBubbleSort",
+  "document_sha256": "21310c10770e50911185b76f15be0a77e75992597dc9f394fca94aaad3e49270",
+  "reviewer_type": "self_source_review",
+  "premises_checked": true,
+  "identity_dedup_checked": false,
+  "formal_preflight_passed": false,
+  "limits": "Text and included code only; missing figures excluded. Average swap frequency excluded because distribution premise is unstated. Final cross-source identity review and 40-case allocation pending.",
+  "facts": [
+    {
+      "gold_fact_id": "runestone-bubble:01",
+      "statement": "Basic bubble sort makes multiple passes through a list.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 285,
+            "end": 342,
+            "quote": "The **bubble sort** makes multiple passes through a list."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:02",
+      "statement": "Bubble sort compares adjacent items.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 343,
+            "end": 412,
+            "quote": "It compares\nadjacent items and exchanges those that are out of order."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:03",
+      "statement": "Out-of-order adjacent items are exchanged.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 343,
+            "end": 412,
+            "quote": "It compares\nadjacent items and exchanges those that are out of order."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:04",
+      "statement": "Each completed pass places the next largest value in its proper position.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 413,
+            "end": 490,
+            "quote": "Each pass\nthrough the list places the next largest value in its proper place."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:05",
+      "statement": "For a list of n items with n at least one, the first pass compares n-1 adjacent pairs.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 700,
+            "end": 827,
+            "quote": "If there are\n:math:`n` items in the list, then there are :math:`n-1` pairs of items that\nneed to be compared on the first pass."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:06",
+      "statement": "Once a maximum value participates in a pair, it keeps moving along until the pass completes.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 857,
+            "end": 973,
+            "quote": "once\nthe largest value in the list is part of a pair, it will continually be\nmoved along until the pass is complete."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:07",
+      "statement": "At the start of the second pass the largest value is already in place.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 1093,
+            "end": 1160,
+            "quote": "At the start of the second pass, the largest value is now in place."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:08",
+      "statement": "For n at least two, the second pass has n-1 remaining items and n-2 pairs to compare.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 1161,
+            "end": 1248,
+            "quote": "There are :math:`n-1` items left to sort, meaning that there will be\n:math:`n-2` pairs."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:09",
+      "statement": "The basic fixed-pass algorithm uses n-1 passes for a list of n items, n at least one.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 1249,
+            "end": 1362,
+            "quote": "Since each pass places the next largest value in\nplace, the total number of passes necessary will be :math:`n-1`."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:10",
+      "statement": "After the n-1 passes, the smallest item is correctly placed without further processing, for n at least one.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 1363,
+            "end": 1490,
+            "quote": "After\ncompleting the :math:`n-1` passes, the smallest item must be in the\ncorrect position with no further processing required."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:11",
+      "statement": "The provided bubble_sort function modifies the passed list by exchanging its items.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 1569,
+            "end": 1651,
+            "quote": "It takes the list as a\nparameter and modifies it by exchanging items as necessary."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:12",
+      "statement": "The demonstrated three-assignment swap preserves a displaced value in temporary storage.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 1913,
+            "end": 1980,
+            "quote": "    temp = a_list[i]\n    a_list[i] = a_list[j]\n    a_list[j] = temp"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:13",
+      "statement": "Omitting temporary storage in the described sequential swap overwrites one of the values.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 2049,
+            "end": 2119,
+            "quote": "Without the\ntemporary storage, one of the values would be overwritten."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:14",
+      "statement": "Python's simultaneous assignment can express the exchange in one statement.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 2322,
+            "end": 2405,
+            "quote": "Using simultaneous\nassignment, the exchange operation can be done in one statement."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:15",
+      "statement": "The basic function iterates its outer bound from len(a_list)-1 down to one.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 2952,
+            "end": 3028,
+            "quote": "    def bubble_sort(a_list):\n        for i in range(len(a_list) - 1, 0, -1):"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:16",
+      "statement": "For each basic outer bound i, the inner loop uses range(i) to compare indexes j and j+1.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 3029,
+            "end": 3105,
+            "quote": "            for j in range(i):\n                if a_list[j] > a_list[j + 1]:"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:17",
+      "statement": "The basic function swaps adjacent items only when the left value is strictly greater.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 3060,
+            "end": 3229,
+            "quote": "                if a_list[j] > a_list[j + 1]:\n                    temp = a_list[j]\n                    a_list[j] = a_list[j + 1]\n                    a_list[j + 1] = temp"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:18",
+      "statement": "The basic fixed-pass implementation performs n-1 passes regardless of the initial arrangement, for n at least one.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 4145,
+            "end": 4274,
+            "quote": "regardless of how the\nitems are arranged in the initial list, :math:`n - 1` passes will be\nmade to sort a list of size :math:`n`."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:19",
+      "statement": "The basic comparison total is the sum of the first n-1 positive integers.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 4358,
+            "end": 4437,
+            "quote": "The total number of comparisons is the sum\nof the first :math:`n - 1` integers."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:20",
+      "statement": "The displayed basic comparison sum equals one half n squared minus one half n.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 4534,
+            "end": 4675,
+            "quote": "The sum of\nthe first :math:`n - 1` integers is\n:math:`\\frac{1}{2}n^{2} + \\frac{1}{2}n - n`, which is\n:math:`\\frac{1}{2}n^{2} - \\frac{1}{2}n`."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:21",
+      "statement": "The source bounds the basic comparison count by O(n squared).",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 4676,
+            "end": 4719,
+            "quote": "This is still\n:math:`O(n^{2})` comparisons."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:22",
+      "statement": "For an already ordered list, basic bubble sort makes no exchanges.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 4720,
+            "end": 4796,
+            "quote": "In the best case, if the list is already\nordered, no exchanges will be made."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:23",
+      "statement": "In the stated worst case, every comparison causes an exchange.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 4797,
+            "end": 4865,
+            "quote": "However, in the worst case, every\ncomparison will cause an exchange."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:24",
+      "statement": "A complete pass with no exchanges establishes that the list is sorted.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 5695,
+            "end": 5778,
+            "quote": "if during a pass there are no exchanges, then we\nknow that the list must be sorted."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:25",
+      "statement": "Short bubble sort modifies the algorithm to stop early when it finds the list sorted.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 5779,
+            "end": 5867,
+            "quote": "A bubble sort can be modified to stop\nearly if it finds that the list has become sorted."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:26",
+      "statement": "The shown short version resets exchanges to False at the start of every outer pass.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 6215,
+            "end": 6327,
+            "quote": "    def bubble_sort_short(a_list):\n        for i in range(len(a_list) - 1, 0, -1):\n            exchanges = False"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:27",
+      "statement": "An out-of-order pair sets the short version's exchanges flag to True.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 6359,
+            "end": 6441,
+            "quote": "                if a_list[j] > a_list[j + 1]:\n                    exchanges = True"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:28",
+      "statement": "The shown short version swaps with simultaneous assignment.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 6442,
+            "end": 6513,
+            "quote": "                    a_list[j], a_list[j + 1] = a_list[j + 1], a_list[j]"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "runestone-bubble:29",
+      "statement": "The short version breaks out of the outer loop when the pass has no exchanges.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "TheBubbleSort",
+            "locator": "section:1",
+            "start": 6514,
+            "end": 6565,
+            "quote": "            if not exchanges:\n                break"
+          }
+        ]
+      ]
+    }
+  ],
+  "provider_calls": 0
+}

@@ -1,0 +1,412 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "1bf0d4d4647b20b898c91f3cd17f4eae9a1d126c395ffc9dc7ad1324b79f5ab6",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "..  Copyright (C)  Brad Miller, David Ranum\n    This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License. To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/.\n\n\nImplementing Breadth-First Search\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n\nWith the graph constructed we can now turn our attention to the\nalgorithm we will use to find the shortest solution to the word ladder\nproblem. The graph algorithm we are going to use is called the\n**breadth-first search** (**BFS**), and it is one of\nthe easiest algorithms for searching a graph. It also serves as a\nprototype for several other important graph algorithms that we will\nstudy later.\n\nGiven a starting vertex :math:`s` of a graph :math:`G`, a breadth\nfirst search proceeds by exploring edges in the graph to find all the\nvertices in :math:`G` for which there is a path from :math:`s`. The\nremarkable thing about a breadth-first search is that it finds *all* the\nvertices that are a distance :math:`k` from :math:`s` before it\nfinds *any* vertices that are a distance :math:`k+1`. One good way to\nvisualize what the breadth-first search algorithm does is to imagine\nthat it is building a tree, one level of the tree at a time. A breadth\nfirst search adds all children of the starting vertex before it begins\nto discover any of the grandchildren.\n\nTo keep track of its progress, BFS colors each of the vertices white,\ngray, or black. All the vertices are initialized to white when they are\nconstructed. A white vertex is an undiscovered vertex. When a vertex is\ninitially discovered it is colored gray, and when BFS has completely\nexplored a vertex it is colored black. This means that once a vertex is\ncolored black, it has no white vertices adjacent to it. A gray node, on\nthe other hand, may have some white vertices adjacent to it, indicating\nthat there are still additional vertices to explore.\n\nThe breadth-first search algorithm shown in :ref:`Listing 2 <lst_wordbucket2>` below uses the\nadjacency list graph representation we developed earlier. In addition it uses a ``Queue``,\na crucial point as we will see, to decide which vertex to explore next.\n\n.. _lst_wordbucket2:\n\n**Listing 2**\n\n::\n\n    from pythonds3.basic import Queue\n    from pythonds3.graphs import Graph\n\n\n    def bfs(start):\n        start.distance = 0\n        start.previous = None\n        vert_queue = Queue()\n        vert_queue.enqueue(start)\n        while vert_queue.size() > 0:\n            current = vert_queue.dequeue()\n            for neighbor in current.get_neighbors():\n                if neighbor.color == \"white\":\n                    neighbor.color = \"gray\"\n                    neighbor.distance = current.distance + 1\n                    neighbor.previous = current\n                    vert_queue.enqueue(neighbor)\n            current.color = \"black\"\n\n\nThe BFS algorithm uses an extended version of the ``Vertex``\nclass that adds three new instance variables:\n``distance``, ``previous``, and ``color``. Each of these instance variables also\nhas the appropriate getter and setter methods. The code for this\nexpanded ``Vertex`` class is included in the ``pythonds3`` package, but we\nwill not show it to you here as there is nothing new to learn by seeing\nthe additional instance variables.\n\nBFS begins at the starting vertex ``start`` and paints it gray to\nshow that it is currently being explored. Two other values, the ``distance``\nand the ``previous``, are initialized to 0 and ``None`` respectively for\nthe starting vertex. Finally, ``start`` is placed on a ``Queue``. The\nnext step is to begin to systematically explore vertices at the front of\nthe queue. We explore each new node at the front of the queue by\niterating over its adjacency list. As each node on the adjacency list is\nexamined, its color is checked. If it is white, the vertex is unexplored,\nand four things happen:\n\n#. The new unexplored vertex ``neighbor`` is colored gray.\n\n#. The predecessor of ``neighbor`` is set to the current node ``current``.\n\n#. The distance to ``neighbor`` is set to the distance to ``current + 1``.\n\n#. ``neighbor`` is added to the end of a queue. Adding ``neighbor`` to the end of\n   the queue effectively schedules this node for further exploration,\n   but not until all the other vertices on the adjacency list of\n   ``current`` have been explored.\n   \n   \n\nLet’s look at how the ``bfs`` function would construct the breadth-first\ntree corresponding to the graph in :ref:`Figure 1 <fig_wordladder>`. Starting\nfrom FOOL we take all nodes that are adjacent to FOOL and add them to\nthe tree. The adjacent nodes include POOL, FOIL, FOUL, and COOL. Each of\nthese nodes are added to the queue of new nodes to expand.\n:ref:`Figure 3 <fig_bfs1>` shows the state of the in-progress tree along with the\nqueue after this step.\n\n.. _fig_bfs1:\n\n.. figure:: Figures/bfs1.png\n   :align: center\n\n   Figure 3: The First Step in the Breadth-First Search\n\nIn the next step ``bfs`` removes the next node (POOL) from the front of\nthe queue and repeats the process for all of its adjacent nodes.\nHowever, when ``bfs`` examines the node COOL, it finds that the color of\nCOOL has already been changed to gray. This indicates that there is a\nshorter path to COOL and that COOL is already on the queue for further\nexpansion. The only new node added to the queue while examining POOL is\nPOLL. The new state of the tree and queue is shown in :ref:`Figure 4 <fig_bfs2>`.\n\n.. _fig_bfs2:\n\n.. figure:: Figures/bfs2.png\n   :align: center\n\n   Figure 4: The Second Step in the Breadth-First Search\n\n\n\nThe next vertex on the queue is FOIL. The only new node that FOIL can\nadd to the tree is FAIL. As ``bfs`` continues to process the queue,\nneither of the next two nodes adds anything new to the queue or the tree.\n:ref:`Figure 5 <fig_bfs3>` shows the tree and the queue after expanding all the\nvertices on the second level of the tree.\n\n\n.. _fig_bfs3:\n\n.. figure:: Figures/bfs3.png\n   :align: center\n   \n   Figure 5: Breadth-First Search Tree After Completing One Level\n\n\n.. _fig_bfsDone:\n\n.. figure:: Figures/bfsDone.png\n   :align: center\n\n   FIgure 6: Final Breadth-First Search Tree      \n\n\nYou should continue to work through the algorithm on your own so that\nyou are comfortable with how it works. :ref:`Figure 6 <fig_bfsDone>` shows the\nfinal breadth-first search tree after all the vertices in\n:ref:`Figure 3 <fig_wordladder>` have been expanded. The amazing thing about the\nbreadth-first search solution is that we have not only solved the\nFOOL–SAGE problem we started out with, but we have solved many other\nproblems along the way. We can start at any vertex in the breadth-first\nsearch tree and follow the predecessor arrows back to the root to find\nthe shortest word ladder from any word back to FOOL.\nThe function below (:ref:`Listing 3 <lst_wordbucket3>`) shows\nhow to follow the predecessor links to print out the word ladder.\n\n.. _lst_wordbucket3:\n\n**Listing 3**\n\n::\n\n    def traverse(starting_vertex):\n        current = starting_vertex\n        while current:\n            print(current.key)\n            current = current.previous\n\n    traverse(g.get_vertex(\"sage\"))\n\n",
+      "blocks": [
+        {
+          "block_id": "92af002f806f29f5aa956aebba4fb3fec184e94849554ee320d7435cd1cdd220",
+          "kind": "metadata",
+          "start": 0,
+          "end": 249,
+          "heading_path": [],
+          "parent_key": "3eb4ebc900aa857ee19d1681c0dec9e84ba7568c1e5b558e531ef5f5ce097aef",
+          "indexable": false
+        },
+        {
+          "block_id": "ea47dd453fa289e7d726c452df6443a00592909a20bb4b1323802d4c3d53a3d1",
+          "kind": "heading",
+          "start": 252,
+          "end": 319,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": false
+        },
+        {
+          "block_id": "68dfe577ba46d9ea55d5dcb1a395eeeae28fbae5841550c0f53320269c3f1b02",
+          "kind": "paragraph",
+          "start": 321,
+          "end": 718,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "2243a4909547d2a23919b136da50d7491a672d3e3dc30699dbd8ed0c1ffff6d7",
+          "kind": "paragraph",
+          "start": 720,
+          "end": 1379,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "20a03087f1a26c169426410c69159ae82a04ac2579901fe0692078c6a42baab6",
+          "kind": "paragraph",
+          "start": 1381,
+          "end": 1932,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "f827025d8f2e5dd2d0e88ba4403c1e4e989f5ba253298630a6dec68726f8c15b",
+          "kind": "paragraph",
+          "start": 1934,
+          "end": 2190,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "4d0069b11cc9c3c07971b1faae146f2dce4f1380d29e8e2b7a3fff5a04bd8fd2",
+          "kind": "metadata",
+          "start": 2192,
+          "end": 2212,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": false
+        },
+        {
+          "block_id": "2097543b151c4f632c7e31d2f6b61a8608a4f423a4d9d96379c2acd5c2c75e98",
+          "kind": "paragraph",
+          "start": 2214,
+          "end": 2227,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "a9b5b6d96d3c4f70136f18508cbaa431d1b288aab28c49f94a6d23f2b8690687",
+          "kind": "paragraph",
+          "start": 2229,
+          "end": 2231,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "02ccf426150b1583666a821b88a31d4396afa511a1e500e4a23bba9223276774",
+          "kind": "paragraph",
+          "start": 2233,
+          "end": 2309,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "dbac6549db65672aba39cbf88162567e3a5bc29ac7a620b24298c9ea8d8fb652",
+          "kind": "paragraph",
+          "start": 2312,
+          "end": 2868,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "f14e7c93d732f6d3f52548c2eefa8b0aa16ce7eef7acf5232a05260ad226c7d1",
+          "kind": "paragraph",
+          "start": 2871,
+          "end": 3305,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "6b0471453d1a0e6e0e3471f4d56cde589521ff6932f6527b46be23767182612b",
+          "kind": "paragraph",
+          "start": 3307,
+          "end": 3901,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "243035b0a33fd36cca5b549863a5ecb56d2d97b807b90bb2d0452ec1f6e0b187",
+          "kind": "paragraph",
+          "start": 3903,
+          "end": 3961,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "60f0dc952f25b4c8fcfad1ee056b55047176a22561ddf7e98a30206af112ac62",
+          "kind": "paragraph",
+          "start": 3963,
+          "end": 4037,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "cabda08bc3c0ce038bea8feb0df1dbef8dd5fc7a7b1f9c85cd361e56201fc8e3",
+          "kind": "paragraph",
+          "start": 4039,
+          "end": 4113,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "2812929a7f1781b8db0634842c68b6b04ee0fe58628218d7492fe7c557b2d230",
+          "kind": "paragraph",
+          "start": 4115,
+          "end": 4366,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "8a574d6d1fea6ca8796b01d0c11e96086635b81e523ee025acc5116c977a2770",
+          "kind": "paragraph",
+          "start": 4376,
+          "end": 4833,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "c171212027b8d7576bcf5368821ae6dd6fde47dafd3b541231020494f261d6ca",
+          "kind": "metadata",
+          "start": 4835,
+          "end": 4848,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": false
+        },
+        {
+          "block_id": "c8748af9d16b3f3662aa4228599b298e3897a7e1fad7221435e85cc9db3f32ea",
+          "kind": "directive",
+          "start": 4850,
+          "end": 4953,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": false,
+          "dependency": {
+            "kind": "figure",
+            "target": "Figures/bfs1.png",
+            "status": "missing"
+          }
+        },
+        {
+          "block_id": "899c9e4975a2fb9a1ef314a802320d77e73934c963f3136c139c5ec80db97c73",
+          "kind": "paragraph",
+          "start": 4955,
+          "end": 5459,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "2117d783a1606ce1bb3de178dcd2e176c24eb0a687f3f6d7c22f89895f9e44b1",
+          "kind": "metadata",
+          "start": 5461,
+          "end": 5474,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": false
+        },
+        {
+          "block_id": "977c34dd60e125fe46457b3b219cca427545b6168e527f365433bf292cee27fe",
+          "kind": "directive",
+          "start": 5476,
+          "end": 5580,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": false,
+          "dependency": {
+            "kind": "figure",
+            "target": "Figures/bfs2.png",
+            "status": "missing"
+          }
+        },
+        {
+          "block_id": "346bc864b8e48766d92b4853890184040274bf7cd892fa48d7670cd6a5ec3a8a",
+          "kind": "paragraph",
+          "start": 5584,
+          "end": 5917,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "e3c96e52c2fa64c0391989f58172cb42c27df912ab83e75fbf3cc7aa16944bf4",
+          "kind": "metadata",
+          "start": 5920,
+          "end": 5933,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": false
+        },
+        {
+          "block_id": "e6afffe9e0b14d057ae176eb30ae4da60f33c485219958be59409895d767bb3d",
+          "kind": "directive",
+          "start": 5935,
+          "end": 6051,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": false,
+          "dependency": {
+            "kind": "figure",
+            "target": "Figures/bfs3.png",
+            "status": "missing"
+          }
+        },
+        {
+          "block_id": "e8e6f935ee48df41499a503e9a617111b9c27bc4d3f96893797fc3279a6ce00e",
+          "kind": "metadata",
+          "start": 6054,
+          "end": 6070,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": false
+        },
+        {
+          "block_id": "8a07f70fef90f8ca7ebd27aa281a4f5e7c4fd1cdae9a7b69918b7fd7923c80d3",
+          "kind": "directive",
+          "start": 6072,
+          "end": 6173,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": false,
+          "dependency": {
+            "kind": "figure",
+            "target": "Figures/bfsDone.png",
+            "status": "missing"
+          }
+        },
+        {
+          "block_id": "8a5ac6d1b458b914af43037b8c3d07bda97684055bc9348be2ff60ba579f9cfa",
+          "kind": "paragraph",
+          "start": 6176,
+          "end": 6922,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "20f38cfe958f8c7ff4dfd08977fdd806adf7815717361f113bcb060aeeec86e5",
+          "kind": "metadata",
+          "start": 6924,
+          "end": 6944,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": false
+        },
+        {
+          "block_id": "f2fa079e76891ae71ac2806fea8707e940059fd0681e72dd102239cc9e0bede9",
+          "kind": "paragraph",
+          "start": 6946,
+          "end": 6959,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "dd986da1bf99498b15e8cbc4da43bff29729b75f26a3bfc4a19be68b7c4e237f",
+          "kind": "paragraph",
+          "start": 6961,
+          "end": 6963,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "203d27fc35cbf376b273bed0f9d7d564fd12943a1584a49a69204bbd18084ecc",
+          "kind": "paragraph",
+          "start": 6965,
+          "end": 7126,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        },
+        {
+          "block_id": "5f2db1fdcca513f26163129668d84376b231c6fcd049d49677572957b1e5cbb3",
+          "kind": "paragraph",
+          "start": 7128,
+          "end": 7162,
+          "heading_path": [
+            "Implementing Breadth-First Search"
+          ],
+          "parent_key": "49209b8ca18f756e8e6fde018e03d30b5d1f010f2114027ba374419596321e78",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "dependency_missing:figure:Figures/bfs1.png",
+    "dependency_missing:figure:Figures/bfs2.png",
+    "dependency_missing:figure:Figures/bfs3.png",
+    "dependency_missing:figure:Figures/bfsDone.png"
+  ],
+  "total_chars": 7164
+}

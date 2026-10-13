@@ -1,0 +1,248 @@
+{
+  "protocol": "revealed_development_same_pool_ranking_v1",
+  "input_sha256": "7fcacf70fac7992fcca1452431fc97a131d362c81f8e9a549c92fc7a83e6f534",
+  "cases": [
+    {
+      "case_id": "dev-bubble-fixed",
+      "input_sha256": "a4797adf757c42c5dbe2d6b0c66ef9e18e7a2ffcf91f763e7b70475f055118bd",
+      "rrf_top5_same_pool": {
+        "recall": 0.0,
+        "hits": 0,
+        "required": 5,
+        "matched_fact_ids": [],
+        "reason": null
+      },
+      "local_top5_same_pool": {
+        "recall": 1.0,
+        "hits": 5,
+        "required": 5,
+        "matched_fact_ids": [
+          "dev-bubble-fixed:1",
+          "dev-bubble-fixed:2",
+          "dev-bubble-fixed:3",
+          "dev-bubble-fixed:4",
+          "dev-bubble-fixed:5"
+        ],
+        "reason": null
+      },
+      "observed_context_stages": {
+        "schema_version": "source-span-recall-v1",
+        "ranking_protocol": "case_round_robin_top5_before_expansion_v1",
+        "measurement": "frozen_gold_exact_source_ranges",
+        "stages": {
+          "initial_candidate": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-bubble-fixed:1",
+              "dev-bubble-fixed:2",
+              "dev-bubble-fixed:3",
+              "dev-bubble-fixed:4",
+              "dev-bubble-fixed:5"
+            ],
+            "reason": null
+          },
+          "initial_top5": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-bubble-fixed:1",
+              "dev-bubble-fixed:2",
+              "dev-bubble-fixed:3",
+              "dev-bubble-fixed:4",
+              "dev-bubble-fixed:5"
+            ],
+            "reason": null
+          },
+          "initial_context": {
+            "recall": null,
+            "hits": null,
+            "required": 5,
+            "reason": "stage_not_observed"
+          },
+          "final_context": {
+            "recall": null,
+            "hits": null,
+            "required": 5,
+            "reason": "stage_not_observed"
+          }
+        },
+        "repair_rounds": [],
+        "semantic_annotation_verified_by_grader": false,
+        "formal_acceptance_passed": false,
+        "model_calls": 0
+      }
+    },
+    {
+      "case_id": "dev-bfs-discovery",
+      "input_sha256": "9e9725e80fa131703212a50ce01e7fc80503455e400a1a109a01ee9743256863",
+      "rrf_top5_same_pool": {
+        "recall": 1.0,
+        "hits": 5,
+        "required": 5,
+        "matched_fact_ids": [
+          "dev-bfs-discovery:1",
+          "dev-bfs-discovery:2",
+          "dev-bfs-discovery:3",
+          "dev-bfs-discovery:4",
+          "dev-bfs-discovery:5"
+        ],
+        "reason": null
+      },
+      "local_top5_same_pool": {
+        "recall": 0.4,
+        "hits": 2,
+        "required": 5,
+        "matched_fact_ids": [
+          "dev-bfs-discovery:1",
+          "dev-bfs-discovery:2"
+        ],
+        "reason": null
+      },
+      "observed_context_stages": {
+        "schema_version": "source-span-recall-v1",
+        "ranking_protocol": "case_round_robin_top5_before_expansion_v1",
+        "measurement": "frozen_gold_exact_source_ranges",
+        "stages": {
+          "initial_candidate": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-bfs-discovery:1",
+              "dev-bfs-discovery:2",
+              "dev-bfs-discovery:3",
+              "dev-bfs-discovery:4",
+              "dev-bfs-discovery:5"
+            ],
+            "reason": null
+          },
+          "initial_top5": {
+            "recall": 0.4,
+            "hits": 2,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-bfs-discovery:1",
+              "dev-bfs-discovery:2"
+            ],
+            "reason": null
+          },
+          "initial_context": {
+            "recall": null,
+            "hits": null,
+            "required": 5,
+            "reason": "stage_not_observed"
+          },
+          "final_context": {
+            "recall": null,
+            "hits": null,
+            "required": 5,
+            "reason": "stage_not_observed"
+          }
+        },
+        "repair_rounds": [],
+        "semantic_annotation_verified_by_grader": false,
+        "formal_acceptance_passed": false,
+        "model_calls": 0
+      }
+    },
+    {
+      "case_id": "dev-dijkstra-relaxation",
+      "input_sha256": "40a1a4821f5e2a01f42bb2d0df3949d9d0adaca99131e2679f183bca0530fb2e",
+      "rrf_top5_same_pool": {
+        "recall": 0.6,
+        "hits": 3,
+        "required": 5,
+        "matched_fact_ids": [
+          "dev-dijkstra-relaxation:2",
+          "dev-dijkstra-relaxation:4",
+          "dev-dijkstra-relaxation:5"
+        ],
+        "reason": null
+      },
+      "local_top5_same_pool": {
+        "recall": 0.6,
+        "hits": 3,
+        "required": 5,
+        "matched_fact_ids": [
+          "dev-dijkstra-relaxation:1",
+          "dev-dijkstra-relaxation:4",
+          "dev-dijkstra-relaxation:5"
+        ],
+        "reason": null
+      },
+      "observed_context_stages": {
+        "schema_version": "source-span-recall-v1",
+        "ranking_protocol": "case_round_robin_top5_before_expansion_v1",
+        "measurement": "frozen_gold_exact_source_ranges",
+        "stages": {
+          "initial_candidate": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-dijkstra-relaxation:1",
+              "dev-dijkstra-relaxation:2",
+              "dev-dijkstra-relaxation:3",
+              "dev-dijkstra-relaxation:4",
+              "dev-dijkstra-relaxation:5"
+            ],
+            "reason": null
+          },
+          "initial_top5": {
+            "recall": 0.6,
+            "hits": 3,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-dijkstra-relaxation:1",
+              "dev-dijkstra-relaxation:4",
+              "dev-dijkstra-relaxation:5"
+            ],
+            "reason": null
+          },
+          "initial_context": {
+            "recall": null,
+            "hits": null,
+            "required": 5,
+            "reason": "stage_not_observed"
+          },
+          "final_context": {
+            "recall": null,
+            "hits": null,
+            "required": 5,
+            "reason": "stage_not_observed"
+          }
+        },
+        "repair_rounds": [],
+        "semantic_annotation_verified_by_grader": false,
+        "formal_acceptance_passed": false,
+        "model_calls": 0
+      }
+    }
+  ],
+  "totals": {
+    "rrf_top5_same_pool": {
+      "hits": 8,
+      "required": 15,
+      "recall": 0.5333333333333333
+    },
+    "local_top5_same_pool": {
+      "hits": 10,
+      "required": 15,
+      "recall": 0.6666666666666666
+    }
+  },
+  "model_calls": 0,
+  "independent_acceptance": false,
+  "formal_acceptance_passed": false,
+  "full_pipeline_ablation_complete": false,
+  "limits": "Saved candidate pools and queries only; gold annotated after diagnosis. Context/repair stages are observed diagnostics, not causal ablations.",
+  "annotation_revision": {
+    "version": 2,
+    "revealed_development": true,
+    "reason": "Add equivalent PQ ranges for initialization, unreachable check and relaxation; bind minVertex statement to its helper body, not its call site.",
+    "semantic_grader_claim": false
+  }
+}
