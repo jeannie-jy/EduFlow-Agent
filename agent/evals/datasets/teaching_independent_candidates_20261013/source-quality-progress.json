@@ -1,0 +1,37 @@
+{
+  "status": "partial_visual_source_quality_review",
+  "reviewer_type": "self_source_review",
+  "canonical_document_count": 7,
+  "all_canonical_bindings_checked": true,
+  "reviewed_pdf_pages": [
+    {
+      "source_id": "05-graphs",
+      "page": 16,
+      "purpose": "BFS prose and complexity; sampled source/canonical comparison"
+    },
+    {
+      "source_id": "08-sssp",
+      "page": 12,
+      "purpose": "Dijkstra heading and sampled prose/code comparison"
+    },
+    {
+      "source_id": "05-graphs",
+      "page": 38,
+      "purpose": "confirmed blank page corresponding to ocr_no_text warning"
+    },
+    {
+      "source_id": "08-sssp",
+      "page": 36,
+      "purpose": "confirmed blank page corresponding to ocr_no_text warning"
+    }
+  ],
+  "limitations": [
+    "PDF equations and pseudocode contain extraction differences: page 12 DAGSSSP case/spelling and edge arrow syntax; page 16 log E is rendered as log FE in canonical text. No equation/code gold accepted from these regions.",
+    "Remaining relevant PDF pages require visual review before gold annotation.",
+    "RST figure dependencies remain missing.",
+    "29 bubble draft occurrences are not yet deduplicated distinct acceptance facts."
+  ],
+  "complete_source_quality_review": false,
+  "formal_acceptance_passed": false,
+  "provider_calls": 0
+}

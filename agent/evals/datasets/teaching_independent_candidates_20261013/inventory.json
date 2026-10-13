@@ -36,7 +36,11 @@
       "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
       "model_processing_authorized": true,
       "prior_development_use": false,
-      "role": "candidate_source"
+      "role": "candidate_source",
+      "source_id": "TheBubbleSort",
+      "canonical_path": "canonical/TheBubbleSort.document.json",
+      "document_sha256": "21310c10770e50911185b76f15be0a77e75992597dc9f394fca94aaad3e49270",
+      "parser_version": "structured-v3"
     },
     {
       "collection_id": "runestone-pythonds",
@@ -48,7 +52,11 @@
       "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
       "model_processing_authorized": true,
       "prior_development_use": false,
-      "role": "candidate_source"
+      "role": "candidate_source",
+      "source_id": "ImplementingBreadthFirstSearch",
+      "canonical_path": "canonical/ImplementingBreadthFirstSearch.document.json",
+      "document_sha256": "1de3ecf8f9139b683af1990dfe71674ecaa82e67f1c4084da26ebdbe0db90d75",
+      "parser_version": "structured-v3"
     },
     {
       "collection_id": "runestone-pythonds",
@@ -60,7 +68,11 @@
       "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
       "model_processing_authorized": true,
       "prior_development_use": false,
-      "role": "candidate_source"
+      "role": "candidate_source",
+      "source_id": "BreadthFirstSearchAnalysis",
+      "canonical_path": "canonical/BreadthFirstSearchAnalysis.document.json",
+      "document_sha256": "7335ca45dda70cb6691f5ea5de9ade3f6032221eb37d76eaed6995e860f2c6af",
+      "parser_version": "structured-v3"
     },
     {
       "collection_id": "runestone-pythonds",
@@ -72,7 +84,11 @@
       "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
       "model_processing_authorized": true,
       "prior_development_use": false,
-      "role": "candidate_source"
+      "role": "candidate_source",
+      "source_id": "DijkstrasAlgorithm",
+      "canonical_path": "canonical/DijkstrasAlgorithm.document.json",
+      "document_sha256": "18b5a2a6cc4d8f5ed60159254579ffb5366015bd6446aec93f621370f6eb261d",
+      "parser_version": "structured-v3"
     },
     {
       "collection_id": "runestone-pythonds",
@@ -84,7 +100,11 @@
       "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
       "model_processing_authorized": true,
       "prior_development_use": false,
-      "role": "candidate_source"
+      "role": "candidate_source",
+      "source_id": "AnalysisofDijkstrasAlgorithm",
+      "canonical_path": "canonical/AnalysisofDijkstrasAlgorithm.document.json",
+      "document_sha256": "fe249dcb85d2e95a0aeac6b26a79c2150e0ab5b8f314d1dce030301ed02d27d5",
+      "parser_version": "structured-v3"
     },
     {
       "collection_id": "erickson-algorithms-2019",
@@ -117,7 +137,11 @@
       "usage_basis": "CC-BY-4.0; Jeff Erickson; attribution to author textbook page; unmodified source snapshot",
       "model_processing_authorized": true,
       "prior_development_use": false,
-      "role": "candidate_source"
+      "role": "candidate_source",
+      "source_id": "08-sssp",
+      "canonical_path": "canonical/08-sssp.document.json",
+      "document_sha256": "d0eec787825e71940bd1790a79bf1938e83b703d3de73c66e07294e2840102fa",
+      "parser_version": "structured-v3"
     },
     {
       "collection_id": "erickson-algorithms-2019",
@@ -128,7 +152,11 @@
       "usage_basis": "CC-BY-4.0; Jeff Erickson; attribution to author textbook page; unmodified source snapshot",
       "model_processing_authorized": true,
       "prior_development_use": false,
-      "role": "candidate_source"
+      "role": "candidate_source",
+      "source_id": "05-graphs",
+      "canonical_path": "canonical/05-graphs.document.json",
+      "document_sha256": "10236da6842f37ca17949029f47b23e2c8977d88ef49b7da6584a9e31aca4913",
+      "parser_version": "structured-v3"
     }
   ],
   "model_calls": 0,
@@ -141,9 +169,11 @@
       "erickson-algorithms-2019",
       "runestone-pythonds"
     ],
-    "canonical_documents_complete": false,
+    "canonical_documents_complete": true,
     "gold_annotation_complete": false,
     "formal_preflight_passed": false,
-    "model_calls": 0
+    "model_calls": 0,
+    "canonical_document_count": 7,
+    "source_quality_review_complete": false
   }
 }

@@ -78,16 +78,30 @@
     {
       "source_id": "08-sssp",
       "source_path": "erickson/book/08-sssp.pdf",
-      "ok": false,
-      "error_type": "TesseractNotFoundError",
-      "error": "tesseract is not installed or it's not in your PATH. See README file for more information."
+      "source_sha256": "1651550e14ec0d4b4d069841689bdc966311f4344c4a3db489805f0ab387d77b",
+      "canonical_path": "canonical/08-sssp.document.json",
+      "document_sha256": "d0eec787825e71940bd1790a79bf1938e83b703d3de73c66e07294e2840102fa",
+      "parser_version": "structured-v3",
+      "section_count": 35,
+      "chars": 72665,
+      "warnings": [
+        "page:36:ocr_no_text"
+      ],
+      "ok": true
     },
     {
       "source_id": "05-graphs",
       "source_path": "erickson/book/05-graphs.pdf",
-      "ok": false,
-      "error_type": "TesseractNotFoundError",
-      "error": "tesseract is not installed or it's not in your PATH. See README file for more information."
+      "source_sha256": "3280c352e480d633b69175a8e984fb6a7a5f811d2793d2506b9cad5948deaea1",
+      "canonical_path": "canonical/05-graphs.document.json",
+      "document_sha256": "10236da6842f37ca17949029f47b23e2c8977d88ef49b7da6584a9e31aca4913",
+      "parser_version": "structured-v3",
+      "section_count": 37,
+      "chars": 80485,
+      "warnings": [
+        "page:38:ocr_no_text"
+      ],
+      "ok": true
     }
   ],
   "source_quality_review_complete": false,
