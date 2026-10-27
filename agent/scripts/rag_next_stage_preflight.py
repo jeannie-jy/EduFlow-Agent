@@ -53,11 +53,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ledger", type=Path, default=Path("../tmp/rag-teaching-20261012/authorization-50cny.sqlite3"))
     parser.add_argument("--envelope", type=Path)
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--documents", type=Path, help="Canonical document map consumed by teaching_rag_v2.preflight")
     args = parser.parse_args()
+    if bool(args.manifest) != bool(args.documents):
+        parser.error("--manifest and --documents must be supplied together")
     result = {"ledger": audit_ledger(args.ledger), "provider_calls": 0, "formal_acceptance_ready": False,
               "required_before_paid_run": ["frozen_independent_manifest", "source_review", "complete_priced_envelope", "explicit_budget_authorization"]}
     if args.envelope:
         result["envelope"] = envelope_cost(json.loads(args.envelope.read_text(encoding="utf-8")))
+    if args.manifest:
+        from evals.runners.teaching_rag_v2 import preflight
+
+        result["independent_manifest"] = preflight(json.loads(args.manifest.read_text(encoding="utf-8")),
+                                                   json.loads(args.documents.read_text(encoding="utf-8")))
+    from config import get_settings
+
+    settings = get_settings()
+    result["provider_readiness"] = {"web_search_enabled": settings.web_search_enabled,
+        "tavily_credential_configured": bool(settings.tavily_api_key),
+        "agentic_rag_enabled": settings.agentic_rag_enabled,
+        "agentic_open_rag_enabled": settings.agentic_open_rag_enabled,
+        "reranker_cache_present": settings.reranker_model_dir.is_dir()}
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

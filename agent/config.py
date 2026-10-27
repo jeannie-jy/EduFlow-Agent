@@ -147,6 +147,7 @@ class Settings(BaseSettings):
     reranker_model_dir: Path = Path(__file__).resolve().parent / ".cache/models/bge-reranker-v2-m3"
     reranker_device: Literal["auto", "cpu", "cuda"] = "auto"
     web_search_enabled: bool = False  # Enable only after provider and evidence acceptance.
+    agentic_open_rag_enabled: bool = False  # Candidate open-scope evidence loop; requires agentic_rag_enabled.
     tavily_api_key: str = Field(default="", repr=False)
     web_search_daily_credits: int = Field(default=30, ge=0, le=10000)
     web_search_monthly_credits: int = Field(default=300, ge=0, le=100000)

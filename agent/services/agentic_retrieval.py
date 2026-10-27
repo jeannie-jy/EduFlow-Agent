@@ -33,7 +33,8 @@ def fuse_goal_candidates(searches: list[tuple[str, list[dict]]]) -> tuple[list[d
 
 
 async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: str, owner_id: str,
-                                   focus_goal_ids: list[str] | None = None) -> dict:
+                                   focus_goal_ids: list[str] | None = None,
+                                   selected_materials_only: bool = True) -> dict:
     from db.database import async_session_factory
     from services.knowledge_library import search_library
     from services.local_reranker import rerank_candidates
@@ -61,7 +62,8 @@ async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: 
                 for query in goal["queries"]:
                     if query not in query_cache:
                         query_cache[query] = await search_library(session, query, top_k=40,
-                            project_id=project, owner_id=owner, scope_filter="teacher", candidate_profile="agentic_v3")
+                            project_id=project, owner_id=owner,
+                            scope_filter="teacher" if selected_materials_only else None, candidate_profile="agentic_v3")
                     result = query_cache[query]
                     searches.append((query, [row for row in result if _has_substantive_material_content(row)]))
                     diagnostics.append({"query": query, **getattr(result, "diagnostics", {})})
@@ -129,7 +131,8 @@ async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: 
     reasons = sorted({search["degradation_reason"] for search in searches if search.get("degradation_reason")})
     return {"status": "ok" if sources else "no_evidence", "query": topic, "query_plan": plan,
         "sources": sources, "context_chars": sum(len(row["content"]) for row in sources),
-        "evidence_policy": "selected_materials_only", "context_policy": "atomic_goal_round_robin_whole_chunks",
+        "evidence_policy": "selected_materials_only" if selected_materials_only else "open",
+        "context_policy": "atomic_goal_round_robin_whole_chunks",
         "semantic_coverage_verified": False, "degradation_reasons": reasons,
         "successful_channels": sorted({channel for search in searches for channel in search.get("successful_channels", [])}),
         "trace": {"schema_version": "agentic-retrieval-v1", "goal_traces": traces,

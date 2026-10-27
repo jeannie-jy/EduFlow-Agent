@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from .dsl import (
     AudienceEnum,
@@ -35,7 +35,13 @@ class ProjectCreateRequest(BaseModel):
     input_content: str = Field(default="", max_length=50_000)
     audience: AudienceEnum = AudienceEnum.UNDERGRADUATE_CS
     difficulty: DifficultyEnum = DifficultyEnum.INTERMEDIATE
-    constraints: dict[str, Any] = Field(default_factory=dict)
+    constraints: dict[str, Any] = Field(default_factory=dict, validate_default=True)
+
+    @field_validator("constraints")
+    @classmethod
+    def web_policy(cls, value):
+        from services.web_policy import normalize_web_policy
+        return normalize_web_policy(value, new_project=True)
 
 
 class ProjectCreateResponse(BaseModel):
@@ -165,6 +171,12 @@ class GenerateRequest(BaseModel):
     # project snapshot and defaults to false, so materials are never silently
     # forwarded to a model.
     constraints: dict[str, Any] | None = None
+
+    @field_validator("constraints")
+    @classmethod
+    def web_policy(cls, value):
+        from services.web_policy import normalize_web_policy
+        return normalize_web_policy(value) if value is not None else None
 
 
 class GenerateResponse(BaseModel):

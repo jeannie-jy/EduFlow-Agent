@@ -247,7 +247,8 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
     user_input = state.get("user_input", "")
     constraints = state.get("constraints", {})
     materials = state.get("materials", [])
-    agentic_plan = getattr(get_settings(), "agentic_rag_enabled", False) and constraints.get("knowledge_scope") == "selected_materials"
+    agentic_plan = getattr(get_settings(), "agentic_rag_enabled", False) and (
+        constraints.get("knowledge_scope") == "selected_materials" or get_settings().agentic_open_rag_enabled)
 
     logger.info("Planner: 开始规划 | topic=%s", user_input[:80])
 
@@ -666,13 +667,15 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
     selected_materials_only = (
         (state.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
     )
-    agentic_enabled = selected_materials_only and getattr(settings, "agentic_rag_enabled", False)
-    use_teaching_pack = selected_materials_only and (agentic_enabled or getattr(settings, "teaching_evidence_enabled", False))
+    agentic_enabled = getattr(settings, "agentic_rag_enabled", False) and (
+        selected_materials_only or settings.agentic_open_rag_enabled)
+    use_teaching_pack = agentic_enabled or (selected_materials_only and getattr(settings, "teaching_evidence_enabled", False))
     use_tools = bool(
         state.get("enable_tools", False)
         and settings.tool_calling_enabled
         and state.get("project_id")
         and not selected_materials_only
+        and not agentic_enabled
     )
     if use_tools:
         from services.tool_runtime import run_tool_calling_loop
@@ -723,7 +726,7 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
             logger.warning("Tool Calling unavailable; falling back to retrieval: %s", type(exc).__name__)
             use_tools = False
 
-    if not use_tools and (state.get("enable_retrieval", False) or selected_materials_only):
+    if not use_tools and (state.get("enable_retrieval", False) or selected_materials_only or agentic_enabled):
         from services.retrieval import (
             build_retrieval_queries,
             retrieve_knowledge_context,
@@ -734,7 +737,8 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
 
             try:
                 retrieval = await retrieve_agentic_context(user_input, teaching_plan.get("query_plan"),
-                    project_id=state.get("project_id"), owner_id=state.get("actor_id"))
+                    project_id=state.get("project_id"), owner_id=state.get("actor_id"),
+                    **({"selected_materials_only": False} if not selected_materials_only else {}))
             except (ValueError, TypeError, PermissionError) as error:
                 retrieval = {"status": "invalid_query_plan", "query": user_input, "sources": [],
                              "error_type": type(error).__name__}
@@ -750,7 +754,7 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
                 **({"selected_materials_only": True} if selected_materials_only else {}),
             )
 
-    if selected_materials_only and not retrieval.get("sources"):
+    if selected_materials_only and not agentic_enabled and not retrieval.get("sources"):
         return {
             "knowledge_graph": {"concepts": [], "edges": [], "sources": [],
                                 "evidence_status": retrieval.get("status", "no_evidence")},
@@ -874,8 +878,8 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
             max_tokens=6144,  # 概念/关系有硬上限，保留足够空间但避免无效长输出
             routing_key="knowledge",
             **({"max_attempts": 1} if agentic_enabled else {}),
-        )
-        if agentic_enabled:
+        ) if not agentic_enabled or retrieval.get("sources") else {"teaching_facts": []}
+        if agentic_enabled and retrieval.get("sources"):
             knowledge_graph = fact_selector.resolve(knowledge_graph, retrieval["sources"])
     except Exception as exc:
         generation_error = exc
@@ -901,11 +905,24 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
 
         async def focused_retrieval(query_plan, focus):
             return await retrieve_agentic_context(user_input, query_plan,
-                project_id=state.get("project_id"), owner_id=state.get("actor_id"), focus_goal_ids=focus)
+                project_id=state.get("project_id"), owner_id=state.get("actor_id"), focus_goal_ids=focus,
+                **({"selected_materials_only": False} if not selected_materials_only else {}))
+
+        from services.gap_retrieval import retrieve_gap_evidence
+        from services.web_retrieval import WebRetriever
+
+        web_retriever = WebRetriever(project_id=state.get("project_id"), owner_id=state.get("actor_id"),
+                                     constraints=state.get("constraints") or {})
+
+        async def focused_gaps(query_plan, focus, missing, existing):
+            return await retrieve_gap_evidence(query_plan, focus, missing, existing, local=focused_retrieval,
+                web=web_retriever, max_chars=settings.retrieval_context_max_chars)
 
         async def repair_facts(pack, sources):
             from services.fact_selectors import FACT_GENERATION_SYSTEM_PROMPT, FactSelectorRequest
 
+            if not sources:
+                return []
             selector = FactSelectorRequest(output_schema, sources)
             response = await call_llm_structured(
                 system_prompt=FACT_GENERATION_SYSTEM_PROMPT,
@@ -940,7 +957,8 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
                                           "retrieval_attempts": 0, "repair_attempts": 0, "review_attempts": 0}
         else:
             pack, retrieval = await revise_facts_bounded(user_input, teaching_plan, retrieval, initial_facts,
-                                                        retrieve=focused_retrieval, repair=repair_facts, review=review_facts)
+                retrieve=focused_retrieval, repair=repair_facts, review=review_facts,
+                **({"retrieve_gaps": focused_gaps} if not selected_materials_only else {}))
         knowledge_graph = {"concepts": [{"id": fact["fact_id"], "name": fact["statement"], "type": "definition"}
                                         for fact in pack["facts"]], "edges": [], "key_terms": [], "teaching_evidence_pack": pack}
         knowledge_graph["generation_stop_reason"] = retrieval["fact_revision"]["stop_reason"]
@@ -984,6 +1002,13 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
                     retrieval["coverage_repair_error"] = type(exc).__name__
     key_terms = knowledge_graph.pop("key_terms", [])
     knowledge_graph["sources"] = retrieval.get("sources", [])
+    if agentic_enabled:
+        revision = retrieval.get("fact_revision", {})
+        knowledge_graph["evidence_progress"] = {
+            "local_status": retrieval.get("status"), "stop_reason": revision.get("stop_reason"),
+            "retrieval_attempts": revision.get("retrieval_attempts", 0),
+            "web": [event["web_retrieval"] for event in revision.get("retrievals", []) if "web_retrieval" in event],
+        }
     if not knowledge_graph["sources"]:
         knowledge_graph["evidence_status"] = "no_retrieval_source"
 
@@ -1144,13 +1169,13 @@ def _apply_material_citation_gate(
     dsl: dict[str, Any], state: AgentState, *, render: bool = False,
 ) -> dict[str, Any]:
     """Suppress unverified selected-material claims, including visual payloads."""
-    if (state.get("constraints") or {}).get("knowledge_scope") != "selected_materials":
-        return dsl
     from services.teaching_evidence import apply_pack
 
     pack = dsl.get("teaching_evidence_pack") or (state.get("knowledge_graph") or {}).get("teaching_evidence_pack")
     if pack:
         return apply_pack(dsl, pack, (state.get("retrieval") or {}).get("sources", []), render=render)
+    if (state.get("constraints") or {}).get("knowledge_scope") != "selected_materials":
+        return dsl
     if (dsl.get("citation_audit") or {}).get("status") == "unverified":
         # A previously rejected draft must not expose the candidate source
         # catalog or its unsupported concept graph as evidence for a refusal.
@@ -1565,7 +1590,7 @@ def _compact_coder_context(
             if key in {"difficulty", "authoritative_user_definition", "eval_case_id", "bubble_early_stop"}
         },
     }
-    if (constraints or {}).get("knowledge_scope") == "selected_materials":
+    if (constraints or {}).get("knowledge_scope") == "selected_materials" or knowledge_graph.get("teaching_evidence_pack"):
         sources = knowledge_graph.get("sources", []) if isinstance(knowledge_graph, dict) else []
         compact["citation_evidence"] = citation_evidence(sources)
         compact["citation_rule"] = (
@@ -1814,7 +1839,7 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
     existing_dsl = state.get("dsl", {})
     regeneration_scope = state.get("regenerate_scope")
     pack = knowledge_graph.get("teaching_evidence_pack")
-    if pack and pack.get("schema_version") == "teaching_evidence_v2" and (
+    if pack and pack.get("schema_version") in {"teaching_evidence_v2", "teaching_evidence_v3"} and (
         not pack.get("facts") or knowledge_graph.get("generation_stop_reason") == "budget_exceeded"
     ):
         if regeneration_scope:
@@ -1823,7 +1848,8 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
         from services.teaching_evidence import partial_pack_dsl
 
         return {"dsl": partial_pack_dsl(pack, (state.get("retrieval") or {}).get("sources", []),
-                    topic=user_input, project_id=project_id, reason=knowledge_graph.get("generation_stop_reason", "no_accepted_facts")),
+                    topic=user_input, project_id=project_id, reason=knowledge_graph.get("generation_stop_reason", "no_accepted_facts"),
+                    constraints=constraints),
                 "status": "citation_unverified"}
     if (
         regeneration_scope and constraints.get("knowledge_scope") == "selected_materials"
@@ -1865,7 +1891,7 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
         )
 
     retrieval = state.get("retrieval") or {}
-    if constraints.get("knowledge_scope") == "selected_materials" and retrieval.get("sources"):
+    if (constraints.get("knowledge_scope") == "selected_materials" or pack) and retrieval.get("sources"):
         catalog = citation_evidence(retrieval["sources"])
         user_message_parts.append(
             "仅依据指定资料时，每个 narration 句子必须在句末标注所用片段【E1】等，"
@@ -2148,7 +2174,7 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
         "required": ["frames"],
     }
 
-    if constraints.get("knowledge_scope") == "selected_materials" and retrieval.get("sources"):
+    if (constraints.get("knowledge_scope") == "selected_materials" or pack) and retrieval.get("sources"):
         frame_schema = output_schema["properties"]["frames"]["items"]
         frame_schema["properties"]["citation_support"] = support_schema()
         frame_schema["required"].append("citation_support")
@@ -2273,6 +2299,7 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
             "approach": teaching_plan.get("teaching_approach", ""),
         },
         "knowledge_graph": knowledge_graph or {},
+        "constraints": constraints,
         "parameters": result.get("parameters", []),
         "frames": result.get("frames", []),
         "assets": validated_assets,
@@ -2288,7 +2315,7 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
             state.get("locked_frame_ids", []),
         )
 
-    if constraints.get("knowledge_scope") == "selected_materials" and retrieval.get("sources"):
+    if (constraints.get("knowledge_scope") == "selected_materials" or pack) and retrieval.get("sources"):
         dsl["citation_policy_version"] = SUPPORT_POLICY
         if knowledge_graph.get("teaching_evidence_pack"):
             dsl["citation_policy_version"] = knowledge_graph["teaching_evidence_pack"]["schema_version"]
@@ -2345,7 +2372,7 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
     required_concepts = _required_concepts(state.get("constraints", {}))
     missing_required_concepts = _missing_required_concepts(frames, required_concepts)
     evidence_failure = None
-    if (state.get("constraints") or {}).get("knowledge_scope") == "selected_materials":
+    if (state.get("constraints") or {}).get("knowledge_scope") == "selected_materials" or dsl.get("teaching_evidence_pack"):
         from services.teaching_evidence import ensure_exportable
 
         try:

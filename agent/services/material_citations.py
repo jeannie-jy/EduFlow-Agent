@@ -144,6 +144,10 @@ def citation_catalog_binding(sources: list[dict[str, Any]]) -> str:
     """Bind the complete ordered catalog, not just displayed/truncated text."""
     catalog = [[str(source.get(key) or "") for key in
                 ("chunk_id", "source_id", "version", "locator", "content")] for source in sources]
+    for entry, source in zip(catalog, sources, strict=True):
+        if source.get("scope") == "web" or source.get("web_snapshot"):
+            entry.append(json.dumps({key: source.get(key) for key in ("scope", "source_url", "web_snapshot")},
+                                   ensure_ascii=False, sort_keys=True))
     return hashlib.sha256(json.dumps(catalog, ensure_ascii=False,
         separators=(",", ":")).encode("utf-8")).hexdigest()
 

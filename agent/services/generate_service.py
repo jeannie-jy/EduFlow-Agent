@@ -254,6 +254,18 @@ async def run_regenerate_stream(
     }
     protected_frame_ids = set(locked_frame_ids) | (all_frame_ids - target_frame_ids)
     fresh_retrieval = None
+    saved_pack = (snap.get("knowledge_graph") or {}).get("teaching_evidence_pack")
+    if saved_pack and (snap.get("constraints") or {}).get("knowledge_scope") != "selected_materials":
+        from services.teaching_evidence import validate_pack
+
+        saved_sources = (snap.get("knowledge_graph") or {}).get("sources", [])
+        try:
+            validate_pack(saved_pack, saved_sources)
+        except (ValueError, KeyError, TypeError):
+            yield _sse_event("error", {"phase": "error", "message": "历史事实证据已过期，请重新生成",
+                                       "error_code": "EVIDENCE_STALE"})
+            return
+        fresh_retrieval = {"status": "snapshot_reused", "sources": saved_sources}
     if (snap.get("constraints") or {}).get("knowledge_scope") == "selected_materials":
         if not actor_id:
             yield _sse_event("error", {
@@ -535,7 +547,8 @@ async def _finalize_done(
                     "error_code": "MATERIAL_CITATION_UNVERIFIED",
                 })
                 return
-            if dsl and (values.get("constraints") or {}).get("knowledge_scope") == "selected_materials":
+            if dsl and ((values.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
+                        or dsl.get("teaching_evidence_pack")):
                 from agents.nodes import _apply_material_citation_gate
 
                 dsl = _apply_material_citation_gate(dsl, values, render=True)
@@ -662,7 +675,8 @@ async def run_generation_sync_with_usage(
             "configurable": {"thread_id": thread_id or project_id},
         })
 
-    if result.get("dsl") and (result.get("constraints") or {}).get("knowledge_scope") == "selected_materials":
+    if result.get("dsl") and ((result.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
+                              or result["dsl"].get("teaching_evidence_pack")):
         from agents.nodes import _apply_material_citation_gate
 
         result["dsl"] = _apply_material_citation_gate(result["dsl"], result, render=True)

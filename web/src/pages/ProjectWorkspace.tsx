@@ -286,6 +286,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
   const [libraryRebuildStatus, setLibraryRebuildStatus] = useState<Record<string, { status: string; error: string | null }>>({});
   const [indexingMaterialId, setIndexingMaterialId] = useState<string | null>(null);
   const [materialsOnly, setMaterialsOnly] = useState(false);
+  const [allowWebSearch, setAllowWebSearch] = useState(isNew);
   const [materialError, setMaterialError] = useState<string | null>(null);
   const [uploadingMaterial, setUploadingMaterial] = useState(false);
   const [removingMaterialId, setRemovingMaterialId] = useState<string | null>(null);
@@ -393,6 +394,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
       setSelectedMaterialIds(ids.filter((id): id is string => typeof id === "string"));
     }
     setMaterialsOnly((constraints as { knowledge_scope?: unknown }).knowledge_scope === "selected_materials");
+    setAllowWebSearch((constraints as { allow_web_search?: unknown }).allow_web_search === true);
   }, [isNew, project?.dsl]);
 
   const handleIndexLibraryMaterial = useCallback(async (id: string, retry = false, embed = false) => {
@@ -711,6 +713,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
             allow_material_model_processing: allowMaterialModelProcessing,
             material_ids: effectiveMaterialIds,
             knowledge_scope: materialsOnly ? "selected_materials" : "open",
+            allow_web_search: !materialsOnly && allowWebSearch,
           },
         });
         effectiveProjectId = res.id;
@@ -763,6 +766,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
           allow_material_model_processing: allowMaterialModelProcessing,
           material_ids: effectiveMaterialIds,
           knowledge_scope: materialsOnly ? "selected_materials" : "open",
+          allow_web_search: !materialsOnly && allowWebSearch,
         },
       );
       if (attempt !== generationAttemptRef.current) {
@@ -822,7 +826,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
       if (err instanceof NetworkError) setErrorMsg("无法连接到服务器");
       else setErrorMsg(err instanceof Error ? err.message : "生成启动失败");
     }
-  }, [projectId, onDone, isNew, title, topic, onStepChange, onCreated, refreshProject, resetTimeout, allowMaterialModelProcessing, selectedMaterialIds, selectedLibraryIds, linkedLibraryIds, libraryIndexStatus, materialsOnly, materials, discardCreatedProject]);
+  }, [projectId, onDone, isNew, title, topic, onStepChange, onCreated, refreshProject, resetTimeout, allowMaterialModelProcessing, selectedMaterialIds, selectedLibraryIds, linkedLibraryIds, libraryIndexStatus, materialsOnly, allowWebSearch, materials, discardCreatedProject]);
 
   const handleCancelGeneration = useCallback(async () => {
     generationAttemptRef.current += 1;
@@ -1173,6 +1177,11 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
                 onChange={(event) => setMaterialsOnly(event.target.checked)}
               />
               <span>仅依据本项目选入的资料生成；资料证据不足时提示补充，不编造确定性内容。</span>
+            </label>
+            <label className="mt-3 flex items-start gap-2 text-sm">
+              <input type="checkbox" checked={!materialsOnly && allowWebSearch} disabled={materialsOnly}
+                onChange={(event) => setAllowWebSearch(event.target.checked)} />
+              <span>证据不足时允许联网补充公开来源，并保存本项目引用的正文片段。仅资料模式禁止联网。</span>
             </label>
           </div>
           <div className="rounded-xl border border-[var(--border)] p-4">

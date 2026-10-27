@@ -15,6 +15,21 @@ function project(graph: Record<string, unknown>, scope = "open") {
 }
 
 describe("SourceEvidencePanel", () => {
+  it("shows saved web excerpts, retrieval time, and unresolved source conflicts", () => {
+    const value: ProjectDetailResponse = project({ sources: [], evidence_progress: {
+      web: [{ status: "disabled", reason: "web_provider_not_configured" }],
+    } });
+    value.dsl = { teaching_evidence_pack: { conflicting_component_ids: ["g1.c1"],
+      missing_component_ids: ["g1.c1"], facts: [{ fact_id: "fact1", statement: "队列机制待确认", evidence_refs: [{
+        title: "课程原文", locator: "section:1;char:0-80", quote: "first-in first-out queue",
+        source_url: "https://example.edu/bfs", web_snapshot: { fetched_at: "2026-10-27T00:00:00Z" },
+      }] }] } };
+    render(<SourceEvidencePanel project={value} />);
+    expect(screen.getByText(/来源存在冲突/)).toBeInTheDocument();
+    expect(screen.getByText(/联网补证服务尚未启用/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "网页原文" })).toHaveAttribute("href", "https://example.edu/bfs");
+    expect(screen.getByText(/引用按已保存正文快照核验/)).toBeInTheDocument();
+  });
   it("shows separate cross-page excerpts and missing goals without claiming semantic certification", () => {
     const value: ProjectDetailResponse = project({ sources: [] }, "selected_materials");
     value.dsl = { constraints: { knowledge_scope: "selected_materials" },

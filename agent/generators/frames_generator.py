@@ -268,13 +268,13 @@ class FramesGenerator(BaseGenerator):
             _prompt_text,
         )
         pack = knowledge_graph.get("teaching_evidence_pack")
-        if pack and pack.get("schema_version") == "teaching_evidence_v2" and (
+        if pack and pack.get("schema_version") in {"teaching_evidence_v2", "teaching_evidence_v3"} and (
             not pack.get("facts") or knowledge_graph.get("generation_stop_reason") == "budget_exceeded"
         ):
             from services.teaching_evidence import partial_pack_dsl
 
             return partial_pack_dsl(pack, knowledge_graph.get("sources", []), topic=user_input, project_id=project_id,
-                                    reason=knowledge_graph.get("generation_stop_reason", "no_accepted_facts"))
+                                    reason=knowledge_graph.get("generation_stop_reason", "no_accepted_facts"), constraints=constraints)
         if constraints.get("knowledge_scope") == "selected_materials" and not knowledge_graph.get("sources"):
             return {"schema_version": "1.0", "project_id": project_id, "topic": user_input,
                     "frames": _evidence_boundary_frames(user_input), "assets": [], "parameters": [],
@@ -307,7 +307,7 @@ class FramesGenerator(BaseGenerator):
         schema = deepcopy(self.get_output_schema())
         strict = constraints.get("knowledge_scope") == "selected_materials"
         pack = knowledge_graph.get("teaching_evidence_pack")
-        if strict:
+        if strict or pack:
             from services.material_citations import SUPPORT_RULE, citation_evidence, support_schema
 
             user_message += "\n" + SUPPORT_RULE + "\n" + _prompt_json(citation_evidence(knowledge_graph.get("sources", [])))
@@ -407,7 +407,7 @@ class FramesGenerator(BaseGenerator):
             "frames": result.get("frames", []),
             "assets": validated_assets,
             "export_targets": ["web", "manim_video"],
-            "constraints": {"knowledge_scope": "selected_materials"} if strict else {},
+            "constraints": {**constraints, "knowledge_scope": "selected_materials" if strict else "open"},
         }
 
         if "bubble_early_stop" in constraints:
@@ -418,7 +418,7 @@ class FramesGenerator(BaseGenerator):
             dsl = finish_teaching_trace(dsl)
             dsl = complete_fact_selection(dsl, pack)
         dsl = finalize_dsl(dsl)
-        if strict:
+        if strict or pack:
             from agents.nodes import _apply_material_citation_gate, _repair_material_citations_once
             from services.material_citations import SUPPORT_POLICY
             dsl["citation_policy_version"] = pack["schema_version"] if pack else SUPPORT_POLICY

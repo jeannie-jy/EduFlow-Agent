@@ -29,7 +29,7 @@ def raw_facts_for_catalog(pack: dict, sources: list[dict]) -> list[dict]:
                     or source["content"][ref["start"]:ref["end"]] != ref["quote"]):
                 raise ValueError("protected_fact_evidence_changed")
             resolved = {"tag": f"E{position}", "quote": ref["quote"]}
-            if pack.get("schema_version") == "teaching_evidence_v2":
+            if pack.get("schema_version") in {"teaching_evidence_v2", "teaching_evidence_v3"}:
                 resolved.update(quote_start=ref["start"], quote_end=ref["end"])
             refs.append(resolved)
         raw.append({"statement": fact["base_statement"], "premises": fact["premises"],

@@ -8,7 +8,9 @@ import json
 import re
 import socket
 import uuid
+from copy import deepcopy
 from datetime import UTC, datetime
+from time import perf_counter
 from urllib.parse import urlsplit, urlunsplit
 
 import httpx
@@ -21,7 +23,7 @@ MAX_RESPONSE_BYTES = 1_000_000
 PUBLIC_TOPICS = {
     "冒泡排序": ("bubble sort", "bubblesort"),
     "广度优先搜索": ("breadth-first search", "bfs", "广度优先", "宽度优先"),
-    "Dijkstra": ("dijkstra", "迪ijkstra", "迪杰斯特拉"),
+    "Dijkstra": ("dijkstra", "迪克斯特拉", "迪杰斯特拉"),
 }
 
 
@@ -112,9 +114,26 @@ def snapshot_sources(result: dict, fetched_at: str) -> list[dict]:
             "trust": "retrieved_untrusted", "matched_by": ["web"], "rrf_score": 1 / (60 + ordinal),
             "web_snapshot": {"schema_version": "web-snapshot-v1", "fetched_at": fetched_at,
                 "document_sha256": version, "url": url, "extraction": "tavily_markdown",
-                "start": start, "end": start + len(text)},
+                "start": start, "end": start + len(text), "chunk_sha256": hashlib.sha256(text.encode()).hexdigest()},
             "source_review": result.get("source_review", {"independently_verified": False})})
     return rows
+
+
+def validate_web_source(source: dict) -> None:
+    snapshot = source.get("web_snapshot", {})
+    url = canonical_url(source["source_url"])
+    key = "web:" + hashlib.sha256(url.encode()).hexdigest()
+    start, end = snapshot.get("start"), snapshot.get("end")
+    version = source.get("version", "")
+    if (source.get("scope") != "web" or snapshot.get("schema_version") != "web-snapshot-v1" or snapshot.get("url") != url
+            or source.get("source_id") != key or source.get("source_key") != key
+            or not re.fullmatch(r"[0-9a-f]{64}", version) or snapshot.get("document_sha256") != version
+            or type(start) is not int or type(end) is not int or start < 0 or end - start != len(source["content"])
+            or source.get("chunk_id") != hashlib.sha256(f"{key}:{version}:{start}".encode()).hexdigest()
+            or snapshot.get("chunk_sha256") != hashlib.sha256(source["content"].encode()).hexdigest()
+            or source.get("locator") != f"section:{start // 1000 + 1};char:{start}-{end}"):
+        raise ValueError("changed_web_snapshot")
+    datetime.fromisoformat(snapshot["fetched_at"])
 
 
 async def screen_pages(pages: list[dict]) -> list[dict]:
@@ -159,6 +178,17 @@ async def persist_snapshots(project_id: str, owner_id: str, rows: list[dict]) ->
             if existing is None:
                 session.add(WebEvidenceSnapshot(id=uuid.uuid4(), project_id=project.id, source_key=key,
                     version=version, payload={"chunks": chunks}))
+            else:
+                stored = {row["chunk_id"]: row for row in existing.payload["chunks"]}
+                for row in chunks:
+                    previous = stored.get(row["chunk_id"])
+                    if previous is not None:
+                        if any(previous[field] != row[field] for field in ("content", "locator", "source_url", "version")):
+                            raise ValueError("changed_persisted_web_snapshot")
+                        row["web_snapshot"] = deepcopy(previous["web_snapshot"])
+                    else:
+                        stored[row["chunk_id"]] = row
+                existing.payload = {"chunks": list(stored.values())}
         await session.commit()
 
 
@@ -178,6 +208,7 @@ class WebRetriever:
         from services.quota import consume_quota
 
         settings = get_settings()
+        started = perf_counter()
         # Reserve before I/O; timeout/unknown usage remains consumed. One search
         # or basic extract batch (<=5 URLs) reserves one credit. No auto retry.
         async with async_session_factory() as session:
@@ -185,10 +216,14 @@ class WebRetriever:
             project = await session.get(Project, uuid.UUID(self.project_id))
             if project is None or project.owner_id != self.owner_id:
                 raise PermissionError("owned_project_required")
-            await consume_quota(session, user_id=uuid.UUID(self.owner_id), resource="web_search",
+            admitted = await consume_quota(session, user_id=uuid.UUID(self.owner_id), resource="web_search",
                 idempotency_key=f"web:{self.run_id}:{operation}:{self.search_count}:{self.extract_count}",
                 details={"operation": operation, "project_id": self.project_id})
+            if not admitted:
+                raise ModelBudgetExceeded("web_request_already_reserved_no_automatic_replay")
             await session.commit()
+        receipt = {"operation": operation, "reserved_credits": 1, "usage": None, "status": "unknown"}
+        self.usage.append(receipt)
         async with (
             httpx.AsyncClient(transport=self.transport, follow_redirects=False, trust_env=False, timeout=20.0) as client,
             client.stream("POST", f"https://api.tavily.com/{operation}",
@@ -201,8 +236,8 @@ class WebRetriever:
                 if len(data) > MAX_RESPONSE_BYTES:
                     raise ValueError("web_response_too_large")
         result = json.loads(data)
-        self.usage.append({"operation": operation, "reserved_credits": 1, "usage": result.get("usage"),
-                           "request_id": result.get("request_id")})
+        receipt.update(usage=result.get("usage"), request_id=result.get("request_id"), status="returned",
+                       elapsed_ms=round((perf_counter() - started) * 1000, 3))
         return result
 
     async def retrieve(self, plan: dict, focus: list[str]) -> dict:
@@ -248,11 +283,14 @@ class WebRetriever:
             extracted = await self._post("extract", {"urls": urls, "extract_depth": "basic",
                 "format": "markdown", "include_images": False, "include_usage": True})
             pages = []
+            extracted_urls = set()
             for page in extracted.get("results", []):
                 try:
                     # Refuse a provider-returned redirect/unrequested page.
-                    if canonical_url(page["url"]) not in urls:
+                    page_url = canonical_url(page["url"])
+                    if page_url not in urls or page_url in extracted_urls:
                         raise ValueError("unrequested_extraction_url")
+                    extracted_urls.add(page_url)
                     snapshot_sources(page, datetime.now(UTC).isoformat())  # Validate body before model screening.
                     pages.append(page)
                 except (KeyError, ValueError):
@@ -264,6 +302,9 @@ class WebRetriever:
             pools = {}
             for row in rows:
                 pools.setdefault(row["source_key"], []).append(row)
+            terms = set(re.findall(r"[a-z]{3,}", " ".join(queries).lower()))
+            for pool in pools.values():
+                pool.sort(key=lambda row: -sum(term in row["content"].lower() for term in terms))
             selected = [pool[i] for i in range(max((len(p) for p in pools.values()), default=0))
                         for pool in pools.values() if i < len(pool)][:40]
             if selected:
@@ -277,4 +318,5 @@ class WebRetriever:
         except Exception as error:
             from services.quota import QuotaExceededError
             status = "budget_exceeded" if isinstance(error, (ModelBudgetExceeded, QuotaExceededError)) else "unavailable"
-            return {**receipt, "status": status, "error_type": type(error).__name__}
+            return {**receipt, "status": status, "error_type": type(error).__name__, "usage": list(self.usage),
+                    "search_requests": self.search_count, "extract_requests": self.extract_count}

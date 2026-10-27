@@ -15,7 +15,8 @@ from services.query_plan import gap_query_plan
 from services.teaching_evidence import build_pack
 
 
-async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, repair, review):
+async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, repair, review, retrieve_gaps=None):
+    plan = deepcopy(plan)
     sources = list(retrieval["sources"])
     draft = build_pack(raw_facts, sources, plan)
     trace = {"schema_version": "fact-revision-v1", "retrieval_limit": 2, "repair_limit": 1,
@@ -41,6 +42,9 @@ async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, r
         trace["retained_fact_ids"] = [fact["fact_id"] for fact in pack["facts"]]
         result = {**retrieval, "sources": sources, "context_chars": sum(len(source["content"]) for source in sources),
                   "fact_revision": trace, "semantic_coverage_verified": False}
+        if sources:
+            result["initial_status"] = retrieval.get("status")
+            result["status"] = "ok"
         result["trace"] = {**retrieval.get("trace", {}), "initial_expanded_context": retrieval.get("trace", {}).get("expanded_context"),
                            "expanded_context": [trace_chunk(source) for source in sources]}
         return pack, result
@@ -62,11 +66,15 @@ async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, r
         focused_plan, focus = gap_query_plan(plan["query_plan"], topic, pack["missing_component_ids"], round_no=round_no)
         trace["retrieval_attempts"] += 1
         try:
-            additional = await retrieve(focused_plan, focus)
+            additional = (await retrieve_gaps(focused_plan, focus, pack["missing_component_ids"], sources)
+                          if retrieve_gaps is not None else await retrieve(focused_plan, focus))
         except Exception as error:
             return failure(error, "retrieval")
         event = {"round": round_no, "focus_goal_ids": focus, "query_plan": focused_plan,
                  "status": additional.get("status"), "trace": additional.get("trace")}
+        for key in ("web_retrieval", "gap_assessment"):
+            if key in additional:
+                event[key] = additional[key]
         trace["retrievals"].append(event)
         if additional.get("status") == "budget_exceeded":
             return finish("budget_exceeded")
@@ -80,6 +88,8 @@ async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, r
             if merge_trace["status"] != "ok":
                 return finish(merge_trace["status"])
             novel = {source_identity(source) for source in merged} - seen
+            plan["conflicting_component_ids"] = sorted(set(plan.get("conflicting_component_ids", []))
+                | set(additional.get("conflicting_component_ids", [])))
             pack = build_pack(raw_facts_for_catalog(pack, merged), merged, plan)
             sources = merged
             seen.update(source_identity(source) for source in additional.get("sources", []))

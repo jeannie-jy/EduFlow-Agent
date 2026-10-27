@@ -25,7 +25,9 @@ from services.material_citations import (
 
 POLICY = "teaching_evidence_v1"
 COMPONENT_POLICY = "teaching_evidence_v2"
-READABLE_POLICIES = {POLICY, COMPONENT_POLICY}
+WEB_POLICY = "teaching_evidence_v3"
+COMPONENT_POLICIES = {COMPONENT_POLICY, WEB_POLICY}
+READABLE_POLICIES = {POLICY, *COMPONENT_POLICIES}
 _EVIDENCE_LOCATOR = re.compile(r"^(?:page|slide|section):[1-9][0-9]*(?:;|$)")
 
 
@@ -52,7 +54,7 @@ def complete_fact_selection(dsl: dict, pack: dict) -> dict:
               and isinstance(frame.get("fact_ids"), list) and len(frame["fact_ids"]) < 8]
     facts = {fact["fact_id"]: fact for fact in pack["facts"]}
     selected = {fid for frame in result.get("frames", []) for fid in frame.get("fact_ids", []) if fid in facts}
-    component_mode = pack.get("schema_version") == COMPONENT_POLICY
+    component_mode = pack.get("schema_version") in COMPONENT_POLICIES
     delivered = {goal for fid in selected for goal in facts[fid].get("component_ids", [])} if component_mode else {
         goal for fid in selected for goal in facts[fid]["goal_ids"]}
     if component_mode:
@@ -135,6 +137,8 @@ def component_coverage(goals: list[dict], facts: list[dict]) -> tuple[list[str],
 def build_pack(raw_facts: object, sources: list[dict], plan: dict) -> dict:
     goals = objectives(plan)
     component_mode = "query_plan" in plan
+    if not component_mode and any(source.get("scope") == "web" for source in sources):
+        raise ValueError("web_evidence_requires_component_contract")
     components = {item["component_id"]: (goal["goal_id"], item["role"])
                   for goal in goals if goal["kind"] == "material" for item in goal.get("components", [])}
     allowed_goals = {goal["goal_id"] for goal in goals}
@@ -183,6 +187,10 @@ def build_pack(raw_facts: object, sources: list[dict], plan: dict) -> dict:
                 if not 0 <= position < len(sources):
                     raise ValueError("unknown_evidence_ref")
                 source = sources[position]
+                if source.get("scope") == "web" or source.get("web_snapshot"):
+                    from services.web_retrieval import validate_web_source
+
+                    validate_web_source(source)
                 if component_mode and source.get("content_kind") in {"metadata", "heading", "directive"}:
                     raise ValueError("nonteaching_evidence_role")
                 content, quote = source.get("content", ""), ref.get("quote")
@@ -205,6 +213,8 @@ def build_pack(raw_facts: object, sources: list[dict], plan: dict) -> dict:
                              "locator": source["locator"], "title": source.get("title", "资料"),
                              "start": span[0], "end": span[1], "quote": content[span[0]:span[1]],
                              "content_sha256": hashlib.sha256(content.encode()).hexdigest()})
+                if source.get("scope") == "web":
+                    refs[-1].update(source_url=source["source_url"], web_snapshot=deepcopy(source["web_snapshot"]))
                 cited.append(source)
             # Multiple independent spans stay separate in the contract. Joining
             # below is only for conservative symbol/number checks, not an excerpt.
@@ -252,14 +262,22 @@ def build_pack(raw_facts: object, sources: list[dict], plan: dict) -> dict:
         except (ValueError, KeyError, TypeError) as exc:
             issues.append(f"fact_{index}:{exc}")
     covered = {goal for fact in facts for goal in fact["goal_ids"]}
-    result = {"schema_version": COMPONENT_POLICY if component_mode else POLICY, "catalog_binding": citation_catalog_binding(sources),
+    policy = WEB_POLICY if component_mode and any(source.get("scope") == "web" for source in sources) else COMPONENT_POLICY
+    result = {"schema_version": policy if component_mode else POLICY, "catalog_binding": citation_catalog_binding(sources),
             "goals": goals, "facts": facts, "missing_goal_ids": sorted(allowed_goals - covered),
             "issues": issues, "semantic_entailment_verified": False}
     if component_mode:
         missing_components, missing_goals = component_coverage(goals, facts)
+        conflicts = sorted(set(plan.get("conflicting_component_ids", [])))
+        if any(cid not in components for cid in conflicts):
+            raise ValueError("unknown_conflicting_component")
+        missing_components = sorted(set(missing_components) | set(conflicts))
+        missing_goals = sorted(set(missing_goals) | {components[cid][0] for cid in conflicts})
         result.update({"query_plan": deepcopy(plan["query_plan"]), "missing_component_ids": missing_components,
                        "missing_goal_ids": missing_goals, "coverage_basis": "component_bindings_not_entailment",
                        "deferred_goal_ids": [goal["goal_id"] for goal in goals if goal["kind"] != "material"]})
+        if conflicts:
+            result["conflicting_component_ids"] = conflicts
     return result
 
 
@@ -267,16 +285,18 @@ def validate_pack(pack: dict, sources: list[dict]) -> dict:
     if pack.get("schema_version") not in READABLE_POLICIES or pack.get("catalog_binding") != citation_catalog_binding(sources):
         raise ValueError("stale_evidence_catalog")
     plan = {"objectives": [goal["description"] for goal in pack["goals"]]}
-    component_mode = pack["schema_version"] == COMPONENT_POLICY
+    component_mode = pack["schema_version"] in COMPONENT_POLICIES
     if component_mode:
         plan["query_plan"] = pack["query_plan"]
+        plan["conflicting_component_ids"] = pack.get("conflicting_component_ids", [])
     rebuilt = build_pack([{"statement": fact["base_statement"], "premises": fact["premises"], "goal_ids": fact["goal_ids"],
         **({"component_ids": fact["component_ids"]} if component_mode else {}),
         "evidence_refs": [{"tag": ref["tag"], "quote": ref["quote"],
                            **({"quote_start": ref["start"], "quote_end": ref["end"]} if component_mode else {})}
                           for ref in fact["evidence_refs"]]
     } for fact in pack["facts"]], sources, plan)
-    if rebuilt["issues"] or rebuilt["facts"] != pack["facts"] or rebuilt["goals"] != pack["goals"]:
+    if (rebuilt["schema_version"] != pack["schema_version"] or rebuilt["issues"]
+            or rebuilt["facts"] != pack["facts"] or rebuilt["goals"] != pack["goals"]):
         raise ValueError("changed_teaching_facts")
     if component_mode and any(rebuilt[key] != pack.get(key) for key in (
         "missing_component_ids", "missing_goal_ids", "coverage_basis", "deferred_goal_ids")):
@@ -327,9 +347,11 @@ def apply_pack(dsl: dict, pack: dict, sources: list[dict], *, render: bool = Fal
         accepted.append(frame)
         used.update(ids)
     delivered_goals = {goal for fid in used for goal in facts[fid]["goal_ids"]}
-    component_mode = validated["schema_version"] == COMPONENT_POLICY
+    component_mode = validated["schema_version"] in COMPONENT_POLICIES
     if component_mode:
         missing_components, missing_material_goals = component_coverage(validated["goals"], [facts[fid] for fid in used])
+        missing_components = sorted(set(missing_components) | set(validated.get("conflicting_component_ids", [])))
+        missing_material_goals = sorted(set(missing_material_goals) | {cid.split(".")[0] for cid in missing_components})
         delivered_goals = {goal["goal_id"] for goal in validated["goals"]
                            if goal["kind"] == "material" and goal["goal_id"] not in missing_material_goals}
     compilation = result.get("algorithm_trace_compilation") or result.get("sorting_trace_compilation") or {}
@@ -402,7 +424,8 @@ def ensure_exportable(dsl: dict) -> None:
                 raise ValueError("资料引用无法核验")
 
 
-def partial_pack_dsl(pack: dict, sources: list[dict], *, topic: str, project_id: str, reason: str) -> dict:
+def partial_pack_dsl(pack: dict, sources: list[dict], *, topic: str, project_id: str, reason: str,
+                     constraints: dict | None = None) -> dict:
     """Expose retained facts for review without further model requests or video."""
     facts = pack["facts"]
     frames = [{"frame_id": f"partial_{start // 8 + 1}", "title": "已保留的资料事实（任务未完成）",
@@ -410,7 +433,7 @@ def partial_pack_dsl(pack: dict, sources: list[dict], *, topic: str, project_id:
                "state_snapshot": {}, "animations": [], "interaction_hooks": [], "checks": []}
               for start in range(0, len(facts), 8)]
     dsl = apply_pack({"schema_version": "1.0", "project_id": project_id, "topic": topic,
-                     "constraints": {"knowledge_scope": "selected_materials"},
+                     "constraints": constraints if constraints is not None else {"knowledge_scope": "selected_materials"},
                      "knowledge_graph": {"sources": sources}, "frames": frames, "assets": [], "parameters": []},
                     pack, sources)
     dsl["generation_stop_reason"] = reason

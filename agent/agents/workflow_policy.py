@@ -7,7 +7,9 @@ from config import get_settings
 
 
 def needs_reflection(state: AgentState) -> bool:
-    if (state.get("constraints") or {}).get("knowledge_scope") == "selected_materials":
+    if ((state.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
+            or (state.get("dsl") or {}).get("teaching_evidence_pack")
+            or (state.get("knowledge_graph") or {}).get("teaching_evidence_pack")):
         # A free-form repair can change claims without updating their citations.
         # Keep quality diagnostics, but require a fresh explicitly cited run.
         return False
