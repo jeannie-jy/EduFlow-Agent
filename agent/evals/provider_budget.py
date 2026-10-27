@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 
 from evals.cny_budget import CNYAuthorization
-from scripts.acceptance_material_rag import ReservedBudget
+from scripts.acceptance_material_rag import AcceptanceBudgetError, ReservedBudget
 from services.model_budget import ModelBudgetExceeded
 
 
@@ -14,8 +14,19 @@ class AuthorizedProviderBudget(ReservedBudget):
                  max_output_tokens: int = 8192):
         super().__init__(path, limit, max_output_tokens=max_output_tokens)
         self.authorization, self.stage, self.pricing_checked = authorization, stage, pricing_checked
+        self.stopped = False
 
     async def call(self, operation, call, kwargs):
+        if self.stopped:
+            raise ModelBudgetExceeded("Paid run already stopped; no further provider calls permitted")
+        try:
+            return await self._call(operation, call, kwargs)
+        except (AcceptanceBudgetError, ModelBudgetExceeded) as error:
+            self.stopped = True
+            self.save()
+            raise ModelBudgetExceeded("Paid run stopped at conservative request budget gate") from error
+
+    async def _call(self, operation, call, kwargs):
         request_id = uuid.uuid4().hex
         row = None
         requested_model = kwargs.get("model")

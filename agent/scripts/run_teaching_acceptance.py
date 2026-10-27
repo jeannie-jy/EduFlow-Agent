@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--source-dir", type=Path, required=True)
     parser.add_argument("--stage", choices=["baseline", "candidate"], required=True)
     parser.add_argument("--envelope", type=Path)
+    parser.add_argument("--budget-policy", choices=["full-envelope", "hard-cap-trial"], default="full-envelope")
     parser.add_argument("--credential-material-id")
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--budget-cny", type=Decimal)
@@ -30,7 +31,8 @@ def main():
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     envelope = json.loads(args.envelope.read_text(encoding="utf-8")) if args.envelope else None
-    readiness = bundle_preflight(manifest, args.source_dir, stage=args.stage, revision=revision, envelope=envelope)
+    readiness = bundle_preflight(manifest, args.source_dir, stage=args.stage, revision=revision, envelope=envelope,
+                                 budget_policy=args.budget_policy)
     workspace = shared_workspace(root)
     ledger = workspace / "tmp/rag-teaching-20261012/authorization-50cny.sqlite3"
     readiness["ledger"] = audit_ledger(ledger)
@@ -38,16 +40,21 @@ def main():
     if not args.execute:
         return 0 if readiness["passed"] else 1
     if not readiness["passed"]:
-        parser.error("Frozen-source and complete-cost preflight must pass before execution")
-    upper = Decimal(readiness["cost_envelope"]["upper_cny"])
+        parser.error("Frozen-source and selected budget-policy preflight must pass before execution")
+    trial = args.budget_policy == "hard-cap-trial"
+    upper = Decimal(readiness["cost_envelope"]["upper_cny"]) if readiness["cost_envelope"] else None
     today = datetime.now(UTC).date().isoformat()
     if (not args.budget_cny or not args.budget_cny.is_finite() or not 0 < args.budget_cny <= 15
-            or upper > args.budget_cny or not args.credential_material_id or not args.output_dir
-            or args.pricing_checked != today or envelope.get("pricing_checked_at") != today):
-        parser.error("Explicit complete budget <=15 CNY, current verified prices, credential reference and new output required")
+            or (trial and args.budget_cny > Decimal("6.5"))
+            or (not trial and (upper is None or upper > args.budget_cny))
+            or not args.credential_material_id or not args.output_dir
+            or args.pricing_checked != today or (envelope and envelope.get("pricing_checked_at") != today)):
+        parser.error("Explicit budget (trial <=6.5 CNY), current verified prices, credential reference and new output required")
     available = readiness["ledger"].get("remaining_cny", {}).get(args.stage, 0)
-    if upper > Decimal(str(available)):
-        parser.error("Full envelope exceeds existing stage authorization; do not start a partial paid benchmark")
+    if args.budget_cny > Decimal(str(available)):
+        parser.error("Run limit exceeds remaining stage authorization")
+    if not trial and upper > Decimal(str(available)):
+        parser.error("Full envelope exceeds existing stage authorization")
     tracked_dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no", "--", "agent"], cwd=root, text=True)
     if tracked_dirty.strip():
         parser.error("Frozen execution requires clean tracked backend files; unrelated .gitignore changes are excluded")
@@ -56,8 +63,8 @@ def main():
     args.budget_cny = float(args.budget_cny)
     from scripts.run_public_teaching_bench import run
 
-    asyncio.run(run(args))
-    return 0
+    report = asyncio.run(run(args))
+    return 0 if report.get("run_complete") else 2
 
 
 if __name__ == "__main__":

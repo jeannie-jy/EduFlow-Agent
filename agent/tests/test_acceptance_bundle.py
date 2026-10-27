@@ -58,6 +58,19 @@ def test_source_bundle_and_formal_preflight_do_not_authorize_calls(tmp_path):
     assert result["cost_envelope"]["upper_cny"] == "25.660800000"
 
 
+def test_hard_cap_trial_only_relaxes_full_envelope_and_keeps_frozen_gates(tmp_path):
+    manifest, _, _ = bundle(tmp_path)
+    default = bundle_preflight(manifest, tmp_path, stage="candidate", revision="b" * 40)
+    assert "complete_cost_envelope_required" in default["issues"]
+    trial = bundle_preflight(manifest, tmp_path, stage="candidate", revision="b" * 40,
+                             budget_policy="hard-cap-trial")
+    assert trial["passed"] and trial["cost_envelope"] is None
+    assert trial["budget_authorized"] is False and trial["partial_run_is_not_acceptance"] is True
+    wrong_revision = bundle_preflight(manifest, tmp_path, stage="candidate", revision="c" * 40,
+                                      budget_policy="hard-cap-trial")
+    assert "execution_revision_not_frozen" in wrong_revision["issues"]
+
+
 @pytest.mark.parametrize("change", ["raw", "parsed", "canonical"])
 def test_any_source_or_extraction_change_is_rejected(tmp_path, change):
     manifest, _, _ = bundle(tmp_path)

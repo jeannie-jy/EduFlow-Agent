@@ -109,6 +109,8 @@ async def run(args):
               "implementation": str(implementation), "business_modified": False, "results": {},
               "semantic_review_complete": False, "quality_acceptance_passed": False}
     report.update(agentic_v3=args.agentic_v3, independent_acceptance=independent,
+                  budget_policy=getattr(args, "budget_policy", "full-envelope"),
+                  run_complete=False, expected_cases=len(manifest["cases"]), completed_cases=0,
                   pricing_checked=args.pricing_checked,
                   base_revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=implementation, text=True).strip())
     files = ["agents/nodes.py", "services/knowledge_library.py", "services/retrieval.py", "services/module_dispatcher.py",
@@ -123,6 +125,10 @@ async def run(args):
     raw_chat, raw_embedding = llm_client._get_llm_client, llm_client._get_embedding_client
 
     async def paid(operation, call, kwargs):
+        if getattr(budget, "stopped", False):
+            from services.model_budget import ModelBudgetExceeded
+
+            raise ModelBudgetExceeded("Paid run stopped; no further requests permitted")
         if independent and report.get("model_identity_failed"):
             from services.model_budget import ModelBudgetExceeded
 
@@ -282,16 +288,23 @@ async def run(args):
                     raise
                 finally:
                     (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+                if getattr(budget, "stopped", False) or report.get("model_identity_failed"):
+                    report["results"][case["case_id"]]["incomplete"] = True
+                    break
+                report["completed_cases"] += 1
+            report["run_complete"] = report["completed_cases"] == len(manifest["cases"])
     finally:
         if engine:
             await engine.dispose()
         if created:
             psql(f"DROP DATABASE {database}")
         report.update({"database_cleaned": created, "reserved_upper_cny": budget.reserved,
+                       "budget_stopped": getattr(budget, "stopped", False),
                        "estimated_cny": sum(row.get("estimated_cny", 0) for row in budget.requests),
                        "authorization": authorization.snapshot()})
         (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps({key: report[key] for key in ("database_cleaned", "reserved_upper_cny", "estimated_cny", "authorization")}, indent=2))
+    return report
 
 
 def main():

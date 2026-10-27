@@ -88,7 +88,8 @@ def case_constraints(case: dict) -> dict:
             "allow_material_model_processing": True}
 
 
-def bundle_preflight(manifest: dict, source_dir: Path, *, stage: str, revision: str, envelope: dict | None = None) -> dict:
+def bundle_preflight(manifest: dict, source_dir: Path, *, stage: str, revision: str, envelope: dict | None = None,
+                     budget_policy: str = "full-envelope") -> dict:
     documents, parsed = load_bundle(manifest, source_dir)
     result = preflight(manifest, documents)
     issues = list(result["issues"])
@@ -104,7 +105,11 @@ def bundle_preflight(manifest: dict, source_dir: Path, *, stage: str, revision: 
             issues.append(str(error))
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", str(case.get("case_id", ""))):
             issues.append("unsafe_case_artifact_name")
-    if envelope is None:
+    if budget_policy not in {"full-envelope", "hard-cap-trial"}:
+        issues.append("unknown_budget_policy")
+    if envelope is None and budget_policy == "hard-cap-trial":
+        cost = None
+    elif envelope is None:
         issues.append("complete_cost_envelope_required")
         cost = None
     else:
@@ -116,5 +121,6 @@ def bundle_preflight(manifest: dict, source_dir: Path, *, stage: str, revision: 
                 or envelope.get("case_ids") != [case["case_id"] for case in manifest["cases"]]):
             issues.append("cost_envelope_not_bound_to_complete_run")
     return {**result, "passed": not issues, "issues": sorted(set(issues)), "cost_envelope": cost,
+            "budget_policy": budget_policy, "partial_run_is_not_acceptance": True,
             "canonical_documents": len(documents), "parsed_documents": len(parsed),
             "provider_calls": 0, "budget_authorized": False}

@@ -47,6 +47,10 @@ async def test_unpriced_served_model_stops_and_preserves_upper(tmp_path):
         await b.call("generation", AsyncMock(return_value=response), {"model": "deepseek-flash", "messages": []})
     assert b.authorization.snapshot()["confirmed_usage_settlement_count"] == 0
     assert b.reserved == b.requests[0]["upper_cny"]
+    provider = AsyncMock()
+    with pytest.raises(ModelBudgetExceeded):
+        await b.call("generation", provider, {"model": "deepseek-flash", "messages": []})
+    provider.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -61,3 +65,15 @@ async def test_formal_budget_preserves_expanded_structured_retry_limit(tmp_path)
     assert provider.await_args.kwargs["max_tokens"] == 16384
     assert b.requests[0]["output_tokens"] == 12000
     assert b.requests[0]["confirmed_upper_cny"] == .1443
+
+
+@pytest.mark.asyncio
+async def test_refused_large_request_latches_stop_even_if_next_request_would_fit(tmp_path):
+    b = budget(tmp_path)
+    provider = AsyncMock()
+    with pytest.raises(ModelBudgetExceeded):
+        await b.call("generation", provider, {"model": "deepseek-flash", "messages": ["x" * 400000]})
+    assert b.stopped and b.requests == []
+    with pytest.raises(ModelBudgetExceeded):
+        await b.call("embedding", provider, {"model": "text-embedding-v4", "input": "tiny"})
+    provider.assert_not_awaited()
