@@ -16,7 +16,10 @@ def load_runs(manifest: dict, directory: Path) -> dict:
     if report.get("manifest_sha256") != digest(manifest) or report.get("independent_acceptance") is not True:
         raise ValueError("not_a_bound_independent_run")
     expected = {case["case_id"] for case in manifest["cases"]}
-    if set(report.get("results", {})) != expected:
+    if (set(report.get("results", {})) != expected
+            or report.get("run_complete") is not True or report.get("budget_stopped") is True
+            or report.get("completed_cases") != len(expected)
+            or any(row.get("incomplete") for row in report.get("results", {}).values())):
         raise ValueError("complete_run_required")
     runs = {}
     for cid in expected:
