@@ -65,6 +65,7 @@ class ToolExecutionContext:
     request_id: str | None = None
     workflow_run_id: str | None = None
     node_run_id: str | None = None
+    allow_material_model_processing: bool = False
 
     @classmethod
     def from_project_id(
@@ -73,6 +74,7 @@ class ToolExecutionContext:
         *,
         actor_id: str | None = None,
         actor_role: str | None = None,
+        allow_material_model_processing: bool = False,
     ) -> ToolExecutionContext:
         from services.telemetry import request_id_var
         from services.workflow_trace import current_trace_identifiers
@@ -82,6 +84,7 @@ class ToolExecutionContext:
             project_id=uuid.UUID(str(project_id)),
             actor_id=uuid.UUID(str(actor_id)) if actor_id else None,
             actor_role=actor_role,
+            allow_material_model_processing=allow_material_model_processing,
             request_id=request_id_var.get(),
             workflow_run_id=workflow_run_id,
             node_run_id=node_run_id,
@@ -129,9 +132,9 @@ async def _knowledge_search(
     args: BaseModel, context: ToolExecutionContext
 ) -> dict[str, Any]:
     assert isinstance(args, KnowledgeSearchArgs)
-    from services.retrieval import retrieve_knowledge_context
     from db.database import async_session_factory
     from db.models import Project
+    from services.retrieval import retrieve_knowledge_context
 
     async with async_session_factory() as session:
         project = await session.get(Project, context.project_id)
@@ -145,8 +148,9 @@ async def _knowledge_search(
             raise PermissionError("project_owner_mismatch")
 
     result = await retrieve_knowledge_context(
-        args.query, queries=[args.query], project_id=context.project_id,
-        owner_id=project.owner_id,
+        args.query, queries=[args.query],
+        project_id=context.project_id if context.allow_material_model_processing else None,
+        owner_id=project.owner_id if context.allow_material_model_processing else None,
     )
     result["sources"] = result.get("sources", [])[: args.top_k]
     result["selected_count"] = len(result["sources"])
@@ -157,6 +161,8 @@ async def _material_lookup(
     args: BaseModel, context: ToolExecutionContext
 ) -> dict[str, Any]:
     assert isinstance(args, MaterialLookupArgs)
+    if not context.allow_material_model_processing:
+        raise PermissionError("material_model_processing_consent_required")
     from sqlalchemy import select
 
     from db.database import async_session_factory
@@ -401,6 +407,7 @@ async def run_tool_calling_loop(
     project_id: str,
     actor_id: str | None = None,
     actor_role: str | None = None,
+    allow_material_model_processing: bool = False,
     registry: ToolRegistry = DEFAULT_TOOL_REGISTRY,
 ) -> dict[str, Any]:
     """Let the model choose zero or more registered tools within hard budgets."""
@@ -408,7 +415,8 @@ async def run_tool_calling_loop(
 
     settings = get_settings()
     context = ToolExecutionContext.from_project_id(
-        project_id, actor_id=actor_id, actor_role=actor_role
+        project_id, actor_id=actor_id, actor_role=actor_role,
+        allow_material_model_processing=allow_material_model_processing,
     )
     conversation: list[dict[str, Any]] = [{"role": "user", "content": user_message}]
     records: list[dict[str, Any]] = []

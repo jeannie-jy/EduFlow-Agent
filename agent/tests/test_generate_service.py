@@ -31,6 +31,20 @@ def _parse(event_dict: dict) -> dict:
 
 
 @pytest.mark.asyncio
+async def test_stream_preserves_server_identity_for_scoped_retrieval():
+    captured = {}
+    async def drive(graph, initial_state, config, project_id):
+        captured.update(initial_state)
+        yield {"event": "done", "data": "{}"}
+    with (patch("services.generate_service._get_graph", new=AsyncMock(return_value=object())),
+          patch("services.generate_service._drive_graph", drive)):
+        events = [event async for event in run_generation_stream("project", "BFS", actor_id="server-owner",
+            actor_role="teacher", constraints={"actor_id": "untrusted-owner", "knowledge_scope": "selected_materials"})]
+    assert events and captured["actor_id"] == "server-owner" and captured["actor_role"] == "teacher"
+    assert captured["enable_retrieval"] is True
+
+
+@pytest.mark.asyncio
 async def test_module_finalization_uses_single_specialized_writer():
     final_state = MagicMock()
     final_state.values = {

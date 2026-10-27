@@ -317,6 +317,7 @@ class WebRetriever:
                     "semantic_coverage_verified": False}
         except Exception as error:
             from services.quota import QuotaExceededError
-            status = "budget_exceeded" if isinstance(error, (ModelBudgetExceeded, QuotaExceededError)) else "unavailable"
+            status = "budget_exceeded" if (getattr(error, "code", None) == "budget_exceeded"
+                or isinstance(error, QuotaExceededError)) else "unavailable"
             return {**receipt, "status": status, "error_type": type(error).__name__, "usage": list(self.usage),
                     "search_requests": self.search_count, "extract_requests": self.extract_count}

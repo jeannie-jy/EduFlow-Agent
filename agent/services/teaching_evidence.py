@@ -220,6 +220,8 @@ def build_pack(raw_facts: object, sources: list[dict], plan: dict) -> dict:
             # below is only for conservative symbol/number checks, not an excerpt.
             evidence = "\n".join(ref["quote"] for ref in refs)
             page_claims = {match.group(1) or match.group(2) for match in _PAGE_CLAIM.finditer(statement)}
+            if page_claims and any(source.get("scope") == "web" for source in cited):
+                raise ValueError("web_snapshot_is_not_page_location")
             pages = {ref["locator"].split(";", 1)[0].split(":", 1)[1] for ref in refs}
             if page_claims - pages:
                 raise ValueError("wrong_page")
@@ -249,6 +251,8 @@ def build_pack(raw_facts: object, sources: list[dict], plan: dict) -> dict:
                     "goal_ids": sorted(set(goal_ids)), "evidence_refs": refs,
                     "provenance_type": "material", "validation_status": "structure_checked",
                     "semantic_entailment_verified": False}
+            if any(source.get("scope") == "web" for source in cited):
+                fact["provenance_type"] = "web" if all(source.get("scope") == "web" for source in cited) else "mixed_sources"
             if component_mode:
                 fact["component_ids"] = sorted(component_ids)
                 if equivalences:

@@ -49,6 +49,7 @@ async def test_empty_local_library_can_reach_web_repair_and_v3_pack(monkeypatch)
             "actor_id": str(uuid.uuid4()), "project_id": str(uuid.uuid4())})
     assert local.await_count == 3 and web.await_count == 2, result
     assert all(call.kwargs["selected_materials_only"] is False for call in local.await_args_list)
+    assert all(call.kwargs["include_project_materials"] is False for call in local.await_args_list)
     assert llm.await_count == 2  # No fact-generation request against an empty local catalog.
     pack = result["teaching_evidence_pack"]
     assert pack["schema_version"] == "teaching_evidence_v3" and not pack["missing_component_ids"]

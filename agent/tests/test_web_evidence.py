@@ -22,12 +22,20 @@ def test_web_pack_rechecks_snapshot_and_carries_link_through_export():
     plan, sources, facts = fixture()
     pack = build_pack(facts, sources, plan)
     assert not pack["issues"] and pack["schema_version"] == "teaching_evidence_v3"
+    assert pack["facts"][0]["provenance_type"] == "web"
     assert validate_pack(pack, sources) == pack
     dsl = apply_pack({"constraints": {"knowledge_scope": "open"}, "knowledge_graph": {"sources": sources},
         "frames": [{"frame_id": "f1", "fact_ids": [pack["facts"][0]["fact_id"]]}]}, pack, sources)
     ensure_exportable(dsl)
     ref = dsl["frames"][0]["sentence_citation_refs"][0]["evidence_refs"][0]
     assert ref["source_url"] == sources[0]["source_url"] and ref["web_snapshot"]["chunk_sha256"]
+
+
+def test_web_section_number_cannot_be_claimed_as_a_course_page():
+    plan, sources, facts = fixture()
+    facts[0]["statement"] = "第1页说明BFS使用先进先出队列。"
+    pack = build_pack(facts, sources, plan)
+    assert not pack["facts"] and any("web_snapshot_is_not_page_location" in issue for issue in pack["issues"])
 
 
 @pytest.mark.parametrize("field", ["source_url", "fetched_at", "content", "locator"])

@@ -220,6 +220,15 @@ def test_default_registry_exposes_only_three_read_only_tools():
 
 
 @pytest.mark.asyncio
+async def test_material_lookup_requires_processing_consent_before_database_access():
+    from services.tool_runtime import MaterialLookupArgs, _material_lookup
+
+    with patch("db.database.async_session_factory", side_effect=AssertionError("private data accessed")):
+        with pytest.raises(PermissionError, match="consent_required"):
+            await _material_lookup(MaterialLookupArgs(material_ids=[uuid.uuid4()]), ToolExecutionContext(uuid.uuid4()))
+
+
+@pytest.mark.asyncio
 async def test_knowledge_node_injects_real_tool_evidence_into_final_generation():
     from agents.nodes import knowledge_node
     from tests.conftest import AgentStateFactory

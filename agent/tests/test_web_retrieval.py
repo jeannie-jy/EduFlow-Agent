@@ -128,3 +128,14 @@ async def test_provider_io_requires_durable_quota_and_checks_owned_project():
         with pytest.raises(PermissionError):
             await retriever._post("extract", {"urls": []})
     assert len(sent) == 1 and retriever.usage[0]["usage"] == {"credits": 1}
+
+
+@pytest.mark.asyncio
+async def test_llm_screen_budget_stop_is_not_retrieval_unavailable():
+    from services.telemetry import LLMBudgetExceededError
+
+    retriever = WebRetriever(project_id="project", owner_id="owner", constraints={"allow_web_search": True})
+    with (patch("services.web_retrieval.get_settings", return_value=SimpleNamespace(web_search_enabled=True, tavily_api_key="test")),
+          patch.object(retriever, "_post", new=AsyncMock(side_effect=LLMBudgetExceededError("limit")))):
+        result = await retriever.retrieve(plan(), ["g1"])
+    assert result["status"] == "budget_exceeded"

@@ -26,6 +26,8 @@ _http_durations: deque[float] = deque(maxlen=2000)
 class LLMBudgetExceededError(RuntimeError):
     """A workflow consumed its configured request-level LLM budget."""
 
+    code = "budget_exceeded"
+
 
 @dataclass
 class LLMBudgetState:

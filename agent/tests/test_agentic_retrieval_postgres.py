@@ -109,6 +109,9 @@ async def test_actual_goal_retrieval_rank_restore_and_owner_project_scope(monkey
             assert not state["teaching_evidence_pack"]["missing_component_ids"]
             assert state["retrieval"]["fact_revision"]["repair_attempts"] == 0
             assert not state["teaching_evidence_pack"]["semantic_entailment_verified"]
+            public_only = await retrieve_agentic_context(topic, plan, project_id=str(project), owner_id=str(owner),
+                selected_materials_only=False, include_project_materials=False)
+            assert public_only["status"] == "no_evidence" and not public_only["sources"]
             for pid, uid in ((unlinked, owner), (foreign, other), (project, other)):
                 denied = await retrieve_agentic_context(topic, plan, project_id=str(pid), owner_id=str(uid))
                 assert denied["status"] == "no_evidence" and not denied["sources"]

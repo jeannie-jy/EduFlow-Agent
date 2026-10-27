@@ -34,7 +34,8 @@ def fuse_goal_candidates(searches: list[tuple[str, list[dict]]]) -> tuple[list[d
 
 async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: str, owner_id: str,
                                    focus_goal_ids: list[str] | None = None,
-                                   selected_materials_only: bool = True) -> dict:
+                                   selected_materials_only: bool = True,
+                                   include_project_materials: bool = True) -> dict:
     from db.database import async_session_factory
     from services.knowledge_library import search_library
     from services.local_reranker import rerank_candidates
@@ -62,7 +63,8 @@ async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: 
                 for query in goal["queries"]:
                     if query not in query_cache:
                         query_cache[query] = await search_library(session, query, top_k=40,
-                            project_id=project, owner_id=owner,
+                            project_id=project if selected_materials_only or include_project_materials else None,
+                            owner_id=owner if selected_materials_only or include_project_materials else None,
                             scope_filter="teacher" if selected_materials_only else None, candidate_profile="agentic_v3")
                     result = query_cache[query]
                     searches.append((query, [row for row in result if _has_substantive_material_content(row)]))

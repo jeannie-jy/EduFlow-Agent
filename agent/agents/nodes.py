@@ -667,6 +667,7 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
     selected_materials_only = (
         (state.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
     )
+    material_processing_allowed = selected_materials_only or (state.get("constraints") or {}).get("allow_material_model_processing") is True
     agentic_enabled = getattr(settings, "agentic_rag_enabled", False) and (
         selected_materials_only or settings.agentic_open_rag_enabled)
     use_teaching_pack = agentic_enabled or (selected_materials_only and getattr(settings, "teaching_evidence_enabled", False))
@@ -699,6 +700,7 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
                 project_id=str(state["project_id"]),
                 actor_id=state.get("actor_id"),
                 actor_role=state.get("actor_role"),
+                allow_material_model_processing=material_processing_allowed,
             )
             tool_evidence = tool_run["calls"]
             tool_calls = [{
@@ -738,7 +740,8 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
             try:
                 retrieval = await retrieve_agentic_context(user_input, teaching_plan.get("query_plan"),
                     project_id=state.get("project_id"), owner_id=state.get("actor_id"),
-                    **({"selected_materials_only": False} if not selected_materials_only else {}))
+                    **({"selected_materials_only": False, "include_project_materials": material_processing_allowed}
+                       if not selected_materials_only else {}))
             except (ValueError, TypeError, PermissionError) as error:
                 retrieval = {"status": "invalid_query_plan", "query": user_input, "sources": [],
                              "error_type": type(error).__name__}
@@ -749,8 +752,8 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
                     user_input, teaching_plan,
                     **({"max_queries": 4} if selected_materials_only else {}),
                 ),
-                project_id=state.get("project_id"),
-                owner_id=state.get("actor_id"),
+                project_id=state.get("project_id") if material_processing_allowed else None,
+                owner_id=state.get("actor_id") if material_processing_allowed else None,
                 **({"selected_materials_only": True} if selected_materials_only else {}),
             )
 
@@ -906,7 +909,8 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
         async def focused_retrieval(query_plan, focus):
             return await retrieve_agentic_context(user_input, query_plan,
                 project_id=state.get("project_id"), owner_id=state.get("actor_id"), focus_goal_ids=focus,
-                **({"selected_materials_only": False} if not selected_materials_only else {}))
+                **({"selected_materials_only": False, "include_project_materials": material_processing_allowed}
+                   if not selected_materials_only else {}))
 
         from services.gap_retrieval import retrieve_gap_evidence
         from services.web_retrieval import WebRetriever

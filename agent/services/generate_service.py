@@ -46,6 +46,8 @@ async def run_generation_stream(
         "workflow_entry": "planner",
         "user_input": user_input,
         "project_id": project_id,
+        "actor_id": actor_id,
+        "actor_role": actor_role,
         "materials": materials or [],
         "constraints": constraints or {},
         "enable_retrieval": True,
@@ -622,6 +624,7 @@ async def run_generation_sync(
     constraints: dict[str, Any] | None = None,
     materials: list[dict[str, Any]] | None = None,
     thread_id: str | None = None,
+    actor_id: str | None = None,
 ) -> dict[str, Any]:
     """同步执行生成流程（非流式），返回最终状态。
 
@@ -633,6 +636,7 @@ async def run_generation_sync(
         constraints=constraints,
         materials=materials,
         thread_id=thread_id,
+        actor_id=actor_id,
     )
     return result
 
