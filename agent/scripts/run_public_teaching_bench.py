@@ -28,8 +28,18 @@ async def run(args):
     import config
 
     settings = config.Settings(_env_file=str(root / ".env"))
+    independent = getattr(args, "independent_v2", False)
+    if independent:
+        from evals.acceptance_bundle import load_bundle
+
+        manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+        _canonical_documents, frozen_parsed = load_bundle(manifest, args.source_dir)
+        settings.agentic_rag_enabled = args.stage == "candidate"
+        settings.agentic_open_rag_enabled = False
+        settings.web_search_enabled = False
+        settings.teaching_evidence_enabled = args.stage == "candidate"
     if args.agentic_v3:
-        if implementation != root or args.stage != "development":
+        if implementation != root or (args.stage != "development" and not independent):
             raise ValueError("Agentic V3 is currently a development diagnostic only")
         settings.structured_material_enabled = True
         settings.agentic_rag_enabled = True
@@ -62,7 +72,7 @@ async def run(args):
     spec.loader.exec_module(authorization_module)
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     output = args.output_dir.resolve()
-    if output.exists():
+    if output.exists() or not output.is_relative_to(root):
         raise ValueError("New benchmark output directory required")
     async with async_session_factory() as session:
         original = (await session.execute(select(Material.id, Material.owner_id)
@@ -71,14 +81,21 @@ async def run(args):
             raise ValueError("Owned credential reference required")
         owner = original.owner_id
         generation, embedding = await resolve_user_credentials(session, owner)
+    if independent:
+        from evals.acceptance_bundle import model_configuration
+
+        if embedding is None or digest(model_configuration(generation, embedding)) != manifest["model_config_sha256"]:
+            raise ValueError("Actual provider configuration differs from frozen manifest")
     if (generation.provider != "deepseek" or generation.model not in {"deepseek-v4-flash", "deepseek-flash"}
             or generation.endpoint.rstrip("/") != "https://api.deepseek.com/v1"
             or not embedding or embedding.model != "text-embedding-v4"
             or embedding.endpoint.rstrip("/") != "https://dashscope.aliyuncs.com/compatible-mode/v1"):
         raise ValueError("Models outside reviewed rates")
     output.mkdir(parents=True)
+    if independent and not authorization_module.DEFAULT_AUTHORIZATION_LEDGER.is_file():
+        raise ValueError("Existing authorization ledger required; never create a new evaluation authorization")
     authorization = authorization_module.CNYAuthorization(authorization_module.DEFAULT_AUTHORIZATION_LEDGER)
-    if args.agentic_v3:
+    if args.agentic_v3 or independent:
         from evals.provider_budget import AuthorizedProviderBudget
 
         budget = AuthorizedProviderBudget(output / "cost-ledger.json", args.budget_cny,
@@ -89,7 +106,7 @@ async def run(args):
     report = {"schema_version": "public-teaching-run-v1", "manifest_sha256": digest(manifest),
               "implementation": str(implementation), "business_modified": False, "results": {},
               "semantic_review_complete": False, "quality_acceptance_passed": False}
-    report.update(agentic_v3=args.agentic_v3, independent_acceptance=False,
+    report.update(agentic_v3=args.agentic_v3, independent_acceptance=independent,
                   pricing_checked=args.pricing_checked,
                   base_revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=implementation, text=True).strip())
     files = ["agents/nodes.py", "services/knowledge_library.py", "services/retrieval.py", "services/module_dispatcher.py",
@@ -105,9 +122,9 @@ async def run(args):
 
     async def paid(operation, call, kwargs):
         if operation == "generation":
-            cap = 8192 if args.agentic_v3 else 3072
+            cap = 8192 if args.agentic_v3 or independent else 3072
             kwargs["max_tokens"] = min(kwargs.get("max_tokens", cap), cap)
-        if args.agentic_v3:
+        if args.agentic_v3 or independent:
             response = await budget.call(operation, call, kwargs)
             if operation == "generation":
                 report["served_model"] = getattr(response, "model", None)
@@ -162,7 +179,7 @@ async def run(args):
                            env={**os.environ, "DATABASE_URL": url}, stdout=log, stderr=subprocess.STDOUT, check=True)
         engine = create_async_engine(url)
         sessions = async_sessionmaker(engine, expire_on_commit=False)
-        material_ids, documents = {}, {}
+        material_ids, documents, source_bindings = {}, {}, {}
         with (credential_scope(generation, embedding), patch("db.database.async_session_factory", sessions),
               patch("agents.llm_client._get_llm_client", chat_factory),
               patch("agents.llm_client._get_embedding_client", embedding_factory)):
@@ -172,55 +189,80 @@ async def run(args):
                 await session.flush()
                 for source in manifest["sources"]:
                     name = source["source_id"]
-                    path = args.source_dir / source["filename"]
-                    document_path = args.source_dir / f"{name}.document.json"
-                    if (hashlib.sha256(path.read_bytes()).hexdigest() != source["sha256"]
-                            or hashlib.sha256(document_path.read_bytes()).hexdigest() != source["document_sha256"]):
-                        raise ValueError("Frozen source or extraction changed")
-                    document = validate_document(json.loads(document_path.read_text(encoding="utf-8")))
+                    if independent:
+                        path = args.source_dir / source["path"]
+                        document = frozen_parsed[name]
+                    else:
+                        path = args.source_dir / source["filename"]
+                        document_path = args.source_dir / f"{name}.document.json"
+                        if (hashlib.sha256(path.read_bytes()).hexdigest() != source["sha256"]
+                                or hashlib.sha256(document_path.read_bytes()).hexdigest() != source["document_sha256"]):
+                            raise ValueError("Frozen source or extraction changed")
+                        document = validate_document(json.loads(document_path.read_text(encoding="utf-8")))
                     documents[name] = document
                     mid = uuid.uuid4()
                     material_ids[name] = mid
-                    session.add(Material(id=mid, owner_id=owner, original_filename=source["filename"],
-                                         stored_filename=source["filename"], storage_key="isolated-only",
+                    filename = source.get("filename", path.name)
+                    session.add(Material(id=mid, owner_id=owner, original_filename=filename,
+                                         stored_filename=filename, storage_key="isolated-only",
                                          media_type="text/plain", size_bytes=path.stat().st_size,
                                          is_library=True, status="parsed"))
                     await session.flush()
-                    await index_source(session, source_key=f"teacher-{mid}", scope="teacher", title=source["filename"],
+                    await index_source(session, source_key=f"teacher-{mid}", scope="teacher", title=filename,
                                        version=f"public-{source['sha256'][:24]}", chunks=chunks_from_document(document)["chunks"],
                                        owner_id=owner, material_id=mid, allow_embedding=True, publish=True, review_status="approved",
-                                       metadata={"source_sha256": source["sha256"], "license": source["license"]})
+                                       metadata={"source_sha256": source["sha256"], "license": source.get("license", source.get("usage_basis"))})
+                    source_bindings[name] = {"source_id": name, "source_key": f"teacher-{mid}",
+                        "version": f"public-{source['sha256'][:24]}", "document_sha256": source["document_sha256"]}
                 await session.commit()
             for case in manifest["cases"]:
+                if independent:
+                    from evals.acceptance_bundle import case_constraints, case_sources
+
+                    selected_sources = case_sources(case)
+                    constraints = case_constraints(case)
+                else:
+                    selected_sources = [case["source_id"]]
+                    constraints = {**case.get("constraints", {}), "knowledge_scope": "selected_materials", "eval_output_profile": "compact",
+                                   "eval_max_frames": 3, "min_frames": 2, "max_frames": 3, "eval_deterministic": True}
                 pid = uuid.uuid4()
                 async with sessions() as session:
                     session.add(Project(id=pid, title=case["case_id"], owner_id=str(owner)))
                     await session.flush()
-                    await attach_material_to_project(session, project_id=pid, material_id=material_ids[case["source_id"]], owner_id=owner)
+                    for sid in selected_sources:
+                        await attach_material_to_project(session, project_id=pid, material_id=material_ids[sid], owner_id=owner)
                     await session.commit()
                 print(f"START {case['case_id']} reserved={budget.reserved:.3f}", flush=True)
                 try:
                     # The user-written task is visible; gold answers remain outside the prompt.
-                    state = await get_graph().ainvoke({"workflow_entry": "planner" if args.agentic_v3 else "knowledge", "project_id": str(pid),
+                    state = await get_graph().ainvoke({"workflow_entry": "planner" if args.agentic_v3 or independent else "knowledge", "project_id": str(pid),
                         "actor_id": str(owner), "user_input": case["question"], "enable_retrieval": True,
-                        "selected_modules": ["frames", "video"], "approval_mode": False, "coder_batch_mode": True,
-                        "materials": [{"content_text": preview_from_document(documents[case["source_id"]])["raw_text"]}]
-                                      if args.agentic_v3 else [],
+                        "selected_modules": ["frames"] if independent else ["frames", "video"], "approval_mode": False, "coder_batch_mode": True,
+                        "materials": [{"content_text": preview_from_document(documents[sid])["raw_text"]} for sid in selected_sources]
+                                      if args.agentic_v3 or independent else [],
                         "teaching_plan": {"objectives": [case["question"]], "outline": [
                             {"title": "解释", "key_points": [case["question"]], "estimated_frames": 3}],
                             "estimated_total_frames": 3},
-                        "constraints": {**case.get("constraints", {}), "knowledge_scope": "selected_materials", "eval_output_profile": "compact",
-                                        "eval_max_frames": 3, "min_frames": 2, "max_frames": 3, "eval_deterministic": True}},
+                        "constraints": constraints},
                         {"configurable": {"thread_id": uuid.uuid4().hex}})
                     from agents.nodes import _apply_material_citation_gate
 
                     artifact = _apply_material_citation_gate(state.get("dsl", {}), state, render=True)
-                    source = next(source for source in manifest["sources"] if source["source_id"] == case["source_id"])
+                    source = next(source for source in manifest["sources"] if source["source_id"] == selected_sources[0])
                     result = {"artifact": artifact, "retrieval": state.get("retrieval", {}),
                               "teaching_plan": state.get("teaching_plan"), "teaching_evidence_pack": state.get("teaching_evidence_pack"),
                               "raw_coder_output": state.get("raw_coder_output"),
                               "source_sha256": source["sha256"], "manifest_sha256": digest(manifest),
                               "module_errors": state.get("module_errors", {})}
+                    if independent:
+                        trace = result["retrieval"].get("trace", {})
+                        if args.stage == "baseline" and isinstance(trace.get("ranked_chunks"), list):
+                            from evals.graders.evidence_spans import PROTOCOL
+
+                            trace["case_ranking_protocol"] = PROTOCOL
+                            trace["case_ranked_chunks"] = trace["ranked_chunks"]
+                        result.update(revision=report["base_revision"], model_config_sha256=manifest["model_config_sha256"],
+                            stage=args.stage, source_bindings=[source_bindings[sid] for sid in selected_sources])
                     (output / f"{case['case_id']}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
                     report["results"][case["case_id"]] = {"artifact_sha256": digest(artifact),
                         "citation_audit": artifact.get("citation_audit"), "module_errors": state.get("module_errors", {})}
