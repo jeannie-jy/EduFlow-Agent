@@ -10,8 +10,9 @@ from services.model_budget import ModelBudgetExceeded
 
 
 class AuthorizedProviderBudget(ReservedBudget):
-    def __init__(self, path, limit, *, authorization: CNYAuthorization, stage: str, pricing_checked: str):
-        super().__init__(path, limit)
+    def __init__(self, path, limit, *, authorization: CNYAuthorization, stage: str, pricing_checked: str,
+                 max_output_tokens: int = 8192):
+        super().__init__(path, limit, max_output_tokens=max_output_tokens)
         self.authorization, self.stage, self.pricing_checked = authorization, stage, pricing_checked
 
     async def call(self, operation, call, kwargs):

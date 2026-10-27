@@ -82,6 +82,7 @@ BOUNDARIES = [
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=BASE.parent / "teaching_independent_20261027")
+    parser.add_argument("--freeze-date", default="2026-10-27")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("New output directory required; do not overwrite a frozen manifest")
@@ -119,7 +120,7 @@ def main():
     models = {"generation": {"provider": "deepseek", "model": "deepseek-v4-flash", "endpoint": "https://api.deepseek.com/v1"},
               "embedding": {"provider": "dashscope", "model": "text-embedding-v4", "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1"}}
     manifest = {"schema_version": "teaching-rag-bench-v2", "recall_protocol": PROTOCOL, "sources": sources, "cases": cases,
-        "development_source_sha256": [source["sha256"] for source in old["sources"]], "frozen_at": "2026-10-27",
+        "development_source_sha256": [source["sha256"] for source in old["sources"]], "frozen_at": args.freeze_date,
         "baseline_revision": revision, "candidate_revision": revision, "model_config_sha256": digest(models),
         "annotation_review": {"reviewer_type": "self_source_review", "premises_checked": True, "identity_dedup_checked": True},
         "evaluation_profile": {"modules": ["frames"], "generation": "production_defaults", "network": False}}

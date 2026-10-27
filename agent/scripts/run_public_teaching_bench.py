@@ -100,7 +100,8 @@ async def run(args):
         from evals.provider_budget import AuthorizedProviderBudget
 
         budget = AuthorizedProviderBudget(output / "cost-ledger.json", args.budget_cny,
-            authorization=authorization, stage=args.stage, pricing_checked=args.pricing_checked)
+            authorization=authorization, stage=args.stage, pricing_checked=args.pricing_checked,
+            max_output_tokens=32768 if independent else 8192)
     else:
         budget = ReservedBudget(output / "cost-ledger.json", args.budget_cny)
     budget.save()
@@ -127,7 +128,7 @@ async def run(args):
 
             raise ModelBudgetExceeded("Formal model identity gate already failed")
         if operation == "generation":
-            cap = 8192 if args.agentic_v3 or independent else 3072
+            cap = 32768 if independent else (8192 if args.agentic_v3 else 3072)
             kwargs["max_tokens"] = min(kwargs.get("max_tokens", cap), cap)
         if args.agentic_v3 or independent:
             response = await budget.call(operation, call, kwargs)

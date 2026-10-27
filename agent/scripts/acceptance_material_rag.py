@@ -71,9 +71,12 @@ def grade_case(gold: set[str], sources: list[dict], cited: list[dict],
 
 
 class ReservedBudget:
-    def __init__(self, path: Path, limit: float):
+    def __init__(self, path: Path, limit: float, *, max_output_tokens: int = 8192):
+        if type(max_output_tokens) is not int or not 1 <= max_output_tokens <= 32768:
+            raise ValueError("Invalid provider output ceiling")
         self.path = path
         self.limit = limit
+        self.max_output_tokens = max_output_tokens
         self.reserved = 0.0
         self.requests: list[dict] = []
         if path.exists():
@@ -92,7 +95,7 @@ class ReservedBudget:
             output_cap, input_price, output_price = 0, 0.5, 0.0
         else:
             payload = {k: v for k, v in kwargs.items() if k not in {"model", "max_tokens", "max_completion_tokens"}}
-            output_cap = min(int(kwargs.get("max_tokens", 8192)), 8192)
+            output_cap = min(int(kwargs.get("max_tokens", 8192)), self.max_output_tokens)
             kwargs["max_tokens"] = output_cap
             kwargs["extra_body"] = {**kwargs.get("extra_body", {}), "thinking": {"type": "disabled"}}
             input_price, output_price = 3.0, 12.0
