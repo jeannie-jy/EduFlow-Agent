@@ -66,6 +66,9 @@ def _limits(resource: str, overrides: dict | None = None) -> dict[str, int]:
     elif resource == "video":
         defaults = {"day": settings.quota_video_daily, "month": settings.quota_video_monthly}
         prefix = "video"
+    elif resource == "web_search":
+        defaults = {"day": settings.web_search_daily_credits, "month": settings.web_search_monthly_credits}
+        prefix = "web_search"
     else:
         raise ValueError(f"Unsupported quota resource: {resource}")
     values = dict(overrides or {})

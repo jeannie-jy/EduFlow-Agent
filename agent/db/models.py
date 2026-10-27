@@ -35,6 +35,21 @@ class Base(DeclarativeBase):
     """声明式基类。"""
 
 
+class WebEvidenceSnapshot(Base):
+    """Project-private extracted text; never a published knowledge source."""
+
+    __tablename__ = "web_evidence_snapshots"
+    __table_args__ = (UniqueConstraint("project_id", "source_key", "version"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    source_key: Mapped[str] = mapped_column(String(80), nullable=False)
+    version: Mapped[str] = mapped_column(String(64), nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON().with_variant(JSONB, "postgresql"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class User(Base):
     __tablename__ = "users"
     __table_args__ = (
