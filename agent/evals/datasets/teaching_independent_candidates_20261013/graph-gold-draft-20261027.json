@@ -1,0 +1,1339 @@
+{
+  "status": "source_reviewed_draft_not_frozen",
+  "reviewer_type": "self_source_review",
+  "premises_checked": true,
+  "identity_dedup_checked": false,
+  "formal_preflight_passed": false,
+  "document_bindings": {
+    "05-graphs": "10236da6842f37ca17949029f47b23e2c8977d88ef49b7da6584a9e31aca4913",
+    "08-sssp": "d0eec787825e71940bd1790a79bf1938e83b703d3de73c66e07294e2840102fa",
+    "AnalysisofDijkstrasAlgorithm": "fe249dcb85d2e95a0aeac6b26a79c2150e0ab5b8f314d1dce030301ed02d27d5",
+    "BreadthFirstSearchAnalysis": "7335ca45dda70cb6691f5ea5de9ade3f6032221eb37d76eaed6995e860f2c6af",
+    "DijkstrasAlgorithm": "18b5a2a6cc4d8f5ed60159254579ffb5366015bd6446aec93f621370f6eb261d",
+    "ImplementingBreadthFirstSearch": "1de3ecf8f9139b683af1990dfe71674ecaa82e67f1c4084da26ebdbe0db90d75",
+    "TheBubbleSort": "21310c10770e50911185b76f15be0a77e75992597dc9f394fca94aaad3e49270"
+  },
+  "facts": [
+    {
+      "gold_fact_id": "bfs.reachable",
+      "statement": "BFS explores the vertices reachable from its starting vertex.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 720,
+            "end": 919,
+            "quote": "Given a starting vertex :math:`s` of a graph :math:`G`, a breadth\nfirst search proceeds by exploring edges in the graph to find all the\nvertices in :math:`G` for which there is a path from :math:`s`."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.layers",
+      "statement": "BFS finds all vertices at distance k before any vertex at distance k+1.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 978,
+            "end": 1114,
+            "quote": "it finds *all* the\nvertices that are a distance :math:`k` from :math:`s` before it\nfinds *any* vertices that are a distance :math:`k+1`."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.initial_white",
+      "statement": "The described Vertex objects are initially white.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1467,
+            "end": 1535,
+            "quote": "All the vertices are initialized to white when they are\nconstructed."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.white",
+      "statement": "A white vertex is undiscovered.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1536,
+            "end": 1577,
+            "quote": "A white vertex is an undiscovered vertex."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.gray",
+      "statement": "A newly discovered vertex is colored gray.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1578,
+            "end": 1634,
+            "quote": "When a vertex is\ninitially discovered it is colored gray"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.black",
+      "statement": "A completely explored vertex is colored black.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1640,
+            "end": 1702,
+            "quote": "when BFS has completely\nexplored a vertex it is colored black."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.black_neighbors",
+      "statement": "In the described color invariant, a black vertex has no white neighbors.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1719,
+            "end": 1791,
+            "quote": "once a vertex is\ncolored black, it has no white vertices adjacent to it."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.gray_neighbors",
+      "statement": "A gray vertex may still have white neighbors to explore.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1792,
+            "end": 1932,
+            "quote": "A gray node, on\nthe other hand, may have some white vertices adjacent to it, indicating\nthat there are still additional vertices to explore."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.representation",
+      "statement": "The presented BFS listing uses an adjacency-list graph representation.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1934,
+            "end": 2085,
+            "quote": "The breadth-first search algorithm shown in :ref:`Listing 2 <lst_wordbucket2>` below uses the\nadjacency list graph representation we developed earlier."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.frontier",
+      "statement": "The presented BFS uses a Queue to choose the next vertex to explore.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 2086,
+            "end": 2190,
+            "quote": "In addition it uses a ``Queue``,\na crucial point as we will see, to decide which vertex to explore next."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.start_distance",
+      "statement": "The BFS listing initializes the start distance to zero.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 2332,
+            "end": 2358,
+            "quote": "        start.distance = 0"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.start_predecessor",
+      "statement": "The BFS listing initializes the start predecessor to None.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 2359,
+            "end": 2388,
+            "quote": "        start.previous = None"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.start_enqueue",
+      "statement": "The BFS listing creates a queue and enqueues the start before its loop.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 2389,
+            "end": 2451,
+            "quote": "        vert_queue = Queue()\n        vert_queue.enqueue(start)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.loop",
+      "statement": "The BFS listing continues processing while its queue is nonempty.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 2452,
+            "end": 2488,
+            "quote": "        while vert_queue.size() > 0:"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.dequeue",
+      "statement": "Each BFS loop iteration dequeues the current vertex before scanning its neighbors.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 2489,
+            "end": 2584,
+            "quote": "            current = vert_queue.dequeue()\n            for neighbor in current.get_neighbors():"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.discover_condition",
+      "statement": "The BFS listing discovers only neighbors whose color is white.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 2532,
+            "end": 2630,
+            "quote": "            for neighbor in current.get_neighbors():\n                if neighbor.color == \"white\":"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.mark_before_enqueue",
+      "statement": "A white neighbor is colored gray before it is enqueued in the presented BFS listing.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 2585,
+            "end": 2832,
+            "quote": "                if neighbor.color == \"white\":\n                    neighbor.color = \"gray\"\n                    neighbor.distance = current.distance + 1\n                    neighbor.previous = current\n                    vert_queue.enqueue(neighbor)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.neighbor_distance",
+      "statement": "The listing assigns a discovered neighbor the current distance plus one.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 2675,
+            "end": 2735,
+            "quote": "                    neighbor.distance = current.distance + 1"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.neighbor_predecessor",
+      "statement": "The listing makes the current vertex the newly discovered neighbor's predecessor.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 2736,
+            "end": 2783,
+            "quote": "                    neighbor.previous = current"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.finish_vertex",
+      "statement": "The listing marks the current vertex black after its neighbor loop.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 2784,
+            "end": 2868,
+            "quote": "                    vert_queue.enqueue(neighbor)\n            current.color = \"black\""
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.fifo_order",
+      "statement": "The described queue processes vertices from the front and appends new neighbors at the end.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 3589,
+            "end": 3676,
+            "quote": "The\nnext step is to begin to systematically explore vertices at the front of\nthe queue."
+          }
+        ],
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 4118,
+            "end": 4162,
+            "quote": "``neighbor`` is added to the end of a queue."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.reverse_path",
+      "statement": "The displayed traverse function prints a vertex and then repeatedly follows previous links.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 6965,
+            "end": 7126,
+            "quote": "    def traverse(starting_vertex):\n        current = starting_vertex\n        while current:\n            print(current.key)\n            current = current.previous"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.predecessor_path",
+      "statement": "In the described word-ladder BFS tree, following predecessor arrows leads back to the root along a shortest word ladder.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 6623,
+            "end": 6794,
+            "quote": "We can start at any vertex in the breadth-first\nsearch tree and follow the predecessor arrows back to the root to find\nthe shortest word ladder from any word back to FOOL."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.reconstruct_cost",
+      "statement": "Following predecessor links along a single-chain worst case takes O(V) time.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "BreadthFirstSearchAnalysis",
+            "locator": "section:1",
+            "start": 1310,
+            "end": 1457,
+            "quote": "The worst case for this would be if the graph was a\nsingle long chain. In this case traversing through all of the vertices\nwould be :math:`O(|V|)`."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.vertex_work",
+      "statement": "With the described gray-start initialization and initial-white vertices, the BFS while loop processes at most V vertices.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "BreadthFirstSearchAnalysis",
+            "locator": "section:1",
+            "start": 474,
+            "end": 584,
+            "quote": "the ``while`` loop is executed,\nat most, one time for each vertex in the graph (up to :math:`|V|` iterations)."
+          }
+        ],
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 3307,
+            "end": 3414,
+            "quote": "BFS begins at the starting vertex ``start`` and paints it gray to\nshow that it is currently being explored."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.edge_work",
+      "statement": "Under the described BFS discovery discipline, the adjacency scans account for O(E) work.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "BreadthFirstSearchAnalysis",
+            "locator": "section:1",
+            "start": 1045,
+            "end": 1095,
+            "quote": "This gives us :math:`O(|E|)` for the\n``for`` loop."
+          }
+        ],
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 3307,
+            "end": 3414,
+            "quote": "BFS begins at the starting vertex ``start`` and paints it gray to\nshow that it is currently being explored."
+          }
+        ],
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1934,
+            "end": 2085,
+            "quote": "The breadth-first search algorithm shown in :ref:`Listing 2 <lst_wordbucket2>` below uses the\nadjacency list graph representation we developed earlier."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.total_work",
+      "statement": "With the described initialization and adjacency lists, BFS has O(V+E) running time.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "BreadthFirstSearchAnalysis",
+            "locator": "section:1",
+            "start": 1096,
+            "end": 1150,
+            "quote": "Combining the two loops gives us :math:`O(|V| + |E|)`."
+          }
+        ],
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 3307,
+            "end": 3414,
+            "quote": "BFS begins at the starting vertex ``start`` and paints it gray to\nshow that it is currently being explored."
+          }
+        ],
+        [
+          {
+            "source_id": "ImplementingBreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1934,
+            "end": 2085,
+            "quote": "The breadth-first search algorithm shown in :ref:`Listing 2 <lst_wordbucket2>` below uses the\nadjacency list graph representation we developed earlier."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.unit_weights",
+      "statement": "When every edge has weight one, a path's length is its number of edges and BFS solves the shortest-path special case.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:6",
+            "start": 646,
+            "end": 898,
+            "quote": "In the simplest special case of the shortest path problem, all edges have weight 1,\nand the length of a path is just the number of edges. This special case can be\nsolved by a species of our generic graph-traversal algorithm called breadth-first\nsearch."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.queue_cost",
+      "statement": "The textbook queue-based traversal uses constant-time insertion and deletion operations.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "05-graphs",
+            "locator": "page:16",
+            "start": 281,
+            "end": 352,
+            "quote": "Queues support insertions (push) and\ndeletions (pull) in O(1) time each"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.tree_start",
+      "statement": "The exact BFS spanning-tree shape depends on the starting vertex.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "05-graphs",
+            "locator": "page:16",
+            "start": 618,
+            "end": 758,
+            "quote": "the exact shape of\na breadth-first spanning tree depends on the start vertex and on the order that\nneighbors are visited in the for loop (+)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.tree_neighbor_order",
+      "statement": "The exact BFS spanning-tree shape can depend on the neighbor visitation order.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "05-graphs",
+            "locator": "page:16",
+            "start": 618,
+            "end": 758,
+            "quote": "the exact shape of\na breadth-first spanning tree depends on the start vertex and on the order that\nneighbors are visited in the for loop (+)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.problem",
+      "statement": "For the source's positive-weight setting, Dijkstra computes shortest paths from one start to all vertices.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 392,
+            "end": 545,
+            "quote": "Dijkstra’s algorithm is an iterative\nalgorithm that provides us with the shortest path from one particular\nstarting node to all other nodes in the graph."
+          }
+        ],
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 6221,
+            "end": 6316,
+            "quote": "It is important to note that Dijkstra’s algorithm works only when the\nweights are all positive."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.distance",
+      "statement": "The distance field stores the current smallest known total path weight from the start.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 764,
+            "end": 906,
+            "quote": "The ``distance`` instance variable will contain the current total weight of\nthe smallest weight path from the start to the vertex in question."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.priority",
+      "statement": "The presented priority queue orders vertices using their distance values.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 1055,
+            "end": 1154,
+            "quote": "The value that is used to determine the order of the objects in\nthe priority queue is ``distance``."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.infinity_sentinel",
+      "statement": "The source permits a distance sentinel larger than every real distance in the particular problem.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 1231,
+            "end": 1418,
+            "quote": "Theoretically you would set ``distance`` to\ninfinity, but in practice we just set it to a number that is larger than\nany real distance we would have in the problem we are trying to solve."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.start_zero",
+      "statement": "The shown Dijkstra listing sets the starting distance to zero.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 1765,
+            "end": 1789,
+            "quote": "      start.distance = 0"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.all_vertices_heap",
+      "statement": "The shown all-vertices implementation heapifies a distance-vertex pair for every graph vertex.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 1790,
+            "end": 1840,
+            "quote": "      pq.heapify([(v.distance, v) for v in graph])"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.queue_loop",
+      "statement": "The shown Dijkstra implementation loops while its priority queue is nonempty.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 1841,
+            "end": 1856,
+            "quote": "      while pq:"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.extract",
+      "statement": "An iteration deletes a queue entry to obtain the current vertex before scanning its neighbors.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 1857,
+            "end": 1949,
+            "quote": "         distance, current_v = pq.delete()\n         for next_v in current_v.get_neighbors():"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.relax_candidate",
+      "statement": "The tentative neighbor cost equals the current distance plus the connecting edge weight.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 1950,
+            "end": 2031,
+            "quote": "               new_distance = current_v.distance + current_v.get_neighbor(next_v)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.improvement_test",
+      "statement": "The listing updates a neighbor only when the candidate distance is strictly smaller.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 2032,
+            "end": 2081,
+            "quote": "               if new_distance < next_v.distance:"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.distance_update",
+      "statement": "A successful relaxation stores the improved distance at the neighbor.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 2032,
+            "end": 2130,
+            "quote": "               if new_distance < next_v.distance:\n                  next_v.distance = new_distance"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.predecessor_update",
+      "statement": "A successful relaxation changes the neighbor's predecessor to the current vertex.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 2131,
+            "end": 2176,
+            "quote": "                  next_v.previous = current_v"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.priority_update",
+      "statement": "After a successful relaxation, the listing changes the neighbor's queue priority to the improved distance.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 2177,
+            "end": 2235,
+            "quote": "                  pq.change_priority(next_v, new_distance)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.tuple_identity",
+      "statement": "The presented PriorityQueue stores priority-key pairs and uses a key matching the graph vertex's key.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 2509,
+            "end": 2724,
+            "quote": "First, the ``PriorityQueue`` class stores\ntuples of (priority, key) pairs. This is an important point,\nbecause Dijkstra's algorithm requires the key in the priority queue to match\nthe key of the vertex in the graph."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.decrease_moves_front",
+      "statement": "Reducing an already queued vertex's distance moves it toward the queue front.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 3110,
+            "end": 3260,
+            "quote": "this method is used when the distance to a vertex that\nis already in the queue is reduced,\nand thus the vertex is moved toward the front of the queue."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.heap_build_cost",
+      "statement": "For the all-vertices implementation described in the source, building the initial priority queue takes O(V) time.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "AnalysisofDijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 404,
+            "end": 529,
+            "quote": "building the priority queue takes :math:`O(|V|)` time\nsince we initially add every vertex in the graph to the priority queue."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.delete_cost",
+      "statement": "In the analyzed heap implementation, deleting one minimum takes O(log V) time.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "AnalysisofDijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 707,
+            "end": 763,
+            "quote": "each call to\n``delete`` takes :math:`O(\\log{|V|})` time."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.extraction_total",
+      "statement": "In the analyzed positive-weight all-vertices implementation, the deletion phase takes O(V log V) time.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "AnalysisofDijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 764,
+            "end": 867,
+            "quote": "Taken together, that part of\nthe loop and the calls to ``delete`` take :math:`O(|V| \\times \\log{|V|})`."
+          }
+        ],
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 6221,
+            "end": 6316,
+            "quote": "It is important to note that Dijkstra’s algorithm works only when the\nweights are all positive."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.combined_cost",
+      "statement": "In the analyzed positive-weight heap implementation, the stated combined running time is O((V+E) log V).",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "AnalysisofDijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 1034,
+            "end": 1104,
+            "quote": "So the combined running time is\n:math:`O((|V|+|E|) \\times \\log{|V|}).`"
+          }
+        ],
+        [
+          {
+            "source_id": "DijkstrasAlgorithm",
+            "locator": "section:1",
+            "start": 6221,
+            "end": 6316,
+            "quote": "It is important to note that Dijkstra’s algorithm works only when the\nweights are all positive."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.weighted_path_length",
+      "statement": "A weighted path's length is the sum of its edge weights.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "05-graphs",
+            "locator": "page:17",
+            "start": 288,
+            "end": 358,
+            "quote": "Define the length of a path to be the sum of the weights of its edges."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.nonnegative_wavefront",
+      "statement": "With no negative-weight edges, the textbook's Dijkstra traversal visits vertices in increasing distance order.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:14",
+            "start": 287,
+            "end": 587,
+            "quote": "Dijkstra’s algorithm is particularly well-behaved when the input graph has no\nnegative-weight edges. In this setting, the algorithm intuitively expands a\nwavefront outward from the source vertex s, passing over vertices in increasing\norder of their distance from s, similarly to breadth-first search."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.nonnegative_extract_once",
+      "statement": "With no negative-weight edges, each vertex is extracted at most once in the textbook algorithm.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:15",
+            "start": 721,
+            "end": 823,
+            "quote": "If G has no negative-weight edges, each vertex of G is EXTRACTed\nfrom the priority queue at most once."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.nonnegative_edge_once",
+      "statement": "With no negative-weight edges, each vertex is scanned at most once and each edge relaxed at most once.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:15",
+            "start": 1394,
+            "end": 1479,
+            "quote": "each vertex is scanned at most once,\nand thus that each edge is relaxed at most once."
+          }
+        ],
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:15",
+            "start": 721,
+            "end": 823,
+            "quote": "If G has no negative-weight edges, each vertex of G is EXTRACTed\nfrom the priority queue at most once."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.labels_may_change",
+      "statement": "Before extraction, a Dijkstra distance label can improve multiple times even with nonnegative edges.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:15",
+            "start": 1480,
+            "end": 1575,
+            "quote": "However, unlike in breadth-first\nsearch, each distance label dist(v) can change multiple times."
+          }
+        ],
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:15",
+            "start": 721,
+            "end": 823,
+            "quote": "If G has no negative-weight edges, each vertex of G is EXTRACTed\nfrom the priority queue at most once."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.final_label",
+      "statement": "With no negative-weight edges, a vertex's distance label no longer changes after extraction.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:15",
+            "start": 1727,
+            "end": 1806,
+            "quote": "After v is ExTRACTed\nfrom the priority queue, its distance label never changes."
+          }
+        ],
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:15",
+            "start": 721,
+            "end": 823,
+            "quote": "If G has no negative-weight edges, each vertex of G is EXTRACTed\nfrom the priority queue at most once."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.negative_reextract",
+      "statement": "For the source's reinserting variant on graphs with negative edges, a vertex can be extracted repeatedly.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:17",
+            "start": 442,
+            "end": 598,
+            "quote": "when the input graph has negative edges, the familiar\n“expanding wavefront” intuition is no longer accurate. The same vertex can be\nExTRAcTed multiple times"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.negative_rerelax",
+      "statement": "For the source's reinserting variant with negative edges, the same edge can be relaxed repeatedly.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:17",
+            "start": 600,
+            "end": 643,
+            "quote": "the same edge can be relaxed multiple times"
+          }
+        ],
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:17",
+            "start": 442,
+            "end": 550,
+            "quote": "when the input graph has negative edges, the familiar\n“expanding wavefront” intuition is no longer accurate."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.negative_order",
+      "statement": "For the source's reinserting variant with negative edges, distances need not be found in increasing order.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:17",
+            "start": 649,
+            "end": 703,
+            "quote": "distances might not be discovered in increasing order."
+          }
+        ],
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:17",
+            "start": 442,
+            "end": 550,
+            "quote": "when the input graph has negative edges, the familiar\n“expanding wavefront” intuition is no longer accurate."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.negative_cost",
+      "statement": "Without negative cycles but allowing negative edges, the source's reinserting DIJKSTRA has exponential worst-case time.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:17",
+            "start": 842,
+            "end": 985,
+            "quote": "For graphs without negative cycles, but no other restrictions on edge weights,\nthe worst-case running time of DIJKSTRA is actually exponential."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.standard_negative",
+      "statement": "The source's NONNEGATIVEDIJKSTRA variant does not generally compute correct shortest paths on negative-edge graphs.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:16",
+            "start": 1557,
+            "end": 1649,
+            "quote": "NONNEGATIVEDIJKSTRA does not correctly compute shortest paths\nin graphs with negative edges."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.standard_initialization",
+      "statement": "When negative edges are excluded in advance, the source simplifies Dijkstra by inserting every vertex initially and using only DecreaseKey in the main loop.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:16",
+            "start": 679,
+            "end": 931,
+            "quote": "If we know in advance that our input graphs will never have negative edges,\nwe can simplify Dijkstra’s algorithm slightly, by INsERTing every vertex into the\npriority queue in the initialization phase, and then only calling DECREASEKEY in\nthe main loop"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.sssp_tree",
+      "statement": "The single-source shortest-path problem asks for paths from one source to every vertex, usually represented by a tree rooted at that source.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:2",
+            "start": 340,
+            "end": 586,
+            "quote": "single\nsource shortest path or SSSP problem: Find shortest paths from the source\nvertex s to every other vertex in the graph. This problem is usually solved by\nfinding a shortest path tree rooted at s that contains all the desired shortest\npaths."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.optimal_subpath",
+      "statement": "A subpath of a shortest path is itself a shortest path in the shortest-path setting described by the source.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:2",
+            "start": 675,
+            "end": 732,
+            "quote": "any subpath of a shortest path is itself a shortest path."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.ties_tree",
+      "statement": "When several shortest paths exist, one can choose paths whose union forms a shortest-path tree.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:2",
+            "start": 733,
+            "end": 883,
+            "quote": "If there are\nmultiple shortest paths to some vertices, we can always choose one shortest\npath to each vertex so that the union of the paths is a tree."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.spt_not_mst",
+      "statement": "The source distinguishes rooted directed shortest-path trees from unrooted undirected minimum spanning trees.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:2",
+            "start": 1354,
+            "end": 1450,
+            "quote": "Shortest-path trees are\nrooted and directed; minimum spanning trees are unrooted and undirected."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.parent_precedes_child",
+      "statement": "In the described traversal, a vertex's parent is marked before that vertex.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "05-graphs",
+            "locator": "page:15",
+            "start": 616,
+            "end": 665,
+            "quote": "The parent of v must be\nmarked before v is marked"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.marked_reachable",
+      "statement": "Every vertex marked by the described traversal is reachable from the start.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "05-graphs",
+            "locator": "page:15",
+            "start": 864,
+            "end": 920,
+            "quote": "every vertex marked by the algorithm is\nreachable from s"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.parent_connected",
+      "statement": "The parent edges of the described traversal form a connected graph.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "05-graphs",
+            "locator": "page:15",
+            "start": 931,
+            "end": 983,
+            "quote": "the set of all parent edges forms a connected graph."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.parent_unique",
+      "statement": "Every marked non-root vertex in the described traversal has one parent.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "05-graphs",
+            "locator": "page:15",
+            "start": 992,
+            "end": 1038,
+            "quote": "every marked node except s has a unique parent"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.parent_edge_count",
+      "statement": "The traversal's parent-edge count is one less than the number of marked vertices.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "05-graphs",
+            "locator": "page:15",
+            "start": 1040,
+            "end": 1122,
+            "quote": "the number of parent\nedges is exactly one less than the number of marked vertices."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "bfs.parent_tree",
+      "statement": "The described traversal's connected parent graph is a tree because each marked non-root vertex has one parent and there is one fewer edge than vertices.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "05-graphs",
+            "locator": "page:15",
+            "start": 931,
+            "end": 1169,
+            "quote": "the set of all parent edges forms a connected graph.\nBecause every marked node except s has a unique parent, the number of parent\nedges is exactly one less than the number of marked vertices. We conclude that\nthe parent edges form a tree."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.negative_cost_meaning",
+      "statement": "In the cost interpretation, a negative-weight transition can represent earning a profit.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:3",
+            "start": 192,
+            "end": 304,
+            "quote": "negative-weight edges represent transitions with negative cost, or equivalently,\ntransitions that earn a profit."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.negative_cycle_walk",
+      "statement": "If a source-to-target walk can touch a negative cycle, there is no shortest source-to-target walk.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:3",
+            "start": 785,
+            "end": 882,
+            "quote": "if\nat least one path from s to t touches a negative cycle, there is no shortest path\nfrom s to t."
+          }
+        ],
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:3",
+            "start": 1693,
+            "end": 1777,
+            "quote": "Technically, we should be discussing shortest walks here, rather than shortest paths"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.negative_cycle_improve",
+      "statement": "Going around a negative cycle one extra time makes a source-to-target walk that touches it shorter.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:3",
+            "start": 644,
+            "end": 777,
+            "quote": "For any path from s to t that touches a negative cycle, there is\na shorter path from s to t that goes around the cycle one more time."
+          }
+        ],
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:3",
+            "start": 1693,
+            "end": 1777,
+            "quote": "Technically, we should be discussing shortest walks here, rather than shortest paths"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.undirected_negative_transform",
+      "statement": "Replacing an undirected negative edge with two oppositely directed edges creates a negative cycle.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:3",
+            "start": 1290,
+            "end": 1443,
+            "quote": "We cannot simply replace every\nundirected edge with a pair of directed edges, because this would transform any\nnegative edge into a short negative cycle."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.ford_strategy",
+      "statement": "The generic relaxation strategy underlying the chapter repeatedly relaxes tense edges until none remain.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:5",
+            "start": 175,
+            "end": 241,
+            "quote": "Repeatedly relax tense edges, until there are no more tense edges."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "dijkstra.strategy_depends_graph",
+      "statement": "The chapter cautions that a shortest-path relaxation strategy's efficiency and correctness depend on the input graph's structure.",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "08-sssp",
+            "locator": "page:6",
+            "start": 140,
+            "end": 239,
+            "quote": "the efficiency and correctness of each search\nstrategy depends on the structure of the input graph."
+          }
+        ]
+      ]
+    }
+  ],
+  "limits": [
+    "Semantic cross-source deduplication and case allocation pending; occurrences are not 100 distinct acceptance facts.",
+    "PDF equation/code transcription differences are excluded except unchanged reviewed prose.",
+    "BFS complexity is scoped to prose-corrected gray-start initialization; missing figures are excluded.",
+    "Erickson reinserting DIJKSTRA and NONNEGATIVEDIJKSTRA are explicitly distinguished."
+  ],
+  "provider_calls": 0
+}
