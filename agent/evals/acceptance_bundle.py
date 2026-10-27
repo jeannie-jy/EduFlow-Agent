@@ -5,11 +5,29 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 from evals.runners.teaching_rag_v2 import preflight
 from services.teaching_evidence import digest
 from services.unstructured_material import validate_document
+
+
+def shared_workspace(checkout: Path) -> Path:
+    """Worktrees share the original authorization and local private settings."""
+    common = Path(subprocess.check_output(["git", "rev-parse", "--git-common-dir"], cwd=checkout, text=True).strip())
+    return (common if common.is_absolute() else checkout / common).resolve().parent
+
+
+def pin_served_model(report: dict, model: str | None) -> None:
+    from services.model_budget import ModelBudgetExceeded
+
+    models = report.setdefault("served_models", [])
+    if not isinstance(model, str) or not model or (models and model not in models):
+        report["model_identity_failed"] = True
+        raise ModelBudgetExceeded("Formal run model identity changed or was absent; stop further requests")
+    if model not in models:
+        models.append(model)
 
 
 def local_file(root: Path, value: str) -> Path:

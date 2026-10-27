@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from evals.acceptance_bundle import bundle_preflight
+from evals.acceptance_bundle import bundle_preflight, shared_workspace
 from scripts.rag_next_stage_preflight import audit_ledger
 
 
@@ -31,7 +31,8 @@ def main():
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     envelope = json.loads(args.envelope.read_text(encoding="utf-8")) if args.envelope else None
     readiness = bundle_preflight(manifest, args.source_dir, stage=args.stage, revision=revision, envelope=envelope)
-    ledger = root / "tmp/rag-teaching-20261012/authorization-50cny.sqlite3"
+    workspace = shared_workspace(root)
+    ledger = workspace / "tmp/rag-teaching-20261012/authorization-50cny.sqlite3"
     readiness["ledger"] = audit_ledger(ledger)
     print(json.dumps(readiness, ensure_ascii=False, indent=2))
     if not args.execute:
@@ -51,6 +52,7 @@ def main():
     if tracked_dirty.strip():
         parser.error("Frozen execution requires clean tracked backend files; unrelated .gitignore changes are excluded")
     args.independent_v2, args.agentic_v3, args.implementation = True, args.stage == "candidate", None
+    args.authorization_ledger, args.environment_file, args.compose_workspace = ledger, workspace / ".env", workspace
     args.budget_cny = float(args.budget_cny)
     from scripts.run_public_teaching_bench import run
 

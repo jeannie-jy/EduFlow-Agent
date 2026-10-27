@@ -2,6 +2,7 @@ import hashlib
 import json
 from copy import deepcopy
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 
@@ -12,6 +13,8 @@ from evals.acceptance_bundle import (
     load_bundle,
     local_file,
     model_configuration,
+    pin_served_model,
+    shared_workspace,
 )
 from services.structured_material import from_text
 from services.teaching_evidence import digest
@@ -90,3 +93,21 @@ def test_paths_and_secret_free_model_binding(tmp_path):
     credential = SimpleNamespace(provider="test", model="fixture", endpoint="https://example.com/v1/", api_key="secret")
     config = model_configuration(credential, credential)
     assert "secret" not in json.dumps(config) and config["generation"]["endpoint"] == "https://example.com/v1"
+
+
+def test_frozen_worktrees_reuse_authorization_in_original_workspace(tmp_path):
+    checkout = tmp_path / "isolated"
+    with patch("evals.acceptance_bundle.subprocess.check_output", return_value=str(tmp_path / "original" / ".git") + "\n"):
+        assert shared_workspace(checkout) == tmp_path / "original"
+
+
+def test_served_model_drift_stops_the_formal_run():
+    from services.model_budget import ModelBudgetExceeded
+
+    report = {}
+    pin_served_model(report, "frozen-served-model")
+    pin_served_model(report, "frozen-served-model")
+    assert report["served_models"] == ["frozen-served-model"]
+    with pytest.raises(ModelBudgetExceeded):
+        pin_served_model(report, "different-model")
+    assert report["model_identity_failed"] is True

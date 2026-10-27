@@ -27,7 +27,7 @@ async def run(args):
     sys.path.insert(0, str(implementation / "agent"))
     import config
 
-    settings = config.Settings(_env_file=str(root / ".env"))
+    settings = config.Settings(_env_file=str(getattr(args, "environment_file", root / ".env")))
     independent = getattr(args, "independent_v2", False)
     if independent:
         from evals.acceptance_bundle import load_bundle
@@ -92,9 +92,10 @@ async def run(args):
             or embedding.endpoint.rstrip("/") != "https://dashscope.aliyuncs.com/compatible-mode/v1"):
         raise ValueError("Models outside reviewed rates")
     output.mkdir(parents=True)
-    if independent and not authorization_module.DEFAULT_AUTHORIZATION_LEDGER.is_file():
+    authorization_path = getattr(args, "authorization_ledger", authorization_module.DEFAULT_AUTHORIZATION_LEDGER)
+    if independent and not authorization_path.is_file():
         raise ValueError("Existing authorization ledger required; never create a new evaluation authorization")
-    authorization = authorization_module.CNYAuthorization(authorization_module.DEFAULT_AUTHORIZATION_LEDGER)
+    authorization = authorization_module.CNYAuthorization(authorization_path)
     if args.agentic_v3 or independent:
         from evals.provider_budget import AuthorizedProviderBudget
 
@@ -121,6 +122,10 @@ async def run(args):
     raw_chat, raw_embedding = llm_client._get_llm_client, llm_client._get_embedding_client
 
     async def paid(operation, call, kwargs):
+        if independent and report.get("model_identity_failed"):
+            from services.model_budget import ModelBudgetExceeded
+
+            raise ModelBudgetExceeded("Formal model identity gate already failed")
         if operation == "generation":
             cap = 8192 if args.agentic_v3 or independent else 3072
             kwargs["max_tokens"] = min(kwargs.get("max_tokens", cap), cap)
@@ -128,6 +133,10 @@ async def run(args):
             response = await budget.call(operation, call, kwargs)
             if operation == "generation":
                 report["served_model"] = getattr(response, "model", None)
+                if independent:
+                    from evals.acceptance_bundle import pin_served_model
+
+                    pin_served_model(report, report["served_model"])
                 with (output / f"response-{len(budget.requests):04d}.json").open("x", encoding="utf-8") as handle:
                     json.dump(response.model_dump(mode="json"), handle, ensure_ascii=False, indent=2)
             return response
@@ -168,7 +177,7 @@ async def run(args):
 
     def psql(sql):
         subprocess.run(["docker", "compose", "exec", "-T", "postgres", "psql", "-U", "agent", "-d", "eduflow",
-                        "-v", "ON_ERROR_STOP=1", "-c", sql], cwd=root, check=True, stdout=subprocess.DEVNULL)
+                        "-v", "ON_ERROR_STOP=1", "-c", sql], cwd=getattr(args, "compose_workspace", root), check=True, stdout=subprocess.DEVNULL)
 
     engine, created = None, False
     try:
@@ -262,7 +271,8 @@ async def run(args):
                             trace["case_ranking_protocol"] = PROTOCOL
                             trace["case_ranked_chunks"] = trace["ranked_chunks"]
                         result.update(revision=report["base_revision"], model_config_sha256=manifest["model_config_sha256"],
-                            stage=args.stage, source_bindings=[source_bindings[sid] for sid in selected_sources])
+                            stage=args.stage, served_models=list(report.get("served_models", [])),
+                            source_bindings=[source_bindings[sid] for sid in selected_sources])
                     (output / f"{case['case_id']}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
                     report["results"][case["case_id"]] = {"artifact_sha256": digest(artifact),
                         "citation_audit": artifact.get("citation_audit"), "module_errors": state.get("module_errors", {})}
