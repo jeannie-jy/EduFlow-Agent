@@ -72,7 +72,9 @@ async def test_agentic_task_plan_does_not_read_source_answers_before_retrieval(m
             "premises": [], "queries": ["queue access order"]}]}
     state = {"user_input": topic, "constraints": {"knowledge_scope": "selected_materials"},
              "materials": [{"content_text": "SOURCE_ANSWER_SENTINEL 错误的教材答案"}]}
-    with patch("agents.nodes.call_llm_structured", new=AsyncMock(return_value=response)) as model:
+    review = {"plan_verdict": "supported", "reason": "within request", "components": [
+        {"component_id": "g1.c1", "verdict": "supported", "reason": "requested"}]}
+    with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=[response, review])) as model:
         result = await planner_node(state)
     request = model.await_args.kwargs["user_message"]
     assert topic in request

@@ -417,6 +417,10 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
             "required": ["objectives", "outline", "teaching_approach", "estimated_total_frames"],
         }
 
+    user_message += (
+        "\n只回答教师原始需求中的教学问题；输入限制是本题假设，不能自动变成新的理论目标。"
+        "不要为短问题补齐整节课：objectives和outline不得强制加入未要求的推演、比较或复杂度。"
+    )
     if agentic_plan:
         from services.task_scope import scoped_goals_schema
 
@@ -491,6 +495,29 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
             teaching_plan.pop("query_goals", None)
             teaching_plan.pop("query_plan", None)
             teaching_plan["query_plan_error"] = str(error)
+
+    if agentic_plan or constraints.get("knowledge_scope") == "selected_materials":
+        from services.task_scope_review import (
+            SCOPE_REVIEW_PROMPT,
+            apply_scope_review,
+            scope_review_input,
+            scope_review_schema,
+        )
+
+        # A failed scope contract must not fall back to an unconstrained lesson.
+        # This extra bounded request uses the normal provider budget reservation.
+        if teaching_plan.get("query_plan_error"):
+            raise ValueError("task_scope_contract_invalid")
+        scope_response = await call_llm_structured(
+            system_prompt=SCOPE_REVIEW_PROMPT,
+            user_message=_prompt_json(scope_review_input(user_input, teaching_plan)),
+            output_schema=scope_review_schema(), temperature=0,
+            max_tokens=4096, routing_key="planner",
+        )
+        receipt = apply_scope_review(user_input, teaching_plan, scope_response)
+        teaching_plan["scope_review"] = receipt
+        if receipt["status"] != "advisory_accepted":
+            raise ValueError("task_scope_review_rejected")
 
     # Feed benchmark frame-range expectations into planning before the Coder
     # batches are sized. This is scoped to eval_case_id, so normal production

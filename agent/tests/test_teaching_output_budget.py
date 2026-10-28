@@ -3,7 +3,7 @@ import pytest
 from scripts.audit_teaching_output_budget import stage_output_bound
 
 
-@pytest.mark.parametrize("stage,tokens", [("baseline", 196608), ("candidate", 190464)])
+@pytest.mark.parametrize("stage,tokens", [("baseline", 208896), ("candidate", 202752)])
 def test_counts_expanded_format_attempts_and_gateway_reservations(stage, tokens):
     once = stage_output_bound(stage, 40, gateway_attempts=1)
     retried = stage_output_bound(stage, 40, gateway_attempts=3)

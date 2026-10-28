@@ -1,0 +1,65 @@
+from copy import deepcopy
+from unittest.mock import AsyncMock, patch
+
+import pytest
+
+from services.task_scope import build_scoped_plan
+from services.task_scope_review import apply_scope_review
+
+
+def example():
+    topic = "说明冒泡排序比较哪些元素、什么条件交换"
+    raw = {"description": "比较与交换", "kind": "material", "scope": "requested",
+           "requirements": [{"question": "比较哪些元素", "task_quote": "比较哪些元素"},
+                            {"question": "什么条件交换", "task_quote": "什么条件交换"}],
+           "premises": [], "queries": ["bubble sort comparison swap"]}
+    query, scope = build_scoped_plan([raw], topic)
+    plan = {"query_plan": query, "task_scope": scope, "objectives": ["比较与交换"], "outline": []}
+    response = {"plan_verdict": "supported", "reason": "两个原始问题均保留", "components": [
+        {"component_id": cid, "verdict": "supported", "reason": "教师明确要求"}
+        for cid in ("g1.c1", "g1.c2")]}
+    return topic, plan, response
+
+
+def test_review_is_bound_to_entire_outline_and_remains_advisory():
+    topic, plan, response = example()
+    first = apply_scope_review(topic, plan, response)
+    altered = deepcopy(plan)
+    altered["outline"] = [{"title": "额外证明复杂度"}]
+    assert first["input_binding"] != apply_scope_review(topic, altered, response)["input_binding"]
+    assert first["semantic_alignment_verified"] is False
+    assert first["status"] == "advisory_accepted"
+
+
+@pytest.mark.parametrize("verdict", ["unsupported", "uncertain"])
+def test_veto_cannot_silently_drop_a_requirement(verdict):
+    topic, plan, response = example()
+    original = deepcopy(plan)
+    response["components"][1]["verdict"] = verdict
+    assert apply_scope_review(topic, plan, response)["status"] == "rejected"
+    assert original == plan
+
+
+@pytest.mark.parametrize("change", ["missing", "duplicate", "foreign"])
+def test_all_components_must_be_reviewed_once(change):
+    topic, plan, response = example()
+    if change == "missing":
+        response["components"].pop()
+    else:
+        response["components"][1]["component_id"] = "g1.c1" if change == "duplicate" else "g8.c1"
+    with pytest.raises(ValueError):
+        apply_scope_review(topic, plan, response)
+
+
+@pytest.mark.asyncio
+async def test_baseline_scope_failure_stops_before_knowledge_or_coder():
+    from agents.nodes import planner_node
+
+    output = {"objectives": ["比较元素", "证明复杂度"], "outline": [],
+              "estimated_total_frames": 3, "teaching_approach": "解释",
+              "suggested_parameters": [{"key": "size"}]}
+    review = {"plan_verdict": "unsupported", "reason": "额外复杂度证明", "components": []}
+    with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=[output, review])) as model:
+        with pytest.raises(ValueError, match="task_scope_review_rejected"):
+            await planner_node({"user_input": "说明比较哪些元素", "constraints": {"knowledge_scope": "selected_materials"}})
+    assert model.await_count == 2

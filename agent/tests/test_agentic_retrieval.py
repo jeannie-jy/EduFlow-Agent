@@ -82,7 +82,7 @@ async def test_retrieval_outage_is_not_classified_as_missing_course_content():
 
 
 @pytest.mark.asyncio
-async def test_planner_adds_atomic_goals_without_an_extra_model_request(monkeypatch):
+async def test_planner_adds_atomic_goals_and_independent_scope_veto(monkeypatch):
     from agents.nodes import planner_node
     from config import get_settings
 
@@ -93,9 +93,11 @@ async def test_planner_adds_atomic_goals_without_an_extra_model_request(monkeypa
     output = {"objectives": ["解释机制"], "outline": [], "estimated_total_frames": 3,
               "teaching_approach": "依据资料", "suggested_parameters": [{"key": "size"}],
               "query_goals": [raw_goal]}
-    with patch("agents.nodes.call_llm_structured", new=AsyncMock(return_value=output)) as llm:
+    review = {"plan_verdict": "supported", "reason": "within request", "components": [
+        {"component_id": "g1.c1", "verdict": "supported", "reason": "requested"}]}
+    with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=[output, review])) as llm:
         result = await planner_node({"user_input": "解释机制", "constraints": {"knowledge_scope": "selected_materials"}})
-    assert llm.await_count == 1
-    assert "query_goals" in llm.await_args.kwargs["output_schema"]["required"]
+    assert llm.await_count == 2
+    assert "query_goals" in llm.await_args_list[0].kwargs["output_schema"]["required"]
     assert result["teaching_plan"]["query_plan"]["goals"][0]["components"][0]["description"] == "解释机制"
     assert "query_goals" not in result["teaching_plan"]
