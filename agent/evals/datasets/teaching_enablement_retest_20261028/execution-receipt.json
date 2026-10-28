@@ -1,0 +1,153 @@
+{
+  "schema_version": "agentic-enablement-development-execution-v1",
+  "suite_sha256": "3f92a0f85fce09d50c3b713e7803d36f6b00e4b281ce8812b1d5243ecd80ef6d",
+  "revision": "fc24b69a8858516cf958fa0be7ff77935e872ef2",
+  "authorized_run_count": 1,
+  "executed_run_count": 1,
+  "automatic_reruns": 0,
+  "run_directory": "tmp/rag-enable-checkout-fc24b69/tmp/teaching-enable-retest-candidate-1",
+  "report_sha256": "d74da84433eb54a67f2488956b2eec77a38f70f57af581aa2cae72012daebd20",
+  "cost_ledger_sha256": "41ac36e9e945093d834f7cf9ad81218f2f2992f693ca4f5fb9f0945b3cba8715",
+  "response_sha256": {
+    "response-0051.json": "b8fd47584d9219da68b62dfbccc3a756c37b62c084d086457f4505a90eec34dc",
+    "response-0052.json": "41b743f4eead3c861c8ad44539ba4b1d4497c50f95f162aa4dc4c962d0f1f7f4",
+    "response-0057.json": "b6bb9d9c8bc56f5e15ce214b4ff9ac192be16de15a337c6eefbbf67f32160477",
+    "response-0058.json": "6e73296934085a2a298917864962473da99ae57b2c1318f1fe725273fe7e654b",
+    "response-0059.json": "c70b2e8b02313dea7cf529316a39c653c6d5098ef21462908d26f13152b85b8a",
+    "response-0060.json": "72a012c6f93d8a0087660209fc6e0e6f5bdfb0040c66d26518513e41bb1afe4e",
+    "response-0061.json": "d64bdd89785e4c8151787878562476ab2462757ccb25a881e52518d28d8bd458",
+    "response-0062.json": "2c841796bef128b8e3b27c5e143bcb06f7250c3d64991838dcb26898a77a0109",
+    "response-0063.json": "5f809c2a1abd16d786682c298fc4f2fb7b5617546fac4c2fea8229070e6140a5",
+    "response-0064.json": "712a857d8f245ce04ccb066468e468e80a3a62be2ce3d572e6ec970950f82280",
+    "response-0065.json": "3d02338cce7437f2919bd9586c5898883d967dba24a9cc5c2a4a1bbc10039d8c",
+    "response-0066.json": "92ca52666f708c70765d38890aedc8e49a6eb100905af544e56a095a06e6e700",
+    "response-0067.json": "434c0377f19c3d5daba62883aa3bac57f44f2be1eefb06f1905248faca7b6490",
+    "response-0068.json": "2cb5c1e8574a5f0f1da8a8badfffb2a7fae082572395419cada2999c65ba68b0"
+  },
+  "expected_cases": 3,
+  "processed_cases": 3,
+  "workflow_returned_cases": 1,
+  "planning_rejected_cases": 2,
+  "run_complete": false,
+  "budget_stopped": false,
+  "hard_cap_including_embedding_cny": "1.45",
+  "conservative_usage_upper_cny_including_embedding": "0.2977580",
+  "provider_calls": {
+    "embedding": 54,
+    "generation": 14
+  },
+  "complete_usage_receipts": 68,
+  "unknown_usage_count": 0,
+  "provider_invoice_checked": false,
+  "runtime_flags": {
+    "agentic_rag_enabled": true,
+    "agentic_open_rag_enabled": false,
+    "web_search_enabled": false,
+    "teaching_evidence_enabled": true
+  },
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "cases": {
+    "retest_bubble_scope": {
+      "saved_file_sha256": "d576d6126ad201e9b5f1075910f07b3ea94a24b39d10323a39b78cb30150bfed",
+      "artifact_sha256": "3f26d5a7d946417655b66b0c1192d0189140ececc207d92aa3548759e04de4b9",
+      "retrieval_sha256": "a240a010f48f4591067c731195824267cb86fbcfc5c8545234676b98216b23b6",
+      "source_bindings_sha256": "6227278d5a165b168a4f4b2f8ef78b945578897f01bc8f1d87f358cfd8e6d24d",
+      "execution": {
+        "artifact_sha256": "3f26d5a7d946417655b66b0c1192d0189140ececc207d92aa3548759e04de4b9",
+        "citation_audit": {
+          "status": "incomplete",
+          "rendered": true,
+          "rejected_frame_ids": [],
+          "missing_goal_ids": [
+            "g1",
+            "g2"
+          ],
+          "semantic_entailment_verified": false,
+          "missing_component_ids": [
+            "g1.c1",
+            "g2.c1"
+          ]
+        },
+        "module_errors": {
+          "frames": "模块生成失败，请稍后重试"
+        },
+        "execution_status": "workflow_returned_not_quality_verified"
+      },
+      "frame_count": 0,
+      "accepted_fact_count": 3,
+      "scope_repair_attempts": 0,
+      "scope_review_attempts": 1,
+      "fact_revision_stop_reason": "material_components_present_not_independently_verified"
+    },
+    "retest_bfs_discovery": {
+      "saved_file_sha256": "fe56f3a339469a6c71d52934bab54384534934a9560d8aad1d26932e4f35c435",
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "retrieval_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_bindings_sha256": "1aa6d0150d0797397e694387b4852c831926174cccf44441e38296f56f29a99b",
+      "execution": {
+        "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "citation_audit": null,
+        "module_errors": {
+          "planning": "教学范围复核未通过，已停止生成"
+        },
+        "planning_failure": {
+          "code": "task_scope_review_rejected",
+          "repair_attempts": 1,
+          "review_attempts": 2
+        },
+        "execution_status": "planning_rejected"
+      },
+      "frame_count": 0,
+      "accepted_fact_count": 0,
+      "scope_repair_attempts": 1,
+      "scope_review_attempts": 2,
+      "fact_revision_stop_reason": null
+    },
+    "retest_dijkstra_updates": {
+      "saved_file_sha256": "d25f89e768816a28eb27b9fc8eda8aa064c330eaade4321b60124253cba5e65f",
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "retrieval_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "source_bindings_sha256": "1fe4f47ff6821c1852585b952cf59b8c2bdc95c0252e0bc8213ccc4520d86806",
+      "execution": {
+        "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "citation_audit": null,
+        "module_errors": {
+          "planning": "教学范围复核未通过，已停止生成"
+        },
+        "planning_failure": {
+          "code": "task_scope_review_rejected",
+          "repair_attempts": 1,
+          "review_attempts": 1
+        },
+        "execution_status": "planning_rejected"
+      },
+      "frame_count": 0,
+      "accepted_fact_count": 0,
+      "scope_repair_attempts": 1,
+      "scope_review_attempts": 1,
+      "fact_revision_stop_reason": null
+    }
+  },
+  "database_cleaned": true,
+  "temporary_database_count_verified": 0,
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "semantic_review_complete": false,
+  "new_independent_sources_consumed": false,
+  "newer_web_fixes_included": false,
+  "final_readonly_accounting": {
+    "available": true,
+    "policy": "teaching-retest-followup-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 48.160594,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 1.184658,
+      "embedding": 0.1902925,
+      "reserve": 0.4644555
+    }
+  }
+}

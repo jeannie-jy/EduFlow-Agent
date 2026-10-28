@@ -1,0 +1,26 @@
+{
+  "schema_version": "agentic-enablement-single-run-authorization-v1",
+  "suite_sha256": "3f92a0f85fce09d50c3b713e7803d36f6b00e4b281ce8812b1d5243ecd80ef6d",
+  "execution_proposal_file_sha256": "fd8ce1344766890bdc479a46610acf3607212bb8eb478a643f5f9a19d92c570a",
+  "authorization_granted": true,
+  "user_authorization": "Explicit approval for one candidate-mode three-task development retest at frozen fc24b69, total including embeddings at most 1.45 CNY; reserve each request and stop before any unreservable request; no automatic rerun.",
+  "hard_cap_including_embedding_cny": "1.45",
+  "allocation_changes": false,
+  "additional_authorization_cny": "0",
+  "pricing_rechecked_at_utc": "2026-10-28 05:31:05 UTC",
+  "provider_calls_before_execution": 0,
+  "accounting_before_execution": {
+    "available": true,
+    "policy": "teaching-retest-followup-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 47.862836,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 1.480038,
+      "embedding": 0.1926705,
+      "reserve": 0.4644555
+    }
+  },
+  "newer_web_fix_included_in_this_frozen_run": false
+}

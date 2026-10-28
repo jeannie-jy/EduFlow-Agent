@@ -1,5 +1,15 @@
 # 启用目标：范围闭环修复后的开发复验
 
+## 本次执行结果
+
+本次1.45元方案已获用户明确批准并执行一次；实际包括向量的保守用量上界为0.297758元（未核供应商账单）。14次生成、54次向量，共68次完整用量回执；预算未停止，无自动重跑，临时数据库已删除并只读确认public_teaching_%数量0。
+
+三个任务均有结果：冒泡工作流返回，但最终引用/覆盖审计为incomplete，两个必答组件未交付；BFS重规划一次、复核两次后拒绝；Dijkstra初始契约无效，重规划一次后复核仍拒绝。report的completed_cases=1仅表示工作流返回，不是质量通过；processed_cases=3、failed_cases=2，run_complete=false。没有任何独立验收结论。
+
+`execution-receipt.json`记录原始产物、检索、所有生成响应及报告SHA；`selected-diagnostic.json`保留各题范围诊断。下一步定位：冒泡事实包已经覆盖而交付丢失；BFS前后复核不一致时逐字锁定初次模型问题阻碍修正；Dijkstra输入假设与获取代码准备工作混入必答目标。原始提案与预检继续作为批准前快照保留，授权状态另见authorization-receipt.json。
+
+以下为本次执行前的冻结准备说明。
+
 冻结代码：`fc24b69a8858516cf958fa0be7ff77935e872ef2`。Suite SHA256：`3f92a0f85fce09d50c3b713e7803d36f6b00e4b281ce8812b1d5243ecd80ef6d`。保留上次同样三项旧资料任务、来源授权、模型配置与生产默认帧约束；不使用新独立资料。范围重规划与报告修复的离线证据见 `agent/evals/reports/agentic_enablement_offline_20261028.json`。
 
 ## 待确认的单次执行
