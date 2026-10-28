@@ -1,0 +1,168 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "6d35fcc577638b72f5e6865e71edda8cea02295faa213a74fbedaed1b53597a8",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "from typing import Any, Protocol\n\n\nclass Comparable(Protocol):\n    def __lt__(self, other: Any, /) -> bool: ...\n\n\ndef bubble_sort_iterative[T: Comparable](collection: list[T]) -> list[T]:\n    \"\"\"Pure implementation of the bubble sort algorithm in Python (iterative).\n\n    Bubble sort works by repeatedly stepping through the collection,\n    comparing each pair of adjacent elements and swapping them if they\n    are in the wrong order. This process repeats, with each full pass\n    \"bubbling\" the next-largest unsorted element into its correct\n    position at the end of the collection, until a full pass completes\n    with no swaps, at which point the collection is sorted.\n\n    Time complexity: O(n) best case (already sorted, thanks to the\n    early-exit optimization), O(n^2) average and worst case.\n    Space complexity: O(1) auxiliary (sorts in place).\n\n    :param collection: some mutable ordered collection with heterogeneous\n    comparable items inside\n    :return: the same collection ordered in ascending order\n\n    Examples:\n    >>> bubble_sort_iterative([0, 5, 2, 3, 2])\n    [0, 2, 2, 3, 5]\n    >>> bubble_sort_iterative([])\n    []\n    >>> bubble_sort_iterative([-2, -45, -5])\n    [-45, -5, -2]\n    >>> bubble_sort_iterative([-23, 0, 6, -4, 34])\n    [-23, -4, 0, 6, 34]\n    >>> bubble_sort_iterative([1, 2, 3, 4])\n    [1, 2, 3, 4]\n    >>> bubble_sort_iterative([3, 3, 3, 3])\n    [3, 3, 3, 3]\n    >>> bubble_sort_iterative([56])\n    [56]\n    >>> bubble_sort_iterative([0, 5, 2, 3, 2]) == sorted([0, 5, 2, 3, 2])\n    True\n    >>> bubble_sort_iterative([]) == sorted([])\n    True\n    >>> bubble_sort_iterative([-2, -45, -5]) == sorted([-2, -45, -5])\n    True\n    >>> bubble_sort_iterative([-23, 0, 6, -4, 34]) == sorted([-23, 0, 6, -4, 34])\n    True\n    >>> bubble_sort_iterative(['d', 'a', 'b', 'e']) == sorted(['d', 'a', 'b', 'e'])\n    True\n    >>> bubble_sort_iterative(['z', 'a', 'y', 'b', 'x', 'c'])\n    ['a', 'b', 'c', 'x', 'y', 'z']\n    >>> bubble_sort_iterative([1.1, 3.3, 5.5, 7.7, 2.2, 4.4, 6.6])\n    [1.1, 2.2, 3.3, 4.4, 5.5, 6.6, 7.7]\n    >>> bubble_sort_iterative([1, 3.3, 5, 7.7, 2, 4.4, 6])\n    [1, 2, 3.3, 4.4, 5, 6, 7.7]\n    >>> import random\n    >>> collection_arg = random.sample(range(-50, 50), 100)\n    >>> bubble_sort_iterative(collection_arg) == sorted(collection_arg)\n    True\n    >>> import string\n    >>> collection_arg = random.choices(string.ascii_letters + string.digits, k=100)\n    >>> bubble_sort_iterative(collection_arg) == sorted(collection_arg)\n    True\n    >>> bubble_sort_iterative([1, \"a\"])  # doctest: +IGNORE_EXCEPTION_DETAIL\n    Traceback (most recent call last):\n        ...\n    TypeError: '<' not supported between instances of 'str' and 'int'\n    \"\"\"\n    length = len(collection)\n    for i in reversed(range(length)):\n        swapped = False\n        for j in range(i):\n            if collection[j + 1] < collection[j]:\n                swapped = True\n                collection[j], collection[j + 1] = collection[j + 1], collection[j]\n        if not swapped:\n            break  # Stop iteration if the collection is sorted.\n    return collection\n\n\ndef bubble_sort_recursive[T: Comparable](collection: list[T]) -> list[T]:\n    \"\"\"Pure implementation of the bubble sort algorithm in Python (recursive).\n\n    Functionally identical to the iterative version: each call makes a\n    single pass through the collection, comparing adjacent elements and\n    swapping any pair that is out of order. If any swap occurred during\n    the pass, the function calls itself again on the (partially sorted)\n    collection; once a pass completes with no swaps, the collection is\n    sorted and the recursion stops.\n\n    Time complexity: O(n) best case (already sorted), O(n^2) average and\n    worst case.\n    Space complexity: O(1) auxiliary for the sort itself (sorts in place),\n    though the recursion adds O(n) call-stack frames in the worst case.\n\n    :param collection: mutable ordered sequence of elements\n    :return: the same list in ascending order\n\n    Examples:\n    >>> bubble_sort_recursive([0, 5, 2, 3, 2])\n    [0, 2, 2, 3, 5]\n    >>> bubble_sort_recursive([])\n    []\n    >>> bubble_sort_recursive([-2, -45, -5])\n    [-45, -5, -2]\n    >>> bubble_sort_recursive([-23, 0, 6, -4, 34])\n    [-23, -4, 0, 6, 34]\n    >>> bubble_sort_recursive([0, 5, 2, 3, 2]) == sorted([0, 5, 2, 3, 2])\n    True\n    >>> bubble_sort_recursive([]) == sorted([])\n    True\n    >>> bubble_sort_recursive([-2, -45, -5]) == sorted([-2, -45, -5])\n    True\n    >>> bubble_sort_recursive([-23, 0, 6, -4, 34]) == sorted([-23, 0, 6, -4, 34])\n    True\n    >>> bubble_sort_recursive(['d', 'a', 'b', 'e']) == sorted(['d', 'a', 'b', 'e'])\n    True\n    >>> bubble_sort_recursive(['z', 'a', 'y', 'b', 'x', 'c'])\n    ['a', 'b', 'c', 'x', 'y', 'z']\n    >>> bubble_sort_recursive([1.1, 3.3, 5.5, 7.7, 2.2, 4.4, 6.6])\n    [1.1, 2.2, 3.3, 4.4, 5.5, 6.6, 7.7]\n    >>> bubble_sort_recursive([1, 3.3, 5, 7.7, 2, 4.4, 6])\n    [1, 2, 3.3, 4.4, 5, 6, 7.7]\n    >>> bubble_sort_recursive(['a', 'Z', 'B', 'C', 'A', 'c'])\n    ['A', 'B', 'C', 'Z', 'a', 'c']\n    >>> import random\n    >>> collection_arg = random.sample(range(-50, 50), 100)\n    >>> bubble_sort_recursive(collection_arg) == sorted(collection_arg)\n    True\n    >>> import string\n    >>> collection_arg = random.choices(string.ascii_letters + string.digits, k=100)\n    >>> bubble_sort_recursive(collection_arg) == sorted(collection_arg)\n    True\n    >>> bubble_sort_recursive([1, \"a\"])  # doctest: +IGNORE_EXCEPTION_DETAIL\n    Traceback (most recent call last):\n        ...\n    TypeError: '<' not supported between instances of 'str' and 'int'\n    \"\"\"\n    length = len(collection)\n    swapped = False\n    for i in range(length - 1):\n        if collection[i + 1] < collection[i]:\n            collection[i], collection[i + 1] = collection[i + 1], collection[i]\n            swapped = True\n\n    return collection if not swapped else bubble_sort_recursive(collection)\n\n\nif __name__ == \"__main__\":\n    import doctest\n    from random import sample\n    from timeit import timeit\n\n    doctest.testmod()\n\n    # Benchmark: Iterative seems slightly faster than recursive.\n    num_runs = 10_000\n    unsorted = sample(range(-50, 50), 100)\n    timer_iterative = timeit(\n        \"bubble_sort_iterative(unsorted[:])\", globals=globals(), number=num_runs\n    )\n    print(\"\\nIterative bubble sort:\")\n    print(*bubble_sort_iterative(unsorted), sep=\",\")\n    print(f\"Processing time (iterative): {timer_iterative:.5f}s for {num_runs:,} runs\")\n\n    unsorted = sample(range(-50, 50), 100)\n    timer_recursive = timeit(\n        \"bubble_sort_recursive(unsorted[:])\", globals=globals(), number=num_runs\n    )\n    print(\"\\nRecursive bubble sort:\")\n    print(*bubble_sort_recursive(unsorted), sep=\",\")\n    print(f\"Processing time (recursive): {timer_recursive:.5f}s for {num_runs:,} runs\")\n",
+      "blocks": [
+        {
+          "block_id": "ff313dff15c8cbbcaceddce6e3a71f2d78565cee58d0054b40310a63813d66ef",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 32,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "af0f299ff79bd38b4fdeca3bd101b77d297973b12e5c059d6a9d9c75d0354543",
+          "kind": "paragraph",
+          "start": 35,
+          "end": 111,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "36d6101bf8e7cb1f1c295ea094d5c0ec00f601408b2e754d0821fdaf440fe5a0",
+          "kind": "paragraph",
+          "start": 114,
+          "end": 266,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "694a875658391959ab0e7cb89d2fa300d80c42de0b7bf2d8d333061ad0d51f5d",
+          "kind": "paragraph",
+          "start": 268,
+          "end": 674,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "9cb5dfdc3b56287fe86bd7c957ceb4ba9a105fdd6fc34f6f95aa919e9474f5a3",
+          "kind": "paragraph",
+          "start": 676,
+          "end": 858,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "80345075dc5f28746c5ace6d0d11e438a7bbb2699abd769b03011afbc8961e36",
+          "kind": "paragraph",
+          "start": 860,
+          "end": 1021,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "dd97fd97cb3a000cf1a9efc542ca079d4a7b1188fff99e61224f0f822ede2340",
+          "kind": "paragraph",
+          "start": 1023,
+          "end": 3098,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "e4e8d09cecec4a1d42018cb5a55a71a9dee5ec3f9d8f850236971fdbacd63ff6",
+          "kind": "paragraph",
+          "start": 3101,
+          "end": 3253,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "8eae040534e522bb84378afd8cd3b31c58712645b37804306c8562a6457a5978",
+          "kind": "paragraph",
+          "start": 3255,
+          "end": 3648,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "c5e1e238986f2896aa26fe4a3139c2b70cf6a99fe466f4b7ae8068d10c9c9696",
+          "kind": "paragraph",
+          "start": 3650,
+          "end": 3885,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "c1bf59a3a87c47fb5484b5a1edaf7a62eb7bfa2f9641a27441e858f368009390",
+          "kind": "paragraph",
+          "start": 3887,
+          "end": 3992,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "c1a676b8181de60681e33962aa01d2aa1d88d63d398c2b8a4e924551e748a0bb",
+          "kind": "paragraph",
+          "start": 3994,
+          "end": 5839,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "16ce2c534058a0ec22715a6ddeb7bee2b0ab6650fb7a98596d33f3643eedbb10",
+          "kind": "paragraph",
+          "start": 5841,
+          "end": 5916,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "4ac4079ef8cce4a4b5c0cb71bacc8963413f53086d8af27d2e8252f520064728",
+          "kind": "paragraph",
+          "start": 5919,
+          "end": 6024,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "4b6ab4e89d2563c4aeee1911991a394847bda1c3fff119aaefd499a2dc160979",
+          "kind": "paragraph",
+          "start": 6026,
+          "end": 6047,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "da6c9813561f59d75379d040c049b00befd6b840a40177347ef3b26cb83c3ee0",
+          "kind": "paragraph",
+          "start": 6049,
+          "end": 6474,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        },
+        {
+          "block_id": "15b741e2a688c4e41d9cf164245202c6ff98042e4f987c846ef416ce4cee4b34",
+          "kind": "paragraph",
+          "start": 6476,
+          "end": 6814,
+          "heading_path": [],
+          "parent_key": "f1ae76e55314741818089499f90139452f6117c2389a5bf1735d5254b33e9020",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 6815
+}

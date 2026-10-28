@@ -1,0 +1,231 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "35eeeb48becc1bbecfb9b48b5b4ba0539581a0d6bb02b79a35c56bee0f09ee73",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "/******************************************************************************\n *  Compilation:  javac DijkstraSP.java\n *  Execution:    java DijkstraSP input.txt s\n *  Dependencies: EdgeWeightedDigraph.java IndexMinPQ.java Stack.java DirectedEdge.java\n *  Data files:   https://algs4.cs.princeton.edu/44sp/tinyEWD.txt\n *                https://algs4.cs.princeton.edu/44sp/mediumEWD.txt\n *                https://algs4.cs.princeton.edu/44sp/largeEWD.txt\n *\n *  Dijkstra's algorithm. Computes the shortest path tree.\n *  Assumes all weights are non-negative.\n *\n *  % java DijkstraSP tinyEWD.txt 0\n *  0 to 0 (0.00)\n *  0 to 1 (1.05)  0->4  0.38   4->5  0.35   5->1  0.32\n *  0 to 2 (0.26)  0->2  0.26\n *  0 to 3 (0.99)  0->2  0.26   2->7  0.34   7->3  0.39\n *  0 to 4 (0.38)  0->4  0.38\n *  0 to 5 (0.73)  0->4  0.38   4->5  0.35\n *  0 to 6 (1.51)  0->2  0.26   2->7  0.34   7->3  0.39   3->6  0.52\n *  0 to 7 (0.60)  0->2  0.26   2->7  0.34\n *\n *  % java DijkstraSP mediumEWD.txt 0\n *  0 to 0 (0.00)\n *  0 to 1 (0.71)  0->44  0.06   44->93  0.07   ...  107->1  0.07\n *  0 to 2 (0.65)  0->44  0.06   44->231  0.10  ...  42->2  0.11\n *  0 to 3 (0.46)  0->97  0.08   97->248  0.09  ...  45->3  0.12\n *  0 to 4 (0.42)  0->44  0.06   44->93  0.07   ...  77->4  0.11\n *  ...\n *\n ******************************************************************************/\n\npackage edu.princeton.cs.algs4;\n\n\n/**\n *  The {@code DijkstraSP} class represents a data type for solving the\n *  single-source shortest paths problem in edge-weighted digraphs\n *  where the edge weights are non-negative.\n *  <p>\n *  This implementation uses <em>Dijkstra's algorithm</em> with a\n *  <em>binary heap</em>. The constructor takes\n *  &Theta;(<em>E</em> log <em>V</em>) time in the worst case,\n *  where <em>V</em> is the number of vertices and <em>E</em> is\n *  the number of edges. Each instance method takes &Theta;(1) time.\n *  It uses &Theta;(<em>V</em>) extra space (not including the\n *  edge-weighted digraph).\n *  <p>\n *  This correctly computes shortest paths if all arithmetic performed is\n *  without floating-point rounding error or arithmetic overflow.\n *  This is the case if all edge weights are integers and if none of the\n *  intermediate results exceeds 2<sup>52</sup>. Since all intermediate\n *  results are sums of edge weights, they are bounded by <em>V C</em>,\n *  where <em>V</em> is the number of vertices and <em>C</em> is the maximum\n *  weight of any edge.\n *  <p>\n *  For additional documentation,\n *  see <a href=\"https://algs4.cs.princeton.edu/44sp\">Section 4.4</a> of\n *  <i>Algorithms, 4th Edition</i> by Robert Sedgewick and Kevin Wayne.\n *\n *  @author Robert Sedgewick\n *  @author Kevin Wayne\n */\npublic class DijkstraSP {\n    private double[] distTo;          // distTo[v] = distance  of shortest s->v path\n    private DirectedEdge[] edgeTo;    // edgeTo[v] = last edge on shortest s->v path\n    private IndexMinPQ<Double> pq;    // priority queue of vertices\n\n    /**\n     * Computes a shortest-paths tree from the source vertex {@code s} to every other\n     * vertex in the edge-weighted {@code digraph}.\n     *\n     * @param  digraph the edge-weighted digraph\n     * @param  s the source vertex\n     * @throws IllegalArgumentException if an edge weight is negative\n     * @throws IllegalArgumentException unless {@code 0 <= s < V}\n     */\n    public DijkstraSP(EdgeWeightedDigraph digraph, int s) {\n        for (DirectedEdge e : digraph.edges()) {\n            if (e.weight() < 0)\n                throw new IllegalArgumentException(\"edge \" + e + \" has negative weight\");\n        }\n\n        distTo = new double[digraph.V()];\n        edgeTo = new DirectedEdge[digraph.V()];\n\n        validateVertex(s);\n\n        for (int v = 0; v < digraph.V(); v++)\n            distTo[v] = Double.POSITIVE_INFINITY;\n        distTo[s] = 0.0;\n\n        // relax vertices in order of distance from s\n        pq = new IndexMinPQ<Double>(digraph.V());\n        pq.insert(s, distTo[s]);\n        while (!pq.isEmpty()) {\n            int v = pq.delMin();\n            for (DirectedEdge e : digraph.adj(v))\n                relax(e);\n        }\n\n        // check optimality conditions\n        assert check(digraph, s);\n    }\n\n    // relax edge e and update pq if changed\n    private void relax(DirectedEdge e) {\n        int v = e.from(), w = e.to();\n        if (distTo[w] > distTo[v] + e.weight()) {\n            distTo[w] = distTo[v] + e.weight();\n            edgeTo[w] = e;\n            if (pq.contains(w)) pq.decreaseKey(w, distTo[w]);\n            else                pq.insert(w, distTo[w]);\n        }\n    }\n\n    /**\n     * Returns the length of a shortest path from the source vertex {@code s} to vertex {@code v}.\n     * @param  v the destination vertex\n     * @return the length of a shortest path from the source vertex {@code s} to vertex {@code v};\n     *         {@code Double.POSITIVE_INFINITY} if no such path\n     * @throws IllegalArgumentException unless {@code 0 <= v < V}\n     */\n    public double distTo(int v) {\n        validateVertex(v);\n        return distTo[v];\n    }\n\n    /**\n     * Returns true if there is a path from the source vertex {@code s} to vertex {@code v}.\n     *\n     * @param  v the destination vertex\n     * @return {@code true} if there is a path from the source vertex\n     *         {@code s} to vertex {@code v}; {@code false} otherwise\n     * @throws IllegalArgumentException unless {@code 0 <= v < V}\n     */\n    public boolean hasPathTo(int v) {\n        validateVertex(v);\n        return distTo[v] < Double.POSITIVE_INFINITY;\n    }\n\n    /**\n     * Returns a shortest path from the source vertex {@code s} to vertex {@code v}.\n     *\n     * @param  v the destination vertex\n     * @return a shortest path from the source vertex {@code s} to vertex {@code v}\n     *         as an iterable of edges, and {@code null} if no such path\n     * @throws IllegalArgumentException unless {@code 0 <= v < V}\n     */\n    public Iterable<DirectedEdge> pathTo(int v) {\n        validateVertex(v);\n        if (!hasPathTo(v)) return null;\n        Stack<DirectedEdge> path = new Stack<DirectedEdge>();\n        for (DirectedEdge e = edgeTo[v]; e != null; e = edgeTo[e.from()]) {\n            path.push(e);\n        }\n        return path;\n    }\n\n\n    // check optimality conditions:\n    // (i) for all edges e:            distTo[e.to()] <= distTo[e.from()] + e.weight()\n    // (ii) for all edge e on the SPT: distTo[e.to()] == distTo[e.from()] + e.weight()\n    private boolean check(EdgeWeightedDigraph digraph, int s) {\n\n        // check that edge weights are non-negative\n        for (DirectedEdge e : digraph.edges()) {\n            if (e.weight() < 0) {\n                System.err.println(\"negative edge weight detected\");\n                return false;\n            }\n        }\n\n        // check that distTo[v] and edgeTo[v] are consistent\n        if (distTo[s] != 0.0 || edgeTo[s] != null) {\n            System.err.println(\"distTo[s] and edgeTo[s] inconsistent\");\n            return false;\n        }\n        for (int v = 0; v < digraph.V(); v++) {\n            if (v == s) continue;\n            if (edgeTo[v] == null && distTo[v] != Double.POSITIVE_INFINITY) {\n                System.err.println(\"distTo[] and edgeTo[] inconsistent\");\n                return false;\n            }\n        }\n\n        // check that all edges e = v->w satisfy distTo[w] <= distTo[v] + e.weight()\n        for (int v = 0; v < digraph.V(); v++) {\n            for (DirectedEdge e : digraph.adj(v)) {\n                int w = e.to();\n                if (distTo[v] + e.weight() < distTo[w]) {\n                    System.err.println(\"edge \" + e + \" not relaxed\");\n                    return false;\n                }\n            }\n        }\n\n        // check that all edges e = v->w on SPT satisfy distTo[w] == distTo[v] + e.weight()\n        for (int w = 0; w < digraph.V(); w++) {\n            if (edgeTo[w] == null) continue;\n            DirectedEdge e = edgeTo[w];\n            int v = e.from();\n            if (w != e.to()) return false;\n            if (distTo[v] + e.weight() != distTo[w]) {\n                System.err.println(\"edge \" + e + \" on shortest path not tight\");\n                return false;\n            }\n        }\n        return true;\n    }\n\n    // throw an IllegalArgumentException unless {@code 0 <= v < V}\n    private void validateVertex(int v) {\n        int V = distTo.length;\n        if (v < 0 || v >= V)\n            throw new IllegalArgumentException(\"vertex \" + v + \" is not between 0 and \" + (V-1));\n    }\n\n    /**\n     * Unit tests the {@code DijkstraSP} data type.\n     *\n     * @param args the command-line arguments\n     */\n    public static void main(String[] args) {\n        In in = new In(args[0]);\n        EdgeWeightedDigraph digraph = new EdgeWeightedDigraph(in);\n        int s = Integer.parseInt(args[1]);\n\n        // compute shortest paths\n        DijkstraSP sp = new DijkstraSP(digraph, s);\n\n\n        // print shortest path\n        for (int t = 0; t < digraph.V(); t++) {\n            if (sp.hasPathTo(t)) {\n                StdOut.printf(\"%d to %d (%.2f)  \", s, t, sp.distTo(t));\n                for (DirectedEdge e : sp.pathTo(t)) {\n                    StdOut.print(e + \"   \");\n                }\n                StdOut.println();\n            }\n            else {\n                StdOut.printf(\"%d to %d         no path\\n\", s, t);\n            }\n        }\n    }\n\n}\n\n/******************************************************************************\n *  Copyright 2002-2025, Robert Sedgewick and Kevin Wayne.\n *\n *  This file is part of algs4.jar, which accompanies the textbook\n *\n *      Algorithms, 4th edition by Robert Sedgewick and Kevin Wayne,\n *      Addison-Wesley Professional, 2011, ISBN 0-321-57351-X.\n *      http://algs4.cs.princeton.edu\n *\n *\n *  algs4.jar is free software: you can redistribute it and/or modify\n *  it under the terms of the GNU General Public License as published by\n *  the Free Software Foundation, either version 3 of the License, or\n *  (at your option) any later version.\n *\n *  algs4.jar is distributed in the hope that it will be useful,\n *  but WITHOUT ANY WARRANTY; without even the implied warranty of\n *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n *  GNU General Public License for more details.\n *\n *  You should have received a copy of the GNU General Public License\n *  along with algs4.jar.  If not, see http://www.gnu.org/licenses.\n ******************************************************************************/\n",
+      "blocks": [
+        {
+          "block_id": "333a51e462dbbafd1ce5cd84c53b517757097833a70b858678e8264af43a4e36",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1354,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "f6b29046d19259c1c8fbcd1f3feb5a72fd60fe1609d81f6b39deab4b285034e7",
+          "kind": "paragraph",
+          "start": 1356,
+          "end": 1387,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "c9eb3b45ccc9ee5b6bae9e89e8684755315af7d6f7690f7049f8edd3ca745779",
+          "kind": "paragraph",
+          "start": 1390,
+          "end": 2964,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "dfbd0ce7f4bea0c5aac69307094326be2d66ad10f58e750c6532dc456383d20e",
+          "kind": "paragraph",
+          "start": 2966,
+          "end": 3587,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "a18103aa05ae13fdd48c59340030a63ee9f6a23d2a40f84947f3aa938cf017d9",
+          "kind": "paragraph",
+          "start": 3589,
+          "end": 3678,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "5e8b7158ef9bc9205f64e0cca1c73c4a72d189bf1be6827a949ec834ebcfcec7",
+          "kind": "paragraph",
+          "start": 3680,
+          "end": 3706,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "212f115b53cbaa220165f1aace62b382c9b75fb1a35c25ecc87e78c9da1da564",
+          "kind": "paragraph",
+          "start": 3708,
+          "end": 3828,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "c91513c2c9e385e2404645235923e6846fcf1c47df6c9a026cfea331fb977980",
+          "kind": "paragraph",
+          "start": 3830,
+          "end": 4117,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "9003ce60f0253e714863b038c09b87050fe582562561f4a5a954fb5ed3c77dd7",
+          "kind": "paragraph",
+          "start": 4119,
+          "end": 4197,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "bad4298c116d36acf5788f6876673defe028b81c841f3cf72fb99afba72e7bb6",
+          "kind": "paragraph",
+          "start": 4199,
+          "end": 4582,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "3bc1cc570925c9e4482a7123214d5bf897390ce861668ce52057d0934c7dc497",
+          "kind": "paragraph",
+          "start": 4584,
+          "end": 5060,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "4b90dbb16db26d428babe73b269266552fdd0039b294f5bb4f357326994ba427",
+          "kind": "paragraph",
+          "start": 5062,
+          "end": 5547,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "19a717528c94fa7f1f2a2008de1f3c99164422229e5dcc645b03add9f966ca45",
+          "kind": "paragraph",
+          "start": 5549,
+          "end": 6237,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "41a230fbdbed2684b27dc63952bd85a359136292b46bf19e8c527ad254637aa3",
+          "kind": "paragraph",
+          "start": 6240,
+          "end": 6513,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "d27c6d2bee4b3ab5c819d17fda204d8eb3b02503e3a40391ac9b74ffbe9cb6f8",
+          "kind": "paragraph",
+          "start": 6515,
+          "end": 6772,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "eaf4cae1de1df8df4d1f2a0a7a064e7ec1cbed97458e844cc68a91c2edda3fdb",
+          "kind": "paragraph",
+          "start": 6774,
+          "end": 7283,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "f766042fb90dbc4f0a701eb36d625990f41fdb55098e02d3e1573bce9661b6c3",
+          "kind": "paragraph",
+          "start": 7285,
+          "end": 7705,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "fdb42d82e30c97398bee3927dfb4935b80bf22a8b01781cbfef1cc66bd661f23",
+          "kind": "paragraph",
+          "start": 7707,
+          "end": 8221,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "88bc88fd30bdc810f7926dd03f4c3c08aae813be963bdb59cd4730e4378b808b",
+          "kind": "paragraph",
+          "start": 8223,
+          "end": 8494,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "21552bddb99f831373035fda42a8fc8f88d488c209a3afc98f67ecd47096f869",
+          "kind": "paragraph",
+          "start": 8496,
+          "end": 8804,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "4f2972100ca64dc73b2db073b1076e0a1a1955af0a574edfa2266c8d3c180e5e",
+          "kind": "paragraph",
+          "start": 8806,
+          "end": 8891,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "47042fe518aa91de6bc9753ab9699c55287a997bed3fd47c58605135cc3eae16",
+          "kind": "paragraph",
+          "start": 8894,
+          "end": 9360,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "3cc31e213d13e1562d0b9fe4a14e8d3bc4fe2a0722d8d20916c6613676383c3c",
+          "kind": "paragraph",
+          "start": 9362,
+          "end": 9363,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        },
+        {
+          "block_id": "b802aedbf9fcf30bf8ad721ff1c327b0643eaf34f32c5fae3799e3b1fe8bce03",
+          "kind": "paragraph",
+          "start": 9365,
+          "end": 10477,
+          "heading_path": [],
+          "parent_key": "32b3cd36d2518f28774ad8ef83db0aebc6705af0cbdaf54b20f604683a1a9dcc",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 10478
+}

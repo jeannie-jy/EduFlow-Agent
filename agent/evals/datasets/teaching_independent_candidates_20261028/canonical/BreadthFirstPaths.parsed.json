@@ -1,0 +1,249 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "2fd72fb6f6796cde7883997c97e7e96de1d2676f4e977b7692196b88fd26dd4e",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "/******************************************************************************\n *  Compilation:  javac BreadthFirstPaths.java\n *  Execution:    java BreadthFirstPaths G s\n *  Dependencies: Graph.java Queue.java Stack.java StdOut.java\n *  Data files:   https://algs4.cs.princeton.edu/41graph/tinyCG.txt\n *                https://algs4.cs.princeton.edu/41graph/tinyG.txt\n *                https://algs4.cs.princeton.edu/41graph/mediumG.txt\n *                https://algs4.cs.princeton.edu/41graph/largeG.txt\n *\n *  Run breadth first search on an undirected graph.\n *  Runs in O(E + V) time.\n *\n *  %  java Graph tinyCG.txt\n *  6 8\n *  0: 2 1 5\n *  1: 0 2\n *  2: 0 1 3 4\n *  3: 5 4 2\n *  4: 3 2\n *  5: 3 0\n *\n *  %  java BreadthFirstPaths tinyCG.txt 0\n *  0 to 0 (0):  0\n *  0 to 1 (1):  0-1\n *  0 to 2 (1):  0-2\n *  0 to 3 (2):  0-2-3\n *  0 to 4 (2):  0-2-4\n *  0 to 5 (1):  0-5\n *\n *  %  java BreadthFirstPaths largeG.txt 0\n *  0 to 0 (0):  0\n *  0 to 1 (418):  0-932942-474885-82707-879889-971961-...\n *  0 to 2 (323):  0-460790-53370-594358-780059-287921-...\n *  0 to 3 (168):  0-713461-75230-953125-568284-350405-...\n *  0 to 4 (144):  0-460790-53370-310931-440226-380102-...\n *  0 to 5 (566):  0-932942-474885-82707-879889-971961-...\n *  0 to 6 (349):  0-932942-474885-82707-879889-971961-...\n *\n ******************************************************************************/\n\npackage edu.princeton.cs.algs4;\n\n\n/**\n *  The {@code BreadthFirstPaths} class represents a data type for finding\n *  shortest paths (number of edges) from a source vertex <em>s</em>\n *  (or a set of source vertices)\n *  to every other vertex in an undirected graph.\n *  <p>\n *  This implementation uses breadth-first search.\n *  The constructor takes &Theta;(<em>V</em> + <em>E</em>) time in the\n *  worst case, where <em>V</em> is the number of vertices and <em>E</em>\n *  is the number of edges.\n *  Each instance method takes &Theta;(1) time.\n *  It uses &Theta;(<em>V</em>) extra space (not including the graph).\n *  <p>\n *  For additional documentation,\n *  see <a href=\"https://algs4.cs.princeton.edu/41graph\">Section 4.1</a>\n *  of <i>Algorithms, 4th Edition</i> by Robert Sedgewick and Kevin Wayne.\n *\n *  @author Robert Sedgewick\n *  @author Kevin Wayne\n */\npublic class BreadthFirstPaths {\n    private static final int INFINITY = Integer.MAX_VALUE;\n    private boolean[] marked;  // marked[v] = is there an s-v path\n    private int[] edgeTo;      // edgeTo[v] = previous edge on shortest s-v path\n    private int[] distTo;      // distTo[v] = number of edges shortest s-v path\n\n    /**\n     * Computes the shortest path between the source vertex {@code s}\n     * and every other vertex in the undirected graph {@code graph}.\n     * @param graph the graph\n     * @param s the source vertex\n     * @throws IllegalArgumentException unless {@code 0 <= s < V}\n     */\n    public BreadthFirstPaths(Graph graph, int s) {\n        marked = new boolean[graph.V()];\n        distTo = new int[graph.V()];\n        edgeTo = new int[graph.V()];\n        validateVertex(s);\n        bfs(graph, s);\n\n        assert check(graph, s);\n    }\n\n    /**\n     * Computes the shortest path between any one of the source vertices in {@code sources}\n     * and every other vertex in {@code graph}.\n     * @param graph the graph\n     * @param sources the source vertices\n     * @throws IllegalArgumentException if {@code sources} is {@code null}\n     * @throws IllegalArgumentException if {@code sources} contains no vertices\n     * @throws IllegalArgumentException unless {@code 0 <= s < V} for each vertex\n     *         {@code s} in {@code sources}\n     */\n    public BreadthFirstPaths(Graph graph, Iterable<Integer> sources) {\n        marked = new boolean[graph.V()];\n        distTo = new int[graph.V()];\n        edgeTo = new int[graph.V()];\n        for (int v = 0; v < graph.V(); v++)\n            distTo[v] = INFINITY;\n        validateVertices(sources);\n        bfs(graph, sources);\n    }\n\n\n    // breadth-first search from a single source\n    private void bfs(Graph graph, int s) {\n        Queue<Integer> queue = new Queue<Integer>();\n        for (int v = 0; v < graph.V(); v++)\n            distTo[v] = INFINITY;\n        distTo[s] = 0;\n        marked[s] = true;\n        queue.enqueue(s);\n\n        while (!queue.isEmpty()) {\n            int v = queue.dequeue();\n            for (int w : graph.adj(v)) {\n                if (!marked[w]) {\n                    edgeTo[w] = v;\n                    distTo[w] = distTo[v] + 1;\n                    marked[w] = true;\n                    queue.enqueue(w);\n                }\n            }\n        }\n    }\n\n    // breadth-first search from multiple sources\n    private void bfs(Graph graph, Iterable<Integer> sources) {\n        Queue<Integer> queue = new Queue<Integer>();\n        for (int s : sources) {\n            marked[s] = true;\n            distTo[s] = 0;\n            queue.enqueue(s);\n        }\n        while (!queue.isEmpty()) {\n            int v = queue.dequeue();\n            for (int w : graph.adj(v)) {\n                if (!marked[w]) {\n                    edgeTo[w] = v;\n                    distTo[w] = distTo[v] + 1;\n                    marked[w] = true;\n                    queue.enqueue(w);\n                }\n            }\n        }\n    }\n\n    /**\n     * Is there a path between the source vertex {@code s} (or sources) and vertex {@code v}?\n     * @param v the vertex\n     * @return {@code true} if there is a path, and {@code false} otherwise\n     * @throws IllegalArgumentException unless {@code 0 <= v < V}\n     */\n    public boolean hasPathTo(int v) {\n        validateVertex(v);\n        return marked[v];\n    }\n\n    /**\n     * Returns the number of edges in a shortest path between the source vertex {@code s}\n     * (or sources) and vertex {@code v}?\n     * @param v the vertex\n     * @return the number of edges in such a shortest path\n     *         (or {@code Integer.MAX_VALUE} if there is no such path)\n     * @throws IllegalArgumentException unless {@code 0 <= v < V}\n     */\n    public int distTo(int v) {\n        validateVertex(v);\n        return distTo[v];\n    }\n\n    /**\n     * Returns a shortest path between the source vertex {@code s} (or sources)\n     * and {@code v}, or {@code null} if no such path.\n     * @param  v the vertex\n     * @return the sequence of vertices on a shortest path, as an Iterable\n     * @throws IllegalArgumentException unless {@code 0 <= v < V}\n     */\n    public Iterable<Integer> pathTo(int v) {\n        validateVertex(v);\n        if (!hasPathTo(v)) return null;\n        Stack<Integer> path = new Stack<Integer>();\n        int x;\n        for (x = v; distTo[x] != 0; x = edgeTo[x])\n            path.push(x);\n        path.push(x);\n        return path;\n    }\n\n\n    // check optimality conditions for single source\n    private boolean check(Graph graph, int s) {\n\n        // check that the distance of s = 0\n        if (distTo[s] != 0) {\n            StdOut.println(\"distance of source \" + s + \" to itself = \" + distTo[s]);\n            return false;\n        }\n\n        // check that for each edge v-w dist[w] <= dist[v] + 1\n        // provided v is reachable from s\n        for (int v = 0; v < graph.V(); v++) {\n            for (int w : graph.adj(v)) {\n                if (hasPathTo(v) != hasPathTo(w)) {\n                    StdOut.println(\"edge \" + v + \"-\" + w);\n                    StdOut.println(\"hasPathTo(\" + v + \") = \" + hasPathTo(v));\n                    StdOut.println(\"hasPathTo(\" + w + \") = \" + hasPathTo(w));\n                    return false;\n                }\n                if (hasPathTo(v) && (distTo[w] > distTo[v] + 1)) {\n                    StdOut.println(\"edge \" + v + \"-\" + w);\n                    StdOut.println(\"distTo[\" + v + \"] = \" + distTo[v]);\n                    StdOut.println(\"distTo[\" + w + \"] = \" + distTo[w]);\n                    return false;\n                }\n            }\n        }\n\n        // check that v = edgeTo[w] satisfies distTo[w] = distTo[v] + 1\n        // provided v is reachable from s\n        for (int w = 0; w < graph.V(); w++) {\n            if (!hasPathTo(w) || w == s) continue;\n            int v = edgeTo[w];\n            if (distTo[w] != distTo[v] + 1) {\n                StdOut.println(\"shortest path edge \" + v + \"-\" + w);\n                StdOut.println(\"distTo[\" + v + \"] = \" + distTo[v]);\n                StdOut.println(\"distTo[\" + w + \"] = \" + distTo[w]);\n                return false;\n            }\n        }\n\n        return true;\n    }\n\n    // throw an IllegalArgumentException unless {@code 0 <= v < V}\n    private void validateVertex(int v) {\n        int V = marked.length;\n        if (v < 0 || v >= V)\n            throw new IllegalArgumentException(\"vertex \" + v + \" is not between 0 and \" + (V-1));\n    }\n\n    // throw an IllegalArgumentException if vertices is null, has zero vertices,\n    // or has a vertex not between 0 and V-1\n    private void validateVertices(Iterable<Integer> vertices) {\n        if (vertices == null) {\n            throw new IllegalArgumentException(\"argument is null\");\n        }\n        int vertexCount = 0;\n        for (Integer v : vertices) {\n            vertexCount++;\n            if (v == null) {\n                throw new IllegalArgumentException(\"vertex is null\");\n            }\n            validateVertex(v);\n        }\n        if (vertexCount == 0) {\n            throw new IllegalArgumentException(\"zero vertices\");\n        }\n    }\n\n    /**\n     * Unit tests the {@code BreadthFirstPaths} data type.\n     *\n     * @param args the command-line arguments\n     */\n    public static void main(String[] args) {\n        In in = new In(args[0]);\n        Graph graph = new Graph(in);\n        // StdOut.println(graph);\n\n        int s = Integer.parseInt(args[1]);\n        BreadthFirstPaths bfs = new BreadthFirstPaths(graph, s);\n\n        for (int v = 0; v < graph.V(); v++) {\n            if (bfs.hasPathTo(v)) {\n                StdOut.printf(\"%d to %d (%d):  \", s, v, bfs.distTo(v));\n                for (int x : bfs.pathTo(v)) {\n                    if (x == s) StdOut.print(x);\n                    else        StdOut.print(\"-\" + x);\n                }\n                StdOut.println();\n            }\n\n            else {\n                StdOut.printf(\"%d to %d (-):  not connected\\n\", s, v);\n            }\n\n        }\n    }\n\n\n}\n\n/******************************************************************************\n *  Copyright 2002-2025, Robert Sedgewick and Kevin Wayne.\n *\n *  This file is part of algs4.jar, which accompanies the textbook\n *\n *      Algorithms, 4th edition by Robert Sedgewick and Kevin Wayne,\n *      Addison-Wesley Professional, 2011, ISBN 0-321-57351-X.\n *      http://algs4.cs.princeton.edu\n *\n *\n *  algs4.jar is free software: you can redistribute it and/or modify\n *  it under the terms of the GNU General Public License as published by\n *  the Free Software Foundation, either version 3 of the License, or\n *  (at your option) any later version.\n *\n *  algs4.jar is distributed in the hope that it will be useful,\n *  but WITHOUT ANY WARRANTY; without even the implied warranty of\n *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n *  GNU General Public License for more details.\n *\n *  You should have received a copy of the GNU General Public License\n *  along with algs4.jar.  If not, see http://www.gnu.org/licenses.\n ******************************************************************************/\n",
+      "blocks": [
+        {
+          "block_id": "e00ba5ad563aa9e9f6eff02c9339e885fc4119689a72a8dbbee7073ce3c9be4a",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1380,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "a8b1fefb360790b601af6b904bdd392daa340f46b0b21451c1f280dec0b4cd9d",
+          "kind": "paragraph",
+          "start": 1382,
+          "end": 1413,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "f320db4014b7fa293e6d7217cfcdd0d2ee170144fdd60788379aa5d9b2df81a8",
+          "kind": "paragraph",
+          "start": 1416,
+          "end": 2568,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "3a09c871fbf394c8e4e336d849cfb8fae5d41251d861757ccaa1836fe637b2bd",
+          "kind": "paragraph",
+          "start": 2570,
+          "end": 3070,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "896271586572e3cac14d1e34e9c5e319cc92c7574c024080349974a50913f29a",
+          "kind": "paragraph",
+          "start": 3072,
+          "end": 3109,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "afe19d64c3a468b0d7bc95291fb52edf3869e2d693a0ea934ef1156194531b73",
+          "kind": "paragraph",
+          "start": 3111,
+          "end": 3953,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "7ec2ac6ae1e3f9321f924e5cd545f8eca6279d316e3a7b37a2f197c81448e6ce",
+          "kind": "paragraph",
+          "start": 3956,
+          "end": 4253,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "ca7b2f6c3490804a61968ca92e93ad2421b8a5f592f194c395dd8e436b8de25f",
+          "kind": "paragraph",
+          "start": 4255,
+          "end": 4607,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "9b6018d0baca8d4523001b1a06bcf7f33b9a725838967f86e387acf2b314327c",
+          "kind": "paragraph",
+          "start": 4609,
+          "end": 5256,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "c07b77ac1d3e1d5686efa4264c874ab90b386ff881c959a0101ccd90674f94cf",
+          "kind": "paragraph",
+          "start": 5258,
+          "end": 5633,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "84576f8dded3dd2519b0de354cad6185bbe99ba019a51f338ecfcb4b300f43ad",
+          "kind": "paragraph",
+          "start": 5635,
+          "end": 6095,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "6eba3c1602e8b63e225095b6bba77e4bcd3ff7d72bc33fd0eca6f9017a11b168",
+          "kind": "paragraph",
+          "start": 6097,
+          "end": 6721,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "d51eae9f2f62147e0b92c868f5ea121d79545340075c67d86656296d047b0150",
+          "kind": "paragraph",
+          "start": 6724,
+          "end": 6824,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "f898fc35fdb2fe5ec6324c804da86d1163d20fb7a6b8ff76f6f4f5008601cdf8",
+          "kind": "paragraph",
+          "start": 6826,
+          "end": 7020,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "3f3bcf2a07e3ecd5c6f16a1bb28ca9226a271e555c5bad736381b71a8c62784e",
+          "kind": "paragraph",
+          "start": 7022,
+          "end": 7878,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "b0b154dc65ccad91fbcb626517f2e04e4ac1ff1864392f31b14deff855850af9",
+          "kind": "paragraph",
+          "start": 7880,
+          "end": 8426,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "e63d4aa161383fa02eb6dde2915181e2a545005c1577caa3f3ba7853d47afd3b",
+          "kind": "paragraph",
+          "start": 8428,
+          "end": 8454,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "47d360619a59b62a7e27e901dc081a728648363f026156b3f7315cbbd8845ed8",
+          "kind": "paragraph",
+          "start": 8456,
+          "end": 8727,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "ccf454b4d9d0d248a3b7fc2f84a53d469e5a55a3a046e59572834ebfa8851a84",
+          "kind": "paragraph",
+          "start": 8729,
+          "end": 9388,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "a00aa52855650b4547391bac08af44c2c74f6cc1e300ecc773ee45a9fc7dca4c",
+          "kind": "paragraph",
+          "start": 9390,
+          "end": 9666,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "ef0d932cc6a3895f3a7bd34be637debae16486402384f2ea4db01b58e4375302",
+          "kind": "paragraph",
+          "start": 9668,
+          "end": 9775,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "cc571404cd06c671358aeec1ba1db98cfa390c4bd92647b7a1cc075c5cde4b32",
+          "kind": "paragraph",
+          "start": 9777,
+          "end": 10146,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "4660b4ffd6378870b9407d3ae46369fb608c6b78f2546f355c996ac400fe6b7a",
+          "kind": "paragraph",
+          "start": 10148,
+          "end": 10251,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "c23114956f27dbdd1485d6221c6156cac66e90049bf43394ad751beab221f723",
+          "kind": "paragraph",
+          "start": 10253,
+          "end": 10268,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "a215852304dda227a694ad28021bd046950f2db5ab4e152b85b66eebab33efcd",
+          "kind": "paragraph",
+          "start": 10271,
+          "end": 10272,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        },
+        {
+          "block_id": "3748c349ab503a8eedfbda0d7fd9d00f33ada9f6a257b2865396331aa2cffb3a",
+          "kind": "paragraph",
+          "start": 10274,
+          "end": 11386,
+          "heading_path": [],
+          "parent_key": "a54bc7138d426d1d5c4037dcdaf06e8c3f09d131960b34301d82d8f5efd28ece",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 11387
+}

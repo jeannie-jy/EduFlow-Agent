@@ -1,0 +1,168 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "621e11bd4a320c7437bba42e29715608b05e84a5939562715cde8e32a576a529",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "#!/usr/bin/python\n\n\"\"\"Author: OMKAR PATHAK\"\"\"\n\nfrom __future__ import annotations\n\nfrom queue import Queue\n\n\nclass Graph:\n    def __init__(self) -> None:\n        self.vertices: dict[int, list[int]] = {}\n\n    def print_graph(self) -> None:\n        \"\"\"\n        prints adjacency list representation of graaph\n        >>> g = Graph()\n        >>> g.print_graph()\n        >>> g.add_edge(0, 1)\n        >>> g.print_graph()\n        0  :  1\n        \"\"\"\n        for i in self.vertices:\n            print(i, \" : \", \" -> \".join([str(j) for j in self.vertices[i]]))\n\n    def add_edge(self, from_vertex: int, to_vertex: int) -> None:\n        \"\"\"\n        adding the edge between two vertices\n        >>> g = Graph()\n        >>> g.print_graph()\n        >>> g.add_edge(0, 1)\n        >>> g.print_graph()\n        0  :  1\n        \"\"\"\n        if from_vertex in self.vertices:\n            self.vertices[from_vertex].append(to_vertex)\n        else:\n            self.vertices[from_vertex] = [to_vertex]\n\n    def bfs(self, start_vertex: int) -> set[int]:\n        \"\"\"\n        >>> g = Graph()\n        >>> g.add_edge(0, 1)\n        >>> g.add_edge(0, 1)\n        >>> g.add_edge(0, 2)\n        >>> g.add_edge(1, 2)\n        >>> g.add_edge(2, 0)\n        >>> g.add_edge(2, 3)\n        >>> g.add_edge(3, 3)\n        >>> sorted(g.bfs(2))\n        [0, 1, 2, 3]\n        \"\"\"\n        # initialize set for storing already visited vertices\n        visited = set()\n\n        # create a first in first out queue to store all the vertices for BFS\n        queue: Queue = Queue()\n\n        # mark the source node as visited and enqueue it\n        visited.add(start_vertex)\n        queue.put(start_vertex)\n\n        while not queue.empty():\n            vertex = queue.get()\n\n            # loop through all adjacent vertex and enqueue it if not yet visited\n            for adjacent_vertex in self.vertices[vertex]:\n                if adjacent_vertex not in visited:\n                    queue.put(adjacent_vertex)\n                    visited.add(adjacent_vertex)\n        return visited\n\n\nif __name__ == \"__main__\":\n    from doctest import testmod\n\n    testmod(verbose=True)\n\n    g = Graph()\n    g.add_edge(0, 1)\n    g.add_edge(0, 2)\n    g.add_edge(1, 2)\n    g.add_edge(2, 0)\n    g.add_edge(2, 3)\n    g.add_edge(3, 3)\n\n    g.print_graph()\n    # 0  :  1 -> 2\n    # 1  :  2\n    # 2  :  0 -> 3\n    # 3  :  3\n\n    assert sorted(g.bfs(2)) == [0, 1, 2, 3]\n",
+      "blocks": [
+        {
+          "block_id": "5302e3c45a1889842e73dae0debb0443c04bb264e42942d2c552ffea115bda79",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 17,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "e16c0d85aae0221490f040fbbf3b6c7184cacb0ee360f499ce9471c365cf3e84",
+          "kind": "paragraph",
+          "start": 19,
+          "end": 45,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "46b14a36dd6dbc8361a8135a026328c3334e915b019b2e84ed2c063afbe48a36",
+          "kind": "paragraph",
+          "start": 47,
+          "end": 81,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "d78fac6d5506cb9bd62f6df7f534c4d24665d7d56f53b6e32b60def26a2e9654",
+          "kind": "paragraph",
+          "start": 83,
+          "end": 106,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "1755dec56fa884a5f9e0a4b5fbb09173fad2321abd99502052393af8a8f72b0f",
+          "kind": "paragraph",
+          "start": 109,
+          "end": 202,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "150879e8d885d7e8b7d84f46aff6f0131c560591764f36ae7ae9e064d6339031",
+          "kind": "paragraph",
+          "start": 204,
+          "end": 551,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "87964a5a7d8d6846d7f923afff6e113c52824c0f4cb84d1fd1378116f3ba08ea",
+          "kind": "paragraph",
+          "start": 553,
+          "end": 977,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "e488c01053b9484f70e1d4f48cf83c6d76cad56de65ce013304171c51e218bf9",
+          "kind": "paragraph",
+          "start": 979,
+          "end": 1415,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "b43698da17b824fd2b21888ba26703926811eefac9d15587ee6ddb1f99a60473",
+          "kind": "paragraph",
+          "start": 1417,
+          "end": 1525,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "06e04df10098b4d9dd7c55905c296e74b518bb417270cae6aea2fc1c870f2b02",
+          "kind": "paragraph",
+          "start": 1527,
+          "end": 1649,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "ff67920dea761ad3f9511bdd9fadd573494be4e0798cb43a639df4f7648cf179",
+          "kind": "paragraph",
+          "start": 1651,
+          "end": 1716,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "266fcde7844e32eb1b7de0f6d1b4d8e98103c06f4b28c795a027419c507605d0",
+          "kind": "paragraph",
+          "start": 1718,
+          "end": 2026,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "5e74c33dfce1e924ba4bda9e50b38d4c2ce01538306864042cc06f7ba34510c7",
+          "kind": "paragraph",
+          "start": 2029,
+          "end": 2087,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "bc7648dad74f7d9aa09f86c277d1b41e7ad8d35e977bd90849b38a07b7828c13",
+          "kind": "paragraph",
+          "start": 2089,
+          "end": 2114,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "441f59bfd3aa84cb8cd20e1f99cbe30d8119e170ec52c1439de41fc47feb45ea",
+          "kind": "paragraph",
+          "start": 2116,
+          "end": 2257,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "be0d1ff2a96100223c4f6650c65f47b4acdc0bf58f0a3ed4d3d3d0e3900c5a46",
+          "kind": "paragraph",
+          "start": 2259,
+          "end": 2344,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        },
+        {
+          "block_id": "2f4ea84c7bab054d0b3e8689c4240d71fe44abfe6e626e4f5360bf56c5bcf5eb",
+          "kind": "paragraph",
+          "start": 2346,
+          "end": 2389,
+          "heading_path": [],
+          "parent_key": "dfc2dce5aac2c28b03d820ddc43b943a12525a976d63cdd87e2f2bfcff333fab",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 2390
+}

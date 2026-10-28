@@ -5,3 +5,5 @@ agent/evals/datasets/opendsa_dependencies_20261013/** -text whitespace=-blank-at
 agent/evals/datasets/teaching_independent_candidates_20261013/runestone/** -text whitespace=-blank-at-eol,-blank-at-eof
 agent/evals/datasets/teaching_independent_candidates_20261013/erickson/** -text whitespace=-blank-at-eol,-blank-at-eof
 agent/evals/datasets/agentic_v3_development_20261013/*.json.gz -text
+agent/evals/datasets/teaching_independent_candidates_20261028/thealgorithms-python/** -text whitespace=-blank-at-eol,-blank-at-eof
+agent/evals/datasets/teaching_independent_candidates_20261028/princeton-algs4/** -text whitespace=-blank-at-eol,-blank-at-eof
