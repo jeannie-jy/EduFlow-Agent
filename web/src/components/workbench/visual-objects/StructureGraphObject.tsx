@@ -16,6 +16,7 @@ type GraphNodeInput = {
   label?: string;
   value?: unknown;
   position?: { x?: number; y?: number };
+  style?: { color?: string };
 };
 
 type GraphEdgeInput = {
@@ -77,6 +78,9 @@ export const StructureGraphObject = memo(function StructureGraphObject({
       inputNodes.map((node, index) => {
         const id = String(node.id ?? node.label ?? index + 1);
         const fallback = makePosition(index, inputNodes.length, isTree);
+        const bfsColor = ({ white: "#FFFFFF", gray: "#808080", black: "#111827" } as Record<string, string>)[
+          node.style?.color ?? ""
+        ];
         return {
           id,
           selected: selectedNodeId === id,
@@ -93,10 +97,10 @@ export const StructureGraphObject = memo(function StructureGraphObject({
             border: selectedNodeId === id
               ? "3px solid var(--interactive)"
               : "2px solid var(--graph-active)",
-            background: selectedNodeId === id
+            background: bfsColor ?? (selectedNodeId === id
               ? "color-mix(in oklch, var(--interactive) 14%, var(--card))"
-              : "var(--card)",
-            color: "var(--foreground)",
+              : "var(--card)"),
+            color: bfsColor ? (node.style?.color === "white" ? "#111827" : "#FFFFFF") : "var(--foreground)",
             fontSize: 12,
             fontWeight: 700,
             padding: "7px 10px",

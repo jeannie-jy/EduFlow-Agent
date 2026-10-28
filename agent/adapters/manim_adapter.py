@@ -1372,6 +1372,9 @@ def _should_animate_graph_progress(
 
 def _graph_node_color(snapshot: dict[str, Any], node_id: str) -> str:
     """Color vertices from algorithm state so each frame shows progress."""
+    if snapshot.get("algorithm") == "bfs" and isinstance(snapshot.get("colors"), dict) and node_id in snapshot["colors"]:
+        return {"white": "#FFFFFF", "gray": "#808080", "black": "#111827"}.get(
+            snapshot["colors"][node_id], "#64748B")
     visited = _graph_state_ids(snapshot, "visited")
     queue = _graph_state_ids(snapshot, "queue")
     selected = str(snapshot.get("current") or snapshot.get("selected") or "")

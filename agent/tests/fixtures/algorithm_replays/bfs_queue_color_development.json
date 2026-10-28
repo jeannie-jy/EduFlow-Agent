@@ -1,0 +1,250 @@
+{
+  "topic": "BFS queue/color regression",
+  "frames": [
+    {
+      "frame_id": "f_003",
+      "title": "出队 FOOL 并检查邻居",
+      "visual_objects": [
+        {
+          "id": "primary_graph",
+          "type": "graph",
+          "graph_role": "primary",
+          "label": "教学构造图（有向）",
+          "nodes": [
+            {
+              "id": "FOOL",
+              "label": "FOOL",
+              "style": {
+                "color": "gray"
+              }
+            },
+            {
+              "id": "POOL",
+              "label": "POOL",
+              "style": {
+                "color": "white"
+              }
+            },
+            {
+              "id": "FOIL",
+              "label": "FOIL",
+              "style": {
+                "color": "white"
+              }
+            },
+            {
+              "id": "FOUL",
+              "label": "FOUL",
+              "style": {
+                "color": "white"
+              }
+            },
+            {
+              "id": "COOL",
+              "label": "COOL",
+              "style": {
+                "color": "white"
+              }
+            },
+            {
+              "id": "POLL",
+              "label": "POLL",
+              "style": {
+                "color": "white"
+              }
+            },
+            {
+              "id": "FAIL",
+              "label": "FAIL",
+              "style": {
+                "color": "white"
+              }
+            },
+            {
+              "id": "SAGE",
+              "label": "SAGE",
+              "style": {
+                "color": "white"
+              }
+            }
+          ],
+          "edges": [
+            {
+              "source": "FOOL",
+              "target": "POOL",
+              "weight": 1
+            },
+            {
+              "source": "FOOL",
+              "target": "FOIL",
+              "weight": 1
+            },
+            {
+              "source": "FOOL",
+              "target": "FOUL",
+              "weight": 1
+            },
+            {
+              "source": "FOOL",
+              "target": "COOL",
+              "weight": 1
+            },
+            {
+              "source": "POOL",
+              "target": "POLL",
+              "weight": 1
+            },
+            {
+              "source": "POOL",
+              "target": "COOL",
+              "weight": 1
+            },
+            {
+              "source": "FOIL",
+              "target": "FAIL",
+              "weight": 1
+            },
+            {
+              "source": "FAIL",
+              "target": "SAGE",
+              "weight": 1
+            }
+          ],
+          "directed": true
+        },
+        {
+          "id": "queue_panel",
+          "type": "array",
+          "label": "队列（FIFO）",
+          "cells": []
+        },
+        {
+          "id": "vertex_state",
+          "type": "table",
+          "label": "FOOL 的顶点属性",
+          "headers": [
+            "属性",
+            "值"
+          ],
+          "rows": [
+            [
+              "color",
+              "black"
+            ],
+            [
+              "distance",
+              "0"
+            ],
+            [
+              "previous",
+              "None"
+            ]
+          ]
+        }
+      ],
+      "state_snapshot": {
+        "colors": {
+          "FOOL": "black",
+          "POOL": "white",
+          "FOIL": "white",
+          "FOUL": "white",
+          "COOL": "white",
+          "POLL": "white",
+          "FAIL": "white",
+          "SAGE": "white"
+        },
+        "current": "FOOL",
+        "schema_version": "algorithm-trace-v1",
+        "algorithm": "bfs",
+        "phase": "visit",
+        "dist": {},
+        "visited": [
+          "FOOL"
+        ],
+        "queue": [
+          {
+            "vertex": "POOL",
+            "priority": null
+          },
+          {
+            "vertex": "FOIL",
+            "priority": null
+          },
+          {
+            "vertex": "FOUL",
+            "priority": null
+          },
+          {
+            "vertex": "COOL",
+            "priority": null
+          }
+        ],
+        "edge_scan": [],
+        "predecessor": {},
+        "round": null,
+        "events": [
+          {
+            "operation": "dequeue",
+            "source": null,
+            "target": "FOOL",
+            "weight": null,
+            "value": null
+          },
+          {
+            "operation": "visit",
+            "source": null,
+            "target": "FOOL",
+            "weight": null,
+            "value": null
+          },
+          {
+            "operation": "enqueue",
+            "source": null,
+            "target": "POOL",
+            "weight": null,
+            "value": null
+          },
+          {
+            "operation": "enqueue",
+            "source": null,
+            "target": "FOIL",
+            "weight": null,
+            "value": null
+          },
+          {
+            "operation": "enqueue",
+            "source": null,
+            "target": "FOUL",
+            "weight": null,
+            "value": null
+          },
+          {
+            "operation": "enqueue",
+            "source": null,
+            "target": "COOL",
+            "weight": null,
+            "value": null
+          }
+        ]
+      },
+      "animations": [
+        {
+          "type": "dequeue",
+          "target": "queue_panel",
+          "duration_ms": 500
+        },
+        {
+          "type": "update_value",
+          "target": "vertex_state",
+          "duration_ms": 500
+        }
+      ]
+    }
+  ],
+  "regression_origin": {
+    "artifact_sha256": "1957cb70065a8545629f2de7d32d896802e816d6954c8cd0775f5530e9dc3031",
+    "case": "retest_bfs_discovery",
+    "frame": "f_003",
+    "purpose": "Saved development failure, no independent acceptance claims"
+  }
+}

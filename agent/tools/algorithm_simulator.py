@@ -225,42 +225,69 @@ def _traversal_state(
 
 
 def _traversal_graph(graph: dict[str, Any], source: str) -> tuple[list[str], dict[str, list[str]]]:
-    edges = _edges(graph)
+    # Traversal does not require weights; weighted parsing silently dropped
+    # valid unweighted edges. Keep the declared edge order for FIFO ties.
+    raw_edges = graph.get("edges", graph.get("graph_edges", []))
+    edges = []
+    for edge in raw_edges if isinstance(raw_edges, list) else []:
+        if not isinstance(edge, dict):
+            continue
+        start, end = edge.get("source", edge.get("from")), edge.get("target", edge.get("to"))
+        if start is not None and end is not None:
+            edges.append((str(start), str(end), 1))
     vertices = _vertices(graph, edges)
     if source not in vertices:
         raise ValueError(f"source vertex {source!r} is not present in graph")
     outgoing = {vertex: [] for vertex in vertices}
     for edge_source, target, _weight in edges:
         outgoing.setdefault(edge_source, []).append(target)
+        if graph.get("directed") is False and edge_source != target:
+            outgoing.setdefault(target, []).append(edge_source)
     return vertices, outgoing
 
 
 def simulate_bfs(graph: dict[str, Any], source: str) -> list[dict[str, Any]]:
-    """Return deterministic FIFO traversal snapshots using graph edge order."""
-    _vertices_list, outgoing = _traversal_graph(graph, source)
+    """Snapshots are taken after a vertex's entire adjacency list is scanned.
+
+    Color events retain the order inside that step: gray before enqueue,
+    black after scanning. A dequeued active vertex remains gray until then.
+    """
+    vertices, outgoing = _traversal_graph(graph, source)
     visited: list[str] = []
     queue: list[str] = [source]
     discovered = {source}
-    snapshots = [_traversal_state(
-        algorithm="bfs", phase="init", visited=visited, queue=queue,
-    )]
+    colors = {v: "white" for v in vertices}
+    colors[source] = "gray"
+    distances = {v: "∞" for v in vertices}
+    distances[source] = 0
+    parents = {v: None for v in vertices}
+
+    def snapshot(phase, events, current=None):
+        return {**_traversal_state(algorithm="bfs", phase=phase, visited=visited, queue=queue, events=events),
+                "colors": dict(colors), "dist": dict(distances), "predecessor": dict(parents),
+                "current": current, "source": source,
+                "snapshot_boundary": "initialized" if phase == "init" else "after_adjacency_scan"}
+
+    snapshots = [snapshot("init", [{"operation": "color", "target": source, "value": "gray"},
+                                   {"operation": "enqueue", "target": source}])]
     while queue:
         vertex = queue.pop(0)
         visited.append(vertex)
-        events = [{"operation": "dequeue", "target": vertex}, {"operation": "visit", "target": vertex}]
+        events = [{"operation": "dequeue", "target": vertex}]
         for target in outgoing.get(vertex, []):
             if target not in discovered:
                 discovered.add(target)
+                colors[target] = "gray"
+                distances[target] = distances[vertex] + 1
+                parents[target] = vertex
                 queue.append(target)
+                events.append({"operation": "color", "target": target, "value": "gray"})
                 events.append({"operation": "enqueue", "target": target})
-        snapshots.append(_traversal_state(
-            algorithm="bfs", phase="visit", visited=visited, queue=queue,
-            events=events,
-        ))
-    snapshots.append(_traversal_state(
-        algorithm="bfs", phase="summary", visited=visited, queue=[],
-        events=[{"operation": "complete"}],
-    ))
+        colors[vertex] = "black"
+        events.extend([{"operation": "color", "target": vertex, "value": "black"},
+                       {"operation": "visit", "target": vertex}])
+        snapshots.append(snapshot("visit", events, vertex))
+    snapshots.append(snapshot("summary", [{"operation": "complete"}]))
     return snapshots
 
 

@@ -422,7 +422,7 @@ def _event_issues(snapshot: dict[str, Any], graph: dict[str, Any], *, algorithm:
             continue
         edge_weights.setdefault((str(edge["source"]), str(edge["target"])), []).append(weight)
     issues: list[str] = []
-    allowed = {"select", "relax", "enqueue", "dequeue", "visit", "detect_negative_cycle", "complete"}
+    allowed = {"select", "relax", "enqueue", "dequeue", "visit", "color", "detect_negative_cycle", "complete"}
     for index, event in enumerate(events):
         if not isinstance(event, dict):
             issues.append(f"events[{index}] must be an object")
@@ -449,7 +449,7 @@ def _event_issues(snapshot: dict[str, Any], graph: dict[str, Any], *, algorithm:
                     issues.append(f"events[{index}] relax weight conflicts with graph")
             if algorithm == "dijkstra" and any(weight < 0 for weight in edge_weights[(str(source), str(target))]):
                 issues.append(f"events[{index}] Dijkstra cannot relax a negative edge")
-        if operation in {"select", "enqueue", "dequeue", "visit"}:
+        if operation in {"select", "enqueue", "dequeue", "visit", "color"}:
             vertex = event.get("target", event.get("source"))
             if vertex is not None and str(vertex) not in vertices:
                 issues.append(f"events[{index}] references unknown vertex {vertex!r}")
@@ -576,6 +576,8 @@ def compile_algorithm_trace(
             )
         frame["state_snapshot"] = _merge_expected(snapshot, expected)
         _bind_state_tables(frame, expected)
+        if algorithm == "bfs":
+            _bind_bfs_visuals(frame, expected)
         report["frames_compiled"] += 1
         if isinstance(snapshot.get("events"), list) and snapshot["events"]:
             report["event_frames"] += 1
@@ -617,3 +619,51 @@ def _bind_state_tables(frame: dict[str, Any], state: dict[str, Any]) -> None:
             queue = state.get("queue", [])
             ids = [entry.get("vertex", entry.get("node", "")) if isinstance(entry, dict) else entry for entry in queue]
             visual["rows"] = [[ids[0], ids[-1]]] if ids else [["∅", "∅"]]
+
+
+def _bind_bfs_visuals(frame: dict[str, Any], state: dict[str, Any]) -> None:
+    """Bind final display values; stale animation mutations cannot undo them."""
+    colors = state["colors"]
+    bound = set()
+    for visual in frame.get("visual_objects", []):
+        if not isinstance(visual, dict):
+            continue
+        kind = visual.get("type")
+        if kind == "graph" and _graph_role(visual) == "primary":
+            for node in visual.get("nodes", []):
+                if isinstance(node, dict) and str(node.get("id")) in colors:
+                    node["style"] = {**(node.get("style") or {}), "color": colors[str(node["id"])]}
+            bound.add(visual.get("id"))
+        elif kind == "array" and re.search(r"queue|fifo|队列", str(visual.get("id", "")) + str(visual.get("label", "")), re.I):
+            visual["cells"] = [{"value": row["vertex"]} for row in state["queue"]]
+            bound.add(visual.get("id"))
+        elif kind == "table":
+            headers = [str(h).casefold() for h in visual.get("headers", [])]
+            if headers in (["属性", "值"], ["property", "value"]):
+                # Bind only a table explicitly naming one unambiguous vertex.
+                label = str(visual.get("label", ""))
+                candidates = [v for v in colors if re.search(r"(?<!\w)" + re.escape(v) + r"(?!\w)", label)]
+                if len(candidates) == 1:
+                    vertex = candidates[0]
+                    values = {"color": colors[vertex], "颜色": colors[vertex],
+                              "distance": state["dist"][vertex], "距离": state["dist"][vertex],
+                              "previous": state["predecessor"][vertex] or "NIL",
+                              "predecessor": state["predecessor"][vertex] or "NIL",
+                              "前驱": state["predecessor"][vertex] or "NIL"}
+                    for row in visual.get("rows", []):
+                        if isinstance(row, list) and len(row) == 2 and str(row[0]).casefold() in values:
+                            row[1] = values[str(row[0]).casefold()]
+                    bound.add(visual.get("id"))
+            elif any(h in {"color", "颜色"} for h in headers):
+                for row in visual.get("rows", []):
+                    if isinstance(row, list) and row and str(row[0]) in colors:
+                        for i, header in enumerate(headers):
+                            if i < len(row) and header in {"color", "颜色"}:
+                                row[i] = colors[str(row[0])]
+                bound.add(visual.get("id"))
+    bound.discard(None)
+    # These snapshots already contain the result of all events in the step.
+    # Replaying model dequeue/update proposals over them would apply it twice.
+    frame["animations"] = [a for a in frame.get("animations", []) if not (
+        isinstance(a, dict) and a.get("target") in bound
+        and a.get("type") in {"enqueue", "dequeue", "update_value", "color_change", "highlight"})]
