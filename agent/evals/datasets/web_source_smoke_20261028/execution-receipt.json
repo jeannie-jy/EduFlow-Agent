@@ -1,0 +1,19 @@
+{
+  "schema_version": "web-source-smoke-execution-v1",
+  "revision": "8695e010b29a72417c834953f4611c442806dbbe",
+  "authorized_attempts": 1,
+  "executed_attempts": 1,
+  "automatic_reruns": 0,
+  "status": "local_preflight_failed",
+  "error_type": "ProgrammingError",
+  "cause": "business_materials_extraction_history_column_missing",
+  "provider_calls": 0,
+  "conservative_usage_upper_cny": "0",
+  "temporary_database_created": false,
+  "supplier_source_chain_verified": false,
+  "full_agentic_acceptance": false,
+  "independent_acceptance": false,
+  "authorization_ledger_sha256_before": "b654f21b0e39cbcecb215690ec5631913491f9dd52518c5b43f29e9979cb5190",
+  "authorization_ledger_sha256_after": "b654f21b0e39cbcecb215690ec5631913491f9dd52518c5b43f29e9979cb5190",
+  "raw_log_sha256": "6e7e072bcc21e72c49cdd05962ba97f3aa163bbb545dc436fb8b2b6af4b1d4b4"
+}

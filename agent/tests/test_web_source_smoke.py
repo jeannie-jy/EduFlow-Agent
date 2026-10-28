@@ -1,7 +1,9 @@
 import json
 import uuid
+from contextlib import nullcontext
 from decimal import Decimal
-from unittest.mock import Mock
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
@@ -59,6 +61,36 @@ def test_isolated_user_satisfies_required_identity_without_login():
     assert user.id and user.nickname
 
 
+@pytest.mark.asyncio
+async def test_reference_read_projects_owner_and_never_autoflushes(monkeypatch):
+    owner = uuid.uuid4()
+    session = SimpleNamespace(no_autoflush=nullcontext(), execute=AsyncMock(),
+                              scalar=AsyncMock(return_value=owner), get=AsyncMock(return_value=None),
+                              rollback=AsyncMock())
+
+    async def credentials(actual_session, actual_owner):
+        assert actual_session is session and actual_owner == owner
+        assert session.execute.await_args.args[0].text == "SET TRANSACTION READ ONLY"
+        return "generation", "embedding"
+
+    monkeypatch.setattr("services.provider_credentials.resolve_user_credentials", credentials)
+    monkeypatch.setattr("services.quota.resolve_user_llm_limits", AsyncMock(return_value=(8192, .2)))
+    result = await smoke.read_credential_context(session, str(uuid.uuid4()))
+    sql = str(session.scalar.await_args.args[0])
+    assert "materials.owner_id" in sql and "extraction_history" not in sql
+    assert result == (owner, "generation", "embedding", (8192, .2), None)
+    session.rollback.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_invalid_reference_always_rolls_back():
+    session = SimpleNamespace(no_autoflush=nullcontext(), execute=AsyncMock(),
+                              scalar=AsyncMock(return_value=None), rollback=AsyncMock())
+    with pytest.raises(ValueError, match="owned_credential_reference_required"):
+        await smoke.read_credential_context(session, str(uuid.uuid4()))
+    session.rollback.assert_awaited_once()
+
+
 def main_setup(monkeypatch, arguments, bound=None):
     run = Mock(side_effect=AssertionError("provider execution forbidden"))
     monkeypatch.setattr(smoke, "run", run)
@@ -102,3 +134,18 @@ def test_prepare_cannot_implicitly_execute(monkeypatch, tmp_path):
         smoke.main()
     assert not target.exists()
     run.assert_not_called()
+
+
+def test_early_local_failure_has_sanitized_zero_provider_receipt(monkeypatch, tmp_path):
+    target, output = tmp_path / "proposal.json", tmp_path / "output"
+    bound = {"readiness": ready(), "revision": "test-only"}
+    target.write_text(json.dumps(bound))
+    main_setup(monkeypatch, ["--execute", "--proposal", str(target), "--output-dir", str(output),
+        "--credential-material-id", "ref", "--pricing-checked", smoke.datetime.now(smoke.UTC).date().isoformat()], bound)
+    monkeypatch.setattr(smoke, "run", AsyncMock(side_effect=RuntimeError("sensitive exception payload")))
+    assert smoke.main() == 2
+    text = (output / "report.json").read_text()
+    result = json.loads(text)
+    assert result["provider_calls"] == 0 and result["failure_phase"] == "local_preflight"
+    assert "sensitive exception payload" not in text
+    assert not result["supplier_source_chain_verified"]

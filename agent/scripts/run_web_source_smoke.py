@@ -43,6 +43,31 @@ def isolated_user(owner):
                 password_hash="!isolated-no-login", is_active=False)
 
 
+async def read_credential_context(session, material_id):
+    """Read only the reference owner; never flush credential last-used changes."""
+    from sqlalchemy import select, text
+
+    from db.models import Material, UserQuotaPolicy
+    from services.provider_credentials import resolve_user_credentials
+    from services.quota import resolve_user_llm_limits
+
+    try:
+        with session.no_autoflush:
+            await session.execute(text("SET TRANSACTION READ ONLY"))
+            owner = await session.scalar(select(Material.owner_id).where(Material.id == uuid.UUID(material_id)))
+            if not owner:
+                raise ValueError("owned_credential_reference_required")
+            generation, embedding = await resolve_user_credentials(session, owner)
+            policy = await session.get(UserQuotaPolicy, owner)
+            if policy and policy.is_suspended:
+                raise PermissionError("suspended_owner")
+            limits = await resolve_user_llm_limits(session, owner)
+            overrides = dict(policy.limits) if policy else None
+            return owner, generation, embedding, limits, overrides
+    finally:
+        await session.rollback()
+
+
 def smoke_plan():
     return build_query_plan([{"description": "BFS队列的处理顺序", "kind": "material",
         "requirements": ["BFS队列按什么顺序安排待处理顶点"], "premises": [],
@@ -119,29 +144,21 @@ async def run(args, bound):
 
     from agents import llm_client
     from db.database import async_session_factory
-    from db.models import Material, Project, UserQuotaPolicy, WebEvidenceSnapshot
+    from db.models import Project, UserQuotaPolicy, WebEvidenceSnapshot
     from evals.acceptance_bundle import model_configuration, pin_served_model
     from evals.cny_budget import CNYAuthorization
     from evals.provider_budget import AuthorizedProviderBudget
     from evals.tavily_budget import GuardedTavilyTransport, TavilyRequestBudget
     from services.agentic_retrieval import retrieve_agentic_context
     from services.gap_retrieval import retrieve_gap_evidence
-    from services.provider_credentials import credential_scope, resolve_user_credentials
-    from services.quota import resolve_user_llm_limits, user_llm_limits_scope
+    from services.provider_credentials import credential_scope
+    from services.quota import user_llm_limits_scope
     from services.web_retrieval import WebRetriever, validate_web_source
 
     async with async_session_factory() as session:
-        reference = await session.get(Material, uuid.UUID(args.credential_material_id))
-        if reference is None or not reference.owner_id:
-            raise ValueError("owned_credential_reference_required")
-        owner = reference.owner_id
-        generation, embedding = await resolve_user_credentials(session, owner)
-        policy = await session.get(UserQuotaPolicy, owner)
-        if policy and policy.is_suspended:
-            raise PermissionError("suspended_owner")
-        limits = await resolve_user_llm_limits(session, owner)
-        quota_overrides = dict(policy.limits) if policy else None
-    if (not embedding or digest(model_configuration(generation, embedding)) != bound["model_config_sha256"]
+        owner, generation, embedding, limits, quota_overrides = await read_credential_context(
+            session, args.credential_material_id)
+    if (not generation or not embedding or digest(model_configuration(generation, embedding)) != bound["model_config_sha256"]
             or generation.provider != "deepseek" or generation.model not in {"deepseek-flash", "deepseek-v4-flash"}
             or generation.endpoint.rstrip("/") != "https://api.deepseek.com/v1"
             or embedding.model != "text-embedding-v4"
@@ -324,7 +341,21 @@ def main():
     if json.loads(args.proposal.read_text(encoding="utf-8")) != bound:
         parser.error("Frozen proposal or ledger changed; no automatic revision/reallocation")
     logging.disable(logging.CRITICAL)
-    report = asyncio.run(run(args, bound))
+    try:
+        report = asyncio.run(run(args, bound))
+    except Exception as error:
+        # Credential/schema failures happen before output creation and before
+        # any budget or provider client. Preserve a sanitized terminal receipt.
+        output = args.output_dir.resolve()
+        report = {"schema_version": "web-source-smoke-report-v1", "revision": bound["revision"],
+                  "proposal_sha256": digest(bound), "supplier_source_chain_verified": False,
+                  "error_type": type(error).__name__, "full_agentic_acceptance": False,
+                  "quality_acceptance_passed": False, "independent_acceptance": False}
+        if output.is_relative_to(root) and not output.exists():
+            output.mkdir(parents=True)
+            report.update(failure_phase="local_preflight", provider_calls=0,
+                          conservative_usage_upper_cny="0", temporary_database_created=False)
+            (output / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({key: report.get(key) for key in ("supplier_source_chain_verified", "database_cleaned",
                                                      "conservative_usage_upper_cny", "error_type")}))
     return 0 if report["supplier_source_chain_verified"] else 2
