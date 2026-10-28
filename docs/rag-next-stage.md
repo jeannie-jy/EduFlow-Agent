@@ -130,3 +130,5 @@ section引用显示为“解析片段”，不能声称是相同序号的页码�
 当日重新核查DeepSeek Flash峰时输入/输出价格与阿里北京向量价格，固定保守换算及价源保存在budget-preflight.json。原账本剩余4.6822745元，提案仅把剩余额度改为development=3、embedding=0.2、reserve=1.4822745、baseline/candidate=0，总授权仍50；提案绑定原账本SHA及旧快照，尚未应用。已向用户请求明确批准这一次跨阶段调配和最多3元的6任务开发复验，暂未付费运行。
 
 建立项目内隔离检出`tmp/rag-retest-checkout-be69c89`，在真实冻结检出中36项检查通过，原始字节跨Windows检出仍一致。原工作区的账本与.env通过git-common-dir共享；本地reranker缓存通过执行进程的RERANKER_MODEL_DIR指向原工作区，已确认目录、配置及权重存在，不改.env。默认预检仅因development余额0.139611元不足而拒绝；没有应用提案、解密凭证或提供商调用。新资料提交不会改变该隔离代码版本。
+
+`813f072`已提交正式新独立冻结输入和开发执行包，随后3项冻结文件完整性检查通过，确认两套资料摘要完全分离、模型/运行版本一致、开发suite不含金标。最终只读核对原账本SHA仍与提案一致，占用仍45.3177255元，provider_calls=0；Docker的postgres/redis/minio运行中。待用户对明确额度调配作答，未因等待或默认选项而视为授权。

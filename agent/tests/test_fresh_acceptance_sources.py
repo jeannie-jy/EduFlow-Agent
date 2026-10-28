@@ -5,6 +5,7 @@ from pathlib import Path
 
 from evals.acceptance_bundle import case_constraints, load_bundle
 from evals.graders.evidence_spans import validate_gold
+from services.teaching_evidence import digest
 
 BASE = Path(__file__).resolve().parents[1] / "evals/datasets/teaching_independent_candidates_20261028"
 
@@ -46,3 +47,21 @@ def test_fresh_tasks_cover_all_facts_sources_and_distinct_boundaries_without_pro
     for case in manifest["cases"]:
         assert "required_facts" not in case_constraints(case)
     assert manifest["evaluation_profile"] == {"modules": ["frames"], "generation": "production_defaults", "network": False}
+
+
+def test_frozen_fresh_manifest_and_development_suite_are_disjoint_and_unchanged():
+    datasets = BASE.parent
+    frozen = datasets / "teaching_independent_fresh_20261028"
+    manifest = json.loads((frozen / "manifest.json").read_text(encoding="utf-8"))
+    receipt = json.loads((frozen / "preparation-receipt.json").read_text(encoding="utf-8"))
+    suite = json.loads((datasets / "teaching_development_retest_20261028/suite.json").read_text(encoding="utf-8"))
+    expected, documents, checked = prepared_module().assemble(manifest["baseline_revision"], "2026-10-28")
+    assert manifest == expected and checked["passed"]
+    assert digest(manifest) == receipt["manifest_sha256"]
+    assert receipt["provider_calls"] == 0 and receipt["quality_acceptance_passed"] is False
+    assert documents == json.loads((frozen / "documents.json").read_text(encoding="utf-8"))
+    assert not {source["sha256"] for source in suite["sources"]} & {source["sha256"] for source in manifest["sources"]}
+    assert suite["revision"] == manifest["baseline_revision"] == manifest["candidate_revision"]
+    assert suite["model_config_sha256"] == manifest["model_config_sha256"]
+    assert suite["independent_acceptance"] is False
+    assert all("required_facts" not in case for case in suite["cases"])
