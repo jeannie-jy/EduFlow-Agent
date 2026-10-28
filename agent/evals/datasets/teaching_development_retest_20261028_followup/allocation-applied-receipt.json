@@ -1,0 +1,23 @@
+{
+  "schema_version": "development-followup-allocation-applied-v1",
+  "proposal_file_sha256": "a08d418962a1f22480d6035cd494a3cf0fb131f3e7a6a9e27d470e7b039cdcd1",
+  "suite_sha256": "50315fa6f2018b953b5af74c2324bb34d1bc2af27bf1cb9d91f2eb9cfb3865c5",
+  "authorization": "User explicitly approved reserve transfer and one candidate-mode three-task retest, hard cap including embedding 1.5 CNY, stop before any unreservable request.",
+  "authorization_granted": true,
+  "additional_authorization_cny": "0",
+  "provider_calls": 0,
+  "applied_once": true,
+  "accounting_after_allocation": {
+    "available": true,
+    "policy": "teaching-retest-followup-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 47.840515,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 1.5,
+      "embedding": 0.1950295,
+      "reserve": 0.4644555
+    }
+  }
+}

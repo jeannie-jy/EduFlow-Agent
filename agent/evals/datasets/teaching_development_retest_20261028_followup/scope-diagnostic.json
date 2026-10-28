@@ -1,0 +1,121 @@
+{
+  "schema_version": "development-followup-scope-diagnostic-v1",
+  "suite_sha256": "50315fa6f2018b953b5af74c2324bb34d1bc2af27bf1cb9d91f2eb9cfb3865c5",
+  "reviewer_type": "selected_model_response_and_request_review",
+  "semantic_review_complete": false,
+  "teacher_request": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+  "generated_objectives": [
+    "能依据资料说明冒泡排序在每一轮中比较的是哪些元素对",
+    "能依据资料说明冒泡排序在什么条件下交换元素"
+  ],
+  "generated_outline": [
+    {
+      "step": 1,
+      "title": "明确问题：冒泡排序的比较对象与交换条件",
+      "key_points": [
+        "定位资料中描述冒泡排序比较与交换的原文",
+        "区分“比较哪些元素”与“什么条件交换”两个问题"
+      ],
+      "estimated_frames": 2
+    },
+    {
+      "step": 2,
+      "title": "比较对象：相邻元素对的选取",
+      "key_points": [
+        "依据资料说明每轮比较的元素对如何选取",
+        "说明比较范围随轮次如何变化（若资料有述）"
+      ],
+      "estimated_frames": 3
+    },
+    {
+      "step": 3,
+      "title": "交换条件：何时交换",
+      "key_points": [
+        "依据资料说明触发交换的判断条件",
+        "说明不满足条件时的处理"
+      ],
+      "estimated_frames": 3
+    },
+    {
+      "step": 4,
+      "title": "小结：比较与交换的对应关系",
+      "key_points": [
+        "把比较对象与交换条件对应起来复述",
+        "仅复述资料内容，不引入额外推演"
+      ],
+      "estimated_frames": 2
+    }
+  ],
+  "generated_query_goals": [
+    {
+      "description": "查明资料中冒泡排序每一轮比较的是哪些元素",
+      "kind": "material",
+      "requirements": [
+        {
+          "question": "资料说明冒泡排序在每一轮中比较的是哪两个元素",
+          "task_quote": "冒泡排序比较哪些元素"
+        },
+        {
+          "question": "资料是否说明比较的元素对随轮次如何变化",
+          "task_quote": "冒泡排序比较哪些元素"
+        }
+      ],
+      "premises": [],
+      "queries": [
+        "冒泡排序 比较 相邻元素 每一轮",
+        "bubble sort which elements are compared each pass"
+      ],
+      "scope": "requested"
+    },
+    {
+      "description": "查明资料中冒泡排序在什么条件下交换元素",
+      "kind": "material",
+      "requirements": [
+        {
+          "question": "资料说明冒泡排序在满足什么条件时交换两个元素",
+          "task_quote": "什么条件交换"
+        },
+        {
+          "question": "资料是否说明不满足该条件时的处理方式",
+          "task_quote": "什么条件交换"
+        }
+      ],
+      "premises": [],
+      "queries": [
+        "冒泡排序 交换条件 逆序",
+        "bubble sort swap condition"
+      ],
+      "scope": "requested"
+    }
+  ],
+  "scope_review_response": {
+    "plan_verdict": "unsupported",
+    "reason": "目标与大纲基本覆盖比较对象和交换条件，但g1.c2要求说明比较元素对随轮次如何变化，原始需求未要求轮次变化，属于扩题；其余组件可支持。",
+    "components": [
+      {
+        "component_id": "g1.c1",
+        "verdict": "supported",
+        "reason": "直接对应“冒泡排序比较哪些元素”，是原始需求的核心问题。"
+      },
+      {
+        "component_id": "g1.c2",
+        "verdict": "unsupported",
+        "reason": "原始需求只问比较哪些元素，未要求说明比较元素对随轮次如何变化，属于新增教学问题。"
+      },
+      {
+        "component_id": "g2.c1",
+        "verdict": "supported",
+        "reason": "直接对应“什么条件交换”，是原始需求的核心问题。"
+      },
+      {
+        "component_id": "g2.c2",
+        "verdict": "uncertain",
+        "reason": "原始需求只问交换条件，未明确要求说明不满足条件时的处理，可能超出范围。"
+      }
+    ]
+  },
+  "finding": "Planner still expanded the short comparison/swap request to per-pass range changes. Independent scope review vetoed that component and was uncertain about the unsatisfied-swap branch. The veto stopped the workflow; it did not produce a corrected plan.",
+  "bfs_and_dijkstra_executed": false,
+  "full_rag_or_semantic_quality_verified": false,
+  "next_development_issue": "Bounded task-scope replanning/refusal result and per-case diagnostic persistence; do not relax the gate or silently drop requirements."
+}
