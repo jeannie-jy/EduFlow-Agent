@@ -88,6 +88,8 @@ async def test_planner_adds_atomic_goals_without_an_extra_model_request(monkeypa
 
     monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
     raw_goal = goal("解释机制", ["mechanism", "mechanism equivalent"])
+    raw_goal["scope"] = "requested"
+    raw_goal["requirements"] = [{"question": "解释机制", "task_quote": "解释机制"}]
     output = {"objectives": ["解释机制"], "outline": [], "estimated_total_frames": 3,
               "teaching_approach": "依据资料", "suggested_parameters": [{"key": "size"}],
               "query_goals": [raw_goal]}

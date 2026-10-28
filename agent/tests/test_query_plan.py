@@ -67,7 +67,9 @@ async def test_agentic_task_plan_does_not_read_source_answers_before_retrieval(m
     topic = "解释队列访问机制"
     response = {"objectives": [topic], "outline": [{"step": 1, "title": "机制", "key_points": [topic],
         "estimated_frames": 2}], "teaching_approach": "问题驱动", "estimated_total_frames": 2,
-        "query_goals": [goal()]}
+        "query_goals": [{"description": topic, "kind": "material", "scope": "requested",
+            "requirements": [{"question": "队列按何种顺序访问", "task_quote": "队列访问机制"}],
+            "premises": [], "queries": ["queue access order"]}]}
     state = {"user_input": topic, "constraints": {"knowledge_scope": "selected_materials"},
              "materials": [{"content_text": "SOURCE_ANSWER_SENTINEL 错误的教材答案"}]}
     with patch("agents.nodes.call_llm_structured", new=AsyncMock(return_value=response)) as model:

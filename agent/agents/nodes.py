@@ -418,9 +418,9 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
         }
 
     if agentic_plan:
-        from services.query_plan import query_goals_schema
+        from services.task_scope import scoped_goals_schema
 
-        output_schema["properties"]["query_goals"] = query_goals_schema()
+        output_schema["properties"]["query_goals"] = scoped_goals_schema()
         output_schema["required"].append("query_goals")
         user_message += (
             "\n同时给出 query_goals：将用户要求拆成最多8个可独立检索的教学目标，"
@@ -442,6 +442,15 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
             "不要把用户未要求的反例证明、其他算法比较或额外理论扩展新增为必答事实；"
             "教学组织可以辅助讲解，但必答目标须对齐原任务。"
             "仅从用户需求和教学组织规划目标，不预设课件已经给出答案，不使用评测答案。"
+            "\n范围契约优先：每个目标声明scope=requested或optional_extension。"
+            "requested只包含教师实际提出的问题；每项requirements返回question及task_quote，"
+            "task_quote必须逐字摘自本次用户原始需求，不能引用outline、课件或你自行新增的目标。"
+            "不要按固定数量凑满目标或每目标的要点；短问题可以只有一个目标、一个要点及空premises。"
+            "premises每项返回question、required_for（本目标requirements的1起始序号）、necessity，"
+            "说明不核查该条件会使哪个必答结论失效；不把操作细节、存储约定或额外教学内容当作条件。"
+            "只有实际必要的条件才列为premises，不能靠关联某要点把可选扩展变成必答前提。"
+            "辅助例子、补充扫描细节、推广或比较等未被要求的内容放optional_extension，"
+            "不能增加到requested的requirements或premises里。可选扩展不作为完成任务的证据门槛。"
         )
     try:
         teaching_plan = await call_llm_structured(
@@ -473,10 +482,11 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
 
     teaching_plan = _bounded_teaching_plan(teaching_plan)
     if agentic_plan:
-        from services.query_plan import build_query_plan
+        from services.task_scope import build_scoped_plan
 
         try:
-            teaching_plan["query_plan"] = build_query_plan(teaching_plan.pop("query_goals", None), user_input)
+            teaching_plan["query_plan"], teaching_plan["task_scope"] = build_scoped_plan(
+                teaching_plan.pop("query_goals", None), user_input)
         except ValueError as error:
             teaching_plan.pop("query_goals", None)
             teaching_plan.pop("query_plan", None)
