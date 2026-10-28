@@ -625,7 +625,7 @@ async def modules_node(state: AgentState) -> dict[str, Any]:
         "module_errors": final.get("module_errors") or {},
         "module_dependencies": final.get("module_dependencies") or {},
         "dsl": frames_output if isinstance(frames_output, dict) else state.get("dsl", {}),
-        "status": ("citation_unverified" if (frames_output or {}).get("citation_audit", {}).get("status") == "incomplete"
+        "status": ("citation_unverified" if (frames_output or {}).get("citation_audit", {}).get("status") in {"incomplete", "unverified"}
                    else ("done" if outputs else "failed")),
     }
 

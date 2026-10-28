@@ -35,7 +35,34 @@ export function SourceEvidencePanel({ project }: { project: ProjectDetailRespons
     conflicting_component_ids?: string[];
     goals?: { goal_id: string; description: string; components?: { component_id: string; description: string }[] }[];
   } | undefined;
-  const audit = project?.dsl?.citation_audit as { status?: string; missing_goal_ids?: string[] } | undefined;
+  const audit = project?.dsl?.citation_audit as { status?: string; missing_goal_ids?: string[]; issue_codes?: unknown } | undefined;
+  const generationAudit = project?.dsl?.citation_generation_audit as {
+    status?: string; batches?: { reason_code?: string }[];
+  } | undefined;
+  const citationRejected = audit?.status === "unverified";
+  const generationFailed = generationAudit?.status === "failed";
+  const citationMessages: Record<string, string> = {
+    wrong_page: "声称的页码与实际来源定位不一致，请核对页码；解析片段编号不能当作页码。",
+    unlocatable_chunk: "引用缺少有效的页码、幻灯片或文本片段定位，请重新索引资料。",
+    unsupported_quote: "摘录无法在对应来源中逐字定位，请核对原文或重新生成。",
+    unsupported_number: "旁白中的数值没有被对应摘录支持，请补充该部分证据。",
+    missing_sentence_support: "部分句子缺少独立的引用证据，请重新生成或补充资料。",
+    missing_or_unknown_chunk: "句子没有引用当前检索目录中的有效片段，请重新生成。",
+  };
+  const diagnosticMessages = (Array.isArray(audit?.issue_codes) ? audit.issue_codes : [])
+    .filter((code): code is string => typeof code === "string")
+    .slice(0, 20).map((code) => {
+      const frame = /^frame_(\d+):/.exec(code);
+      const reason = code.split(":").at(-1) ?? "";
+      return `${frame ? `第${Number(frame[1]) + 1}帧：` : ""}${citationMessages[reason]
+        ?? "句子、适用前提或视觉内容尚未通过引用核验，请核对完整表述及对应摘录。"}`;
+    });
+  if (generationFailed) {
+    const stale = Array.isArray(generationAudit?.batches)
+      && generationAudit.batches.some((batch) => batch?.reason_code === "stale_sentence_selector_request");
+    diagnosticMessages.push(stale ? "引用选择已过期或来源版本已变化，请重新生成。"
+      : "生成或引用选择未完成，请重试；现有内容尚未获得引用核验通过。");
+  }
   const missingGoals = audit?.missing_goal_ids ?? pack?.missing_goal_ids ?? [];
   const missingDescriptions = missingGoals.map((id) => pack?.goals?.find((goal) => goal.goal_id === id)?.description ?? id);
   const missingComponents = (pack?.missing_component_ids ?? []).map((id) =>
@@ -52,11 +79,24 @@ export function SourceEvidencePanel({ project }: { project: ProjectDetailRespons
   const frames = project?.dsl?.frames;
   const constructedExample = Array.isArray(frames) && frames.some((frame) =>
     frame && typeof frame === "object" && frame.example_provenance?.provenance_type === "simulated_example");
-  if (sources.length === 0 && !project?.knowledge_graph && !pack) return null;
+  if (sources.length === 0 && !project?.knowledge_graph && !pack && !citationRejected && !generationFailed) return null;
 
   return (
     <section aria-label="教学来源" className="border-b border-[var(--border)] bg-[var(--card)] px-4 py-3 text-xs">
       <h3 className="font-semibold">教学来源</h3>
+      {(citationRejected || generationFailed) && (
+        <div className="mt-2 space-y-1">
+          <p role="status">生成内容尚未通过引用核验，已阻止作为完整交付或导出。</p>
+          {diagnosticMessages.length > 0 && (
+            <details>
+              <summary className="cursor-pointer">查看核验诊断</summary>
+              <ul className="mt-1 list-disc space-y-1 pl-4">
+                {[...new Set(diagnosticMessages)].map((message) => <li key={message}>{message}</li>)}
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
       {pack && (
         <div className="mt-2 space-y-2">
           <p className="text-[var(--muted-foreground)]">已检查片段定位与摘录，事实含义仍需教师核对。</p>
@@ -89,7 +129,7 @@ export function SourceEvidencePanel({ project }: { project: ProjectDetailRespons
       )}
       {sources.length === 0 ? (
         <p className="mt-1 text-[var(--muted-foreground)]">
-          {pack ? "没有取得可核验的正文证据，本次教学任务尚未完成。" : selectedOnly
+          {citationRejected || generationFailed ? "引用未核验的内容暂不可使用，请查看核验诊断后补充证据或重新生成。" : pack ? "没有取得可核验的正文证据，本次教学任务尚未完成。" : selectedOnly
             ? "指定资料没有可核验的检索证据，请补充或重新索引资料。"
             : "无检索来源；基础讲解来自模型知识，需人工核对。"}
         </p>

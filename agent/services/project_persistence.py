@@ -100,7 +100,13 @@ def merge_dsl_snapshot(
     if quality_report is not None:
         snap["quality_report"] = quality_report
     if knowledge_graph is not None:
-        snap["knowledge_graph"] = knowledge_graph
+        if (snap.get("citation_audit") or {}).get("status") == "unverified":
+            # A source catalog is retrieval context, not evidence for a rejected
+            # artifact. Do not undo the citation gate during checkpoint merges.
+            snap["knowledge_graph"] = {"concepts": [], "edges": [], "sources": [],
+                                       "evidence_status": "citation_unverified"}
+        else:
+            snap["knowledge_graph"] = knowledge_graph
     if selected_modules is not None:
         snap["selected_modules"] = list(dict.fromkeys(selected_modules))
     if module_dependencies is not None:
@@ -130,7 +136,8 @@ def merge_dsl_snapshot(
         existing_errs.update(module_errors)
         # A successful retry supersedes a historical error for that module.
         for module_id in (module_outputs or {}):
-            existing_errs.pop(module_id, None)
+            if module_id not in module_errors:
+                existing_errs.pop(module_id, None)
         snap["module_errors"] = existing_errs
     # PostgreSQL JSONB rejects Python's non-standard NaN/Infinity encoding.
     # Keep this boundary defensive because snapshots may also come from

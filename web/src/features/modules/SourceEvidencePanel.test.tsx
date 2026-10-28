@@ -15,6 +15,28 @@ function project(graph: Record<string, unknown>, scope = "open") {
 }
 
 describe("SourceEvidencePanel", () => {
+  it("keeps citation rejection distinct from missing retrieved evidence", () => {
+    const value: ProjectDetailResponse = project({ sources: [] }, "selected_materials");
+    value.knowledge_graph = null;
+    value.dsl = { constraints: { knowledge_scope: "selected_materials" }, citation_audit: {
+      status: "unverified", issue_codes: ["frame_0:sentence_0:wrong_page", "frame_1:missing_sentence_support"],
+    }, citation_generation_audit: { status: "failed", batches: [{ reason_code: "stale_sentence_selector_request" }] } };
+    render(<SourceEvidencePanel project={value} />);
+    expect(screen.getByText(/生成内容尚未通过引用核验/)).toBeInTheDocument();
+    expect(screen.getByText(/第1帧：声称的页码/)).toBeInTheDocument();
+    expect(screen.getByText(/第2帧：部分句子缺少独立/)).toBeInTheDocument();
+    expect(screen.getByText(/引用选择已过期或来源版本已变化/)).toBeInTheDocument();
+    expect(screen.queryByText(/指定资料没有可核验的检索证据/)).not.toBeInTheDocument();
+  });
+
+  it("renders safe guidance instead of arbitrary diagnostic exception text", () => {
+    const value: ProjectDetailResponse = project({ sources: [] });
+    value.dsl = { citation_audit: { status: "unverified", issue_codes: ["provider_secret=PRIVATE_VALUE", null] },
+      citation_generation_audit: { status: "failed", batches: [{ reason_code: "PRIVATE_VALUE" }] } };
+    const { container } = render(<SourceEvidencePanel project={value} />);
+    expect(container).not.toHaveTextContent("PRIVATE_VALUE");
+    expect(screen.getByText(/生成或引用选择未完成/)).toBeInTheDocument();
+  });
   it("shows saved web excerpts, retrieval time, and unresolved source conflicts", () => {
     const value: ProjectDetailResponse = project({ sources: [], evidence_progress: {
       web: [{ status: "disabled", reason: "web_provider_not_configured" }],

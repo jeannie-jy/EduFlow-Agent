@@ -143,3 +143,40 @@ async def test_changed_module_catalog_is_still_rejected_with_a_specific_code():
         constraints={"knowledge_scope": "selected_materials"}, knowledge_graph={"sources": [SOURCE]})
     assert output is None and error
     assert issues[0]["type"] == "citation_catalog_mismatch"
+
+
+def test_checkpoint_does_not_restore_rejected_catalog_or_clear_current_error():
+    from services.material_citations import citation_refusal
+    from services.project_persistence import merge_dsl_snapshot
+
+    rejected = citation_refusal({"constraints": {"knowledge_scope": "selected_materials"}}, [SOURCE],
+                                ["frame_0:sentence_0:unsupported_quote"])
+    original_graph = {"concepts": [{"name": "UNVERIFIED_CONCEPT"}], "sources": [SOURCE]}
+    saved = merge_dsl_snapshot({}, rejected, knowledge_graph=original_graph,
+        module_outputs={"frames": rejected}, module_errors={"frames": "资料引用未通过核验"})
+    assert saved["module_errors"]["frames"] == "资料引用未通过核验"
+    assert saved["knowledge_graph"]["sources"] == []
+    assert saved["knowledge_graph"]["concepts"] == []
+    assert saved["citation_audit"]["issue_codes"] == rejected["citation_audit"]["issue_codes"]
+    assert original_graph["sources"] == [SOURCE]
+    # A later successful retry still supersedes the old error.
+    success = merge_dsl_snapshot(saved, {"citation_audit": {"status": "structure_checked"}},
+        knowledge_graph=original_graph, module_outputs={"frames": {"frames": []}}, module_errors={})
+    assert "frames" not in success["module_errors"]
+    assert success["knowledge_graph"] == original_graph
+
+
+@pytest.mark.asyncio
+async def test_rejected_module_cannot_set_workflow_done():
+    import json
+
+    from agents.nodes import modules_node
+
+    rejected = {"frames": [], "citation_audit": {"status": "unverified"}}
+    async def events(*args, **kwargs):
+        yield {"event": "done", "data": json.dumps({"module_outputs": {"frames": rejected},
+            "module_errors": {"frames": "资料引用未通过核验"}})}
+    with patch("services.module_dispatcher.dispatch_modules", events):
+        result = await modules_node({"project_id": "dev", "selected_modules": ["frames"]})
+    assert result["status"] == "citation_unverified"
+    assert result["module_errors"]["frames"]
