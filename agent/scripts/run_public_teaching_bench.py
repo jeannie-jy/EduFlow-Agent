@@ -29,6 +29,7 @@ async def run(args):
 
     settings = config.Settings(_env_file=str(getattr(args, "environment_file", root / ".env")))
     independent = getattr(args, "independent_v2", False)
+    production_retest = getattr(args, "production_retest", False)
     if independent:
         from evals.acceptance_bundle import load_bundle
 
@@ -108,7 +109,8 @@ async def run(args):
     report = {"schema_version": "public-teaching-run-v1", "manifest_sha256": digest(manifest),
               "implementation": str(implementation), "business_modified": False, "results": {},
               "semantic_review_complete": False, "quality_acceptance_passed": False}
-    report.update(agentic_v3=args.agentic_v3, independent_acceptance=independent,
+    report.update(agentic_v3=args.agentic_v3, independent_acceptance=independent and not production_retest,
+                  development_retest=production_retest, retest_mode=getattr(args, "mode", None),
                   budget_policy=getattr(args, "budget_policy", "full-envelope"),
                   run_complete=False, expected_cases=len(manifest["cases"]), completed_cases=0,
                   pricing_checked=args.pricing_checked,
@@ -117,6 +119,9 @@ async def run(args):
              "generators/frames_generator.py", "generators/video_generator.py"]
     if (implementation / "agent/services/teaching_evidence.py").exists():
         files.append("services/teaching_evidence.py")
+    files.extend(file for file in ("agents/llm_client.py", "services/task_scope.py", "services/sentence_selectors.py",
+                                  "services/material_citations.py", "services/project_persistence.py")
+                 if (implementation / "agent" / file).exists())
     if args.agentic_v3:
         files.extend(["services/query_plan.py", "services/agentic_retrieval.py", "services/local_reranker.py",
                       "services/structured_material.py", "services/fact_revision.py", "services/evidence_review.py",
