@@ -110,17 +110,19 @@ async def test_terminal_planning_failure_is_checkpointed_and_skips_downstream_no
 
 
 @pytest.mark.asyncio
-async def test_finalizer_persists_refusal_and_emits_error_without_done():
+@pytest.mark.parametrize("failure_code,event_code", [("task_scope_review_rejected", "TASK_SCOPE_UNVERIFIED"),
+                                                    ("budget_exceeded", "PLANNING_BUDGET_EXCEEDED")])
+async def test_finalizer_persists_refusal_and_emits_error_without_done(failure_code, event_code):
     from services.generate_service import _finalize_done
 
-    state = SimpleNamespace(values={"planning_failure": {"code": "task_scope_review_rejected"},
+    state = SimpleNamespace(values={"planning_failure": {"code": failure_code},
         "teaching_plan": {"scope_replanning": {"status": "rejected"}}, "selected_modules": ["frames"]})
     with patch("services.generate_service._persist_module_result", new=AsyncMock()) as persist:
         events = [e async for e in _finalize_done(state, "project")]
     persist.assert_awaited_once()
     assert persist.await_args.kwargs["teaching_plan"]["scope_replanning"]["status"] == "rejected"
     assert [e["event"] for e in events] == ["error"]
-    assert "TASK_SCOPE_UNVERIFIED" in events[0]["data"]
+    assert event_code in events[0]["data"]
 
 
 @pytest.mark.asyncio

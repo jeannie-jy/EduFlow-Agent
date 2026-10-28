@@ -539,15 +539,18 @@ async def _finalize_done(
         if final_state and final_state.values:
             values = final_state.values
             if values.get("planning_failure"):
+                budget_failure = values["planning_failure"].get("code") == "budget_exceeded"
+                planning_message = "规划预算不足，已停止生成" if budget_failure else "教学范围复核未通过，已停止生成"
                 await _persist_module_result(
                     project_id, teaching_plan=values.get("teaching_plan", {}),
                     knowledge_graph={}, selected_modules=values.get("selected_modules", []),
                     module_dependencies={}, module_outputs={},
-                    module_errors={"planning": "教学范围复核未通过，已停止生成"},
+                    module_errors={"planning": planning_message},
                     change_summary=change_summary,
                 )
-                yield _sse_event("error", {"phase": "planning", "error_code": "TASK_SCOPE_UNVERIFIED",
-                    "message": "教学范围复核未通过，已停止生成；请查看计划诊断并明确教学范围。"})
+                yield _sse_event("error", {"phase": "planning",
+                    "error_code": "PLANNING_BUDGET_EXCEEDED" if budget_failure else "TASK_SCOPE_UNVERIFIED",
+                    "message": planning_message})
                 return
             dsl = values.get("dsl", {})
             quality_report = values.get("quality_report", {})
