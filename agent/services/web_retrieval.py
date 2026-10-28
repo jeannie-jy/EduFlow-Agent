@@ -202,6 +202,7 @@ class WebRetriever:
         self.search_count = self.extract_count = 0
         self.run_id = uuid.uuid4().hex
         self.usage = []
+        self.terminal_failure = None
 
     async def _post(self, operation: str, body: dict) -> dict:
         from db.database import async_session_factory
@@ -249,6 +250,13 @@ class WebRetriever:
         if not settings.web_search_enabled or not settings.tavily_api_key:
             receipt["reason"] = "web_provider_not_configured"
             return receipt
+        if self.terminal_failure is not None:
+            # Search timeouts may have been billed, even though no result was
+            # cached. A later gap round must not silently retry that workflow.
+            return {**receipt, **self.terminal_failure,
+                    "reason": "prior_web_attempt_failed_no_automatic_replay",
+                    "usage": list(self.usage), "search_requests": self.search_count,
+                    "extract_requests": self.extract_count}
         queries = public_queries(plan, focus)
         if not queries:
             return {**receipt, "status": "no_evidence", "reason": "privacy_query_unavailable"}
@@ -319,5 +327,6 @@ class WebRetriever:
             from services.quota import QuotaExceededError
             status = "budget_exceeded" if (getattr(error, "code", None) == "budget_exceeded"
                 or isinstance(error, QuotaExceededError)) else "unavailable"
+            self.terminal_failure = {"status": status, "error_type": type(error).__name__}
             return {**receipt, "status": status, "error_type": type(error).__name__, "usage": list(self.usage),
                     "search_requests": self.search_count, "extract_requests": self.extract_count}

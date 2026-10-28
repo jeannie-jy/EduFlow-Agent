@@ -100,7 +100,10 @@ async def test_timeout_never_becomes_no_evidence_or_retries():
     with (patch("services.web_retrieval.get_settings", return_value=SimpleNamespace(web_search_enabled=True, tavily_api_key="test")),
           patch.object(retriever, "_post", new=AsyncMock(side_effect=TimeoutError())) as post):
         result = await retriever.retrieve(plan(), ["g1"])
+        repeated = await retriever.retrieve(plan(), ["g1"])
     assert result["status"] == "unavailable" and post.await_count == 1
+    assert repeated["status"] == "unavailable"
+    assert repeated["reason"] == "prior_web_attempt_failed_no_automatic_replay"
 
 
 @pytest.mark.asyncio
@@ -136,6 +139,39 @@ async def test_llm_screen_budget_stop_is_not_retrieval_unavailable():
 
     retriever = WebRetriever(project_id="project", owner_id="owner", constraints={"allow_web_search": True})
     with (patch("services.web_retrieval.get_settings", return_value=SimpleNamespace(web_search_enabled=True, tavily_api_key="test")),
-          patch.object(retriever, "_post", new=AsyncMock(side_effect=LLMBudgetExceededError("limit")))):
+          patch.object(retriever, "_post", new=AsyncMock(side_effect=LLMBudgetExceededError("limit"))) as post):
         result = await retriever.retrieve(plan(), ["g1"])
+        repeated = await retriever.retrieve(plan(), ["g1"])
     assert result["status"] == "budget_exceeded"
+    assert repeated["status"] == "budget_exceeded" and post.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_uncertain_http_usage_keeps_one_durable_reservation_across_gap_rounds():
+    import uuid
+
+    owner, project = str(uuid.uuid4()), str(uuid.uuid4())
+    session = AsyncMock()
+    session.get.return_value = SimpleNamespace(owner_id=owner)
+
+    @asynccontextmanager
+    async def factory():
+        yield session
+
+    sent = []
+
+    def timeout(request):
+        sent.append(request)
+        raise httpx.ReadTimeout("synthetic timeout", request=request)
+
+    retriever = WebRetriever(project_id=project, owner_id=owner, constraints={"allow_web_search": True},
+                             transport=httpx.MockTransport(timeout))
+    with (patch("services.web_retrieval.get_settings", return_value=SimpleNamespace(web_search_enabled=True, tavily_api_key="test")),
+          patch("db.database.async_session_factory", factory),
+          patch("services.quota.consume_quota", new=AsyncMock(return_value=True)) as quota):
+        first = await retriever.retrieve(plan(), ["g1"])
+        second = await retriever.retrieve(plan(), ["g1"])
+    assert first["status"] == second["status"] == "unavailable"
+    assert len(sent) == quota.await_count == session.commit.await_count == 1
+    assert len(second["usage"]) == 1 and second["usage"][0]["status"] == "unknown"
+    assert second["usage"][0]["reserved_credits"] == 1

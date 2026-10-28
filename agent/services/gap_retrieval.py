@@ -67,7 +67,20 @@ async def retrieve_gap_evidence(plan, focus, missing, existing, *, local, web, m
                 used += len(row["content"])
                 seen.add(source_identity(row))
         all_components = [item["component_id"] for goal in plan["goals"] if goal["kind"] == "material" for item in goal["components"]]
-        assessment = await assess_evidence(plan, rows, all_components)
+        # Rendering context may sample local chunks to make room for web
+        # excerpts. Conflict assessment must still see the original local
+        # evidence: otherwise sampling can hide the very disagreement that
+        # prevents the network from overriding the course material.
+        assessment_rows = list(local_rows)
+        assessed = {source_identity(row) for row in assessment_rows}
+        assessment_rows.extend(row for row in rows if source_identity(row) not in assessed)
+        result["gap_assessment_context"] = {
+            "local_chunks_retained": len(local_rows),
+            "context_chars": sum(len(row["content"]) for row in assessment_rows),
+            "max_context_chars": 2 * max_chars,
+            "purpose": "conflict_detection_not_release_proof",
+        }
+        assessment = await assess_evidence(plan, assessment_rows, all_components)
         result["gap_assessment"] = assessment
     return {**result, "status": "ok" if rows else result.get("status", "no_evidence"), "sources": rows,
             "conflicting_component_ids": assessment["conflicting_component_ids"]}

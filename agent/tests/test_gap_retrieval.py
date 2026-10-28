@@ -37,3 +37,27 @@ async def test_web_only_after_gap_and_conflict_remains_explicit():
     assert result["conflicting_component_ids"] == ["g1.c1"]
     assert any(source["scope"] == "web" for source in result["sources"])
     assert sum(len(source["content"]) for source in result["sources"]) <= 600
+
+
+@pytest.mark.asyncio
+async def test_web_sampling_cannot_hide_a_larger_local_conflicting_passage():
+    original = {**row("original"), "content": "A" * 400}
+    extra = {**row("extra"), "content": "B" * 100}
+    network = {**row("network", "web"), "content": "C" * 100}
+    web = AsyncMock()
+    web.retrieve.return_value = {"status": "ok", "sources": [network]}
+
+    async def assess(_plan, sources, _missing):
+        assert original in sources
+        conflict = network in sources
+        return {"missing_component_ids": [] if conflict else ["g1.c1"],
+                "conflicting_component_ids": ["g1.c1"] if conflict else []}
+
+    with patch("services.gap_retrieval.assess_evidence", new=AsyncMock(side_effect=assess)):
+        result = await retrieve_gap_evidence({"goals": []}, ["g1"], ["g1.c1"], [original],
+            local=AsyncMock(return_value={"status": "ok", "sources": [extra]}), web=web, max_chars=600)
+    assert original not in result["sources"]  # display sample is smaller than assessment
+    assert result["conflicting_component_ids"] == ["g1.c1"]
+    assert result["gap_assessment_context"]["local_chunks_retained"] == 2
+    assert result["gap_assessment_context"]["context_chars"] <= 1200
+    assert sum(len(source["content"]) for source in result["sources"]) <= 600
