@@ -142,3 +142,45 @@ def test_accepted_retry_clears_only_stale_planning_error():
     result = merge_dsl_snapshot(snapshot, teaching_plan={"scope_replanning": {"status": "advisory_accepted"}}, module_errors={})
     assert result["module_errors"] == {"video": "keep"}
     assert snapshot["module_errors"]["planning"] == "old"
+
+
+@pytest.mark.asyncio
+async def test_recorded_bfs_review_disagreement_can_narrow_phrases_but_preserve_teacher_questions():
+    path = Path(__file__).parents[1] / "evals/datasets/teaching_enablement_retest_20261028/selected-diagnostic.json"
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    case = next(c for c in saved["cases"] if c["case_id"] == "retest_bfs_discovery")
+    first = case["scope_replanning"]["attempts"][0]
+    candidate = first["candidate"]
+    anchors = {a["component_id"]: a["task_quote"] for a in candidate["task_scope"]["requirement_anchors"]}
+    raw = {"objectives": candidate["objectives"], "outline": candidate["outline"], "query_goals": [
+        {"description": g["description"], "kind": g["kind"], "scope": "requested", "queries": g["queries"],
+         "requirements": [{"question": c["description"], "task_quote": anchors[c["component_id"]]}
+                          for c in g["components"]], "premises": []} for g in candidate["query_plan"]["goals"]]}
+    corrected = deepcopy(raw)
+    corrected["query_goals"][0]["requirements"] = corrected["query_goals"][0]["requirements"][1:]
+    corrected["query_goals"][1]["requirements"] = corrected["query_goals"][1]["requirements"][:1]
+    corrected["outline"] = [{"title": "处理顺序与首次发现", "key_points": ["队列的处理先后", "颜色与入队先后"]}]
+    final = {"plan_verdict": "supported", "reason": "仅保留两个原始问题", "components": [
+        {"component_id": cid, "verdict": "supported", "reason": "保留原问题"} for cid in ("g1.c1", "g2.c1")]}
+
+    def normalize(value):
+        value = deepcopy(value)
+        value["query_plan"], value["task_scope"] = build_scoped_plan(value.pop("query_goals"), case["teacher_request"])
+        return value
+
+    review = AsyncMock(side_effect=[first["review"]["response"], final])
+    repaired, failure = await resolve_scope(case["teacher_request"], raw, normalize=normalize,
+                                           review=review, replan=AsyncMock(return_value=corrected))
+    assert failure is None and review.await_count == 2
+    assert len(repaired["query_plan"]["goals"][0]["components"]) == 1
+    assert len(repaired["task_scope"]["requirement_anchors"]) == 2
+
+
+@pytest.mark.asyncio
+async def test_exact_safe_anchor_error_is_sent_to_repair_instead_of_generic_contract_failure():
+    topic, raw, repaired, _, accepted, normalize = saved_failure()
+    raw["query_goals"][0]["requirements"][0]["task_quote"] = "a fabricated anchor"
+    repair = AsyncMock(return_value=repaired)
+    _, failure = await resolve_scope(topic, raw, normalize=normalize, review=AsyncMock(return_value=accepted), replan=repair)
+    assert failure is None
+    assert repair.await_args.args[1] == {"code": "task_anchor_not_in_user_request"}

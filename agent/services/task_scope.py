@@ -21,8 +21,10 @@ def scoped_goals_schema() -> dict:
         "required": ["question", "task_quote"], "additionalProperties": False}
     item["properties"]["premises"]["items"] = {
         "type": "object", "properties": {"question": text,
-            "required_for": {"type": "integer", "minimum": 1, "maximum": 4}, "necessity": text},
-        "required": ["question", "required_for", "necessity"], "additionalProperties": False}
+            "required_for": {"type": "integer", "minimum": 1, "maximum": 4}, "necessity": text,
+            "basis": {"type": "string", "enum": ["source_applicability", "teacher_given"]},
+            "task_quote": {"type": "string", "maxLength": 240}},
+        "required": ["question", "required_for", "necessity", "basis", "task_quote"], "additionalProperties": False}
     return schema
 
 
@@ -37,7 +39,7 @@ def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
         raise ValueError("invalid_scoped_goals")
     if not isinstance(topic, str) or not topic.strip():
         raise ValueError("invalid_task_scope_topic")
-    mandatory, anchors, conditions, extensions = [], [], [], []
+    mandatory, anchors, conditions, extensions, inputs = [], [], [], [], []
     for raw in raw_goals:
         if not isinstance(raw, dict) or set(raw) != {
             "description", "kind", "scope", "requirements", "premises", "queries"
@@ -63,16 +65,32 @@ def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
                     raise ValueError("task_anchor_not_in_user_request")
                 anchors.append({"component_id": f"{gid}.c{index}", "task_quote": quote,
                                 "start": start, "end": start + len(quote)})
-        for index, row in enumerate(premises, 1):
-            if not isinstance(row, dict) or set(row) != {"question", "required_for", "necessity"}:
+        for row in premises:
+            legacy_fields = {"question", "required_for", "necessity"}
+            if not isinstance(row, dict) or set(row) not in (legacy_fields, legacy_fields | {"basis", "task_quote"}):
                 raise ValueError("prerequisite_dependency_required")
             question, necessity = _text(row["question"]), _text(row["necessity"])
             target = row["required_for"]
             if type(target) is not int or not 1 <= target <= len(questions):
                 raise ValueError("unknown_prerequisite_requirement")
+            basis = row.get("basis", "source_applicability")  # Older plans retain source obligations.
+            if not isinstance(basis, str) or basis not in {"source_applicability", "teacher_given"}:
+                raise ValueError("invalid_premise_basis")
+            if basis == "teacher_given":
+                quote = _text(row["task_quote"])
+                start = topic.find(quote)
+                if start < 0:
+                    raise ValueError("task_anchor_not_in_user_request")
+                if raw["scope"] == "requested":
+                    inputs.append({"task_quote": quote, "start": start, "end": start + len(quote),
+                                   "related_requirement_id": f"{gid}.c{target}",
+                                   "planner_interpretation": question, "source_verification_required": False})
+                continue
+            if "basis" in row and row["task_quote"] != "":
+                raise ValueError("source_condition_task_quote_must_be_empty")
             prerequisite_questions.append(question)
             if raw["scope"] == "requested":
-                conditions.append({"component_id": f"{gid}.p{index}",
+                conditions.append({"component_id": f"{gid}.p{len(prerequisite_questions)}",
                     "required_for_component_id": f"{gid}.c{target}", "necessity": necessity})
         canonical = {key: raw[key] for key in ("description", "kind", "queries")}
         canonical.update(requirements=questions, premises=prerequisite_questions)
@@ -84,6 +102,6 @@ def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
         else:
             extensions.append(canonical)
     plan = build_query_plan(mandatory, topic)
-    return plan, {"schema_version": "task-scope-v1", "topic_sha256": plan["topic_sha256"],
+    return plan, {"schema_version": "task-scope-v2", "topic_sha256": plan["topic_sha256"],
         "semantic_alignment_verified": False, "requirement_anchors": anchors,
-        "prerequisite_dependencies": conditions, "optional_extensions": extensions}
+        "prerequisite_dependencies": conditions, "optional_extensions": extensions, "input_assumptions": inputs}

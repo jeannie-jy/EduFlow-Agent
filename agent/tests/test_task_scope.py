@@ -37,6 +37,27 @@ def test_necessary_preconditions_remain_mandatory_and_link_to_their_conclusion()
     assert scope["prerequisite_dependencies"][0]["required_for_component_id"] == "g1.c1"
 
 
+def test_given_input_is_preserved_without_becoming_a_source_gap():
+    topic = "限定本题输入所有边权为正，解释如何更新前驱"
+    raw = scoped_goal("前驱何时怎样更新")
+    raw["requirements"][0]["task_quote"] = "更新前驱"
+    raw["premises"] = [
+        {"question": "本题的边权输入限制", "required_for": 1, "necessity": "保持教师给定的输入范围",
+         "basis": "teacher_given", "task_quote": "限定本题输入所有边权为正"},
+        {"question": "资料中该操作依赖哪些接口条件", "required_for": 1, "necessity": "需要检查实现条件",
+         "basis": "source_applicability", "task_quote": ""},
+    ]
+    plan, scope = build_scoped_plan([raw], topic)
+    assert build_pack([], [], {"query_plan": plan})["missing_component_ids"] == ["g1.c1", "g1.p1"]
+    assert scope["input_assumptions"][0]["task_quote"] == "限定本题输入所有边权为正"
+    assert scope["input_assumptions"][0]["source_verification_required"] is False
+    assert scope["prerequisite_dependencies"][0]["component_id"] == "g1.p1"
+    assert plan["goals"][0]["components"][1]["description"] == "资料中该操作依赖哪些接口条件"
+    raw["premises"][0]["task_quote"] = "用户没有给定的假设"
+    with pytest.raises(ValueError, match="task_anchor_not_in_user_request"):
+        build_scoped_plan([raw], topic)
+
+
 @pytest.mark.parametrize("change,error", [
     ("fabricated_quote", "task_anchor_not_in_user_request"),
     ("unlinked_condition", "unknown_prerequisite_requirement"),

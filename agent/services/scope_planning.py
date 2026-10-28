@@ -8,12 +8,30 @@ from services.teaching_evidence import digest
 
 def protected_requirements(plan, receipt):
     supported = {r["component_id"] for r in receipt["response"]["components"] if r["verdict"] == "supported"}
-    return [c["description"] for g in plan.get("query_plan", {}).get("goals", [])
-            for c in g["components"] if c["role"] == "required_fact" and c["component_id"] in supported]
+    anchors = {a["component_id"]: a for a in plan.get("task_scope", {}).get("requirement_anchors", [])}
+    protected = {}
+    for goal in plan.get("query_plan", {}).get("goals", []):
+        for component in goal["components"]:
+            cid = component["component_id"]
+            if component["role"] == "required_fact" and cid in supported and cid in anchors:
+                quote = anchors[cid]["task_quote"]
+                protected[(quote, goal["kind"])] = {"task_quote": quote, "kind": goal["kind"],
+                    "prior_planner_question": component["description"]}
+    return list(protected.values())
+
+
+CONTRACT_ERRORS = {"invalid_scoped_goals", "invalid_task_scope_topic", "explicit_task_scope_required",
+    "invalid_task_scope", "invalid_scoped_requirements", "invalid_scoped_premises",
+    "requirement_task_anchor_required", "invalid_task_scope_text", "task_anchor_not_in_user_request",
+    "prerequisite_dependency_required", "unknown_prerequisite_requirement", "invalid_premise_basis",
+    "source_condition_task_quote_must_be_empty",
+    "invalid_query_plan", "invalid_query_goal_fields", "invalid_query_plan_text", "invalid_query_goal_kind",
+    "query_plan_list_budget", "duplicate_query_plan_component", "duplicate_query_goal"}
 
 
 async def resolve_scope(topic, initial, *, normalize, review, replan):
-    trace = {"schema_version": "scope-replanning-v1", "repair_limit": 1, "repair_attempts": 0,
+    trace = {"schema_version": "scope-replanning-v2", "repair_limit": 1, "repair_attempts": 0,
+             "protection_policy": "teacher_anchors_plus_independent_review",
              "review_attempts": 0, "attempts": [], "semantic_alignment_verified": False}
     candidate = deepcopy(initial)
     protected = []
@@ -30,15 +48,18 @@ async def resolve_scope(topic, initial, *, normalize, review, replan):
         trace["attempts"].append(event)
         try:
             candidate = normalize(candidate)
-        except (ValueError, TypeError, KeyError):
-            event["contract_error"] = "invalid_task_scope_contract"
-            feedback = {"code": "invalid_task_scope_contract"}
+        except (ValueError, TypeError, KeyError) as error:
+            code = str(error) if str(error) in CONTRACT_ERRORS else "invalid_task_scope_contract"
+            event["contract_error"] = code
+            feedback = {"code": code}
         else:
             event["candidate"] = scope_review_input(topic, candidate)["teaching_plan"]
             event["candidate_binding"] = digest(event["candidate"])
-            actual = {c["description"] for g in candidate.get("query_plan", {}).get("goals", [])
-                      for c in g["components"] if c["role"] == "required_fact"}
-            if not set(protected) <= actual:
+            kinds = {c["component_id"]: g["kind"] for g in candidate.get("query_plan", {}).get("goals", [])
+                     for c in g["components"] if c["role"] == "required_fact"}
+            actual = {(a["task_quote"], kinds.get(a["component_id"]))
+                      for a in candidate.get("task_scope", {}).get("requirement_anchors", [])}
+            if not {(p["task_quote"], p["kind"]) for p in protected} <= actual:
                 return finish("scope_repair_dropped_required_question")
             try:
                 trace["review_attempts"] += 1
