@@ -1,0 +1,308 @@
+{
+  "schema_version": "development-retest-execution-v1",
+  "suite_sha256": "456012c66da2472aafd631b13f25e6825e0a0f1704f2a2221ee2e81113c01ea4",
+  "revision": "6683a4645ec16550c4fc265da8b419deb8c8114b",
+  "development_retest": true,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "release_passed": false,
+  "semantic_review_complete": false,
+  "new_independent_sources_consumed": false,
+  "untouched_fresh_manifest_sha256": "312314e9ea76d7810edeac4453ab4d0af621bb8911b02913eb3a9e22258eae17",
+  "combined_authorized_hard_cap_cny": "3",
+  "currency_measurement": "conservative usage-based upper, not supplier invoice",
+  "provider_invoice_checked": false,
+  "modes": {
+    "baseline": {
+      "run_directory": "tmp/rag-retest-checkout-6683a46/tmp/teaching-retest-20261028-baseline-2",
+      "report_sha256": "ff418167840296567b914ea728b74a4d87427dd3ec876cf10c1198ea1388e6a8",
+      "cost_ledger_sha256": "e19bb5deb68641a0dd31cc21506b805984f4415896d279c643b10993a514fd51",
+      "expected_workflows": 3,
+      "completed_workflows": 2,
+      "saved_artifacts": 3,
+      "budget_stopped": true,
+      "run_complete": false,
+      "database_cleaned": true,
+      "reserved_upper_cny_including_embedding": "1.238169500",
+      "provider_requests": {
+        "embedding": 62,
+        "generation": 23
+      },
+      "unknown_usage_requests": 0,
+      "served_models": [
+        "deepseek-flash"
+      ],
+      "runtime_flags": {
+        "agentic_rag_enabled": false,
+        "agentic_open_rag_enabled": false,
+        "web_search_enabled": false,
+        "teaching_evidence_enabled": false
+      },
+      "cases": {
+        "retest_bubble_scope": {
+          "file_sha256": "81949f098b2d74e6f18861dc40208970dae90c29f93412d84f7ca5b37ca586e0",
+          "artifact_sha256": "def249e6dbb4bf4bfefdb712b63dbc0b3735b8b5ea860a92598c7025a2b8a97b",
+          "retrieval_sha256": "8c792a863918c7f0e4d6bbaf00a33c58e49a0e93667d679cfdec305a41bde471",
+          "source_bindings_sha256": "e91340560eb5fb832a5d6aad63389acc7db0684b8cc56235914feea25c86f6d8",
+          "stopped_mid_case": false,
+          "citation_audit": {
+            "status": "unverified",
+            "issue_codes": [
+              "frame_3:unsupported_title_number",
+              "frame_4:unsupported_title_number"
+            ],
+            "catalog_binding": "cbe44b11f2539437e5f806af144f71d65f1d5783e61caa08a74a6eb24cfb643a",
+            "semantic_entailment_verified": false
+          },
+          "module_errors": {
+            "frames": "资料引用未通过核验，已保留错误代码，请补充证据或重新生成"
+          },
+          "frame_count": 1,
+          "retrieval_attempts": 0,
+          "repair_attempts": 0,
+          "review_attempts": 0,
+          "revision_stop_reason": null,
+          "reranked_rows": 0
+        },
+        "retest_bfs_discovery": {
+          "file_sha256": "991fb08b9f222ee926c194e7dec0a3aa0baed48c8e06ca019168af16494d45e3",
+          "artifact_sha256": "102cf67a4fe3b1e1782f0d173b93d45f9f2cc5fc231accbca32d0718c3b7be63",
+          "retrieval_sha256": "35a06235b760f603af2ce5c4a6b2b70d819962464e86bbced95a0f7a49056af2",
+          "source_bindings_sha256": "a0c82cb1f3cada4dd5889a2728900695914ed083ab28a75459f5d1a51171bb48",
+          "stopped_mid_case": false,
+          "citation_audit": {
+            "status": "locator_checked_not_semantically_verified",
+            "rendered": true,
+            "frame_count": 12,
+            "exact_quotes_required": true,
+            "semantic_entailment_verified": false
+          },
+          "module_errors": {},
+          "frame_count": 12,
+          "retrieval_attempts": 0,
+          "repair_attempts": 0,
+          "review_attempts": 0,
+          "revision_stop_reason": null,
+          "reranked_rows": 0
+        },
+        "retest_dijkstra_updates": {
+          "file_sha256": "752354a1dc54d6ff8c9ed64f81154f740ef0bafe10a436966c4590587457a52a",
+          "artifact_sha256": "cfc87b8468d2720cd9b4882643e3ce3656f7181bf40fdaf35819e2486309ea1a",
+          "retrieval_sha256": "d3be994afc954e1c6b55643f990e63705c33628ad8240b4cf16eb5a99e67179e",
+          "source_bindings_sha256": "b98f2f86c534b03a31dabc58f6d2d77e85faa3df51bc79ec8eafdca147eaec17",
+          "stopped_mid_case": true,
+          "citation_audit": {
+            "status": "unverified",
+            "issue_codes": [
+              "frame_7:sentence_2:missing_or_unknown_chunk",
+              "frame_8:missing_sentence_support",
+              "frame_8:sentence_0:missing_or_unknown_chunk",
+              "frame_8:sentence_1:missing_or_unknown_chunk",
+              "frame_9:missing_sentence_support",
+              "frame_9:sentence_0:missing_or_unknown_chunk",
+              "frame_9:sentence_1:missing_or_unknown_chunk",
+              "frame_10:missing_sentence_support",
+              "frame_10:sentence_0:missing_or_unknown_chunk",
+              "frame_10:sentence_1:missing_or_unknown_chunk",
+              "frame_11:missing_sentence_support",
+              "frame_11:sentence_0:missing_or_unknown_chunk",
+              "frame_11:sentence_1:missing_or_unknown_chunk"
+            ],
+            "catalog_binding": "31805e8ad22a912266e5624d608422449af5799b0620edfd8e3bf3e7fc4769c2",
+            "semantic_entailment_verified": false
+          },
+          "module_errors": {
+            "frames": "资料引用未通过核验，已保留错误代码，请补充证据或重新生成"
+          },
+          "frame_count": 1,
+          "retrieval_attempts": 0,
+          "repair_attempts": 0,
+          "review_attempts": 0,
+          "revision_stop_reason": null,
+          "reranked_rows": 0
+        }
+      },
+      "response_sha256": {
+        "response-0051.json": "72d79cac6cc1cc520c7fa559d34f15fd1090c718a67b650c8994f583462a788e",
+        "response-0056.json": "de25e2da08cf2cd010af3ea21d401dca3df57b7a2d879a159a1a100ba070ee80",
+        "response-0057.json": "171f35a037ba8001f3f5d754e3dcbdae977467ac729b75be1845b2cb47afcf96",
+        "response-0058.json": "b88bee279db4f8c65f258621b52dc6acb693a439ca97586a1c36e8bc4090f024",
+        "response-0059.json": "53c0c4723b7395157957a28be1671964ff31b01870e91362226117a72124206d",
+        "response-0060.json": "c37122427e32632b950292cda6ad2a2d2ba37b0690c3f4cf4e740d2b824c2a42",
+        "response-0061.json": "67ba9af198dfd98267b0b6240ecaff9da5fe3c30584561a3e39f173b705389a0",
+        "response-0062.json": "70b9660bbc21e6fd02124a5bb318938fb6a6ed989934b5697761941b05d05265",
+        "response-0063.json": "74f5199c8df4b5f93a9ebfeda6b41b5c00d6c9d7f367a8430893149d0403141d",
+        "response-0068.json": "4381412dbb42c398d323d1dd49e7f740d9b386247dfa8180247b29dd6888f586",
+        "response-0069.json": "53a348c17264fc1a642197d65602480dd0c48da80a8644b283a6b670df4a9b7a",
+        "response-0070.json": "ccc5419ae747c4dc0f2b58f78a897d294977802e0e6763548efcbc829f5943b8",
+        "response-0071.json": "4b18d44693489250dd0dd4b7885ddfd51d83d0d670ae0571e0bd9f6d7073b440",
+        "response-0072.json": "90546a7a3dfb5ab27d4df034a49066f63ced993e08fafd36c4abf9e138607453",
+        "response-0073.json": "213d26401caf2488539450ebaa1379b6da293cfaa737e1e3c966b9eccdb518cf",
+        "response-0074.json": "193f6ad679419b36ceb29dea3cf3e143fd2b6647b6d5ce6bd22457f0c703aec8",
+        "response-0075.json": "408bf8013990010de1d36edfcd39686618b236ac92e5aaf6126fe1fac9328dda",
+        "response-0076.json": "f2d7e2c85235636421224db237c0b0dbd2a397b2c1f03327a74f70bc8fdbeb17",
+        "response-0081.json": "549d23c1039206d72c04f1546d2e74619626b48725bce1ddd402af73bc3cb57b",
+        "response-0082.json": "83be34bafa4651a3980522c64025aeb2dd990c36685fdf77ed356d60175fe6b8",
+        "response-0083.json": "a975d40d29cd02e2ca438224b9fa79c3d33cfacc13c7ed5f5c173f826bc696aa",
+        "response-0084.json": "5559a644233593839451da3f44387281c4e2ee29508f5a13ab1eb97fb6b9a66f",
+        "response-0085.json": "507c11f224a04b81b2984043e676f81ecb3f84fbd82e5fe5868ac7f2fd28d279"
+      },
+      "formal_review_rejected": "not_a_bound_independent_run"
+    },
+    "candidate": {
+      "run_directory": "tmp/rag-retest-checkout-6683a46/tmp/teaching-retest-20261028-candidate-1",
+      "report_sha256": "8d857d1f308b630465fcdebea0a25a2ee4af1d8e27f3659e6cd885744d1a29f5",
+      "cost_ledger_sha256": "f1ee9b13a2e4f37edb1af7ad86be30077415d9b2a7948efe1462afc38411707f",
+      "expected_workflows": 3,
+      "completed_workflows": 2,
+      "saved_artifacts": 3,
+      "budget_stopped": true,
+      "run_complete": false,
+      "database_cleaned": true,
+      "reserved_upper_cny_including_embedding": "1.284620000",
+      "provider_requests": {
+        "embedding": 72,
+        "generation": 28
+      },
+      "unknown_usage_requests": 0,
+      "served_models": [
+        "deepseek-flash"
+      ],
+      "runtime_flags": {
+        "agentic_rag_enabled": true,
+        "agentic_open_rag_enabled": false,
+        "web_search_enabled": false,
+        "teaching_evidence_enabled": true
+      },
+      "cases": {
+        "retest_bubble_scope": {
+          "file_sha256": "d7f73186a782681abecefa46a554fc5e4822e7bb328413d0eeffff590c536e73",
+          "artifact_sha256": "52258794f485865f0dc3ab7947ff88784f1e5f7051ca5861371ef25cb1735844",
+          "retrieval_sha256": "34fd4e034d5886cc23a9fae6f3e0cd7082701f91453e6ac4baa5d475c800f86b",
+          "source_bindings_sha256": "f67fa245464b56a8d844dfb05bcda228c395c36f987d573a850e7ad070005714",
+          "stopped_mid_case": false,
+          "citation_audit": {
+            "status": "incomplete",
+            "rendered": true,
+            "rejected_frame_ids": [],
+            "missing_goal_ids": [
+              "g1",
+              "g2"
+            ],
+            "semantic_entailment_verified": false,
+            "missing_component_ids": [
+              "g1.c2",
+              "g1.p1",
+              "g2.c2",
+              "g2.p1"
+            ]
+          },
+          "module_errors": {
+            "frames": "部分事实可用，但教学目标或证据不完整，视频依赖已阻止"
+          },
+          "frame_count": 10,
+          "retrieval_attempts": 1,
+          "repair_attempts": 1,
+          "review_attempts": 2,
+          "revision_stop_reason": "missing_components_after_repair",
+          "reranked_rows": 13
+        },
+        "retest_bfs_discovery": {
+          "file_sha256": "1957cb70065a8545629f2de7d32d896802e816d6954c8cd0775f5530e9dc3031",
+          "artifact_sha256": "0b889c07d544bd90f655332ee6e0dbd25c9cf9c17ece64523a1137a4b6d4c3e6",
+          "retrieval_sha256": "205b74e059a0c5d9fc25eb115c9af384b34c6bf919a664e85d52664e27450cae",
+          "source_bindings_sha256": "aae83da3e6ef0f448ccf8dd360fbeb3961fa5cb92b9f26881df1a980abf75f8b",
+          "stopped_mid_case": false,
+          "citation_audit": {
+            "status": "structure_checked",
+            "rendered": true,
+            "rejected_frame_ids": [],
+            "missing_goal_ids": [],
+            "semantic_entailment_verified": false,
+            "missing_component_ids": []
+          },
+          "module_errors": {},
+          "frame_count": 12,
+          "retrieval_attempts": 0,
+          "repair_attempts": 0,
+          "review_attempts": 1,
+          "revision_stop_reason": "material_components_present_not_independently_verified",
+          "reranked_rows": 22
+        },
+        "retest_dijkstra_updates": {
+          "file_sha256": "0879002776da47c09c18cc7791a88cbbb36d6e8347eb40712ecd337a50e25cf2",
+          "artifact_sha256": "8b66106f33973da0e857c2345375888b9335ea46f8298efcab494f83c0c275f9",
+          "retrieval_sha256": "2156fa09a4ba4fc595bfd401708a02041bef09ecd6a18038e979f83fc2103665",
+          "source_bindings_sha256": "c023c746c33aa50eed1dda30c3a2747c03be286f282ca36c12a5945480a5e678",
+          "stopped_mid_case": true,
+          "citation_audit": {
+            "status": "incomplete",
+            "rendered": true,
+            "rejected_frame_ids": [],
+            "missing_goal_ids": [
+              "g1"
+            ],
+            "semantic_entailment_verified": false,
+            "missing_component_ids": [
+              "g1.p1"
+            ]
+          },
+          "module_errors": {
+            "frames": "部分事实可用，但教学目标或证据不完整，视频依赖已阻止"
+          },
+          "frame_count": 8,
+          "retrieval_attempts": 1,
+          "repair_attempts": 1,
+          "review_attempts": 2,
+          "revision_stop_reason": "missing_components_after_repair",
+          "reranked_rows": 15
+        }
+      },
+      "response_sha256": {
+        "response-0051.json": "42420f20f63a1c548ef1f6f17f7c072b0d7179c68ab41f31bf79d4537f246a52",
+        "response-0056.json": "5e3acf4b9b2bb50f64f161c56aebce2e3eb549c8d2aa8de9dfe900cae0c4499f",
+        "response-0057.json": "62f7a7f4deca7f8a187efe187ee2517022145457e02c85c74aba5cf84487467d",
+        "response-0062.json": "a9774483c0c0d7fcb957a122ae3e249d6234bb3c0aafe96182107f70603f8a70",
+        "response-0063.json": "770a663d99e47862233245e5157a6ba2ad6574b0099c65b1981abd129f68bdd8",
+        "response-0064.json": "a538749ece605f1430a3b95d38c5f61ec9c819b16a207ef213b523e9936e9fdc",
+        "response-0065.json": "11c53cd6778a7ee44049f04c6d6a3ec15434a2f81b7db14e6de25830f7c58433",
+        "response-0066.json": "48f5fd2b5e8b82741a23f0c47cc7f7ba65e467edbd739a040f3267356f1ba26a",
+        "response-0067.json": "b19c10ead0feab7e8916cb913e2c9502429c1a346428a10b923961342f470e4d",
+        "response-0068.json": "8819a7bd0e89940d2ce4dcf7ef3b814f0f425dca9c24d6e1d2f467960d29145f",
+        "response-0069.json": "961280d974a79bdf7c2f26b2d517a14e689bc78bb9e71772f49cb2063e478683",
+        "response-0074.json": "aabba9957bfac79024bb519d906f123efec2ce674fbbef550acc149986ec0c4c",
+        "response-0075.json": "17a7dc2c321147da67f6a86df8404a8ae131c76e3363dff72c7943bc67551c09",
+        "response-0076.json": "c7cc8dd2c1c97e208a5af83800104b2153d33930c3694905b714f72d2c420b38",
+        "response-0077.json": "6dd53c4ce089218e9f6f591f474ce753890e18a92e902317f66c4b5065e48d8a",
+        "response-0078.json": "1ecaf717b66644e28ab4e030354da5e3c47781b49054566314ca23b3ad30d5ca",
+        "response-0079.json": "8587ff800acca5a0f692f31a720aa824a536139bf6f478678961d41bb2f7b41e",
+        "response-0080.json": "e6c627b8b686be931af67b316ecdb41a191a740dc764761247dd5d4c226c6176",
+        "response-0081.json": "1b4592155be90f9578c4192dab5b7397a7ca60f06eb48cb04f4cdec48e434b32",
+        "response-0082.json": "63bac56eac5ca033e0e7f69d6944d891516d54f4acf52d1adc7090f2e0f27360",
+        "response-0091.json": "773709f14acee8e6cca686d831b6f0071ed080fd8eba6291aa53c5cdd4716a23",
+        "response-0092.json": "e4ecf7fd097197039b06f56965f1685832951004a6f47bec38eb859615fa8486",
+        "response-0095.json": "12e34eccb5b16773526b50dce23087d8969f6381862f6378f423bf50595ec896",
+        "response-0096.json": "15923cd3bb5df7cf53b1feda742da9ebb7369c158ea93592ced20da3d2b065b9",
+        "response-0097.json": "9f8462e90b72b1765e5140864a3c01df6a83fa4b46d5f901ac7b60b3a481f454",
+        "response-0098.json": "e2e05f93813a461dfbd1b87e9b92ddcca196ce6f53e48fdd5163257efaf89f52",
+        "response-0099.json": "be3e22b79686bd5fec89c36958963ba1f55d13be1b564db56ec44a7e9ceab942",
+        "response-0100.json": "37789c21c083097f2f9b4964f3e4ef26dfeb7f5a92f96514d2546a89806d08a6"
+      },
+      "formal_review_rejected": "not_a_bound_independent_run"
+    }
+  },
+  "combined_reserved_upper_cny_including_embedding": "2.522789500",
+  "final_readonly_accounting": {
+    "available": true,
+    "policy": "teaching-retest-fixes-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 47.840515,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 0.482181,
+      "embedding": 0.1950295,
+      "reserve": 1.4822745
+    }
+  }
+}

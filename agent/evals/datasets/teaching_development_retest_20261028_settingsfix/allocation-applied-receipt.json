@@ -1,0 +1,28 @@
+{
+  "authorization_cny": 50,
+  "reserved_upper_cny": 45.3177255,
+  "original_reserved_upper_cny": 96.890672,
+  "confirmed_usage_settlement_count": 1424,
+  "stage_reserved_cny": {
+    "baseline": 17.174286,
+    "candidate": 18.494451,
+    "development": 8.245281,
+    "embedding": 1.4037075
+  },
+  "allocation_policy": "teaching-retest-fixes-20261028",
+  "stage_caps_cny": {
+    "baseline": 17.174286,
+    "candidate": 18.494451,
+    "development": 11.245281,
+    "embedding": 1.6037075,
+    "reserve": 1.4822745
+  },
+  "stage_remaining_cny": {
+    "baseline": 0.0,
+    "candidate": 0.0,
+    "development": 3.0,
+    "embedding": 0.2,
+    "reserve": 1.4822745
+  },
+  "provider_invoice_checked": false
+}

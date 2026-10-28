@@ -1,0 +1,93 @@
+{
+  "schema_version": "development-retest-diagnostic-review-v1",
+  "suite_sha256": "456012c66da2472aafd631b13f25e6825e0a0f1704f2a2221ee2e81113c01ea4",
+  "reviewer_type": "self_source_review",
+  "review_scope": "specific task, citation, source-limitation and trace findings",
+  "all_material_claims_reviewed": false,
+  "semantic_review_complete": false,
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "note": "Selected diagnostic findings, not a full sentence-by-sentence teacher review or a measured support rate.",
+  "findings": [
+    {
+      "mode": "baseline",
+      "case_id": "retest_bubble_scope",
+      "category": "citation_guard_blocked",
+      "issue_codes": [
+        "frame_3:unsupported_title_number",
+        "frame_4:unsupported_title_number"
+      ],
+      "finding": "Retained two unsupported title-number diagnostics instead of losing them as a catalog-mismatch/no-frames error."
+    },
+    {
+      "mode": "candidate",
+      "case_id": "retest_bubble_scope",
+      "category": "task_scope_still_overextended",
+      "goal_id": "g1",
+      "component_id": "g1.p1",
+      "finding": "The task asks which elements are compared, but the plan makes storage/indexing conventions mandatory. Two distinct questions reuse the same literal task anchor. A valid anchor did not prove intent alignment.",
+      "task_scope_sha256": "66a2856f0d674f59513a826e121bc5ebbb068bb94ea3ec7225eb0f415911542d"
+    },
+    {
+      "mode": "baseline",
+      "case_id": "retest_bfs_discovery",
+      "category": "quote_does_not_support_specific_step",
+      "frame_id": "f_003",
+      "sentence": 2,
+      "label": "unsupported",
+      "claim": "起始顶点在入队前被置为gray，队列初始只含start。",
+      "selected_quote": "When a vertex is\ninitially discovered it is colored gray",
+      "finding": "The selected excerpt is a generic discovery-color rule, not the claimed source initialization before enqueue. The source prose says gray but its listing omits this assignment; the discrepancy should be disclosed rather than borrowing a different passage."
+    },
+    {
+      "mode": "candidate",
+      "case_id": "retest_bfs_discovery",
+      "category": "example_condition_generalized",
+      "fact_id": "F918a0558cb571306bbe0953583b404d43938cbd1d252431aaf1f1bc670c25cc2",
+      "label": "unsupported_without_scope_qualification",
+      "claim": "若检查邻居时发现其颜色已是灰色，则表明它已被发现并已在队列中等待扩展，不再重复入队。",
+      "selected_quote": "In the next step ``bfs`` removes the next node (POOL) from the front of\nthe queue and repeats the process for all of its adjacent nodes.\nHowever, when ``bfs`` examines the node COOL, it finds that the color of\nCOOL has already been changed to gray. This indicates that there is a\nshorter path to COOL and that COOL is already on the queue for further\nexpansion. The only new node added to the queue while examining POOL is\nPOLL. The new state of the tree and queue is shown in :ref:`Figure 4 <fig_bfs2>`.",
+      "finding": "The excerpt describes COOL in this example. The accepted fact and color legend generalize gray to necessarily still being queued. The active dequeued vertex may remain gray while being explored; use the actual discovery/exploration condition or retain the example scope."
+    },
+    {
+      "mode": "candidate",
+      "case_id": "retest_bfs_discovery",
+      "category": "queue_color_trace_inconsistent",
+      "frame_id": "f_003",
+      "state_snapshot_sha256": "238026019fdb9a78256bc16522656291974eaeb10f5fcf2ec1bf872a5bfae68b",
+      "observed_queue_vertices": [
+        "POOL",
+        "FOIL",
+        "FOUL",
+        "COOL"
+      ],
+      "observed_colors": {
+        "FOOL": "black",
+        "POOL": "white",
+        "FOIL": "white",
+        "FOUL": "white",
+        "COOL": "white",
+        "POLL": "white",
+        "FAIL": "white",
+        "SAGE": "white"
+      },
+      "finding": "POOL/FOIL/FOUL/COOL are queued but remain white in the same canonical state. The provided BFS listing colors a newly discovered neighbor gray before enqueue. Graph style, queue panel and state also disagree. Structure-checked citations do not certify executable visual state."
+    },
+    {
+      "mode": "candidate",
+      "case_id": "retest_dijkstra_updates",
+      "category": "source_figure_condition_generalized",
+      "fact_id": "F04e6d9117258c2ab8f25b6142254389b7ed4c0c2720f80074d507f5554ce46bb",
+      "label": "unsupported_as_general_rule",
+      "claim": "Dijkstra 算法仅在所有权重都为正时有效；若引入负权边，算法将永不退出。",
+      "selected_quote": "It is important to note that Dijkstra’s algorithm works only when the\nweights are all positive. You should convince yourself that if you\nintroduced a negative weight on one of the edges of the graph\nin :ref:`Figure 2 <fig_network>`, the algorithm would never exit.",
+      "finding": "The original negative-edge sentence is about Figure 2. The output drops that scope and claims universal nontermination; the task only supplied positive weights as an input condition, not a request for this expanded theorem."
+    }
+  ],
+  "positive_observations": [
+    "Runtime flags distinguish default hybrid/rule mode from the target-retrieval/reranker/fixed-evidence candidate; both keep web disabled.",
+    "Candidate BFS references correctly locate source code that colors a white neighbor gray before enqueue, and both requested queue/color topics are present.",
+    "Section locators now survive the ordinary citation gate without being fabricated as page numbers.",
+    "Rejected content retains original diagnostics and safe refusal frames; budget stops latch and both disposable databases were removed."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "development-retest-settings-rebind-v1",
+  "previous_suite_sha256": "2c6c8eab9a1cdf4d7f3daa3e10025daf8ae2b5301f47ca4133ff9a832721597b",
+  "suite_sha256": "456012c66da2472aafd631b13f25e6825e0a0f1704f2a2221ee2e81113c01ea4",
+  "revision": "6683a4645ec16550c4fc265da8b419deb8c8114b",
+  "reason": "Early imported settings missed shared environment; attempt stopped at credential read before provider budget creation",
+  "prior_attempt_log_sha256": "b826c69654e12e95398146ea9206e9413e4a274b854615c6286a4ecec88cdb1f",
+  "provider_calls_before_rebind": 0,
+  "task_source_and_budget_changes": false,
+  "allocation_already_applied": true,
+  "allocation_reapplied": false,
+  "user_authorized_combined_limit_cny": "3",
+  "ledger_before_paid_retest": {
+    "available": true,
+    "policy": "teaching-retest-fixes-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 45.3177255,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 3.0,
+      "embedding": 0.2,
+      "reserve": 1.4822745
+    }
+  },
+  "quality_acceptance_passed": false
+}
