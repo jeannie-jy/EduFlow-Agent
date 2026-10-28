@@ -123,7 +123,8 @@ def is_algorithm_snapshot(snapshot: Any) -> bool:
 
 def validate_algorithm_snapshot(snapshot: Any) -> list[str]:
     """Validate the canonical representation without judging algorithm truth."""
-    if not isinstance(snapshot, dict) or snapshot.get("schema_version") is None:
+    if (not isinstance(snapshot, dict) or snapshot.get("schema_version") is None
+            or not is_algorithm_snapshot(snapshot)):
         return []
     errors: list[str] = []
     try:

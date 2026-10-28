@@ -136,7 +136,7 @@ def _safe_frame(value: Any, *, index: int, frame_id: str) -> dict[str, Any]:
         narration = f"{narration}\n关键内容：{suffix}".strip()
     if not narration:
         narration = f"本帧介绍：{title}。"
-    return {
+    frame = {
         "frame_id": frame_id,
         "title": title,
         "learning_goal": _text(source.get("learning_goal"), title),
@@ -148,6 +148,14 @@ def _safe_frame(value: Any, *, index: int, frame_id: str) -> dict[str, Any]:
         "checks": [],
         "depends_on_parameters": [],
     }
+    # Visual/state fallback must not erase the fact selection. These remain
+    # untrusted IDs: apply_pack still validates every ID and reconstructs the
+    # narration from the source-bound pack before anything can be exported.
+    ids = source.get("fact_ids")
+    if (isinstance(ids, list) and 1 <= len(ids) <= 8
+            and all(isinstance(fid, str) and len(fid) <= 100 for fid in ids)):
+        frame["fact_ids"] = list(ids)
+    return frame
 
 
 def _model_accepts(model: Any, value: Any) -> bool:

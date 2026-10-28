@@ -318,6 +318,10 @@ def apply_pack(dsl: dict, pack: dict, sources: list[dict], *, render: bool = Fal
     facts = {fact["fact_id"]: fact for fact in validated["facts"]}
     result = deepcopy(dsl)
     accepted, rejected, used = [], [], set()
+    previous_rejected = (result.get("citation_audit") or {}).get("rejected_frame_ids", [])
+    if not isinstance(previous_rejected, list):
+        previous_rejected = []
+    previous_rejected = {fid for fid in previous_rejected[:12] if isinstance(fid, str) and len(fid) <= 100}
     for frame in result.get("frames", []):
         ids = frame.get("fact_ids") if isinstance(frame, dict) else None
         if (not isinstance(ids, list) or not 1 <= len(ids) <= 8
@@ -354,6 +358,11 @@ def apply_pack(dsl: dict, pack: dict, sources: list[dict], *, render: bool = Fal
             }
         accepted.append(frame)
         used.update(ids)
+    # Rechecking the already-filtered artifact cannot erase the reasons why
+    # frames disappeared. A genuinely repaired frame may supersede its own
+    # old rejection only after its fact IDs pass validation again.
+    accepted_ids = {frame.get("frame_id") for frame in accepted}
+    rejected = sorted((previous_rejected - accepted_ids) | set(rejected))
     delivered_goals = {goal for fid in used for goal in facts[fid]["goal_ids"]}
     component_mode = validated["schema_version"] in COMPONENT_POLICIES
     if component_mode:

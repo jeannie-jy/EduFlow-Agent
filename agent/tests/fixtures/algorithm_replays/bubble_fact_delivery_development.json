@@ -1,0 +1,527 @@
+{
+  "regression_origin": {
+    "saved_case_sha256": "d576d6126ad201e9b5f1075910f07b3ea94a24b39d10323a39b78cb30150bfed",
+    "note": "Old exposed public development material; source identities normalized, frame fact IDs rebuilt against the same exact quotes. No fresh heldout data."
+  },
+  "topic": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+  "plan": {
+    "query_plan": {
+      "schema_version": "query-plan-v1",
+      "topic_sha256": "4067eae5d8c441b44f88c5381ed66e1097da9ba36266db47a59da73f46f2c64b",
+      "goals": [
+        {
+          "goal_id": "g1",
+          "description": "查明资料中冒泡排序比较的是哪两个元素",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g1.c1",
+              "description": "资料说明冒泡排序在每一轮中比较的是哪两个元素",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "冒泡排序 比较 相邻元素 资料",
+            "bubble sort compare adjacent elements"
+          ]
+        },
+        {
+          "goal_id": "g2",
+          "description": "查明资料中冒泡排序在什么条件下交换元素",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g2.c1",
+              "description": "资料说明冒泡排序在满足什么条件时交换所比较的两个元素",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "冒泡排序 交换条件 资料",
+            "bubble sort swap condition"
+          ]
+        }
+      ],
+      "semantic_coverage_verified": false,
+      "plan_digest": "f388effc89876c8aafb6fca60dde447a27c0fc43297c0afb9121e7280d27d221"
+    }
+  },
+  "sources": [
+    {
+      "source_id": "public-development-bubble",
+      "chunk_id": "3728b0e2d4829e7c98209d54c7993140360302f87683486527f5d4a387aef049",
+      "version": "public-c08b40d3229c086e0635dc18",
+      "locator": "section:1;char:0-272",
+      "content_kind": "paragraph",
+      "content": "The **bubble sort** makes multiple passes through a list. It compares\nadjacent items and exchanges those that are out of order. Each pass\nthrough the list places the next largest value in its proper place. In\nessence, each item bubbles up to the location where it belongs.",
+      "title": "TheBubbleSort.rst"
+    },
+    {
+      "source_id": "public-development-bubble",
+      "chunk_id": "c6333656cb4d31bdc57f84e3225ee0c99d191d50e2147a0c84f06f9e6eecee40",
+      "version": "public-c08b40d3229c086e0635dc18",
+      "locator": "section:1;char:0-414",
+      "content_kind": "paragraph",
+      "content": ":ref:`Figure 1 <fig_bubblepass>` shows the first pass of a bubble sort. The shaded\nitems are being compared to see if they are out of order. If there are\n:math:`n` items in the list, then there are :math:`n-1` pairs of items that\nneed to be compared on the first pass. It is important to note that once\nthe largest value in the list is part of a pair, it will continually be\nmoved along until the pass is complete.",
+      "title": "TheBubbleSort.rst"
+    }
+  ],
+  "raw_facts": [
+    {
+      "statement": "冒泡排序比较的是相邻的两个元素。",
+      "premises": [],
+      "goal_ids": [
+        "g1"
+      ],
+      "component_ids": [
+        "g1.c1"
+      ],
+      "evidence_refs": [
+        {
+          "tag": "E1",
+          "quote": "The **bubble sort** makes multiple passes through a list. It compares\nadjacent items and exchanges those that are out of order. Each pass\nthrough the list places the next largest value in its proper place. In\nessence, each item bubbles up to the location where it belongs."
+        }
+      ]
+    },
+    {
+      "statement": "冒泡排序会交换那些处于无序状态的相邻元素。",
+      "premises": [],
+      "goal_ids": [
+        "g2"
+      ],
+      "component_ids": [
+        "g2.c1"
+      ],
+      "evidence_refs": [
+        {
+          "tag": "E1",
+          "quote": "The **bubble sort** makes multiple passes through a list. It compares\nadjacent items and exchanges those that are out of order. Each pass\nthrough the list places the next largest value in its proper place. In\nessence, each item bubbles up to the location where it belongs."
+        }
+      ]
+    },
+    {
+      "statement": "冒泡排序的第一趟中，被比较的元素用于判断它们是否处于无序状态。",
+      "premises": [],
+      "goal_ids": [
+        "g2"
+      ],
+      "component_ids": [
+        "g2.c1"
+      ],
+      "evidence_refs": [
+        {
+          "tag": "E2",
+          "quote": ":ref:`Figure 1 <fig_bubblepass>` shows the first pass of a bubble sort. The shaded\nitems are being compared to see if they are out of order. If there are\n:math:`n` items in the list, then there are :math:`n-1` pairs of items that\nneed to be compared on the first pass. It is important to note that once\nthe largest value in the list is part of a pair, it will continually be\nmoved along until the pass is complete."
+        }
+      ]
+    }
+  ],
+  "raw_frames": [
+    {
+      "frame_id": "f_001",
+      "title": "资料原文定位",
+      "learning_goal": "找出资料中描述冒泡排序比较对象的语句",
+      "narration": "资料原文写道：冒泡排序对列表进行多趟处理，它比较相邻的元素，并交换那些处于无序状态的元素【E4】。",
+      "visual_objects": [
+        {
+          "id": "src_quote",
+          "type": "code_block",
+          "label": "资料原文（TheBubbleSort.rst）",
+          "language": "text",
+          "code": "The bubble sort makes multiple passes through a list. It compares\nadjacent items and exchanges those that are out of order. Each pass\nthrough the list places the next largest value in its proper place. In\nessence, each item bubbles up to the location where it belongs.",
+          "highlight_lines": [
+            2
+          ]
+        },
+        {
+          "id": "goal_formula",
+          "type": "formula",
+          "label": "本帧问题",
+          "latex": "\\text{比较的是哪两个元素？}"
+        }
+      ],
+      "state_snapshot": {
+        "schema_version": "material-locate-v1",
+        "step": "locate_compare_sentence",
+        "quote_highlight": "It compares adjacent items",
+        "question": "比较对象",
+        "answer_pending": true
+      },
+      "animations": [
+        {
+          "type": "highlight",
+          "target": "src_quote",
+          "duration_ms": 600
+        }
+      ],
+      "depends_on_parameters": [],
+      "fact_ids": [
+        "Faffcc7519784dffd4f572626c08eefc0633708a7870c9f61d2e8bc9a75b2a09a"
+      ],
+      "citation_support": [
+        {
+          "sentence": 1,
+          "tag": "E4",
+          "quote": "It compares\nadjacent items and exchanges those that are out of order."
+        }
+      ]
+    },
+    {
+      "frame_id": "f_002",
+      "title": "比较对象：相邻元素",
+      "learning_goal": "能依据资料指出冒泡排序比较的是相邻的两个元素",
+      "narration": "由原文可知，冒泡排序比较的是相邻的两个元素【E4】。",
+      "visual_objects": [
+        {
+          "id": "arr",
+          "type": "array",
+          "label": "自拟示例：相邻元素成对比较",
+          "cells": [
+            {
+              "value": 5,
+              "highlight": true
+            },
+            {
+              "value": 3,
+              "highlight": true
+            },
+            {
+              "value": 8
+            },
+            {
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": "pair_formula",
+          "type": "formula",
+          "label": "比较对象",
+          "latex": "\\text{比较 } a[i] \\text{ 与 } a[i+1]\\ (\\text{相邻})"
+        }
+      ],
+      "state_snapshot": {
+        "schema_version": "material-locate-v1",
+        "step": "state_compare_target",
+        "array": [
+          5,
+          3,
+          8,
+          4
+        ],
+        "compare_pair": [
+          0,
+          1
+        ],
+        "conclusion": "比较相邻的两个元素"
+      },
+      "animations": [
+        {
+          "type": "compare",
+          "target": "arr",
+          "duration_ms": 600
+        }
+      ],
+      "depends_on_parameters": [],
+      "fact_ids": [
+        "Faffcc7519784dffd4f572626c08eefc0633708a7870c9f61d2e8bc9a75b2a09a"
+      ],
+      "citation_support": [
+        {
+          "sentence": 1,
+          "tag": "E4",
+          "quote": "It compares\nadjacent items and exchanges those that are out of order."
+        }
+      ]
+    },
+    {
+      "frame_id": "f_003",
+      "title": "第一趟比较用途",
+      "learning_goal": "能依据资料说明第一趟中被比较元素用于判断是否无序",
+      "narration": "资料指出，第一趟中被比较的元素用于判断它们是否处于无序状态【E2】。",
+      "visual_objects": [
+        {
+          "id": "arr",
+          "type": "array",
+          "label": "自拟示例：第一趟判断是否无序",
+          "cells": [
+            {
+              "value": 5,
+              "highlight": true
+            },
+            {
+              "value": 3,
+              "highlight": true
+            },
+            {
+              "value": 8
+            },
+            {
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": "check_formula",
+          "type": "formula",
+          "label": "判断目的",
+          "latex": "\\text{被比较元素用于判断是否无序}"
+        }
+      ],
+      "state_snapshot": {
+        "schema_version": "material-locate-v1",
+        "step": "state_compare_purpose",
+        "array": [
+          5,
+          3,
+          8,
+          4
+        ],
+        "compare_pair": [
+          0,
+          1
+        ],
+        "purpose": "判断是否处于无序状态"
+      },
+      "animations": [
+        {
+          "type": "highlight",
+          "target": "arr",
+          "duration_ms": 600
+        }
+      ],
+      "depends_on_parameters": [],
+      "fact_ids": [
+        "F7217829047b525c2bb75548032ffda52fb644aea9c607bf90e46e08a8b958bbb"
+      ],
+      "citation_support": [
+        {
+          "sentence": 1,
+          "tag": "E2",
+          "quote": "The shaded\nitems are being compared to see if they are out of order."
+        }
+      ]
+    },
+    {
+      "frame_id": "f_004",
+      "title": "交换条件原文",
+      "learning_goal": "能依据资料说明冒泡排序在什么条件下交换元素",
+      "narration": "资料指出，冒泡排序会交换那些处于无序状态的相邻元素【E4】。",
+      "visual_objects": [
+        {
+          "id": "arr",
+          "type": "array",
+          "label": "自拟示例：无序相邻元素触发交换",
+          "cells": [
+            {
+              "value": 5,
+              "highlight": true
+            },
+            {
+              "value": 3,
+              "highlight": true
+            },
+            {
+              "value": 8
+            },
+            {
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": "swap_rule",
+          "type": "formula",
+          "label": "交换条件",
+          "latex": "\\text{相邻元素处于无序状态} \\Rightarrow \\text{交换}"
+        }
+      ],
+      "state_snapshot": {
+        "schema_version": "material-locate-v1",
+        "step": "state_swap_condition",
+        "array": [
+          5,
+          3,
+          8,
+          4
+        ],
+        "compare_pair": [
+          0,
+          1
+        ],
+        "condition": "无序状态"
+      },
+      "animations": [
+        {
+          "type": "highlight",
+          "target": "arr",
+          "duration_ms": 600
+        }
+      ],
+      "depends_on_parameters": [],
+      "fact_ids": [
+        "F6c7bab1058269b3b74b1bd860caaaecff0d64839ebb781469a90ce2dee4fc0b9"
+      ],
+      "citation_support": [
+        {
+          "sentence": 1,
+          "tag": "E4",
+          "quote": "It compares\nadjacent items and exchanges those that are out of order."
+        }
+      ]
+    },
+    {
+      "frame_id": "f_005",
+      "title": "比较对象原文",
+      "learning_goal": "能依据资料指出冒泡排序比较的是相邻的两个元素",
+      "narration": "资料指出，冒泡排序比较的是相邻的两个元素【E4】。",
+      "visual_objects": [
+        {
+          "id": "arr",
+          "type": "array",
+          "label": "自拟示例：相邻元素成对比较",
+          "cells": [
+            {
+              "value": 5,
+              "highlight": true
+            },
+            {
+              "value": 3,
+              "highlight": true
+            },
+            {
+              "value": 8
+            },
+            {
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": "compare_rule",
+          "type": "formula",
+          "label": "比较对象",
+          "latex": "\\text{比较相邻的两个元素}"
+        }
+      ],
+      "state_snapshot": {
+        "schema_version": "material-locate-v1",
+        "step": "state_compare_object",
+        "array": [
+          5,
+          3,
+          8,
+          4
+        ],
+        "compare_pair": [
+          0,
+          1
+        ],
+        "object": "相邻的两个元素"
+      },
+      "animations": [
+        {
+          "type": "highlight",
+          "target": "arr",
+          "duration_ms": 600
+        }
+      ],
+      "depends_on_parameters": [],
+      "fact_ids": [
+        "Faffcc7519784dffd4f572626c08eefc0633708a7870c9f61d2e8bc9a75b2a09a"
+      ],
+      "citation_support": [
+        {
+          "sentence": 1,
+          "tag": "E4",
+          "quote": "It compares\nadjacent items and exchanges those that are out of order."
+        }
+      ]
+    },
+    {
+      "frame_id": "f_006",
+      "title": "对照核对比较与交换",
+      "learning_goal": "能对照资料原文核对比较对象与交换条件的对应关系",
+      "narration": "资料中同一句同时写明：比较的是相邻的两个元素，并交换那些处于无序状态的相邻元素【E4】。",
+      "visual_objects": [
+        {
+          "id": "check_table",
+          "type": "table",
+          "label": "原文对照核对",
+          "headers": [
+            "要点",
+            "资料原文表述"
+          ],
+          "rows": [
+            [
+              "比较对象",
+              "相邻的两个元素"
+            ],
+            [
+              "交换条件",
+              "处于无序状态"
+            ]
+          ]
+        },
+        {
+          "id": "arr",
+          "type": "array",
+          "label": "自拟示例：核对后仍为相邻比较",
+          "cells": [
+            {
+              "value": 5,
+              "highlight": true
+            },
+            {
+              "value": 3,
+              "highlight": true
+            },
+            {
+              "value": 8
+            },
+            {
+              "value": 4
+            }
+          ]
+        }
+      ],
+      "state_snapshot": {
+        "schema_version": "material-locate-v1",
+        "step": "state_cross_check",
+        "array": [
+          5,
+          3,
+          8,
+          4
+        ],
+        "compare_pair": [
+          0,
+          1
+        ],
+        "checked": [
+          "比较对象",
+          "交换条件"
+        ]
+      },
+      "animations": [
+        {
+          "type": "highlight",
+          "target": "check_table",
+          "duration_ms": 600
+        }
+      ],
+      "depends_on_parameters": [],
+      "fact_ids": [
+        "Faffcc7519784dffd4f572626c08eefc0633708a7870c9f61d2e8bc9a75b2a09a",
+        "F6c7bab1058269b3b74b1bd860caaaecff0d64839ebb781469a90ce2dee4fc0b9"
+      ],
+      "citation_support": [
+        {
+          "sentence": 1,
+          "tag": "E4",
+          "quote": "It compares\nadjacent items and exchanges those that are out of order."
+        }
+      ]
+    }
+  ]
+}

@@ -361,8 +361,8 @@ async def _run_module(mod_id: str, gen, *, semaphore: asyncio.Semaphore, **kwarg
             except (ValueError, KeyError, TypeError):
                 if (output.get("citation_audit") or {}).get("status") == "no_evidence":
                     return mod_id, output, [], "指定资料未找到可核验的主题证据，请补充资料"
-                if output.get("teaching_evidence_pack") and output.get("frames"):
-                    return mod_id, output, [], "部分事实可用，但教学目标或证据不完整，视频依赖已阻止"
+                if output.get("teaching_evidence_pack"):
+                    return mod_id, output, [], "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
                 raise
         if strict and mod_id == "video":
             from services.teaching_evidence import digest, ensure_exportable
