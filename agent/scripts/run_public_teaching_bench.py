@@ -115,6 +115,7 @@ async def run(args):
                   development_retest=production_retest, retest_mode=getattr(args, "mode", None),
                   budget_policy=getattr(args, "budget_policy", "full-envelope"),
                   run_complete=False, expected_cases=len(manifest["cases"]), completed_cases=0,
+                  processed_cases=0, failed_cases=0, all_cases_processed=False,
                   pricing_checked=args.pricing_checked,
                   base_revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=implementation, text=True).strip())
     report["runtime_flags"] = {name: getattr(settings, name) for name in (
@@ -124,7 +125,11 @@ async def run(args):
     if (implementation / "agent/services/teaching_evidence.py").exists():
         files.append("services/teaching_evidence.py")
     files.extend(file for file in ("agents/llm_client.py", "services/task_scope.py", "services/sentence_selectors.py",
-                                  "services/material_citations.py", "services/project_persistence.py")
+                                  "services/material_citations.py", "services/project_persistence.py",
+                                  "services/task_scope_review.py", "services/scope_planning.py",
+                                  "services/source_claim_scope.py", "agents/graph.py", "agents/state.py",
+                                  "schema/algorithm_trace.py", "tools/algorithm_simulator.py",
+                                  "tools/algorithm_trace_compiler.py", "evals/case_execution.py")
                  if (implementation / "agent" / file).exists())
     if args.agentic_v3:
         files.extend(["services/query_plan.py", "services/agentic_retrieval.py", "services/local_reranker.py",
@@ -272,13 +277,19 @@ async def run(args):
                         {"configurable": {"thread_id": uuid.uuid4().hex}})
                     from agents.nodes import _apply_material_citation_gate
 
-                    artifact = _apply_material_citation_gate(state.get("dsl", {}), state, render=True)
+                    # A scope refusal has no generated artifact to citation-check.
+                    # Preserve its plan/review trace rather than fabricating a
+                    # no-evidence frame or aborting the remaining cases.
+                    artifact = ({} if state.get("planning_failure") else
+                                _apply_material_citation_gate(state.get("dsl", {}), state, render=True))
                     source = next(source for source in manifest["sources"] if source["source_id"] == selected_sources[0])
                     result = {"artifact": artifact, "retrieval": state.get("retrieval", {}),
                               "teaching_plan": state.get("teaching_plan"), "teaching_evidence_pack": state.get("teaching_evidence_pack"),
                               "raw_coder_output": state.get("raw_coder_output"),
                               "source_sha256": source["sha256"], "manifest_sha256": digest(manifest),
-                              "module_errors": state.get("module_errors", {})}
+                              "module_errors": state.get("module_errors", {}),
+                              "planning_failure": state.get("planning_failure"),
+                              "workflow_status": state.get("status")}
                     if independent:
                         trace = result["retrieval"].get("trace", {})
                         if args.stage == "baseline" and isinstance(trace.get("ranked_chunks"), list):
@@ -292,15 +303,17 @@ async def run(args):
                     (output / f"{case['case_id']}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
                     report["results"][case["case_id"]] = {"artifact_sha256": digest(artifact),
                         "citation_audit": artifact.get("citation_audit"), "module_errors": state.get("module_errors", {})}
+                    from evals.case_execution import record_case_execution
+
+                    stop = record_case_execution(report, case["case_id"], state,
+                                                 budget_stopped=getattr(budget, "stopped", False))
                 except Exception as exc:
                     report["results"][case["case_id"]] = {"error_type": type(exc).__name__}
                     raise
                 finally:
                     (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-                if getattr(budget, "stopped", False) or report.get("model_identity_failed"):
-                    report["results"][case["case_id"]]["incomplete"] = True
+                if stop:
                     break
-                report["completed_cases"] += 1
             report["run_complete"] = report["completed_cases"] == len(manifest["cases"])
     finally:
         if engine:
@@ -308,7 +321,7 @@ async def run(args):
         if created:
             psql(f"DROP DATABASE {database}")
         report.update({"database_cleaned": created, "reserved_upper_cny": budget.reserved,
-                       "budget_stopped": getattr(budget, "stopped", False),
+                       "budget_stopped": bool(getattr(budget, "stopped", False) or report.get("budget_stopped")),
                        "estimated_cny": sum(row.get("estimated_cny", 0) for row in budget.requests),
                        "authorization": authorization.snapshot()})
         (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
