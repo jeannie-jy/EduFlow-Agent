@@ -26,8 +26,24 @@ def fixture():
 
 
 async def supported(pack, _sources):
-    return {"reviews": [{"fact_id": fact["fact_id"], "verdict": "supported", "supported_component_ids": fact["component_ids"],
+    return {"reviews": [{"fact_id": fact["fact_id"], "verdict": "supported", **{key: "supported" for key in ("scope_verdict", "conditions_verdict", "conflict_verdict")}, "supported_component_ids": fact["component_ids"],
                          "reason": "Synthetic review fixture, not acceptance proof."} for fact in pack["facts"]]}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("key", ["scope_verdict", "conditions_verdict", "conflict_verdict"])
+async def test_any_failed_source_check_vetoes_overall_supported_and_retains_gap(fixture, key):
+    _, plan, sources, initial = fixture
+    pack = build_pack(initial, sources, plan)
+    response = await supported(pack, sources)
+    response["reviews"][0][key] = "uncertain"
+    filtered, receipt = apply_advisory_review(pack, sources, response, plan)
+    assert not filtered["facts"] and "g1.c1" in filtered["missing_component_ids"]
+    assert receipt["reviews"][0][key] == "uncertain"
+    payload = review_input(pack, sources)
+    assert payload["spans"][0]["quote"] == initial[0]["evidence_refs"][0]["quote"]
+    assert len(payload["contradiction_context"]) == 3
+    assert all(c["use"] == "contradiction_detection_only" for c in payload["contradiction_context"])
 
 
 def additions(sources):
@@ -103,7 +119,7 @@ def test_advisory_review_cannot_reassign_an_unrelated_fact_or_claim_release_proo
     _, plan, sources, initial = fixture
     pack = build_pack(initial, sources, plan)
     fid = pack["facts"][0]["fact_id"]
-    response = {"reviews": [{"fact_id": fid, "verdict": "supported", "supported_component_ids": ["g1.p1"], "reason": "unbound"}]}
+    response = {"reviews": [{"fact_id": fid, "verdict": "supported", **{key: "supported" for key in ("scope_verdict", "conditions_verdict", "conflict_verdict")}, "supported_component_ids": ["g1.p1"], "reason": "unbound"}]}
     with pytest.raises(ValueError):
         apply_advisory_review(pack, sources, response, plan)
     response["reviews"][0]["supported_component_ids"] = []
@@ -133,7 +149,7 @@ async def test_repair_can_recover_independent_statement_without_claiming_missing
     draft = build_pack([conditional], sources, plan)
     assert draft["facts"]
     response = {"reviews": [{"fact_id": draft["facts"][0]["fact_id"],
-        "verdict": "unsupported", "supported_component_ids": ["g1.c1"],
+        "verdict": "unsupported", **{key: "supported" for key in ("scope_verdict", "conditions_verdict", "conflict_verdict")}, "supported_component_ids": ["g1.c1"],
         "reason": "操作有摘录支持，但附加条件缺证。"}]}
     filtered, _ = apply_advisory_review(draft, sources, response, plan)
     assert not filtered["facts"]
@@ -200,7 +216,7 @@ async def test_main_node_uses_components_and_bounded_review_repair_without_legac
         if "reviews" in kwargs["output_schema"]["properties"]:
             payload = json.loads(kwargs["user_message"].split("\n", 1)[1])
             return {"reviews": [{"fact_id": fact["fact_id"], "verdict": "supported",
-                "supported_component_ids": fact["component_ids"], "reason": "synthetic mock"} for fact in payload["facts"]]}
+                **{key: "supported" for key in ("scope_verdict", "conditions_verdict", "conflict_verdict")}, "supported_component_ids": fact["component_ids"], "reason": "synthetic mock"} for fact in payload["facts"]]}
         if len(calls) == 1:
             return {"concepts": [{"id": "unsafe", "name": "未审核概念", "type": "definition"}],
                     "edges": [], "key_terms": [], "evidence_scope": kwargs["output_schema"]["properties"]["evidence_scope"]["enum"][0],

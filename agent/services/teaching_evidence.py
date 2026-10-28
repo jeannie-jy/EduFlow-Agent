@@ -219,6 +219,10 @@ def build_pack(raw_facts: object, sources: list[dict], plan: dict) -> dict:
             # Multiple independent spans stay separate in the contract. Joining
             # below is only for conservative symbol/number checks, not an excerpt.
             evidence = "\n".join(ref["quote"] for ref in refs)
+            from services.source_claim_scope import example_scope_issues
+
+            if example_scope_issues(statement, evidence):
+                raise ValueError("example_scope_generalized")
             page_claims = {match.group(1) or match.group(2) for match in _PAGE_CLAIM.finditer(statement)}
             if page_claims and any(source.get("scope") == "web" for source in cited):
                 raise ValueError("web_snapshot_is_not_page_location")

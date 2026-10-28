@@ -10,6 +10,13 @@ ADVISORY_REVIEW_SYSTEM_PROMPT = (
     "逐一对照当前事实的component_targets核查，而非从编号或算法主题猜测问题。"
     "一句事实即使有原文支持，只要没有回答某个目标问题，就不能列该component_id。"
     "说明一个特例不等于说明机制；演示支持某输入不等于算法适用性结论。"
+    "分别返回scope_verdict、conditions_verdict、conflict_verdict，不能只给笼统supported。"
+    "scope_verdict检查例子/图示/某次执行是否被推广为通用规律；图中某个灰色顶点在队列中"
+    "不能证明所有灰色顶点都在队列等待（当前正在处理的顶点也可能为灰色）。"
+    "conditions_verdict检查原文条件是否完整保留；某张图含负权导致不终止不能推广到所有负权图。"
+    "conflict_verdict检查提供的原文是否相互矛盾，尤其是文字初始化与代码赋值顺序；"
+    "有未解决冲突或不能判断时必须unsupported或uncertain，不能从中任选一句放行。"
+    "contradiction_context仅供发现矛盾，不能替代已引用span为事实补证；截断处不能推断不存在矛盾。"
     "代码中的明确赋值、调用及执行先后可作为操作陈述的直接证据；"
     "不能据此自动认证额外的正确性证明、复杂度或未给出的适用条件。"
     "只核查当前事实声明的premises，不把同目标其他前提自动附加给它；"
@@ -28,9 +35,12 @@ def review_schema() -> dict:
         "items": {"type": "object", "properties": {
             "fact_id": {"type": "string"},
             "verdict": {"type": "string", "enum": ["supported", "unsupported", "uncertain"]},
+            **{key: {"type": "string", "enum": ["supported", "unsupported", "uncertain"]}
+               for key in ("scope_verdict", "conditions_verdict", "conflict_verdict")},
             "supported_component_ids": {"type": "array", "maxItems": 8, "items": {"type": "string"}},
             "reason": {"type": "string", "minLength": 1, "maxLength": 240},
-        }, "required": ["fact_id", "verdict", "supported_component_ids", "reason"], "additionalProperties": False}}},
+        }, "required": ["fact_id", "verdict", "scope_verdict", "conditions_verdict", "conflict_verdict",
+                        "supported_component_ids", "reason"], "additionalProperties": False}}},
         "required": ["reviews"], "additionalProperties": False}
 
 
@@ -42,19 +52,21 @@ def apply_advisory_review(pack: dict, sources: list[dict], response: dict, plan:
         raise ValueError("incomplete_advisory_review")
     seen, accepted, rejected = set(), [], []
     for review in reviews:
-        if not isinstance(review, dict) or set(review) != {"fact_id", "verdict", "supported_component_ids", "reason"}:
+        checks = ("scope_verdict", "conditions_verdict", "conflict_verdict")
+        if not isinstance(review, dict) or set(review) != {"fact_id", "verdict", "supported_component_ids", "reason", *checks}:
             raise ValueError("invalid_advisory_review")
         fid, verdict, cids = review["fact_id"], review["verdict"], review["supported_component_ids"]
         if not isinstance(fid, str) or fid not in facts or fid in seen:
             raise ValueError("unknown_or_duplicate_review_fact")
         fact, item = facts[fid]
         if (verdict not in {"supported", "unsupported", "uncertain"} or not isinstance(cids, list)
+                or any(review[key] not in {"supported", "unsupported", "uncertain"} for key in checks)
                 or any(not isinstance(cid, str) or cid not in fact["component_ids"] for cid in cids)
                 or len(cids) != len(set(cids)) or not isinstance(review["reason"], str)
                 or not 1 <= len(review["reason"]) <= 240):
             raise ValueError("invalid_advisory_review_binding")
         seen.add(fid)
-        if verdict == "supported" and cids:
+        if verdict == "supported" and all(review[key] == "supported" for key in checks) and cids:
             goal_ids = sorted({cid.split(".", 1)[0] for cid in cids})
             accepted.append({**item, "goal_ids": goal_ids, "component_ids": cids})
         else:
@@ -68,7 +80,7 @@ def apply_advisory_review(pack: dict, sources: list[dict], response: dict, plan:
         "semantic_entailment_verified": False, "release_authority": False}
 
 
-def review_input(pack: dict) -> dict:
+def review_input(pack: dict, sources: list[dict] | None = None) -> dict:
     """Deduplicate exact spans without replacing them by larger source excerpts."""
     spans, facts = {}, []
     components = {item["component_id"]: item for goal in pack["goals"]
@@ -84,4 +96,17 @@ def review_input(pack: dict) -> dict:
                       "component_ids": fact["component_ids"], "span_ids": span_ids,
                       "component_targets": [components[cid] for cid in fact["component_ids"]],
                       **({"evidence_transformations": fact["evidence_transformations"]} if fact.get("evidence_transformations") else {})})
-    return {"goals": pack["goals"], "facts": facts, "spans": list(spans.values())}
+    contexts, remaining = [], 24000
+    for source in sources or []:
+        content = source.get("content", "")
+        excerpt = content[:min(3000, remaining)]
+        if not excerpt:
+            continue
+        contexts.append({"source_id": source.get("source_id"), "chunk_id": source.get("chunk_id"),
+                         "version": source.get("version"), "content": excerpt,
+                         "content_sha256": digest(content), "truncated": len(excerpt) < len(content),
+                         "use": "contradiction_detection_only"})
+        remaining -= len(excerpt)
+    return {"goals": pack["goals"], "facts": facts, "spans": list(spans.values()),
+            "contradiction_context": contexts,
+            "context_omitted": sum(bool(s.get("content")) for s in sources or []) > len(contexts)}

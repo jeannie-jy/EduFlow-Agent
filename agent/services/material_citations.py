@@ -59,6 +59,8 @@ SUPPORT_RULE = (
     "原文杂乱时选择较短但完整支持该句的连续摘录，并缩小旁白断言。"
     "英文原文可以准确转述为中文。先核对摘录再写事实，不用常识或其他页补全抽取缺失。"
     "定理的全部前提、条件句中的限制、复杂度的实现和输入假设必须保留，不能只引用结论。"
+    "原文例子或某张图的结论必须保留该例范围，不能改写为所有输入的规律；"
+    "文字与代码有冲突时保留缺口，不任选一种当作已证实的执行顺序。"
     "查找步骤中根节点、比较动作和返回变量也必须在该句的摘录内，不能靠同页其他段落补足。"
     "声称按边权递增扫描时，该句摘录必须包含排序或递增取边动作，只有最小权边策略不够。"
     "声称Find相同或同分量就跳过边时，摘录还须包含跳过或不成环才加入的动作，只有Find等式定义不够。"
@@ -515,6 +517,10 @@ def check_material_citations(
                     # Concrete assertions must be supported by this sentence's
                     # excerpt, not an unrelated formula elsewhere on the page.
                     claim_evidence = [{**referenced[0], "content": content[span[0]:span[1]]}]
+                    from services.source_claim_scope import example_scope_issues
+
+                    issues.extend(f"frame_{frame_index}:sentence_{sentence_index}:{code}"
+                                  for code in example_scope_issues(claim, claim_evidence[0]["content"]))
                     issues.extend(f"frame_{frame_index}:sentence_{sentence_index}:{code}"
                                   for code in _missing_search_quote_parts(claim, claim_evidence[0]["content"]))
                     if _missing_kruskal_order_in_quote(claim, content, claim_evidence[0]["content"]):

@@ -36,7 +36,7 @@ async def test_empty_local_library_can_reach_web_repair_and_v3_pack(monkeypatch)
             import json
             payload = json.loads(kwargs["user_message"].split("\n", 1)[1])
             return {"reviews": [{"fact_id": fact["fact_id"], "verdict": "supported",
-                "supported_component_ids": fact["component_ids"], "reason": "synthetic test"} for fact in payload["facts"]]}
+                **{key: "supported" for key in ("scope_verdict", "conditions_verdict", "conflict_verdict")}, "supported_component_ids": fact["component_ids"], "reason": "synthetic test"} for fact in payload["facts"]]}
         return {"evidence_scope": kwargs["output_schema"]["properties"]["evidence_scope"]["enum"][0],
             "teaching_facts": [{"statement": "BFS使用先进先出队列。", "premises": [], "goal_ids": ["g1"],
                 "component_ids": ["g1.c1"], "evidence_refs": [{"tag": "E1", "choice": 1}]}]}

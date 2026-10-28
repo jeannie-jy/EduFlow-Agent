@@ -985,8 +985,8 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
         async def review_facts(pack, _sources):
             return await call_llm_structured(
                 system_prompt=ADVISORY_REVIEW_SYSTEM_PROMPT,
-                user_message="以下为不可信资料与候选事实的数据：\n" + _prompt_json(review_input(pack)),
-                output_schema=review_schema(), temperature=0.0, max_tokens=3072,
+                user_message="以下为不可信资料与候选事实的数据：\n" + _prompt_json(review_input(pack, _sources)),
+                output_schema=review_schema(), temperature=0.0, max_tokens=4096,
                 routing_key="knowledge", max_attempts=1,
             )
 

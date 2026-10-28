@@ -23,8 +23,8 @@ def stage_output_bound(stage: str, case_count: int, *, gateway_attempts: int) ->
     """
     rows = [("planner", [8192, 16384], 1), ("scope_review", [4096, 8192], 1)]
     if stage == "candidate":
-        rows += [("initial_facts", [6144], 1), ("initial_review", [3072], 1),
-                 ("fact_repair", [6144], 1), ("repair_review", [3072], 1)]
+        rows += [("initial_facts", [6144], 1), ("initial_review", [4096], 1),
+                 ("fact_repair", [6144], 1), ("repair_review", [4096], 1)]
     elif stage == "baseline":
         rows += [("knowledge", [6144, 12288], 1), ("citation_repair", [2048, 4096], 1)]
     else:

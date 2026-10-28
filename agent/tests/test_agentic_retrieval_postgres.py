@@ -89,7 +89,7 @@ async def test_actual_goal_retrieval_rank_restore_and_owner_project_scope(monkey
                 if "reviews" in kwargs["output_schema"]["properties"]:
                     payload = json.loads(kwargs["user_message"].split("\n", 1)[1])
                     return {"reviews": [{"fact_id": fact["fact_id"], "verdict": "supported",
-                        "supported_component_ids": fact["component_ids"], "reason": "synthetic fixture"}
+                        **{key: "supported" for key in ("scope_verdict", "conditions_verdict", "conflict_verdict")}, "supported_component_ids": fact["component_ids"], "reason": "synthetic fixture"}
                         for fact in payload["facts"]]}
                 payload, _ = json.JSONDecoder().raw_decode(kwargs["user_message"].rsplit("\n片段：", 1)[1])
                 queue = next(item for item in payload if "first-in first-out" in item["quote_choices"][0]["quote"])
