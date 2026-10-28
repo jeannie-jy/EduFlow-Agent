@@ -965,7 +965,9 @@ def test_already_rejected_boundary_cannot_retain_candidate_graph_sources():
     cleaned = _apply_material_citation_gate(boundary, state)
     assert not cleaned["knowledge_graph"]["sources"]
     assert not cleaned["knowledge_graph"]["concepts"]
-    assert cleaned["citation_audit"] == boundary["citation_audit"]
+    assert cleaned["citation_audit"]["issue_codes"] == boundary["citation_audit"]["issue_codes"]
+    assert cleaned["citation_audit"]["status"] == "unverified"
+    assert cleaned["citation_audit"]["semantic_entailment_verified"] is False
     assert boundary["knowledge_graph"]["sources"] == SOURCES
     assert _apply_material_citation_gate(cleaned, state) == cleaned
 

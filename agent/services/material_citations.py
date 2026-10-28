@@ -24,7 +24,7 @@ _THETA_CLAIM = re.compile(r"(?<![A-Za-z])(?:Θ|theta)\s*\(", re.I)
 _OMEGA_CLAIM = re.compile(r"(?<![A-Za-z])(?:Ω|omega)\s*\(", re.I)
 _BIG_O_CLAIM = re.compile(r"(?<![A-Za-z])O\s*\(")
 _BOUND_CLAIM = re.compile(r"(?<![A-Za-z])(?:Θ|Ω|O|theta|omega)\s*\(", re.I)
-_LOCATOR = re.compile(r"^(page|slide):([1-9][0-9]*)(?:;|$)")
+_LOCATOR = re.compile(r"^(page|slide|section):([1-9][0-9]*)(?:;|$)")
 _NUMBER_WORDS = {
     "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four",
     "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine",
@@ -32,6 +32,24 @@ _NUMBER_WORDS = {
 }
 
 SUPPORT_POLICY = "exact_quote_v1"
+
+
+def citation_refusal(dsl: dict, sources: list[dict], issues: list[str]) -> dict:
+    """A canonical refusal carries diagnostics, never the rejected claims."""
+    issues = issues if isinstance(issues, list) else []
+    codes = list(dict.fromkeys(code for code in issues if isinstance(code, str)
+                              and re.fullmatch(r"[A-Za-z0-9_:.-]{1,160}", code)))[:20]
+    return {**deepcopy(dsl), "frames": [{
+        "frame_id": "f_001", "title": "资料引用待核验", "learning_goal": "避免无依据的资料归因",
+        "narration": "生成内容的资料引用未通过核验，请补充证据或重新生成。",
+        "visual_objects": [], "state_snapshot": {"evidence_status": "citation_unverified"},
+        "animations": [], "interaction_hooks": [], "checks": [],
+    }], "assets": [], "parameters": [],
+        "knowledge_graph": {"concepts": [], "edges": [], "sources": [], "evidence_status": "citation_unverified"},
+        "citation_audit": {"status": "unverified", "issue_codes": codes or ["citation_unverified"],
+            "catalog_binding": citation_catalog_binding(sources), "semantic_entailment_verified": False}}
+
+
 SUPPORT_RULE = (
     "每帧增加 citation_support 数组：按 narration 的句号、分号、换行分句，"
     "每句给一个 {sentence:从1开始的序号, tag:E编号, quote:该片段中的原文摘录}。"
@@ -210,7 +228,7 @@ def _source_label(source: dict[str, Any]) -> str:
     match = _LOCATOR.match(str(source.get("locator") or ""))
     if not match:
         return f"《{title}》片段 {str(source.get('chunk_id'))[:8]}"
-    unit = "页" if match.group(1) == "page" else "张幻灯片"
+    unit = {"page": "页", "slide": "张幻灯片", "section": "个解析片段"}[match.group(1)]
     return f"《{title}》第{match.group(2)}{unit}"
 
 
@@ -516,7 +534,7 @@ def check_material_citations(
                 continue
             claims = {match.group(1) or match.group(2) for match in _PAGE_CLAIM.finditer(claim)}
             locators = {str(source["locator"]).split(";", 1)[0].split(":", 1)[1]
-                        for source in referenced}
+                        for source in referenced if str(source["locator"]).startswith(("page:", "slide:"))}
             if claims and not claims.issubset(locators):
                 issues.append(f"frame_{frame_index}:sentence_{sentence_index}:wrong_page")
             if _unsupported_numbers(claim, claim_evidence):

@@ -525,11 +525,12 @@ class TestCoderNode:
         state["retrieval"] = {"status": "ok", "sources": [source]}
         state["knowledge_graph"] = {"concepts": [], "edges": [], "sources": [source]}
         with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
-            llm.return_value = {"frames": [{
-                "frame_id": "f_001", "title": "堆", "narration": "堆是完全二叉树【E1】。",
-                "citation_support": [{"sentence": 1, "tag": "E1", "quote": "堆是完全二叉树。"}],
-                "visual_objects": [], "state_snapshot": {}, "animations": [],
-            }], "assets": [], "parameters": []}
+            def selected_response(**kwargs):
+                return {"evidence_scope": kwargs["output_schema"]["properties"]["evidence_scope"]["enum"][0],
+                    "frames": [{"frame_id": "f_001", "title": "堆",
+                        "citation_support": [{"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1", "choice": 1}],
+                        "visual_objects": [], "state_snapshot": {}, "animations": []}], "assets": [], "parameters": []}
+            llm.side_effect = selected_response
             output = await coder_node(state)
         assert llm.await_count == 1
         frame_schema = llm.call_args.kwargs["output_schema"]["properties"]["frames"]["items"]

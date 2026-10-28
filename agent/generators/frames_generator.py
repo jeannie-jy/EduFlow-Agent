@@ -407,11 +407,15 @@ class FramesGenerator(BaseGenerator):
             "frames": result.get("frames", []),
             "assets": validated_assets,
             "export_targets": ["web", "manim_video"],
-            "constraints": {**constraints, "knowledge_scope": "selected_materials" if strict else "open"},
+            "constraints": {**{key: value for key, value in constraints.items() if key in {
+                "bubble_early_stop", "must_cover", "avoid_concepts", "difficulty", "authoritative_user_definition"
+            }}, "knowledge_scope": "selected_materials" if strict else "open"},
         }
 
         if "bubble_early_stop" in constraints:
             dsl["constraints"]["bubble_early_stop"] = constraints["bubble_early_stop"]
+        if result.get("citation_generation_audit"):
+            dsl["citation_generation_audit"] = result["citation_generation_audit"]
         if pack:
             from services.teaching_evidence import complete_fact_selection, finish_teaching_trace
 

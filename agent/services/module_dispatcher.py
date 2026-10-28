@@ -233,6 +233,7 @@ async def dispatch_modules(
                         "display_name": gen.display_name,
                         "error": error,
                         "output": output,
+                        "issues": issues,
                         "pct": _pct_for_index(finished, total),
                     })
                 else:
@@ -339,13 +340,22 @@ async def _run_module(mod_id: str, gen, *, semaphore: asyncio.Semaphore, **kwarg
         # artifact cannot terminate the complete module batch in PostgreSQL.
         output = normalize_json_value(output)
         if strict and mod_id == "frames":
-            from services.material_citations import citation_catalog_binding
+            from services.material_citations import citation_catalog_binding, citation_refusal
             from services.teaching_evidence import ensure_exportable
 
             output["constraints"] = {"knowledge_scope": "selected_materials"}
             expected_sources = (kwargs.get("knowledge_graph") or {}).get("sources", [])
+            audit = output.get("citation_audit") or {}
+            if audit.get("status") == "unverified" and audit.get("catalog_binding") == citation_catalog_binding(expected_sources):
+                # The citation gate deliberately removed the rejected catalog.
+                # Rebuild the refusal so a forged status cannot expose claims.
+                output = citation_refusal(output, expected_sources, audit.get("issue_codes", []))
+                issues = [{"severity": "high", "type": "citation_unverified", "code": code,
+                           "description": "资料引用未通过核验"} for code in output["citation_audit"]["issue_codes"]]
+                return mod_id, output, issues, "资料引用未通过核验，已保留错误代码，请补充证据或重新生成"
             if citation_catalog_binding((output.get("knowledge_graph") or {}).get("sources", [])) != citation_catalog_binding(expected_sources):
-                raise ValueError("Module evidence differs from the authorized retrieval catalog")
+                return mod_id, None, [{"severity": "high", "type": "citation_catalog_mismatch",
+                    "description": "模块证据目录与授权检索目录不一致"}], "资料证据目录已变化，请重新检索后生成"
             try:
                 ensure_exportable(output)
             except (ValueError, KeyError, TypeError):
