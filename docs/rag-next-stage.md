@@ -122,3 +122,11 @@ section引用显示为“解析片段”，不能声称是相同序号的页码�
 先行真实复验使用旧Runestone三份已暴露资料，三专题各1题、基线/候选各一轮，共6个工作流。新增`scripts.run_teaching_retest`，默认只读预检，网络关闭、只生成frames、使用生产默认Planner与输出预算，模型配置和代码冻结；拒绝未暴露来源、提示金标、压缩输出约束和每模式超过1.5元的上限。使用原development和embedding账本；报告development_retest=true、independent_acceptance=false，正式评分入口拒绝这类小样本。不能把6题开发复验包装为40题独立验收。
 
 新增`scripts.prepare_teaching_retest`制作新目录中的执行包、费用预检及额度调配提案。默认不修改账本、不读明文凭证、不建库、不调用提供商；只有用户明确批准具体提案后才可单独调用`--apply-authorized-proposal`。应用前同时核对原账本SHA和只读快照，拒绝篡改或账本漂移；保留所有原始预留与未知费用，总授权仍50元。相关36项离线测试通过，仍有pytest缓存配置警告。
+
+新独立冻结目录`teaching_independent_fresh_20261028`绑定代码`be69c899ae41304bb51675baea1aedea9ed291d7`，manifest摘要`312314e9ea76d7810edeac4453ab4d0af621bb8911b02913eb3a9e22258eae17`；来源预检通过，8份规范文档与解析、102个事实，provider_calls=0。尚未提交到检索器/重排器/生成模型，不消耗该独立集做调参。
+
+开发执行包`teaching_development_retest_20261028`的suite摘要为`2c6c8eab9a1cdf4d7f3daa3e10025daf8ae2b5301f47ca4133ff9a832721597b`，同样绑定be69c89。每模式50次正文块索引请求的保守输入预留为121958 token、0.060979元，实际使用量完整时才按原账本规则结算；3题所计入的最坏输出预留已远超1.5元，因此1.5元仅为硬限额，不保证完成。完整40题同理不能用现有约0.28元的阶段余额覆盖，不将部分费用统计称为完整包络。
+
+当日重新核查DeepSeek Flash峰时输入/输出价格与阿里北京向量价格，固定保守换算及价源保存在budget-preflight.json。原账本剩余4.6822745元，提案仅把剩余额度改为development=3、embedding=0.2、reserve=1.4822745、baseline/candidate=0，总授权仍50；提案绑定原账本SHA及旧快照，尚未应用。已向用户请求明确批准这一次跨阶段调配和最多3元的6任务开发复验，暂未付费运行。
+
+建立项目内隔离检出`tmp/rag-retest-checkout-be69c89`，在真实冻结检出中36项检查通过，原始字节跨Windows检出仍一致。原工作区的账本与.env通过git-common-dir共享；本地reranker缓存通过执行进程的RERANKER_MODEL_DIR指向原工作区，已确认目录、配置及权重存在，不改.env。默认预检仅因development余额0.139611元不足而拒绝；没有应用提案、解密凭证或提供商调用。新资料提交不会改变该隔离代码版本。

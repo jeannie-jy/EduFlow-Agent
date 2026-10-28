@@ -1,0 +1,26 @@
+{
+  "schema_version": "fresh-source-preparation-v1",
+  "manifest_sha256": "312314e9ea76d7810edeac4453ab4d0af621bb8911b02913eb3a9e22258eae17",
+  "source_preflight": {
+    "passed": true,
+    "issues": [],
+    "manifest_sha256": "312314e9ea76d7810edeac4453ab4d0af621bb8911b02913eb3a9e22258eae17",
+    "distinct_gold_fact_count": 102,
+    "model_calls": 0,
+    "semantic_accuracy_measured": false
+  },
+  "cases": 40,
+  "positive_cases": 30,
+  "boundary_cases": 10,
+  "distinct_reviewed_facts": 102,
+  "provider_calls": 0,
+  "quality_acceptance_passed": false,
+  "semantic_accuracy_measured": false,
+  "remaining": [
+    "current_price_check",
+    "explicit_budget",
+    "real_runs",
+    "bound_output_source_review",
+    "video_and_deployment"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": "teaching-retest-allocation-proposal-v1",
+  "policy_name": "teaching-retest-fixes-20261028",
+  "authorization_ledger_sha256": "3da7696fba432aad62aef7f9d287589ce289fbc140fa6be3a7200411c0ffd85a",
+  "original_accounting": {
+    "available": true,
+    "policy": "agentic-v3-20261012",
+    "invoice_verified": false,
+    "occupied_cny": 45.3177255,
+    "remaining_cny": {
+      "baseline": 0.278981,
+      "candidate": 0.280643,
+      "development": 0.139611,
+      "embedding": 1.44093,
+      "reserve": 2.54
+    }
+  },
+  "total_authorization_cny": "50",
+  "new_total_authorization_cny": "0",
+  "proposed_remaining_cny": {
+    "baseline": "0",
+    "candidate": "0",
+    "development": "3",
+    "embedding": "0.2",
+    "reserve": "1.4822745"
+  },
+  "requires_explicit_user_authorization": true,
+  "authorization_granted": false,
+  "provider_calls": 0,
+  "run_limits_cny": {
+    "baseline_mode": "1.5",
+    "candidate_mode": "1.5",
+    "combined_including_embedding": "3"
+  },
+  "purpose": "3 already-exposed teaching tasks per mode, development retest only; not forty-case acceptance"
+}
