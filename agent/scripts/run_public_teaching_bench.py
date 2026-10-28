@@ -47,7 +47,9 @@ async def run(args):
         settings.teaching_evidence_enabled = True
     if hasattr(settings, "teaching_evidence_enabled") and args.stage == "candidate":
         settings.teaching_evidence_enabled = True
-    config.get_settings = lambda: settings
+    from scripts.benchmark_settings import install_benchmark_settings
+
+    settings = install_benchmark_settings(settings)
     from sqlalchemy import select
     from sqlalchemy.engine import make_url
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -115,6 +117,8 @@ async def run(args):
                   run_complete=False, expected_cases=len(manifest["cases"]), completed_cases=0,
                   pricing_checked=args.pricing_checked,
                   base_revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=implementation, text=True).strip())
+    report["runtime_flags"] = {name: getattr(settings, name) for name in (
+        "agentic_rag_enabled", "agentic_open_rag_enabled", "web_search_enabled", "teaching_evidence_enabled")}
     files = ["agents/nodes.py", "services/knowledge_library.py", "services/retrieval.py", "services/module_dispatcher.py",
              "generators/frames_generator.py", "generators/video_generator.py"]
     if (implementation / "agent/services/teaching_evidence.py").exists():
