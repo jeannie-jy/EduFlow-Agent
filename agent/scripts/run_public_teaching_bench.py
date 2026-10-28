@@ -127,6 +127,8 @@ async def run(args):
     files.extend(file for file in ("agents/llm_client.py", "services/task_scope.py", "services/sentence_selectors.py",
                                   "services/material_citations.py", "services/project_persistence.py",
                                   "services/task_scope_review.py", "services/scope_planning.py",
+                                  "services/question_outline.py",
+                                  "services/fact_selectors.py",
                                   "services/source_claim_scope.py", "agents/graph.py", "agents/state.py",
                                   "schema/algorithm_trace.py", "tools/algorithm_simulator.py",
                                   "tools/algorithm_trace_compiler.py", "evals/case_execution.py")

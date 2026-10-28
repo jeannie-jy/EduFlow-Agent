@@ -84,7 +84,7 @@ def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
                 if raw["scope"] == "requested":
                     inputs.append({"task_quote": quote, "start": start, "end": start + len(quote),
                                    "related_requirement_id": f"{gid}.c{target}",
-                                   "planner_interpretation": question, "source_verification_required": False})
+                                   "source_verification_required": False})
                 continue
             if "basis" in row and row["task_quote"] != "":
                 raise ValueError("source_condition_task_quote_must_be_empty")
@@ -102,6 +102,6 @@ def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
         else:
             extensions.append(canonical)
     plan = build_query_plan(mandatory, topic)
-    return plan, {"schema_version": "task-scope-v2", "topic_sha256": plan["topic_sha256"],
+    return plan, {"schema_version": "task-scope-v3", "topic_sha256": plan["topic_sha256"],
         "semantic_alignment_verified": False, "requirement_anchors": anchors,
         "prerequisite_dependencies": conditions, "optional_extensions": extensions, "input_assumptions": inputs}

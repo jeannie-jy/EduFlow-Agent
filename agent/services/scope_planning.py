@@ -15,7 +15,7 @@ def protected_requirements(plan, receipt):
             cid = component["component_id"]
             if component["role"] == "required_fact" and cid in supported and cid in anchors:
                 quote = anchors[cid]["task_quote"]
-                protected[(quote, goal["kind"])] = {"task_quote": quote, "kind": goal["kind"],
+                protected[quote] = {"task_quote": quote, "prior_kind": goal["kind"],
                     "prior_planner_question": component["description"]}
     return list(protected.values())
 
@@ -30,7 +30,7 @@ CONTRACT_ERRORS = {"invalid_scoped_goals", "invalid_task_scope_topic", "explicit
 
 
 async def resolve_scope(topic, initial, *, normalize, review, replan):
-    trace = {"schema_version": "scope-replanning-v2", "repair_limit": 1, "repair_attempts": 0,
+    trace = {"schema_version": "scope-replanning-v3", "repair_limit": 1, "repair_attempts": 0,
              "protection_policy": "teacher_anchors_plus_independent_review",
              "review_attempts": 0, "attempts": [], "semantic_alignment_verified": False}
     candidate = deepcopy(initial)
@@ -55,11 +55,8 @@ async def resolve_scope(topic, initial, *, normalize, review, replan):
         else:
             event["candidate"] = scope_review_input(topic, candidate)["teaching_plan"]
             event["candidate_binding"] = digest(event["candidate"])
-            kinds = {c["component_id"]: g["kind"] for g in candidate.get("query_plan", {}).get("goals", [])
-                     for c in g["components"] if c["role"] == "required_fact"}
-            actual = {(a["task_quote"], kinds.get(a["component_id"]))
-                      for a in candidate.get("task_scope", {}).get("requirement_anchors", [])}
-            if not {(p["task_quote"], p["kind"]) for p in protected} <= actual:
+            actual = {a["task_quote"] for a in candidate.get("task_scope", {}).get("requirement_anchors", [])}
+            if not {p["task_quote"] for p in protected} <= actual:
                 return finish("scope_repair_dropped_required_question")
             try:
                 trace["review_attempts"] += 1

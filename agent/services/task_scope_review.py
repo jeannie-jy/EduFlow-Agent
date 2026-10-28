@@ -18,6 +18,7 @@ SCOPE_REVIEW_PROMPT = (
     "即使给出完整代码能帮助回答，也必须保留原需求每个操作问题，缺题就拒绝。"
     "每个组件恰好复核一次：required_fact须是教师要求；premise须独立判断"
     "不核查是否真的使所关联答案失效，不能采信planner的necessity自述。"
+    "kind=simulation必须对应教师要求的执行/推演，按代码解释或定位代码不等同于要求推演。"
     "不因两个问题引用同一短语就机械拒绝，也不因引用合法就通过。"
     "可选扩展不能混入objectives或outline成为必教内容。"
     "只给supported/unsupported/uncertain；有扩题、缺题或无法判断时不通过。"
