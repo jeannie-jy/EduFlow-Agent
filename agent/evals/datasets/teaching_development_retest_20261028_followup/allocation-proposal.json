@@ -1,0 +1,40 @@
+{
+  "schema_version": "development-retest-followup-allocation-proposal-v1",
+  "policy_name": "teaching-retest-followup-20261028",
+  "suite_sha256": "50315fa6f2018b953b5af74c2324bb34d1bc2af27bf1cb9d91f2eb9cfb3865c5",
+  "revision": "3da7713771a3977791bb0eb088fd29a659ddc94d",
+  "authorization_ledger_sha256": "5dcf882e644a17fa8aca6722cf032f38b698750c593e633da53486f8008aea4e",
+  "original_accounting": {
+    "available": true,
+    "policy": "teaching-retest-fixes-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 47.840515,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 0.482181,
+      "embedding": 0.1950295,
+      "reserve": 1.4822745
+    }
+  },
+  "total_authorization_cny": "50",
+  "additional_authorization_cny": "0",
+  "proposed_remaining_cny": {
+    "baseline": "0.0",
+    "candidate": "0.0",
+    "development": "1.5",
+    "embedding": "0.1950295",
+    "reserve": "0.4644555"
+  },
+  "transfer_reserve_to_development_cny": "1.017819",
+  "requires_explicit_user_authorization": true,
+  "authorization_granted": false,
+  "modes": [
+    "candidate"
+  ],
+  "case_count": 3,
+  "run_limit_including_embedding_cny": "1.5",
+  "completion_guaranteed": false,
+  "independent_acceptance": false,
+  "note": "One new candidate-mode development run only; not renewed baseline/candidate pair or formal acceptance."
+}

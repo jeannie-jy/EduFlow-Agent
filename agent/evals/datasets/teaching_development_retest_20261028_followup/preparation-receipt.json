@@ -1,0 +1,18 @@
+{
+  "schema_version": "development-followup-preparation-v1",
+  "suite_sha256": "50315fa6f2018b953b5af74c2324bb34d1bc2af27bf1cb9d91f2eb9cfb3865c5",
+  "previous_suite_sha256": "456012c66da2472aafd631b13f25e6825e0a0f1704f2a2221ee2e81113c01ea4",
+  "revision": "3da7713771a3977791bb0eb088fd29a659ddc94d",
+  "tasks_sources_and_model_config_unchanged": {
+    "cases": true,
+    "sources": true,
+    "model_config_sha256": true
+  },
+  "provider_calls": 0,
+  "ledger_mutations": 0,
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "new_independent_sources_consumed": false,
+  "paid_execution_ready": false,
+  "blocked_on": "explicit_authorization_for_new_reserve_transfer"
+}

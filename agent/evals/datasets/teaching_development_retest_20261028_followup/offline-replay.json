@@ -1,0 +1,63 @@
+[
+  {
+    "case_id": "retest_bfs_discovery",
+    "saved_file_sha256": "1957cb70065a8545629f2de7d32d896802e816d6954c8cd0775f5530e9dc3031",
+    "input_fact_count": 6,
+    "retained_fact_count": 5,
+    "excluded_fact_ids": [
+      "F918a0558cb571306bbe0953583b404d43938cbd1d252431aaf1f1bc670c25cc2"
+    ],
+    "issues": [
+      "fact_5:example_scope_generalized"
+    ],
+    "source_scope_replay_only": true,
+    "semantic_review_complete": false,
+    "bfs_frame_replay": {
+      "frame_id": "f_003",
+      "before_snapshot_sha256": "238026019fdb9a78256bc16522656291974eaeb10f5fcf2ec1bf872a5bfae68b",
+      "after_snapshot_sha256": "188ac2ffbe93b6ea01ae8a9a7204252238cd5e2d20fab012810fd295cda74869",
+      "queue": [
+        "POOL",
+        "FOIL",
+        "FOUL",
+        "COOL"
+      ],
+      "before_colors": {
+        "FOOL": "black",
+        "POOL": "white",
+        "FOIL": "white",
+        "FOUL": "white",
+        "COOL": "white",
+        "POLL": "white",
+        "FAIL": "white",
+        "SAGE": "white"
+      },
+      "after_colors": {
+        "FOOL": "black",
+        "POOL": "gray",
+        "FOIL": "gray",
+        "FOUL": "gray",
+        "COOL": "gray",
+        "POLL": "white",
+        "FAIL": "white",
+        "SAGE": "white"
+      },
+      "queue_panel_matches": true,
+      "original_paid_artifact_modified": false
+    }
+  },
+  {
+    "case_id": "retest_dijkstra_updates",
+    "saved_file_sha256": "0879002776da47c09c18cc7791a88cbbb36d6e8347eb40712ecd337a50e25cf2",
+    "input_fact_count": 7,
+    "retained_fact_count": 6,
+    "excluded_fact_ids": [
+      "F04e6d9117258c2ab8f25b6142254389b7ed4c0c2720f80074d507f5554ce46bb"
+    ],
+    "issues": [
+      "fact_5:example_scope_generalized"
+    ],
+    "source_scope_replay_only": true,
+    "semantic_review_complete": false
+  }
+]
