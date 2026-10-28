@@ -138,6 +138,9 @@ def merge_dsl_snapshot(
         for module_id in (module_outputs or {}):
             if module_id not in module_errors:
                 existing_errs.pop(module_id, None)
+        if (teaching_plan and teaching_plan.get("scope_replanning", {}).get("status") == "advisory_accepted"
+                and "planning" not in module_errors):
+            existing_errs.pop("planning", None)
         snap["module_errors"] = existing_errs
     # PostgreSQL JSONB rejects Python's non-standard NaN/Infinity encoding.
     # Keep this boundary defensive because snapshots may also come from

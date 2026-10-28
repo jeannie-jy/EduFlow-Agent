@@ -59,7 +59,9 @@ async def test_baseline_scope_failure_stops_before_knowledge_or_coder():
               "estimated_total_frames": 3, "teaching_approach": "解释",
               "suggested_parameters": [{"key": "size"}]}
     review = {"plan_verdict": "unsupported", "reason": "额外复杂度证明", "components": []}
-    with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=[output, review])) as model:
-        with pytest.raises(ValueError, match="task_scope_review_rejected"):
-            await planner_node({"user_input": "说明比较哪些元素", "constraints": {"knowledge_scope": "selected_materials"}})
-    assert model.await_count == 2
+    with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=[output, review, output, review])) as model:
+        result = await planner_node({"user_input": "说明比较哪些元素", "constraints": {"knowledge_scope": "selected_materials"}})
+    assert model.await_count == 4
+    assert result["planning_failure"]["code"] == "task_scope_review_rejected"
+    assert result["status"] == "failed" and result["dsl"] == {}
+    assert result["teaching_plan"]["scope_replanning"]["repair_attempts"] == 1

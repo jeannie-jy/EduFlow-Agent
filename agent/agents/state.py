@@ -24,6 +24,7 @@ class AgentState(TypedDict, total=False):
 
     # ── Planner 产出 ─────────────────────────────────────
     teaching_plan: dict                # 教学目标、大纲、策略
+    planning_failure: dict | None      # Terminal scope failure; independent of HITL replans
 
     # ── Knowledge 产出 ───────────────────────────────────
     knowledge_graph: dict              # 概念节点 + 关系边

@@ -123,6 +123,8 @@ def _should_continue_after_planner(
     HITL 审批本身由 planner_node 内的运行期 ``interrupt()`` 处理（见 nodes.py），
     这里只在「拒绝」时短路到 END。
     """
+    if state.get("planning_failure"):
+        return "__end__"
     if state.get("plan_rejected"):
         if state.get("replan_count", 0) <= get_settings().max_replan_cycles:
             return "planner"

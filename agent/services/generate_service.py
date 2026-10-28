@@ -438,7 +438,7 @@ async def _drive_graph_events(
             if chain_name == "planner" and isinstance(output, dict):
                 yield _sse_event("progress", {
                     "phase": "planning",
-                    "message": "教学计划已生成",
+                    "message": "教学范围复核未通过，已停止生成" if output.get("planning_failure") else "教学计划已生成",
                     "pct": 30,
                     "teaching_plan": output.get("teaching_plan", {}),
                 })
@@ -538,6 +538,17 @@ async def _finalize_done(
     try:
         if final_state and final_state.values:
             values = final_state.values
+            if values.get("planning_failure"):
+                await _persist_module_result(
+                    project_id, teaching_plan=values.get("teaching_plan", {}),
+                    knowledge_graph={}, selected_modules=values.get("selected_modules", []),
+                    module_dependencies={}, module_outputs={},
+                    module_errors={"planning": "教学范围复核未通过，已停止生成"},
+                    change_summary=change_summary,
+                )
+                yield _sse_event("error", {"phase": "planning", "error_code": "TASK_SCOPE_UNVERIFIED",
+                    "message": "教学范围复核未通过，已停止生成；请查看计划诊断并明确教学范围。"})
+                return
             dsl = values.get("dsl", {})
             quality_report = values.get("quality_report", {})
             if (
