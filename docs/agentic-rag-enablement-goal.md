@@ -77,3 +77,5 @@
 2026-10-29Dijkstra视觉丢失根因：原始response-0061有3帧代码+表格，但dist.y/dist.z=null违反算法契约，finalize整帧降级导致视觉清空。新增严格限定的纯material讲解修复：仅当独立代码/表格/公式/文本视觉本身通过Frame契约时移除无效执行快照并记invalid_explanatory_snapshot_removed，不将null臆解为无穷远；图/数组或显式simulation不适用，仍走原执行校验/拒绝。真实原始响应回放保留每帧2视觉、全部fact_ids/引用结构，finalize幂等和导出结构核查通过；回放产物仅保存在tmp并记录SHA。35项最终化/事实/视频完整性测试及Ruff通过，无新API。未做像素/完整语义验收，独立组未执行，默认false。
 
 2026-10-29实际前端组件局部渲染：修复回放后的7帧通过本地Vite+真实VisualObjectRenderer和globals.css在独立headless Edge截图，逐帧检查代码/高亮/表格/公式；发现TableObject和ArrayObject标签仅aria-label、构造例子说明不可见，已加可见caption/标题，3项前端测试与tsc通过。截图修复后重点复查0/5/6帧，全部前后PNG及输入数据SHA见browser-component-review，实际文件留tmp。临时页面缺doctype触发KaTeX quirks警告，须补标准模式截图后才可最终像素验收；未测试完整播放器/视频，不宣称完整视觉或质量通过。临时Vite停止、3个页面/数据文件归档移除，无API调用，默认false。
+
+2026-10-29标准模式与实际播放器补查完成：HTML补DOCTYPE，截图显示CSS1Compat；使用当前修复回放的三题7帧挂载生产FrameWorkbench（不传projectId），逐帧检查画布、讲解引用、检查面板和时间轴。Dijkstra代码/示例表完整、BFS先灰后入队、冒泡比较前数组及条件对应，公式可读，无阻断遮挡。原文复核确认Dijkstra更新已有队列元素的实现语境，BFS按代码而非顺序略异的散文，冒泡相邻与逆序条件有来源支持；数值明确为构造示例。6项现有播放器测试通过；没有实际浏览器点击、业务登录/保存、导出或视频验收。新证据browser-standards-workbench-review保留截图/输入/临时页面SHA；5个临时web文件归档移除，Vite停止，无API。最新确定性修复尚欠冻结后新生成三题复验，再进入另批独立40题；不改历史报告、不宣告启用，默认false。
