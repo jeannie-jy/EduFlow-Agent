@@ -283,8 +283,17 @@ async def run(args):
                     # A scope refusal has no generated artifact to citation-check.
                     # Preserve its plan/review trace rather than fabricating a
                     # no-evidence frame or aborting the remaining cases.
-                    artifact = ({} if state.get("planning_failure") else
-                                _apply_material_citation_gate(state.get("dsl", {}), state, render=True))
+                    try:
+                        artifact = ({} if state.get("planning_failure") else
+                                    _apply_material_citation_gate(state.get("dsl", {}), state, render=True))
+                    except Exception as gate_error:
+                        from evals.failure_snapshot import write_citation_failure_snapshot
+
+                        try:
+                            write_citation_failure_snapshot(output, case["case_id"], state, gate_error)
+                        except Exception:
+                            logging.exception("Citation failure snapshot could not be saved")
+                        raise
                     source = next(source for source in manifest["sources"] if source["source_id"] == selected_sources[0])
                     result = {"artifact": artifact, "retrieval": state.get("retrieval", {}),
                               "teaching_plan": state.get("teaching_plan"), "teaching_evidence_pack": state.get("teaching_evidence_pack"),
