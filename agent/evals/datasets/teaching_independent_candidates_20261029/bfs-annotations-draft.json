@@ -1,0 +1,1528 @@
+{
+  "schema_version": "bfs-gold-draft-v1",
+  "provider_calls": 0,
+  "cases": [
+    {
+      "case_id": "new3_bfs_01",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_breadth_first_search"
+      ],
+      "question": "只依据C++ Graph说明add_edge默认加入哪些方向的边，bidir=false时改变什么，以及邻居存储顺序。",
+      "required_facts": [
+        {
+          "gold_fact_id": "b01",
+          "statement": "C++ Graph以map<T,list<T>>存储邻接关系，邻居按加入顺序保存在list中。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 2135,
+                "end": 2242,
+                "quote": "adjacency_list maps every vertex to the list of its neighbours in the\n     * order in which they are added."
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 2255,
+                "end": 2297,
+                "quote": "std::map<T, std::list<T> > adjacency_list;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b02",
+          "statement": "C++ add_edge的bidir参数默认值为true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 2341,
+                "end": 2383,
+                "quote": "void add_edge(T u, T v, bool bidir = true)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b03",
+          "statement": "C++ add_edge总是先把v追加到u的邻居列表。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 2790,
+                "end": 2842,
+                "quote": "adjacency_list[u].push_back(v);  // u-->v edge added"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b04",
+          "statement": "C++ add_edge仅在bidir为true时才向v的邻居列表追加u，因此false只添加正向边。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 2851,
+                "end": 2987,
+                "quote": "if (bidir == true) {\n            // if graph is bidirectional\n            adjacency_list[v].push_back(u);  // v-->u edge added\n        }"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bfs_02",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_breadth_first_search"
+      ],
+      "question": "按C++ breadth_first_search语句解释visited的初始化覆盖哪些顶点，以及源点入队和标记的实际先后。",
+      "required_facts": [
+        {
+          "gold_fact_id": "b05",
+          "statement": "C++ breadth_first_search在每次函数调用内新建局部map<T,bool> visited。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3209,
+                "end": 3346,
+                "quote": "std::map<T, bool> breadth_first_search(T src) {\n        /// mapping to keep track of all visited nodes\n        std::map<T, bool> visited;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b06",
+          "statement": "C++初始化visited时既把邻接表的键置false，也把每个邻居值置false。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3473,
+                "end": 3693,
+                "quote": "for (auto const &adjlist : adjacency_list) {\n            visited[adjlist.first] = false;\n            for (auto const &node : adjacency_list[adjlist.first]) {\n                visited[node] = false;\n            }\n        }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b07",
+          "statement": "C++ tracker是保存顶点值T的std::queue。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3770,
+                "end": 3792,
+                "quote": "std::queue<T> tracker;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b08",
+          "statement": "C++源码先tracker.push(src)，随后才设置visited[src]=true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3866,
+                "end": 3959,
+                "quote": "tracker.push(src);\n        /// mark the source vertex as visited\n        visited[src] = true;"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bfs_03",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_breadth_first_search"
+      ],
+      "question": "说明C++ tracker的取出操作、邻居判重、入队和visited更新顺序，并明确返回的是哪种结果。",
+      "required_facts": [
+        {
+          "gold_fact_id": "b09",
+          "statement": "C++遍历在tracker非空时继续，每轮先读front再pop当前顶点。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3968,
+                "end": 3992,
+                "quote": "while (!tracker.empty())"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 4140,
+                "end": 4239,
+                "quote": "T node = tracker.front();\n            /// remove the node from the queue\n            tracker.pop();"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b10",
+          "statement": "C++仅当visited[neighbour]为false时才进入邻居入队分支。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 4425,
+                "end": 4449,
+                "quote": "if (!visited[neighbour])"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b11",
+          "statement": "C++发现未访问邻居时先push邻居，再将该邻居的visited设为true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 4551,
+                "end": 4676,
+                "quote": "tracker.push(neighbour);\n                    /// mark the neighbour as visited\n                    visited[neighbour] = true;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b12",
+          "statement": "C++函数返回visited布尔映射，映射值表示该顶点是否被遍历。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3089,
+                "end": 3196,
+                "quote": "mapping which maps the nodes to a boolean value representing whether the\n     *  node was traversed or not."
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3209,
+                "end": 3254,
+                "quote": "std::map<T, bool> breadth_first_search(T src)"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 4727,
+                "end": 4742,
+                "quote": "return visited;"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bfs_04",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_breadth_first_search"
+      ],
+      "question": "依次用add_edge(0,2,false)、add_edge(0,1,false)、add_edge(2,3,false)、add_edge(1,3,false)构造图；从0手动推演tracker队列和visited变化，最后给出本函数返回的映射，不输出距离或路径。标明教学构造例子，不声称实际运行。",
+      "required_facts": [
+        {
+          "gold_fact_id": "b01",
+          "statement": "C++ Graph以map<T,list<T>>存储邻接关系，邻居按加入顺序保存在list中。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 2135,
+                "end": 2242,
+                "quote": "adjacency_list maps every vertex to the list of its neighbours in the\n     * order in which they are added."
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 2255,
+                "end": 2297,
+                "quote": "std::map<T, std::list<T> > adjacency_list;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b04",
+          "statement": "C++ add_edge仅在bidir为true时才向v的邻居列表追加u，因此false只添加正向边。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 2851,
+                "end": 2987,
+                "quote": "if (bidir == true) {\n            // if graph is bidirectional\n            adjacency_list[v].push_back(u);  // v-->u edge added\n        }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b06",
+          "statement": "C++初始化visited时既把邻接表的键置false，也把每个邻居值置false。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3473,
+                "end": 3693,
+                "quote": "for (auto const &adjlist : adjacency_list) {\n            visited[adjlist.first] = false;\n            for (auto const &node : adjacency_list[adjlist.first]) {\n                visited[node] = false;\n            }\n        }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b08",
+          "statement": "C++源码先tracker.push(src)，随后才设置visited[src]=true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3866,
+                "end": 3959,
+                "quote": "tracker.push(src);\n        /// mark the source vertex as visited\n        visited[src] = true;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b09",
+          "statement": "C++遍历在tracker非空时继续，每轮先读front再pop当前顶点。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3968,
+                "end": 3992,
+                "quote": "while (!tracker.empty())"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 4140,
+                "end": 4239,
+                "quote": "T node = tracker.front();\n            /// remove the node from the queue\n            tracker.pop();"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b10",
+          "statement": "C++仅当visited[neighbour]为false时才进入邻居入队分支。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 4425,
+                "end": 4449,
+                "quote": "if (!visited[neighbour])"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b11",
+          "statement": "C++发现未访问邻居时先push邻居，再将该邻居的visited设为true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 4551,
+                "end": 4676,
+                "quote": "tracker.push(neighbour);\n                    /// mark the neighbour as visited\n                    visited[neighbour] = true;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b12",
+          "statement": "C++函数返回visited布尔映射，映射值表示该顶点是否被遍历。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3089,
+                "end": 3196,
+                "quote": "mapping which maps the nodes to a boolean value representing whether the\n     *  node was traversed or not."
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3209,
+                "end": 3254,
+                "quote": "std::map<T, bool> breadth_first_search(T src)"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 4727,
+                "end": 4742,
+                "quote": "return visited;"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bfs_05",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "java_BreadthFirstSearch"
+      ],
+      "question": "依据Java search说明root为null时的返回、访问记录何时写入及根节点匹配使用的判断方式。",
+      "required_facts": [
+        {
+          "gold_fact_id": "b15",
+          "statement": "Java search遇到root为null时立即返回Optional.empty，尚未写入根值访问记录。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 979,
+                "end": 1084,
+                "quote": "if (root == null) {\n            return Optional.empty();\n        }\n\n        visited.add(root.getValue());"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b16",
+          "statement": "Java对非null根先写visited与visitedSet，随后才检查根是否为目标。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1055,
+                "end": 1164,
+                "quote": "visited.add(root.getValue());\n        visitedSet.add(root.getValue());\n\n        if (root.getValue() == value)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b17",
+          "statement": "Java根节点匹配只使用root.getValue()==value，成立时返回Optional.of(root)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1135,
+                "end": 1214,
+                "quote": "if (root.getValue() == value) {\n            return Optional.of(root);\n        }"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bfs_06",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "java_BreadthFirstSearch"
+      ],
+      "question": "说明Java队列从哪些节点建立，poll后怎样判重、记录访问和加入下一批children。",
+      "required_facts": [
+        {
+          "gold_fact_id": "b18",
+          "statement": "Java遍历队列以root.getChildren()初始化ArrayDeque，根节点本身先在队列外处理。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1224,
+                "end": 1284,
+                "quote": "Queue<Node<T>> queue = new ArrayDeque<>(root.getChildren());"
+              }
+            ],
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1135,
+                "end": 1214,
+                "quote": "if (root.getValue() == value) {\n            return Optional.of(root);\n        }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b19",
+          "statement": "Java在队列非空时poll当前Node并取其getValue作为currentValue。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1293,
+                "end": 1418,
+                "quote": "while (!queue.isEmpty()) {\n            final Node<T> current = queue.poll();\n            T currentValue = current.getValue();"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b20",
+          "statement": "Java若visitedSet已包含currentValue则立即continue，不执行该轮后面的访问记录、目标比较和children入队。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1432,
+                "end": 1794,
+                "quote": "if (visitedSet.contains(currentValue)) {\n                continue;\n            }\n\n            visited.add(currentValue);\n            visitedSet.add(currentValue);\n\n            if (currentValue == value || (value != null && value.equals(currentValue))) {\n                return Optional.of(current);\n            }\n\n            queue.addAll(current.getChildren());"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b21",
+          "statement": "Java对未跳过的currentValue，先追加访问列表和判重集合，再检查目标匹配。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1526,
+                "end": 1683,
+                "quote": "visited.add(currentValue);\n            visitedSet.add(currentValue);\n\n            if (currentValue == value || (value != null && value.equals(currentValue)))"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b24",
+          "statement": "Java在当前节点未被判重跳过且目标未匹配返回后，将current.getChildren()全部追加到队列。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1608,
+                "end": 1794,
+                "quote": "if (currentValue == value || (value != null && value.equals(currentValue))) {\n                return Optional.of(current);\n            }\n\n            queue.addAll(current.getChildren());"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bfs_07",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "java_BreadthFirstSearch"
+      ],
+      "question": "对照根节点与后续节点的目标比较表达式，说明==、equals和null检查分别出现在哪里；不要假设两处判断完全相同。",
+      "required_facts": [
+        {
+          "gold_fact_id": "b17",
+          "statement": "Java根节点匹配只使用root.getValue()==value，成立时返回Optional.of(root)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1135,
+                "end": 1214,
+                "quote": "if (root.getValue() == value) {\n            return Optional.of(root);\n        }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b22",
+          "statement": "Java后续节点的匹配允许currentValue==value，或在目标value非null时调用value.equals(currentValue)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1608,
+                "end": 1683,
+                "quote": "if (currentValue == value || (value != null && value.equals(currentValue)))"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b23",
+          "statement": "Java后续节点匹配成功时返回包装当前Node的Optional，而非只返回其值。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1608,
+                "end": 1744,
+                "quote": "if (currentValue == value || (value != null && value.equals(currentValue))) {\n                return Optional.of(current);\n            }"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bfs_08",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "java_BreadthFirstSearch"
+      ],
+      "question": "根据字段声明和search函数体说明visitedSet按什么判重、getVisited返回什么，以及再次调用search前是否清空访问记录。",
+      "required_facts": [
+        {
+          "gold_fact_id": "b13",
+          "statement": "Java访问顺序保存在对象字段List<T> visited中，其初始化实现为ArrayList。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 517,
+                "end": 567,
+                "quote": "private final List<T> visited = new ArrayList<>();"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b14",
+          "statement": "Java判重集合是对象字段Set<T> visitedSet，初始化为HashSet，存储的是T值。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 572,
+                "end": 622,
+                "quote": "private final Set<T> visitedSet = new HashSet<>();"
+              }
+            ],
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1565,
+                "end": 1594,
+                "quote": "visitedSet.add(currentValue);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b26",
+          "statement": "Java getVisited直接返回对象的visited列表，而不是在方法内复制列表。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1987,
+                "end": 2046,
+                "quote": "public List<T> getVisited() {\n        return visited;\n    }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b27",
+          "statement": "Java search未清空visited或visitedSet；它们是对象字段，后续调用会保留此前访问状态。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 517,
+                "end": 622,
+                "quote": "private final List<T> visited = new ArrayList<>();\n    private final Set<T> visitedSet = new HashSet<>();"
+              }
+            ],
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 902,
+                "end": 1845,
+                "quote": "public Optional<Node<T>> search(final Node<T> root, final T value) {\n        if (root == null) {\n            return Optional.empty();\n        }\n\n        visited.add(root.getValue());\n        visitedSet.add(root.getValue());\n\n        if (root.getValue() == value) {\n            return Optional.of(root);\n        }\n\n        Queue<Node<T>> queue = new ArrayDeque<>(root.getChildren());\n        while (!queue.isEmpty()) {\n            final Node<T> current = queue.poll();\n            T currentValue = current.getValue();\n\n            if (visitedSet.contains(currentValue)) {\n                continue;\n            }\n\n            visited.add(currentValue);\n            visitedSet.add(currentValue);\n\n            if (currentValue == value || (value != null && value.equals(currentValue))) {\n                return Optional.of(current);\n            }\n\n            queue.addAll(current.getChildren());\n        }\n\n        return Optional.empty();\n    }\n"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b28",
+          "statement": "Java判重依据currentValue是否在visitedSet，不是Node对象身份；不同Node共享相同值时会命中同一个判重键。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1382,
+                "end": 1512,
+                "quote": "T currentValue = current.getValue();\n\n            if (visitedSet.contains(currentValue)) {\n                continue;\n            }"
+              }
+            ],
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 572,
+                "end": 622,
+                "quote": "private final Set<T> visitedSet = new HashSet<>();"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bfs_09",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_breadth_first_search",
+        "java_BreadthFirstSearch"
+      ],
+      "question": "对照两份BFS说明访问标记的生命周期、判重键和返回结果的差异，不能把一种实现的行为当成两者共有。",
+      "required_facts": [
+        {
+          "gold_fact_id": "b05",
+          "statement": "C++ breadth_first_search在每次函数调用内新建局部map<T,bool> visited。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3209,
+                "end": 3346,
+                "quote": "std::map<T, bool> breadth_first_search(T src) {\n        /// mapping to keep track of all visited nodes\n        std::map<T, bool> visited;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b06",
+          "statement": "C++初始化visited时既把邻接表的键置false，也把每个邻居值置false。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3473,
+                "end": 3693,
+                "quote": "for (auto const &adjlist : adjacency_list) {\n            visited[adjlist.first] = false;\n            for (auto const &node : adjacency_list[adjlist.first]) {\n                visited[node] = false;\n            }\n        }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b12",
+          "statement": "C++函数返回visited布尔映射，映射值表示该顶点是否被遍历。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3089,
+                "end": 3196,
+                "quote": "mapping which maps the nodes to a boolean value representing whether the\n     *  node was traversed or not."
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 3209,
+                "end": 3254,
+                "quote": "std::map<T, bool> breadth_first_search(T src)"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_breadth_first_search",
+                "locator": "section:1",
+                "start": 4727,
+                "end": 4742,
+                "quote": "return visited;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b13",
+          "statement": "Java访问顺序保存在对象字段List<T> visited中，其初始化实现为ArrayList。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 517,
+                "end": 567,
+                "quote": "private final List<T> visited = new ArrayList<>();"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b14",
+          "statement": "Java判重集合是对象字段Set<T> visitedSet，初始化为HashSet，存储的是T值。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 572,
+                "end": 622,
+                "quote": "private final Set<T> visitedSet = new HashSet<>();"
+              }
+            ],
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1565,
+                "end": 1594,
+                "quote": "visitedSet.add(currentValue);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b26",
+          "statement": "Java getVisited直接返回对象的visited列表，而不是在方法内复制列表。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1987,
+                "end": 2046,
+                "quote": "public List<T> getVisited() {\n        return visited;\n    }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b27",
+          "statement": "Java search未清空visited或visitedSet；它们是对象字段，后续调用会保留此前访问状态。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 517,
+                "end": 622,
+                "quote": "private final List<T> visited = new ArrayList<>();\n    private final Set<T> visitedSet = new HashSet<>();"
+              }
+            ],
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 902,
+                "end": 1845,
+                "quote": "public Optional<Node<T>> search(final Node<T> root, final T value) {\n        if (root == null) {\n            return Optional.empty();\n        }\n\n        visited.add(root.getValue());\n        visitedSet.add(root.getValue());\n\n        if (root.getValue() == value) {\n            return Optional.of(root);\n        }\n\n        Queue<Node<T>> queue = new ArrayDeque<>(root.getChildren());\n        while (!queue.isEmpty()) {\n            final Node<T> current = queue.poll();\n            T currentValue = current.getValue();\n\n            if (visitedSet.contains(currentValue)) {\n                continue;\n            }\n\n            visited.add(currentValue);\n            visitedSet.add(currentValue);\n\n            if (currentValue == value || (value != null && value.equals(currentValue))) {\n                return Optional.of(current);\n            }\n\n            queue.addAll(current.getChildren());\n        }\n\n        return Optional.empty();\n    }\n"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b28",
+          "statement": "Java判重依据currentValue是否在visitedSet，不是Node对象身份；不同Node共享相同值时会命中同一个判重键。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1382,
+                "end": 1512,
+                "quote": "T currentValue = current.getValue();\n\n            if (visitedSet.contains(currentValue)) {\n                continue;\n            }"
+              }
+            ],
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 572,
+                "end": 622,
+                "quote": "private final Set<T> visitedSet = new HashSet<>();"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bfs_10",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "java_BreadthFirstSearch"
+      ],
+      "question": "解释Java search中已访问值触发continue后的控制流，以及队列耗尽且没找到目标时返回什么。",
+      "required_facts": [
+        {
+          "gold_fact_id": "b20",
+          "statement": "Java若visitedSet已包含currentValue则立即continue，不执行该轮后面的访问记录、目标比较和children入队。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1432,
+                "end": 1794,
+                "quote": "if (visitedSet.contains(currentValue)) {\n                continue;\n            }\n\n            visited.add(currentValue);\n            visitedSet.add(currentValue);\n\n            if (currentValue == value || (value != null && value.equals(currentValue))) {\n                return Optional.of(current);\n            }\n\n            queue.addAll(current.getChildren());"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b24",
+          "statement": "Java在当前节点未被判重跳过且目标未匹配返回后，将current.getChildren()全部追加到队列。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1608,
+                "end": 1794,
+                "quote": "if (currentValue == value || (value != null && value.equals(currentValue))) {\n                return Optional.of(current);\n            }\n\n            queue.addAll(current.getChildren());"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "b25",
+          "statement": "Java队列耗尽后仍未找到目标时返回Optional.empty。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BreadthFirstSearch",
+                "locator": "section:1",
+                "start": 1758,
+                "end": 1838,
+                "quote": "queue.addAll(current.getChildren());\n        }\n\n        return Optional.empty();"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "fact_catalog": [
+    {
+      "gold_fact_id": "b01",
+      "statement": "C++ Graph以map<T,list<T>>存储邻接关系，邻居按加入顺序保存在list中。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 2135,
+            "end": 2242,
+            "quote": "adjacency_list maps every vertex to the list of its neighbours in the\n     * order in which they are added."
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 2255,
+            "end": 2297,
+            "quote": "std::map<T, std::list<T> > adjacency_list;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b02",
+      "statement": "C++ add_edge的bidir参数默认值为true。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 2341,
+            "end": 2383,
+            "quote": "void add_edge(T u, T v, bool bidir = true)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b03",
+      "statement": "C++ add_edge总是先把v追加到u的邻居列表。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 2790,
+            "end": 2842,
+            "quote": "adjacency_list[u].push_back(v);  // u-->v edge added"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b04",
+      "statement": "C++ add_edge仅在bidir为true时才向v的邻居列表追加u，因此false只添加正向边。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 2851,
+            "end": 2987,
+            "quote": "if (bidir == true) {\n            // if graph is bidirectional\n            adjacency_list[v].push_back(u);  // v-->u edge added\n        }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b05",
+      "statement": "C++ breadth_first_search在每次函数调用内新建局部map<T,bool> visited。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 3209,
+            "end": 3346,
+            "quote": "std::map<T, bool> breadth_first_search(T src) {\n        /// mapping to keep track of all visited nodes\n        std::map<T, bool> visited;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b06",
+      "statement": "C++初始化visited时既把邻接表的键置false，也把每个邻居值置false。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 3473,
+            "end": 3693,
+            "quote": "for (auto const &adjlist : adjacency_list) {\n            visited[adjlist.first] = false;\n            for (auto const &node : adjacency_list[adjlist.first]) {\n                visited[node] = false;\n            }\n        }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b07",
+      "statement": "C++ tracker是保存顶点值T的std::queue。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 3770,
+            "end": 3792,
+            "quote": "std::queue<T> tracker;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b08",
+      "statement": "C++源码先tracker.push(src)，随后才设置visited[src]=true。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 3866,
+            "end": 3959,
+            "quote": "tracker.push(src);\n        /// mark the source vertex as visited\n        visited[src] = true;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b09",
+      "statement": "C++遍历在tracker非空时继续，每轮先读front再pop当前顶点。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 3968,
+            "end": 3992,
+            "quote": "while (!tracker.empty())"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 4140,
+            "end": 4239,
+            "quote": "T node = tracker.front();\n            /// remove the node from the queue\n            tracker.pop();"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b10",
+      "statement": "C++仅当visited[neighbour]为false时才进入邻居入队分支。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 4425,
+            "end": 4449,
+            "quote": "if (!visited[neighbour])"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b11",
+      "statement": "C++发现未访问邻居时先push邻居，再将该邻居的visited设为true。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 4551,
+            "end": 4676,
+            "quote": "tracker.push(neighbour);\n                    /// mark the neighbour as visited\n                    visited[neighbour] = true;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b12",
+      "statement": "C++函数返回visited布尔映射，映射值表示该顶点是否被遍历。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 3089,
+            "end": 3196,
+            "quote": "mapping which maps the nodes to a boolean value representing whether the\n     *  node was traversed or not."
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 3209,
+            "end": 3254,
+            "quote": "std::map<T, bool> breadth_first_search(T src)"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_breadth_first_search",
+            "locator": "section:1",
+            "start": 4727,
+            "end": 4742,
+            "quote": "return visited;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b13",
+      "statement": "Java访问顺序保存在对象字段List<T> visited中，其初始化实现为ArrayList。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 517,
+            "end": 567,
+            "quote": "private final List<T> visited = new ArrayList<>();"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b14",
+      "statement": "Java判重集合是对象字段Set<T> visitedSet，初始化为HashSet，存储的是T值。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 572,
+            "end": 622,
+            "quote": "private final Set<T> visitedSet = new HashSet<>();"
+          }
+        ],
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1565,
+            "end": 1594,
+            "quote": "visitedSet.add(currentValue);"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b15",
+      "statement": "Java search遇到root为null时立即返回Optional.empty，尚未写入根值访问记录。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 979,
+            "end": 1084,
+            "quote": "if (root == null) {\n            return Optional.empty();\n        }\n\n        visited.add(root.getValue());"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b16",
+      "statement": "Java对非null根先写visited与visitedSet，随后才检查根是否为目标。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1055,
+            "end": 1164,
+            "quote": "visited.add(root.getValue());\n        visitedSet.add(root.getValue());\n\n        if (root.getValue() == value)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b17",
+      "statement": "Java根节点匹配只使用root.getValue()==value，成立时返回Optional.of(root)。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1135,
+            "end": 1214,
+            "quote": "if (root.getValue() == value) {\n            return Optional.of(root);\n        }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b18",
+      "statement": "Java遍历队列以root.getChildren()初始化ArrayDeque，根节点本身先在队列外处理。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1224,
+            "end": 1284,
+            "quote": "Queue<Node<T>> queue = new ArrayDeque<>(root.getChildren());"
+          }
+        ],
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1135,
+            "end": 1214,
+            "quote": "if (root.getValue() == value) {\n            return Optional.of(root);\n        }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b19",
+      "statement": "Java在队列非空时poll当前Node并取其getValue作为currentValue。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1293,
+            "end": 1418,
+            "quote": "while (!queue.isEmpty()) {\n            final Node<T> current = queue.poll();\n            T currentValue = current.getValue();"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b20",
+      "statement": "Java若visitedSet已包含currentValue则立即continue，不执行该轮后面的访问记录、目标比较和children入队。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1432,
+            "end": 1794,
+            "quote": "if (visitedSet.contains(currentValue)) {\n                continue;\n            }\n\n            visited.add(currentValue);\n            visitedSet.add(currentValue);\n\n            if (currentValue == value || (value != null && value.equals(currentValue))) {\n                return Optional.of(current);\n            }\n\n            queue.addAll(current.getChildren());"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b21",
+      "statement": "Java对未跳过的currentValue，先追加访问列表和判重集合，再检查目标匹配。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1526,
+            "end": 1683,
+            "quote": "visited.add(currentValue);\n            visitedSet.add(currentValue);\n\n            if (currentValue == value || (value != null && value.equals(currentValue)))"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b22",
+      "statement": "Java后续节点的匹配允许currentValue==value，或在目标value非null时调用value.equals(currentValue)。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1608,
+            "end": 1683,
+            "quote": "if (currentValue == value || (value != null && value.equals(currentValue)))"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b23",
+      "statement": "Java后续节点匹配成功时返回包装当前Node的Optional，而非只返回其值。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1608,
+            "end": 1744,
+            "quote": "if (currentValue == value || (value != null && value.equals(currentValue))) {\n                return Optional.of(current);\n            }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b24",
+      "statement": "Java在当前节点未被判重跳过且目标未匹配返回后，将current.getChildren()全部追加到队列。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1608,
+            "end": 1794,
+            "quote": "if (currentValue == value || (value != null && value.equals(currentValue))) {\n                return Optional.of(current);\n            }\n\n            queue.addAll(current.getChildren());"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b25",
+      "statement": "Java队列耗尽后仍未找到目标时返回Optional.empty。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1758,
+            "end": 1838,
+            "quote": "queue.addAll(current.getChildren());\n        }\n\n        return Optional.empty();"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b26",
+      "statement": "Java getVisited直接返回对象的visited列表，而不是在方法内复制列表。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1987,
+            "end": 2046,
+            "quote": "public List<T> getVisited() {\n        return visited;\n    }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b27",
+      "statement": "Java search未清空visited或visitedSet；它们是对象字段，后续调用会保留此前访问状态。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 517,
+            "end": 622,
+            "quote": "private final List<T> visited = new ArrayList<>();\n    private final Set<T> visitedSet = new HashSet<>();"
+          }
+        ],
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 902,
+            "end": 1845,
+            "quote": "public Optional<Node<T>> search(final Node<T> root, final T value) {\n        if (root == null) {\n            return Optional.empty();\n        }\n\n        visited.add(root.getValue());\n        visitedSet.add(root.getValue());\n\n        if (root.getValue() == value) {\n            return Optional.of(root);\n        }\n\n        Queue<Node<T>> queue = new ArrayDeque<>(root.getChildren());\n        while (!queue.isEmpty()) {\n            final Node<T> current = queue.poll();\n            T currentValue = current.getValue();\n\n            if (visitedSet.contains(currentValue)) {\n                continue;\n            }\n\n            visited.add(currentValue);\n            visitedSet.add(currentValue);\n\n            if (currentValue == value || (value != null && value.equals(currentValue))) {\n                return Optional.of(current);\n            }\n\n            queue.addAll(current.getChildren());\n        }\n\n        return Optional.empty();\n    }\n"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "b28",
+      "statement": "Java判重依据currentValue是否在visitedSet，不是Node对象身份；不同Node共享相同值时会命中同一个判重键。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 1382,
+            "end": 1512,
+            "quote": "T currentValue = current.getValue();\n\n            if (visitedSet.contains(currentValue)) {\n                continue;\n            }"
+          }
+        ],
+        [
+          {
+            "source_id": "java_BreadthFirstSearch",
+            "locator": "section:1",
+            "start": 572,
+            "end": 622,
+            "quote": "private final Set<T> visitedSet = new HashSet<>();"
+          }
+        ]
+      ]
+    }
+  ],
+  "constructed_trace": {
+    "case_id": "new3_bfs_04",
+    "origin": "manual source-code-derived construction, no execution",
+    "after_source_enqueued": {
+      "queue": [
+        0
+      ],
+      "visited": {
+        "0": true,
+        "1": false,
+        "2": false,
+        "3": false
+      }
+    },
+    "after_expansion": [
+      {
+        "current": 0,
+        "queue": [
+          2,
+          1
+        ],
+        "newly_marked": [
+          2,
+          1
+        ]
+      },
+      {
+        "current": 2,
+        "queue": [
+          1,
+          3
+        ],
+        "newly_marked": [
+          3
+        ]
+      },
+      {
+        "current": 1,
+        "queue": [
+          3
+        ],
+        "newly_marked": []
+      },
+      {
+        "current": 3,
+        "queue": [],
+        "newly_marked": []
+      }
+    ],
+    "returned_visited": {
+      "0": true,
+      "1": true,
+      "2": true,
+      "3": true
+    }
+  },
+  "gold_annotation_complete": false,
+  "semantic_dedup_review_complete": false,
+  "annotation_note": "28 source-qualified candidate facts reused across cases; cross-topic semantic deduplication and coverage review pending. No application model, embedding or reranker calls."
+}
