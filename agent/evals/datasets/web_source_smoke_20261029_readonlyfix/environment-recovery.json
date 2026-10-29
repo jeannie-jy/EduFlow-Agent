@@ -1,0 +1,34 @@
+{
+  "schema_version": "web-smoke-environment-recovery-v1",
+  "checked_at_utc": "2026-10-29T03:52:09.510020+00:00",
+  "docker_server_version": "29.7.2",
+  "postgres_container_healthy": true,
+  "postgres_accepting_connections": true,
+  "temporary_web_smoke_database_count": 0,
+  "local_reference_check": {
+    "reference_owner_projection_verified": true,
+    "transaction_read_only": true,
+    "transaction_rolled_back": true,
+    "model_configuration_matches_proposal": true,
+    "provider_calls": 0,
+    "business_database_written": false,
+    "supplier_credentials_verified": false
+  },
+  "provider_calls": 0,
+  "authorization_ledger_sha256": "b654f21b0e39cbcecb215690ec5631913491f9dd52518c5b43f29e9979cb5190",
+  "accounting": {
+    "available": true,
+    "policy": "teaching-retest-followup-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 48.764193,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 0.583464,
+      "embedding": 0.1878875,
+      "reserve": 0.4644555
+    }
+  },
+  "supplier_source_chain_verified": false,
+  "automatic_paid_reruns": 0
+}
