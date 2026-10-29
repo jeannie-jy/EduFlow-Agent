@@ -53,3 +53,5 @@
 联网单次8695e01执行未通过本地预检：业务库缺materials.extraction_history，尚未调用供应商，费用新增0、原账本SHA不变。记录见agent/evals/datasets/web_source_smoke_20261028。修复为只读取owner_id，READ ONLY事务+禁用autoflush+rollback，避免凭据last_used_at意外写回；早期失败生成脱敏回执。修复后的当前业务库只读查询和模型配置SHA已实测通过；72项离线测试、1项真实临时PostgreSQL+本地reranker+mock供应商的完整脚本集成测试通过，临时库残留0。此集成测试不能替代真实联网与语义验收，单次授权不自动重用，默认开关保持false。
 
 2026-10-29真实联网来源链a2e918c单次完成（包web_source_smoke_20261029_recovered）：空本地检索→1 Search+1 Extract→真实筛选模型→CUDA本地reranker40候选/44窗口→2私有快照→5段证据与缺证复核。临时库删除并核对残留0，业务库只读。1向量+2生成完整回执，含Tavily固定预留上界0.182436500元；原50元占用48.9466295，剩开发0.40103、向量0.187885、预留0.4644555。仅来源链执行通过，未生成课件、不代表引用交付/来源语义质量/完整Agentic RAG或独立验收通过；选中窗口仍有作者简介/相关链接等噪声，保留诊断。默认开关仍false，仍待修复后旧资料生成与未曝光独立质量验收。
+
+2026-10-29联网正文噪声修复：新增web_body结构过滤，明确页尾标题及高链接密度页头不进入snapshot候选；保留FAQ/参考文献与围栏代码中的同名标题。仍以完整原始Markdown计算version，段落start/end和chunk哈希对原文精确可复核，不对清洗后字符串重新编号。未标记作者简介及无关结语仍可能保留，不声称语义支持通过。真实Extract四页零API回放通过全部snapshot身份校验，Codecademy相关文章尾部剔除，其余三页移除导航；保留body-filter-replay。44项相关离线测试、Ruff通过；未运行新reranker或真实模型，历史成功来源链报告不改写。验收实现哈希增加web_body/web_retrieval/gap_retrieval。仍待旧资料生成及独立质量验收，不新增付费或更改默认。

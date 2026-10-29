@@ -135,6 +135,7 @@ async def run(args):
                  if (implementation / "agent" / file).exists())
     if args.agentic_v3:
         files.extend(["services/query_plan.py", "services/agentic_retrieval.py", "services/local_reranker.py",
+                      "services/web_retrieval.py", "services/web_body.py", "services/gap_retrieval.py",
                       "services/structured_material.py", "services/fact_revision.py", "services/evidence_review.py",
                       "evals/cny_budget.py", "evals/provider_budget.py", "scripts/run_public_teaching_bench.py"])
     report["implementation_sha256"] = {file: hashlib.sha256((implementation / "agent" / file).read_bytes()).hexdigest() for file in files}

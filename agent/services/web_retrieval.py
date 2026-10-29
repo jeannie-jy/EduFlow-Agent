@@ -104,9 +104,13 @@ def snapshot_sources(result: dict, fetched_at: str) -> list[dict]:
     title = result.get("title") or urlsplit(url).hostname
     source_key = "web:" + hashlib.sha256(url.encode()).hexdigest()
     version = hashlib.sha256(content.encode()).hexdigest()
+    from services.web_body import body_span
+
+    body_start, body_end = body_span(content)
     rows = []
-    for ordinal, start in enumerate(range(0, len(content), 1000), 1):
-        text = content[start:start + 1200]
+    for start in range(body_start, body_end, 1000):
+        ordinal = start // 1000 + 1
+        text = content[start:min(start + 1200, body_end)]
         rows.append({"source_key": source_key, "source_id": source_key,
             "chunk_id": hashlib.sha256(f"{source_key}:{version}:{start}".encode()).hexdigest(),
             "version": version, "title": str(title)[:200], "source_url": url, "scope": "web",
