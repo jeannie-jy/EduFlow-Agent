@@ -258,6 +258,63 @@ async def test_module_preserves_reviewed_teacher_constraints():
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("tamper", [False, True])
+async def test_focused_retry_reuses_bound_frames_without_losing_teacher_constraints(tamper):
+    from types import SimpleNamespace
+
+    from services.module_dispatcher import dispatch_modules
+
+    artifact, pack, sources, plan = fixture()
+    artifact["constraints"]["difficulty"] = "intermediate"
+    checked = await review_visuals_once(artifact, pack, sources,
+        llm_call=AsyncMock(side_effect=lambda **kwargs: response(kwargs)))
+    if tamper:
+        checked["constraints"]["difficulty"] = "changed"
+    generate = AsyncMock(return_value=checked)
+    generator = SimpleNamespace(generate=generate, validate=lambda _value: [], requires=(), display_name="Frames")
+    state = {"teaching_plan": plan, "constraints": artifact["constraints"],
+        "knowledge_graph": {"sources": sources, "teaching_evidence_pack": pack}}
+    with (patch("generators.registry.get_generator", return_value=generator),
+          patch("services.module_dispatcher.persist_module_checkpoint", new=AsyncMock()),
+          patch("agents.nodes.knowledge_node", new=AsyncMock(side_effect=AssertionError("extra retrieval")))):
+        events = [event async for event in dispatch_modules("synthetic", state, [],
+            persist_result=False, existing_outputs={"frames": checked})]
+    assert events
+    assert generate.await_count == int(tamper)
+
+
+@pytest.mark.asyncio
+async def test_persisted_frame_reload_preserves_reviewed_example_provenance():
+    import uuid
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    from services.project_persistence import load_canonical_project_dsl
+
+    artifact, pack, sources, _ = fixture()
+    frame = artifact["frames"][0]
+    frame["learning_goal"] = "Explain append"
+    frame["example_provenance"] = {"kind": "constructed", "label": "构造示意"}
+    checked = await review_visuals_once(artifact, pack, sources,
+        llm_call=AsyncMock(side_effect=lambda **kwargs: response(kwargs)))
+    stored = checked["frames"][0]
+    row = SimpleNamespace(**{key: deepcopy(stored[key]) for key in (
+        "frame_id", "title", "learning_goal", "narration", "visual_objects", "state_snapshot",
+        "animations", "interaction_hooks", "checks")}, quality_status="ok", is_locked=False)
+    query = MagicMock()
+    query.scalars.return_value.all.return_value = [row]
+    session = MagicMock(execute=AsyncMock(return_value=query))
+    project = SimpleNamespace(id=uuid.uuid4(), dsl_snapshot=checked)
+    reloaded = await load_canonical_project_dsl(project, session)
+    assert reloaded["frames"][0]["example_provenance"] == stored["example_provenance"]
+    ensure_exportable(reloaded)
+    row.visual_objects = []
+    edited = await load_canonical_project_dsl(project, session)
+    with pytest.raises(ValueError):
+        ensure_exportable(edited)
+
+
+@pytest.mark.asyncio
 async def test_module_rejects_visually_unsupported_lesson_without_discarding_facts():
     import asyncio
     from types import SimpleNamespace

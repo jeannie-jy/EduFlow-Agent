@@ -59,7 +59,10 @@ async def dispatch_modules(
         for dependency, output in list(dependency_outputs.items()):
             if dependency == "frames":
                 try:
-                    ensure_exportable({**output, "constraints": {"knowledge_scope": "selected_materials"}})
+                    ensure_exportable({**output, "constraints": {
+                        **(output.get("constraints") if isinstance(output.get("constraints"), dict) else {}),
+                        "knowledge_scope": "selected_materials",
+                    }})
                 except (ValueError, KeyError, TypeError):
                     dependency_outputs.pop(dependency)
     module_errors: dict[str, str] = {}

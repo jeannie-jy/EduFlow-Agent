@@ -262,6 +262,8 @@ async def load_canonical_project_dsl(project, session: AsyncSession) -> dict[str
                 if all(frame.get(key) == stored.get(key) for key in
                        ("title", "learning_goal", "narration", "visual_objects", "state_snapshot", "animations")):
                     frame["fact_ids"] = deepcopy(stored["fact_ids"])
+                    if "example_provenance" in stored:
+                        frame["example_provenance"] = deepcopy(stored["example_provenance"])
                 else:
                     citation_stale = True
             refs = stored.get("citation_refs")
