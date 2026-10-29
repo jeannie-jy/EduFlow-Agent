@@ -1,0 +1,48 @@
+{
+  "provider_calls": 0,
+  "schema_version": "contract-postprocess-browser-v1",
+  "method": "Production FrameWorkbench without projectId; standards HTML, local Vite and isolated headless Edge, 1440x1050.",
+  "visually_inspected_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "screenshots_sha256": {
+    "frame-0.png": "230b2d14d11f4a57d9fe502060423dc9879e9a95461423c9acae2c6a10d785e1",
+    "frame-1.png": "2425a782e388ada8670726b154e7b6abe8cac61dd9b504d4dc02a302650c266e",
+    "frame-2.png": "2c3e0d1e8a1eaea6578f72bac475dc429e6f29e3a960a0b464f7b1a46c570661",
+    "frame-3.png": "512677337538f6bfff45f08b1304622c4dee8ec05b58b719a26d2cb77ddc6954",
+    "frame-4.png": "3a1ea6fc908da71b9641679f85046b6d81f92fd2a8f6f25dda9bdd5b321e7781",
+    "frame-5.png": "872235e42c24395b87103d281594fa6a73a85a6531622cbd4c248119f8d9c52f",
+    "frame-6.png": "865e8364486a6e1465f27997c5a94b67bf74d19e252f92c0007c0aaca6af77bf",
+    "frame-7.png": "89da994de0c33dffb4ce87b0adc6f7ce5b97876d4f9efa0d77d829c8b607624c"
+  },
+  "harness_sha256": {
+    "rag-final-review-20261029.html": "ee83798827515f34133f7984f939c69f00ce8bf3749b141c4d813112f4f17630",
+    "rag-final-review-20261029.json": "8c1df88d8df011a8cad976663344856c16be45c8126d3d6531482dd38ebab7be",
+    "rag-final-review-20261029.tsx": "b61fb457676f0a11801703f2aab2a9461ee71129470f1d9c75155160a87fb6f5"
+  },
+  "code_sha256": {
+    "agent/services/teaching_evidence.py": "0b010fa22c3cc15fbdfcd32d7f9270fd1007116c2e966ed0ea270a1020d75e94",
+    "web/src/components/workbench/visual-objects/FormulaObject.tsx": "bf73b8dc4cdc032b6adb20cc670243bfe1ce0036ae841473c221411f35c4d9e6"
+  },
+  "findings": [
+    "Dijkstra code and priority fact table align; two long formulas require horizontal scrolling, with full equivalent explanation in narration/code.",
+    "BFS queue visibly labelled as teaching construction; gray-before-enqueue table and code agree.",
+    "Bubble comparison input retained; two malformed final text groups render correctly after bounded display repair."
+  ],
+  "backend_tests_passed": 48,
+  "frontend_tests_passed": 5,
+  "typecheck_passed": true,
+  "historical_artifacts_modified": false,
+  "fresh_generation_after_postprocess_fix": false,
+  "browser_interaction_and_video_tested": false,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "cleanup": "Temporary three web files archived and removed; owned Vite stopped."
+}

@@ -1,0 +1,124 @@
+{
+  "provider_calls": 0,
+  "historical_artifacts_modified": false,
+  "independent_acceptance": false,
+  "cases": [
+    {
+      "case": "dijkstra_updates",
+      "raw_artifact_sha256": "88c3cde6725e4a5dc3bd7909ab66c49bcca2244fabc76a38462844d479f4ac36",
+      "postprocess_sha256": "c0b5d173d47fc932006a4cc11d70032a56682738e9d2a424d3c786032c1018b7",
+      "fact_selections_and_narration_unchanged": true,
+      "export_structure_checked": true,
+      "finalization_idempotent": true,
+      "source_review": {
+        "reviewer_type": "agent_manual_development_review",
+        "facts": [
+          {
+            "fact_id": "F05e82a74dcaf6637e96ff7aa3ed1cdd0d1a47369a144bd012be949506b02c1a9",
+            "label": "supported",
+            "evidence_refs_sha256": "eb0134e9f3b9ed5bc20bcb3c9bb9eff3aed5de3826a6b6452d84e9ca283fe063"
+          },
+          {
+            "fact_id": "F7dd6b35035d26eaf03344d0e8bc0dc7a73857f275ef8d7251b1b306d32c77f18",
+            "label": "supported",
+            "evidence_refs_sha256": "eb0134e9f3b9ed5bc20bcb3c9bb9eff3aed5de3826a6b6452d84e9ca283fe063"
+          },
+          {
+            "fact_id": "F88f894c875b36cc2502405d19f86b70dae764de118391c0fb8c80c9ed457ff21",
+            "label": "supported",
+            "evidence_refs_sha256": "eb0134e9f3b9ed5bc20bcb3c9bb9eff3aed5de3826a6b6452d84e9ca283fe063"
+          },
+          {
+            "fact_id": "Fa501ca311f77b7057ed5a6602808fb0c1421ca8d3bdc74a150e2a542089cce2d",
+            "label": "supported",
+            "evidence_refs_sha256": "eb0134e9f3b9ed5bc20bcb3c9bb9eff3aed5de3826a6b6452d84e9ca283fe063"
+          },
+          {
+            "fact_id": "Fc377364b3f110a7af117512bd4ad1f47b333ef5de53f5c4c12ca976a5349fb92",
+            "label": "supported",
+            "evidence_refs_sha256": "eb0134e9f3b9ed5bc20bcb3c9bb9eff3aed5de3826a6b6452d84e9ca283fe063"
+          },
+          {
+            "fact_id": "Fdc5b307685baf5f7db64b6b1377fbcd9e99b3d89856a30810b34fd0ad97fb650",
+            "label": "supported",
+            "evidence_refs_sha256": "52d3a3d949d16ca611405f5d5b0e869c75931cad3b0b5a1fb0d1bab8bbc47373"
+          },
+          {
+            "fact_id": "Feff7c9725e2c90861352ad2ea448ffb959ab6ce559bf15a8b4e5fc17032637fa",
+            "label": "supported",
+            "evidence_refs_sha256": "52d3a3d949d16ca611405f5d5b0e869c75931cad3b0b5a1fb0d1bab8bbc47373"
+          }
+        ],
+        "scope": "These sixteen selected facts were manually compared with their pinned Runestone code/prose excerpts; not independent grading."
+      }
+    },
+    {
+      "case": "bfs_discovery",
+      "raw_artifact_sha256": "06b7d18d10f5382af4c7349f948a827c0a021c60e778d66589c431a41ad1dea8",
+      "postprocess_sha256": "7f24e1dba976d7691f45824017a4dd614b7cbceedf8524eb0f9357da08c1184d",
+      "fact_selections_and_narration_unchanged": true,
+      "export_structure_checked": true,
+      "finalization_idempotent": true,
+      "source_review": {
+        "reviewer_type": "agent_manual_development_review",
+        "facts": [
+          {
+            "fact_id": "F0195f602c654c836f9075c8523190cffb57f61c4a6a05bc9e34e9728ebf4b1f9",
+            "label": "supported",
+            "evidence_refs_sha256": "8702157f6e991b98af9c5857b01e06c366e37aebb1954b597d4b6074874aa56e"
+          },
+          {
+            "fact_id": "F78ea5f8c6f483ed020cd1da55e0623af2161f632c1eb370124e98ad2f03c447b",
+            "label": "supported",
+            "evidence_refs_sha256": "6e202ac240a3d83bec53bc51440cf22a7bc6c2250c3f3b945623409cc24eb7ea"
+          },
+          {
+            "fact_id": "Fa6f97d2a538ee09037f5f7cb9da1f084abc64d6251fcb99a6fa12d344a099882",
+            "label": "supported",
+            "evidence_refs_sha256": "d13533077ff7b705033c34afbbc7657fac19af329b5789a6aab976bafc0da865"
+          },
+          {
+            "fact_id": "Ffaae7f940f562ffd6c7930458dec0acc9117f9950364a5f929107727365bc150",
+            "label": "supported",
+            "evidence_refs_sha256": "18371c8754f798236d0c75858ea28533ecf7a95f8920c266a4cb277493125f5b"
+          }
+        ],
+        "scope": "These sixteen selected facts were manually compared with their pinned Runestone code/prose excerpts; not independent grading."
+      }
+    },
+    {
+      "case": "bubble_scope",
+      "raw_artifact_sha256": "c674ea0e3d59e5f8d20bdc861a7e03f2e452a6ffc03ce8e5032703661d90a71d",
+      "postprocess_sha256": "c9844dc23e39026d7a629a606ba9725e568e7f6c67d3bbb5c55c44e22f28b690",
+      "fact_selections_and_narration_unchanged": true,
+      "export_structure_checked": true,
+      "finalization_idempotent": true,
+      "source_review": {
+        "reviewer_type": "agent_manual_development_review",
+        "facts": [
+          {
+            "fact_id": "F387b8b67ebbef1b20d25e59d0b0038ef69cbf3c86bee845b5160dfab1b17b5a4",
+            "label": "supported",
+            "evidence_refs_sha256": "94455c26d632dc3cc466222ed6b08280dd66a6554e5a2ecbfa725925fd323151"
+          },
+          {
+            "fact_id": "F7203c427a19d809acf365d86f711f7942ee65cbb1d726a800cd8ab4d0ed55b87",
+            "label": "supported",
+            "evidence_refs_sha256": "8943d2fe21eef3cd25324dc899437edfc1391f89b18cb9fce6f831633bd4064a"
+          },
+          {
+            "fact_id": "Fcbca8cd630b8f169099ef39539b2ae7727ac72a42368323538547eb2284b5b69",
+            "label": "supported",
+            "evidence_refs_sha256": "8943d2fe21eef3cd25324dc899437edfc1391f89b18cb9fce6f831633bd4064a"
+          },
+          {
+            "fact_id": "Feae3918a46f562845bc9865a8f425e5298e176a975232f164eda4e42463acfe4",
+            "label": "supported",
+            "evidence_refs_sha256": "7cd593e3068510f58db2181502c157d6bd856672fd82a9d4f73c908bea3d21ba"
+          }
+        ],
+        "scope": "These sixteen selected facts were manually compared with their pinned Runestone code/prose excerpts; not independent grading."
+      }
+    }
+  ]
+}

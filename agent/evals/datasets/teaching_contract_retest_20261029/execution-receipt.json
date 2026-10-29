@@ -1,0 +1,62 @@
+{
+  "schema_version": "contract-development-receipt-v1",
+  "user_answer": "批准本次1.50元讲解契约复验",
+  "revision": "4e72098abf34d3f6bd7d9b145601c08b11ad2e95",
+  "authorized_attempts": 1,
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "hard_cap_including_embedding_cny": "1.50",
+  "conservative_usage_upper_cny_exact": "0.5717545",
+  "request_counts": {
+    "embedding": 62,
+    "generation": 17
+  },
+  "all_receipts_complete": true,
+  "temporary_database_count": 0,
+  "accounting_after": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 2.0616975,
+    "remaining_cny": {
+      "baseline": 18.0,
+      "candidate": 20.0,
+      "development": 2.94803,
+      "embedding": 2.9902725,
+      "reserve": 4.0
+    }
+  },
+  "raw_files_sha256": {
+    "cost-ledger.json": "64d68f67cfd067572bde62e585c96d63b9b69c3f9ad7a3de079f7cc440c67d33",
+    "migration.log": "314bb45df0ac2baec72699596c8e3cbd28a1ce36b79104ee763b7761c7ac1c86",
+    "report.json": "01e6cb9bc6bdac171103f94605f0fc20e9471453028cc542fc766672c3c79cae",
+    "response-0051.json": "597e731571f5ee3ef108d8dc8b31e58eb7f78b26dc592306f80e3fb40f8ef2c8",
+    "response-0052.json": "ed0913a4387e1024ce54011ac15017a0f387055699e8096f9bd1750472b6f497",
+    "response-0059.json": "980f874bc4e8fb338188d92ee89c2a494b4999d0fb6a3c33f71a1ac1bbb1b2c5",
+    "response-0060.json": "eab0f79b629bbea73638cfad471e38eb98d972d60998777b0ca5d3da8ba5bb80",
+    "response-0061.json": "8890195b3d96116bc2d172d5f07ae52306304a768c8a8e8e03b804506b5def10",
+    "response-0062.json": "3de2c04fb70674efccaec5265bd2c63302843fc77a557d5e0f44834f3ff7c4ba",
+    "response-0063.json": "379d817349b8878b5a2c1628813627235e51e0f679becb51a563310cdca8de18",
+    "response-0064.json": "ddd348b4f2d78a019df66d13d996e2288a7e111368484adffe02a978258d5c50",
+    "response-0065.json": "823cbbdcf917f463965ffbfa9d10f1a3b485382eb97ab17ea23088fbc72b38f9",
+    "response-0068.json": "a41d6572adbe41239af70a2de044d42f3da3bad1562665680eb4ebd8f28fb35d",
+    "response-0069.json": "746d54eede47841d6fd8aa7c255f9e52a39983eba562eda0764ba44032fa3df6",
+    "response-0070.json": "95407c82fa925b4d1a88dab68bbc6aad93abd76c85a36cbbf77e280908f3a740",
+    "response-0071.json": "f245cfe7c1679d48d0a57deff55e7ee89ffb3998988b2ca714ed1d1cbe9371b1",
+    "response-0072.json": "f240f610edb943282f65f51494e55b4ff1f90e5a1c36cc5a0da75fa09f2918ad",
+    "response-0077.json": "4090b742c554f8189185fd4e5911a5411fa52e42a004760a62ad3af78f6f961f",
+    "response-0078.json": "9fc6fbd1cf4f435a369011b8cb7601f0a8a0313d8f37e04fb31699eb45fce92b",
+    "response-0079.json": "00632e95d8266392954f43b1ce430464dd185671b2161dcea443051797a02c3e",
+    "retest_bfs_discovery.json": "06b7d18d10f5382af4c7349f948a827c0a021c60e778d66589c431a41ad1dea8",
+    "retest_bubble_scope.json": "c674ea0e3d59e5f8d20bdc861a7e03f2e452a6ffc03ce8e5032703661d90a71d",
+    "retest_dijkstra_updates.json": "88c3cde6725e4a5dc3bd7909ab66c49bcca2244fabc76a38462844d479f4ac36"
+  },
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "findings": [
+    "All three workflows returned; no missing citation components or module errors.",
+    "Dijkstra highlights and supplemental priority frame align; bubble retains comparison input.",
+    "BFS hypothetical queue example has construction context only in state note, while its snapshot uses executable BFS schema; provenance and state interpretation need clarification.",
+    "Bubble formulas contain an unterminated trailing text group; visual rendering needs verification and repair."
+  ]
+}

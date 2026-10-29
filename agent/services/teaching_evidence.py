@@ -40,6 +40,29 @@ def finish_teaching_trace(dsl: dict, pack: dict | None = None) -> dict:
     """A complete lesson ends at the simulator's terminal state, never a model estimate."""
     result = deepcopy(dsl)
     if pack is not None and not any(goal.get("kind") == "simulation" for goal in pack.get("goals", [])):
+        goals = pack.get("goals", [])
+        if goals and all(goal.get("kind") == "material" for goal in goals):
+            for frame in result.get("frames", []):
+                if not isinstance(frame, dict):
+                    continue
+                snapshot = frame.get("state_snapshot", {})
+                visuals = frame.get("visual_objects", [])
+                if (isinstance(snapshot, dict) and snapshot.get("algorithm")
+                        and isinstance(visuals, list) and visuals and all(isinstance(v, dict)
+                        and v.get("type") in {"array", "code_block", "table", "formula"} for v in visuals)):
+                    # These source explanations have no requested executable
+                    # trace. A hypothetical queue must not assert BFS runtime
+                    # invariants just because the model attached that schema.
+                    frame["state_snapshot"] = {"phase": snapshot.get("phase", "explanation"), "illustration_only": True}
+                    if snapshot.get("note"):
+                        frame["state_snapshot"]["note"] = snapshot["note"]
+                    for visual in visuals:
+                        if visual.get("type") == "array":
+                            label = str(visual.get("label") or "数组")
+                            if "教学构造示意" not in label:
+                                visual["label"] = label + "（教学构造示意）"
+                    frame["animations"] = [animation for animation in frame.get("animations", [])
+                        if isinstance(animation, dict) and animation.get("type") in {"appear", "disappear", "highlight"}]
         return result  # Explaining source facts does not require a terminal execution frame.
     frames = result.get("frames", [])
     if len(frames) >= 2 and re.search(r"Dijkstra|BFS|广度优先", str(result.get("topic", "")), re.I):

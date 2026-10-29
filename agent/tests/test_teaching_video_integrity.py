@@ -18,6 +18,22 @@ def test_material_explanation_keeps_last_step_instead_of_forcing_completion():
     assert dsl["frames"][-1]["state_snapshot"]["phase"] == "discover"
 
 
+def test_material_queue_diagram_does_not_claim_an_executable_bfs_snapshot():
+    dsl = {"topic": "BFS", "frames": [{"frame_id": "queue", "title": "出队位置",
+        "state_snapshot": {"algorithm": "bfs", "schema_version": "algorithm-trace-v1",
+                           "queue": ["start", "neighbor"], "phase": "dequeue", "note": "自拟队列例子"},
+        "visual_objects": [{"type": "array", "label": "队首在左", "cells": [{"value": "start"}]}],
+        "animations": [{"type": "dequeue"}, {"type": "highlight"}]}]}
+    result = finish_teaching_trace(dsl, {"goals": [{"kind": "material"}]})
+    frame = result["frames"][0]
+    assert frame["state_snapshot"] == {"phase": "dequeue", "illustration_only": True, "note": "自拟队列例子"}
+    assert frame["visual_objects"][0]["label"].endswith("（教学构造示意）")
+    assert frame["animations"] == [{"type": "highlight"}]
+    assert finish_teaching_trace(result, {"goals": [{"kind": "material"}]}) == result
+    assert finish_teaching_trace(dsl, {"goals": [{"kind": "simulation"}]}) == dsl
+    assert dsl["frames"][0]["state_snapshot"]["algorithm"] == "bfs"
+
+
 def test_long_narration_retains_ending_fact_and_citation_in_srt():
     text = "需要保留的事实和适用条件。" * 30 + "END_REQUIRED_CITATION"
     srt = generate_subtitles_srt({"frames": [{"narration": text}]})

@@ -5,6 +5,18 @@ import { FormulaObject } from "./FormulaObject";
 import { TableObject } from "./TableObject";
 
 describe("generic visual object presentation", () => {
+  it("renders an unterminated final text group without displaying parser error markup", () => {
+    const { container } = render(<FormulaObject object={{ id: "condition", type: "formula",
+      latex: String.raw`\text{若第 } i \text{ 个与第 } i+1 \text{ 个元素顺序不对，则交换二者` }} />);
+    expect(container.querySelector(".katex-error")).not.toBeInTheDocument();
+    expect(container.querySelector(".katex-html")?.textContent).toContain("交换二者");
+  });
+
+  it("keeps other invalid mathematics as literal text rather than inventing an expression", () => {
+    const { container } = render(<FormulaObject object={{ id: "invalid", type: "formula", latex: String.raw`\frac{1}` }} />);
+    expect(container.querySelector(".katex-html")).not.toBeInTheDocument();
+    expect(screen.getByText(String.raw`\frac{1}`)).toBeVisible();
+  });
   it("visibly identifies constructed array and table examples", () => {
     render(<>
       <ArrayObject object={{ id: "array", type: "array", label: "比较前的教学构造输入", cells: [{ value: 5 }] }} />
