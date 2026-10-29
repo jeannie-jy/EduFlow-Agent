@@ -1,0 +1,9 @@
+{
+  "user_answer": "批准本次0.43元复验",
+  "revision": "b1779b5281c58215df12b7dc9f2dd008a0d1edd3",
+  "authorized_attempts": 1,
+  "limit_including_embedding_cny": "0.43",
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "received_at_utc": "2026-10-29 06:37:41 UTC"
+}

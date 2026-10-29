@@ -1,0 +1,142 @@
+{
+  "schema_version": "scope-presentation-retest-diagnostic-v1",
+  "automatic_reruns": 0,
+  "database_remaining_count": 0,
+  "dijkstra_executed": false,
+  "bfs_coder_request_admitted": false,
+  "bfs_stop_evidence": "Coder batch failed; deterministic fallback; ModelBudgetExceeded",
+  "quality_acceptance_passed": false,
+  "raw_artifact_sha256": {
+    "cost-ledger.json": "8ab7969b106cf71ee03c7a6598efc75e0f40a7064d7b343a66678fd43d26c04a",
+    "migration.log": "a297e3b9d352b3f3b29b34a3e8c1bc153601415ef81575c24dc70a28e9b358bc",
+    "report.json": "75f02108debd07db1f2bcaf0654b7e6c1723510149559f215abb12aa3914f2a6",
+    "response-0051.json": "8ef0e3f8a214915ea042ab4fd22a189034a918674f539af5be5cdac88a450a71",
+    "response-0052.json": "2e1844bac03b4d19bc5abc94a72a1b8b8500a8364bb05b435ac253ba1b82d866",
+    "response-0057.json": "31277ffc65a29c4f9dde00d40e69bd8ed016ff2b03161dd545219d76d8be5c0e",
+    "response-0058.json": "d481adb62efd663edf705eda1096ecbdd3b7a3b926cb58107d2f3693b389b91b",
+    "response-0059.json": "333bc4ae48b06fa09d7482744dbb99e87bf3103fe522169287fd26040de9b713",
+    "response-0060.json": "069543c8a3e366f8cc7da0bc53ee73f84dbfbcc133950cccf6ffd15afc1bdb17",
+    "response-0061.json": "27a2fa07bbfd7595fafef53c89c279ac3516439f607962a9d818f19c9fa1a815",
+    "response-0066.json": "83e5cc0e2c8ecd95f5ab757fc391b4b26aad64d8dc5edc57b2aed592760176a6",
+    "response-0067.json": "ced923c3a8ce41738ff799daf6fa74e464327a941a1a1853821baaabc6b36ac9",
+    "retest_bfs_discovery.json": "5edece9ea9937b0df776efe2bd7594c7f427483b93d2eff8db3c4d7a1669667b",
+    "retest_bubble_scope.json": "d9de8ebc71dbf628224c3369c75a941c89c87360486e57dfda10604aab126125"
+  },
+  "cases": [
+    {
+      "case_id": "retest_bfs_discovery",
+      "planning_failure": null,
+      "scope_review": {
+        "schema_version": "task-scope-review-v2",
+        "status": "advisory_accepted",
+        "input_binding": "85d84efb82bad434f8d4c5ab276040ef70248c3578ceda7dbd4fda175fd59360",
+        "response": {
+          "plan_verdict": "supported",
+          "reason": "计划仅围绕教师要求的BFS队列处理顺序及首次发现邻居时颜色与入队先后展开，未新增理论目标或遗漏原问题，组件均对应原话要求。",
+          "missing_requirements": [],
+          "components": [
+            {
+              "component_id": "g1.c1",
+              "verdict": "supported",
+              "reason": "对应教师要求说明BFS队列的处理顺序，属于原话明确要求。"
+            },
+            {
+              "component_id": "g1.c2",
+              "verdict": "supported",
+              "reason": "出队顶点与邻居入队次序是队列处理顺序的具体内容，未超出原要求。"
+            },
+            {
+              "component_id": "g2.c1",
+              "verdict": "supported",
+              "reason": "对应首次发现邻居时颜色何时改变，属于原话明确要求。"
+            },
+            {
+              "component_id": "g2.c2",
+              "verdict": "supported",
+              "reason": "对应颜色标记与入队操作的先后，属于原话明确要求。"
+            }
+          ]
+        },
+        "semantic_alignment_verified": false,
+        "release_authority": false
+      },
+      "frames": [],
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [
+          "f_001",
+          "f_002"
+        ],
+        "missing_goal_ids": [
+          "g1",
+          "g2"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.c1",
+          "g1.c2",
+          "g2.c1",
+          "g2.c2"
+        ]
+      }
+    },
+    {
+      "case_id": "retest_bubble_scope",
+      "planning_failure": null,
+      "scope_review": {
+        "schema_version": "task-scope-review-v2",
+        "status": "advisory_accepted",
+        "input_binding": "9055624a3cf463a6508addcfcb68dd32ff1e7d19aa5c29acdc884f2684caebb8",
+        "response": {
+          "plan_verdict": "supported",
+          "reason": "计划仅围绕教师要求的两个问题：比较哪些元素、什么条件交换；目标与大纲逐条对应，未新增复杂度、证明或其他算法等必答内容，也未遗漏原始问题。",
+          "components": [
+            {
+              "component_id": "g1.c1",
+              "verdict": "supported",
+              "reason": "对应教师原话“比较哪些元素”，要求查明资料中参与比较的两个元素的位置关系，属于原始问题。"
+            },
+            {
+              "component_id": "g2.c1",
+              "verdict": "supported",
+              "reason": "对应教师原话“什么条件交换”，要求查明资料中触发交换的条件，属于原始问题。"
+            }
+          ],
+          "missing_requirements": []
+        },
+        "semantic_alignment_verified": false,
+        "release_authority": false
+      },
+      "frames": [
+        {
+          "frame_id": "f_001",
+          "title": "比较哪些元素",
+          "fact_ids": [
+            "F5964f39d93dee7564f6a4e51b36cced8bd8cee176c5dcc03177c0242668fd7c6",
+            "F169046eb0956963fda09443178d734cd1a4b23ddea7ffdec086b8b3b650dbc22",
+            "F76576b886a1856d52f88b0fbc3824eaeb444e52743f5b28c54d168974712a6b3"
+          ],
+          "phase": "init"
+        },
+        {
+          "frame_id": "f_002",
+          "title": "什么条件交换",
+          "fact_ids": [
+            "F6d602db6cd826a5d6c2f494c91d6f717df577f5b4ad3826bc0af789ec9667d51",
+            "F169046eb0956963fda09443178d734cd1a4b23ddea7ffdec086b8b3b650dbc22"
+          ],
+          "phase": "done"
+        }
+      ],
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      }
+    }
+  ]
+}
