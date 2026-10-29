@@ -379,6 +379,47 @@ def validate_pack(pack: dict, sources: list[dict]) -> dict:
     return rebuilt
 
 
+def _gap_details(pack, missing_goals, missing_components):
+    wanted = set(missing_components)
+    questions = []
+    for goal in pack["goals"]:
+        if goal["goal_id"] not in missing_goals:
+            continue
+        components = [{"component_id": component["component_id"], "question": component["description"]}
+                      for component in goal.get("components", []) if component["component_id"] in wanted]
+        questions.extend(components or [{"component_id": goal["goal_id"], "question": goal["description"]}])
+    return {"status": "missing_evidence", "unresolved_questions": questions,
+            "missing_goal_ids": list(missing_goals), "missing_component_ids": list(missing_components)}
+
+
+def _gap_frame(pack, missing_goals, missing_components, frame_id):
+    details = _gap_details(pack, missing_goals, missing_components)
+    return {"frame_id": frame_id, "title": "仍缺少证据的问题", "learning_goal": "明确尚未解决的教学问题",
+            "narration": "当前证据不足以支持或保证以下问题的结论："
+                         + "；".join(item["question"] for item in details["unresolved_questions"])
+                         + "。这些问题仍未解决，请补充证据后再核验。",
+            "visual_objects": [], "state_snapshot": {"evidence_status": "missing_evidence",
+                "missing_goal_ids": list(missing_goals), "missing_component_ids": list(missing_components)},
+            "animations": [], "interaction_hooks": [], "checks": []}
+
+
+def _canonical_gap_frame(frame, pack):
+    """Recognize exact server text only, never trust a marker on model claims."""
+    if not isinstance(frame, dict) or not isinstance(frame.get("frame_id"), str):
+        return False
+    snapshot = frame.get("state_snapshot") or {}
+    if not isinstance(snapshot, dict) or snapshot.get("evidence_status") != "missing_evidence":
+        return False
+    goals, components = snapshot.get("missing_goal_ids"), snapshot.get("missing_component_ids")
+    if (not isinstance(goals, list) or not goals or not isinstance(components, list)
+            or any(not isinstance(value, str) for value in goals + components)):
+        return False
+    known_goals = {goal["goal_id"] for goal in pack["goals"]}
+    known_components = {item["component_id"] for goal in pack["goals"] for item in goal.get("components", [])}
+    return (set(goals) <= known_goals and set(components) <= known_components
+            and frame == _gap_frame(pack, goals, components, frame["frame_id"]))
+
+
 def apply_pack(dsl: dict, pack: dict, sources: list[dict], *, render: bool = False) -> dict:
     """Compose fixed supported facts; never certify model-written paraphrases."""
     validated = validate_pack(pack, sources)
@@ -390,6 +431,8 @@ def apply_pack(dsl: dict, pack: dict, sources: list[dict], *, render: bool = Fal
         previous_rejected = []
     previous_rejected = {fid for fid in previous_rejected[:12] if isinstance(fid, str) and len(fid) <= 100}
     for frame in result.get("frames", []):
+        if _canonical_gap_frame(frame, validated):
+            continue  # Recompute gaps from actual delivered facts below.
         ids = frame.get("fact_ids") if isinstance(frame, dict) else None
         if (not isinstance(ids, list) or not 1 <= len(ids) <= 8
                 or any(not isinstance(fid, str) or fid not in facts for fid in ids)
@@ -462,6 +505,15 @@ def apply_pack(dsl: dict, pack: dict, sources: list[dict], *, render: bool = Fal
     if component_mode:
         result["teaching_plan"]["missing_component_ids"] = missing_components
         result["citation_audit"]["missing_component_ids"] = missing_components
+    result.pop("evidence_gaps", None)
+    if missing:
+        missing_components = result["teaching_plan"].get("missing_component_ids", [])
+        result["evidence_gaps"] = _gap_details(validated, missing, missing_components)
+        gap_id, suffix = "evidence_gap", 1
+        while gap_id in accepted_ids:
+            suffix += 1
+            gap_id = f"evidence_gap_{suffix}"
+        accepted.append(_gap_frame(validated, missing, missing_components, gap_id))
     result["artifact_version"] = digest({"frames": accepted, "pack": validated})[:16]
     return result
 

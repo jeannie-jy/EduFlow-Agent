@@ -31,6 +31,62 @@ def artifact(pack, sources):
                         "fact_ids": [pack["facts"][0]["fact_id"]], "visual_objects": []}]}
 
 
+def test_partial_facts_show_unresolved_questions_and_recheck_without_duplicate_gap_frames(sources):
+    pack = make_pack(sources, second_goal=True)
+    checked = apply_pack(artifact(pack, sources), pack, sources)
+    assert len(checked["frames"]) == 2
+    gap = checked["frames"][-1]
+    assert gap["state_snapshot"]["evidence_status"] == "missing_evidence"
+    assert "解释复杂度" in gap["narration"]
+    assert "不足以支持或保证" in gap["narration"]
+    assert checked["teaching_plan"]["missing_goal_ids"] == ["g2"]
+    assert checked["teaching_plan"]["facts"] == pack["facts"]
+    again = apply_pack(checked, pack, sources)
+    assert again["frames"] == checked["frames"]
+    assert not again["citation_audit"]["rejected_frame_ids"]
+    with pytest.raises(ValueError):
+        ensure_exportable(again)
+    # A marker cannot disguise an arbitrary claim as the canonical gap report.
+    checked["frames"][-1]["narration"] = "Fabricated guarantee"
+    refused = apply_pack(checked, pack, sources)
+    assert gap["frame_id"] in refused["citation_audit"]["rejected_frame_ids"]
+    assert "Fabricated guarantee" not in str(refused["frames"])
+
+
+def test_visible_gap_disappears_only_when_valid_facts_cover_the_remaining_goal(sources):
+    plan = {"objectives": ["解释前提与松弛", "解释松弛更新"]}
+    first = {"statement": "非负边权条件下使用松弛更新暂定距离", "premises": ["非负边权"], "goal_ids": ["g1"],
+             "evidence_refs": [{"tag": "E1", "quote": sources[0]["content"]}, {"tag": "E2", "quote": sources[1]["content"]}]}
+    partial = build_pack([first], sources, plan)
+    checked = apply_pack(artifact(partial, sources), partial, sources)
+    full = build_pack([first, {"statement": "松弛更新暂定距离", "premises": [], "goal_ids": ["g2"],
+                               "evidence_refs": [{"tag": "E2", "quote": sources[1]["content"]}]}], sources, plan)
+    checked["frames"].append({"frame_id": "second", "fact_ids": [full["facts"][1]["fact_id"]]})
+    resolved = apply_pack(checked, full, sources)
+    assert [frame["frame_id"] for frame in resolved["frames"]] == ["f1", "second"]
+    assert "evidence_gaps" not in resolved
+    assert resolved["teaching_plan"]["status"] == "complete"
+    ensure_exportable(resolved)
+
+
+def test_gap_report_keeps_material_components_and_unfinished_simulation_goals(sources):
+    from services.query_plan import build_query_plan
+
+    query = build_query_plan([
+        {"description": "解释机制", "kind": "material", "requirements": ["前提是什么", "如何更新"],
+         "premises": [], "queries": ["update mechanism"]},
+        {"description": "手工演示", "kind": "simulation", "requirements": ["演示全过程"],
+         "premises": [], "queries": ["trace"]}], "解释机制并手工演示")
+    pack = build_pack([{"statement": "要求非负边权", "premises": [], "goal_ids": ["g1"], "component_ids": ["g1.c1"],
+                        "evidence_refs": [{"tag": "E1", "quote": sources[0]["content"]}]}], sources, {"query_plan": query})
+    checked = apply_pack(artifact(pack, sources), pack, sources)
+    gaps = checked["evidence_gaps"]["unresolved_questions"]
+    assert {item["component_id"] for item in gaps} == {"g1.c2", "g2"}
+    assert "如何更新" in checked["frames"][-1]["narration"]
+    assert "手工演示" in checked["frames"][-1]["narration"]
+    assert checked["teaching_plan"]["status"] == "incomplete"
+
+
 @pytest.mark.asyncio
 async def test_coder_budget_stop_retains_facts_without_repair_or_export(sources):
     from unittest.mock import AsyncMock, patch
@@ -158,7 +214,9 @@ def test_unknown_fact_cannot_become_dependency(sources):
     dsl = artifact(pack, sources)
     dsl["frames"][0]["fact_ids"] = ["invented"]
     checked = apply_pack(dsl, pack, sources)
-    assert not checked["frames"]
+    assert len(checked["frames"]) == 1
+    assert checked["frames"][0]["state_snapshot"]["evidence_status"] == "missing_evidence"
+    assert checked["teaching_plan"]["facts"] == []
     with pytest.raises(ValueError):
         ensure_exportable(checked)
 
