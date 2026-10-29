@@ -58,11 +58,42 @@ async def test_graph_keeps_evidence_tuple_and_does_not_repeat_reviewed_empty_sta
     assert result["teaching_evidence_pack"] == original["teaching_evidence_pack"]
     assert not result["knowledge_graph"]["teaching_evidence_pack"]["facts"]
     artifact = result["dsl"]
-    assert citation_catalog_binding(artifact["knowledge_graph"]["sources"]) == citation_catalog_binding(result["retrieval"]["sources"])
-    assert artifact["citation_audit"]["status"] == "incomplete"
-    assert not artifact["frames"]  # No claims fabricated to turn a gap into a quality pass.
+    assert artifact["citation_audit"]["catalog_binding"] == citation_catalog_binding(result["retrieval"]["sources"])
+    assert artifact["knowledge_graph"]["sources"] == []
+    assert artifact["citation_audit"]["status"] == "unverified"
+    assert len(artifact["frames"]) == 1
+    assert "不能据此支持或保证" in artifact["frames"][0]["narration"]
+    assert artifact["teaching_plan"]["facts"] == []
     checked = _apply_material_citation_gate(artifact, result, render=True)
     assert checked["teaching_plan"]["status"] == "incomplete"
+    assert checked["evidence_gaps"] == artifact["evidence_gaps"]
+
+
+@pytest.mark.parametrize("reason", ["no_accepted_facts", "budget_exceeded", "review_error"])
+def test_zero_fact_refusal_retains_every_gap_blocks_export_and_is_rechecked(reason):
+    from agents.nodes import _apply_material_citation_gate
+    from services.teaching_evidence import ensure_exportable, partial_pack_dsl
+
+    state = empty_evidence_state()
+    pack = state["teaching_evidence_pack"]
+    sources = state["retrieval"]["sources"]
+    artifact = partial_pack_dsl(pack, sources, topic=state["user_input"], project_id="synthetic", reason=reason)
+    assert artifact["generation_stop_reason"] == reason
+    assert artifact["teaching_plan"]["missing_component_ids"] == pack["missing_component_ids"]
+    assert artifact["evidence_gaps"]["unresolved_questions"] == [{"component_id": "g1.c1", "question": "Queue contract"}]
+    assert "teaching_evidence_pack" not in artifact
+    with pytest.raises(ValueError):
+        ensure_exportable(artifact)
+    # The final gate recreates a canonical refusal from checked state, never
+    # trusting model-supplied text or gap labels to contain no rejected claims.
+    artifact["frames"][0]["narration"] = "Unreviewed guarantee"
+    artifact["evidence_gaps"]["unresolved_questions"] = []
+    checked = _apply_material_citation_gate(artifact, state, render=True)
+    assert "Unreviewed guarantee" not in checked["frames"][0]["narration"]
+    assert checked["evidence_gaps"]["unresolved_questions"]
+    state["retrieval"]["sources"][0]["version"] = "changed"
+    with pytest.raises(ValueError, match="stale_evidence_catalog"):
+        _apply_material_citation_gate(checked, state)
 
 
 @pytest.mark.asyncio

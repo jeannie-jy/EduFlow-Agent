@@ -357,7 +357,15 @@ async def _run_module(mod_id: str, gen, *, semaphore: asyncio.Semaphore, **kwarg
             if audit.get("status") == "unverified" and audit.get("catalog_binding") == citation_catalog_binding(expected_sources):
                 # The citation gate deliberately removed the rejected catalog.
                 # Rebuild the refusal so a forged status cannot expose claims.
-                output = citation_refusal(output, expected_sources, audit.get("issue_codes", []))
+                pack = (kwargs.get("knowledge_graph") or {}).get("teaching_evidence_pack")
+                if pack and not pack.get("facts"):
+                    from services.teaching_evidence import partial_pack_dsl
+
+                    output = partial_pack_dsl(pack, expected_sources, topic=kwargs.get("user_input", ""),
+                        project_id=kwargs.get("project_id", "unknown"),
+                        reason=output.get("generation_stop_reason") or "no_accepted_facts", constraints=output.get("constraints"))
+                else:
+                    output = citation_refusal(output, expected_sources, audit.get("issue_codes", []))
                 issues = [{"severity": "high", "type": "citation_unverified", "code": code,
                            "description": "资料引用未通过核验"} for code in output["citation_audit"]["issue_codes"]]
                 return mod_id, output, issues, "资料引用未通过核验，已保留错误代码，请补充证据或重新生成"

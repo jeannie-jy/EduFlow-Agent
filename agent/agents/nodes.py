@@ -1264,6 +1264,14 @@ def _apply_material_citation_gate(
     if (dsl.get("citation_audit") or {}).get("status") == "unverified":
         from services.material_citations import citation_refusal
 
+        checked_pack = (state.get("knowledge_graph") or {}).get("teaching_evidence_pack")
+        if checked_pack and not checked_pack.get("facts"):
+            from services.teaching_evidence import partial_pack_dsl
+
+            return partial_pack_dsl(checked_pack, (state.get("retrieval") or {}).get("sources", []),
+                topic=str(dsl.get("topic") or state.get("user_input") or ""),
+                project_id=str(dsl.get("project_id") or state.get("project_id") or "unknown"),
+                reason=dsl.get("generation_stop_reason") or "no_accepted_facts", constraints=dsl.get("constraints"))
         return citation_refusal(dsl, (state.get("retrieval") or {}).get("sources", []),
                                 (dsl.get("citation_audit") or {}).get("issue_codes", []))
     pack = dsl.get("teaching_evidence_pack") or (state.get("knowledge_graph") or {}).get("teaching_evidence_pack")

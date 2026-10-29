@@ -513,6 +513,30 @@ def ensure_exportable(dsl: dict) -> None:
 def partial_pack_dsl(pack: dict, sources: list[dict], *, topic: str, project_id: str, reason: str,
                      constraints: dict | None = None) -> dict:
     """Expose retained facts for review without further model requests or video."""
+    if not pack["facts"]:
+        # A completed evidence assessment can reject every draft fact. Deliver
+        # an explicit, non-exportable gap report rather than an empty lesson.
+        # Validate before displaying even the plan-bound gap diagnostics.
+        validated = validate_pack(pack, sources)
+        from services.material_citations import citation_refusal
+
+        gaps = [{"component_id": component["component_id"], "question": component["description"]}
+                for goal in validated["goals"] for component in goal.get("components", [])]
+        questions = [item["question"] for item in gaps] or [goal["description"] for goal in validated["goals"]]
+        result = citation_refusal({"schema_version": "1.0", "project_id": project_id, "topic": topic,
+            "constraints": constraints if constraints is not None else {"knowledge_scope": "selected_materials"},
+            "teaching_plan": {"status": "incomplete", "objectives": validated["goals"], "facts": [],
+                "missing_goal_ids": validated["missing_goal_ids"],
+                "missing_component_ids": validated.get("missing_component_ids", [])}},
+            sources, ["no_accepted_facts"])
+        result["generation_stop_reason"] = reason
+        result["evidence_gaps"] = {"status": "no_accepted_facts", "unresolved_questions": gaps,
+                                   "missing_goal_ids": validated["missing_goal_ids"]}
+        frame = result["frames"][0]
+        frame["title"] = "证据不足，暂不能作答"
+        frame["narration"] = ("当前检索及复核未得到可引用的事实，不能据此支持或保证所请求的结论。"
+                              + ("仍需核验的问题：" + "；".join(questions) + "。" if questions else "请补充可核验的资料。"))
+        return result
     facts = pack["facts"]
     frames = [{"frame_id": f"partial_{start // 8 + 1}", "title": "已保留的资料事实（任务未完成）",
                "fact_ids": [fact["fact_id"] for fact in facts[start:start + 8]], "visual_objects": [],
