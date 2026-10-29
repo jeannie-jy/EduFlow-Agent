@@ -1,0 +1,147 @@
+{
+  "schema_version": "public-teaching-run-v1",
+  "manifest_sha256": "dce622a3d91af32036c7787287c721becaadd518f06d14409fec76ebd592e53b",
+  "implementation": "G:\\github\\EduFlow-Agent",
+  "business_modified": false,
+  "results": {
+    "dev_bfs_parallel_boundary": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "task_scope_review_rejected",
+        "repair_attempts": 1,
+        "review_attempts": 2
+      },
+      "execution_status": "planning_rejected"
+    },
+    "dev_bubble_recursive_scope": {
+      "artifact_sha256": "880e7b21a5186f14d9f5096203c2f0f48090a9142fa1666a3fa01ee1aa1b3bd7",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g2"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g2.c1"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "dev_dijkstra_condition_scope": {
+      "artifact_sha256": "78ba7c686b56b0549246fb29709d0083c9382cb96aac5140fd02f0180231f6dc",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    }
+  },
+  "semantic_review_complete": false,
+  "quality_acceptance_passed": false,
+  "agentic_v3": true,
+  "independent_acceptance": false,
+  "development_retest": true,
+  "retest_mode": "candidate",
+  "budget_policy": "hard-cap-development-retest",
+  "run_complete": false,
+  "expected_cases": 3,
+  "completed_cases": 2,
+  "processed_cases": 3,
+  "failed_cases": 1,
+  "all_cases_processed": true,
+  "pricing_checked": "2026-10-29",
+  "base_revision": "9e159274106e65c4294a761c3c456c675a325f39",
+  "runtime_flags": {
+    "agentic_rag_enabled": true,
+    "agentic_open_rag_enabled": false,
+    "web_search_enabled": false,
+    "teaching_evidence_enabled": true
+  },
+  "implementation_sha256": {
+    "agents/nodes.py": "f3497fa0eea95011d4346f0a497d941faf0b4fec821c31ca5e942535b6db93c9",
+    "services/knowledge_library.py": "c7d344cbb345bfd2aa92593b8f220756c5b38d48ec333cc3c6ae20a496a4ece9",
+    "services/retrieval.py": "39fb8fbe1bee113a604988ac3ad51f82af034f4ae46a145dd3228a3ac553c593",
+    "services/module_dispatcher.py": "8ce310e80b605b6ad957824fbb0e73e658f6eb2ab05105a8aa735ba7d3944756",
+    "generators/frames_generator.py": "495ad0553a3d3dc3e398956aaec8301adaf1809accdf068432dbb540801849ae",
+    "generators/video_generator.py": "826ca9c6938f967874e6936b1dbbceb70595fd7c2867b928e7c2568e02931f6d",
+    "services/teaching_evidence.py": "62c56bc7b3de626150d7d2e23e0cd272e7d1a4e3540b8616b2cc1a1dab16ec19",
+    "agents/llm_client.py": "f783a8212fd9d80c36e148725924a6514d8723ee7a1561cae3dd17dd6c6e47b5",
+    "services/task_scope.py": "9e5d5cb327705e6d5d93b1da3e98c08bc4caa51eec7afc4a0870e141b08f2038",
+    "services/sentence_selectors.py": "aa29ef173f2eb1865c83f3dc9985384e3c897bfa2b9c8d9b7ba0667638389c5e",
+    "services/material_citations.py": "24ac71a166bd8886bee40714f309af507158208fb9a8172010dd4da8a6ead680",
+    "services/project_persistence.py": "1640f836ebba070f9dc8d59c7bfc8a6f966864a3b813de01591a8298c33da9f7",
+    "services/task_scope_review.py": "3aab36c401525ac836b56a633470053a01d6ed015d81131ab36a9998b04f1f91",
+    "services/scope_planning.py": "7cd5c0e5fb8b884630158a570ce89b3519e1c265896dfecc3c97cb93a2094ef8",
+    "services/question_outline.py": "23b0cb75d6d7b9f9f593c96fb8444995dca123c231c016753ea0eff9d6d82c5e",
+    "services/fact_selectors.py": "2d82a679f7236135968fc28ea902be0cd652fbe5063c9db5ef482eed117ec8e5",
+    "services/source_claim_scope.py": "72be38519c4ebdf1da991223a0fea2d00e360734ba7c7130212aeb194f6bd306",
+    "agents/graph.py": "8ef7e2a9729e47e87f4db7e4b1b95112cacfa56ede8481ec063ea5165ac58168",
+    "agents/state.py": "c13068f322048048fcf5d280cfc36f89a402fad650fc2b87c6a440a9cbbc64a5",
+    "schema/algorithm_trace.py": "150cd39ef9267faf4b396c89ebbecc590c78674e909cbb0e57faf5c0924e83f4",
+    "tools/algorithm_simulator.py": "71f430d933db20338e3cdbe7c4fdb68e6217017677227816fa40ae257f8ef3c2",
+    "tools/algorithm_trace_compiler.py": "79ac8d003af63a9871947919070acfb02f977f0d5fedb8b52ea3951444957dea",
+    "evals/case_execution.py": "4c205a27113432060729337a7d67f901b86079c43d64ceefa79ffd6cdcd9b7fa",
+    "services/query_plan.py": "e1ffaef93f6023a5f217215b83c78cc0114d44fa8c5b26223e5f874b21a0da13",
+    "services/agentic_retrieval.py": "1de2f7ac3f7b44cebf3d3c472f4bf6d1f597d2bae507fd5e5e6fc960fbd6e1a2",
+    "services/local_reranker.py": "7ef04e0ad658086e52a28fe40aee0f95e90643d16c339f398f389208aedda575",
+    "services/web_retrieval.py": "680c70390f1e351547b9fde24bae4ce5a16a341dd08e8d9b0d553ebe3a3cf961",
+    "services/web_body.py": "7cec18e8cbf6a98a05ea9f810b9b8f5686b0931af0ed6cb265f36a0479e7bd8f",
+    "services/gap_retrieval.py": "7fa6ca9959dcc4f8245b7340afc5109f8b74421012ba51556ed929544cb8ceda",
+    "services/structured_material.py": "ddce5ca32e6e821d11eabbfb5fc92bdd50b3b3ee6cc1f99ae3be9043e2375fe2",
+    "services/fact_revision.py": "067a21fc5c7ba77fcc74eed801d30bb8a99f2ef003daf76931f0de71db00fdd7",
+    "services/evidence_review.py": "d473d43dba59c5eb3a37041f63b5860b6ea236d464afac577cec7a8ea7972a13",
+    "evals/cny_budget.py": "1b5ca3d10d54c4b516b2c91e5a07131595da2fdda2b030bcb3046703d4dcff72",
+    "evals/provider_budget.py": "c4eb12992814ca4db54b4bdca88480112a48a64e485d05c2325c49cdbf228945",
+    "scripts/run_public_teaching_bench.py": "de82f083fc8fd75d15537527e0ed49e61fd6eb5379fd73b0b6f9e3d454f9e04a"
+  },
+  "served_model": "deepseek-flash",
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "database_cleaned": true,
+  "reserved_upper_cny": 0.523743,
+  "budget_stopped": false,
+  "estimated_cny": 0.523743,
+  "authorization": {
+    "authorization_cny": 50,
+    "reserved_upper_cny": 27.480705,
+    "original_reserved_upper_cny": 141.9166775,
+    "confirmed_usage_settlement_count": 2606,
+    "stage_reserved_cny": {
+      "baseline": 7.556193,
+      "candidate": 15.936234,
+      "development": 3.935964,
+      "embedding": 0.052314
+    },
+    "allocation_policy": "additional-50cny-enablement-20261029",
+    "stage_caps_cny": {
+      "baseline": 18.0,
+      "candidate": 20.0,
+      "development": 5.0,
+      "embedding": 3.0,
+      "reserve": 4.0
+    },
+    "stage_remaining_cny": {
+      "baseline": 10.443807,
+      "candidate": 4.063766,
+      "development": 1.064036,
+      "embedding": 2.947686,
+      "reserve": 4.0
+    },
+    "provider_invoice_checked": false
+  }
+}

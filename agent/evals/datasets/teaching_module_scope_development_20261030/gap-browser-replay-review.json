@@ -1,0 +1,37 @@
+{
+  "schema_version": "gap-browser-replay-review-v1",
+  "provider_calls": 0,
+  "generation_source": "Consumed independent failure snapshot, replayed by deterministic evidence service, not this new three-task generation.",
+  "component": "production FrameWorkbench",
+  "viewport": [
+    1440,
+    1050
+  ],
+  "document_compat_mode": "CSS1Compat",
+  "visually_inspected": [
+    "partial-source-fact",
+    "partial-visible-gap",
+    "zero-fact-refusal"
+  ],
+  "screenshots_sha256": {
+    "frame-0.png": "af89bce6e18e032912ac6791cc72409cf395dbd3caa29bfce70262fef092443a",
+    "frame-1.png": "ba3f2d1e1c32ab9413e93b098c16591c20ed0681d828fbb19c5bb5589b581666",
+    "frame-2.png": "d77f51dafda9a366b80d52230aa921327d778aeba8143223904e0d2bd582073c"
+  },
+  "harness_sha256": {
+    "rag-gap-review-20261030.html": "43292f17d3f9be61a62ebbc79ac3db11e3e702e0fc558dfdf13868fb3bfec9cc",
+    "rag-gap-review-20261030.json": "e1040fdfebdf139c6a8e64dec33159b896c07a5baa466646ec35cade60b43290",
+    "rag-gap-review-20261030.tsx": "5b151ebeba248d8dfb92a9b26ee14261445c3ea9473ce36ef576baa9bf0a1769"
+  },
+  "observations": [
+    "Partial fact table/code and citation narration render.",
+    "Partial gap title and both unresolved questions are visible in narration panel without blocking clipping.",
+    "Zero-fact refusal explicitly declines unsupported conclusion and lists all four unresolved questions.",
+    "Gap frames have no algorithm visuals; stage uses the existing no-visual placeholder. This does not assert completed execution."
+  ],
+  "business_project_id_supplied": false,
+  "login_save_export_video_tested": false,
+  "new_generation_reviewed": false,
+  "quality_acceptance_passed": false,
+  "cleanup": "Owned Vite stopped; three temporary web files archived and removed."
+}

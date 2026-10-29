@@ -1,0 +1,17 @@
+{
+  "provider_calls": 0,
+  "business_writes": 0,
+  "ledger_writes": 0,
+  "supplier_connectivity_tested": false,
+  "secrets_serialized": false,
+  "owned_reference_present": true,
+  "model_config_matches_frozen": true,
+  "reranker_cache_present": true,
+  "default_flags": {
+    "agentic_rag_enabled": false,
+    "agentic_open_rag_enabled": false,
+    "web_search_enabled": false
+  },
+  "ledger_bytes_unchanged": true,
+  "passed": true
+}

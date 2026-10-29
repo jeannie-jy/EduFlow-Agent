@@ -1,0 +1,13 @@
+{
+  "user_answer": "批准本次1.50元开发复验",
+  "received_at_utc": "2026-10-29T17:15:02.269875+00:00",
+  "revision": "9e159274106e65c4294a761c3c456c675a325f39",
+  "suite_sha256": "dce622a3d91af32036c7787287c721becaadd518f06d14409fec76ebd592e53b",
+  "proposal_sha256": "43762bb44236d15d2e7de9045c76b43357d97bcff075fa0cb50a40383c2bb5ac",
+  "hard_cap_including_embedding_cny": "1.50",
+  "attempts": 1,
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "network": false,
+  "independent_acceptance": false
+}
