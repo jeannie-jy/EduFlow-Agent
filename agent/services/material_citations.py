@@ -39,7 +39,7 @@ def citation_refusal(dsl: dict, sources: list[dict], issues: list[str]) -> dict:
     issues = issues if isinstance(issues, list) else []
     codes = list(dict.fromkeys(code for code in issues if isinstance(code, str)
                               and re.fullmatch(r"[A-Za-z0-9_:.-]{1,160}", code)))[:20]
-    return {**deepcopy(dsl), "frames": [{
+    result = {**deepcopy(dsl), "frames": [{
         "frame_id": "f_001", "title": "资料引用待核验", "learning_goal": "避免无依据的资料归因",
         "narration": "生成内容的资料引用未通过核验，请补充证据或重新生成。",
         "visual_objects": [], "state_snapshot": {"evidence_status": "citation_unverified"},
@@ -48,6 +48,10 @@ def citation_refusal(dsl: dict, sources: list[dict], issues: list[str]) -> dict:
         "knowledge_graph": {"concepts": [], "edges": [], "sources": [], "evidence_status": "citation_unverified"},
         "citation_audit": {"status": "unverified", "issue_codes": codes or ["citation_unverified"],
             "catalog_binding": citation_catalog_binding(sources), "semantic_entailment_verified": False}}
+    result.pop("teaching_evidence_pack", None)
+    if isinstance(result.get("teaching_plan"), dict):
+        result["teaching_plan"]["status"] = "incomplete"
+    return result
 
 
 SUPPORT_RULE = (

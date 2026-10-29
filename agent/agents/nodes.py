@@ -1252,16 +1252,16 @@ def _apply_material_citation_gate(
     """Suppress unverified selected-material claims, including visual payloads."""
     from services.teaching_evidence import apply_pack
 
-    pack = dsl.get("teaching_evidence_pack") or (state.get("knowledge_graph") or {}).get("teaching_evidence_pack")
-    if pack:
-        return apply_pack(dsl, pack, (state.get("retrieval") or {}).get("sources", []), render=render)
-    if (state.get("constraints") or {}).get("knowledge_scope") != "selected_materials":
-        return dsl
     if (dsl.get("citation_audit") or {}).get("status") == "unverified":
         from services.material_citations import citation_refusal
 
         return citation_refusal(dsl, (state.get("retrieval") or {}).get("sources", []),
                                 (dsl.get("citation_audit") or {}).get("issue_codes", []))
+    pack = dsl.get("teaching_evidence_pack") or (state.get("knowledge_graph") or {}).get("teaching_evidence_pack")
+    if pack:
+        return apply_pack(dsl, pack, (state.get("retrieval") or {}).get("sources", []), render=render)
+    if (state.get("constraints") or {}).get("knowledge_scope") != "selected_materials":
+        return dsl
     sources = (state.get("retrieval") or {}).get("sources") or []
     if not sources:
         return dsl  # Coder's existing no-evidence boundary remains authoritative.
