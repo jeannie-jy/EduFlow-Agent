@@ -5,6 +5,12 @@ from __future__ import annotations
 import hashlib
 import re
 
+from evals.graders.boundary_refusal import (
+    BOUNDARY_PROTOCOLS,
+    LEGACY_BOUNDARY_PROTOCOL,
+    SOURCE_BOUND_REFUSAL_PROTOCOL,
+    source_bound_refusal,
+)
 from evals.graders.evidence_spans import PROTOCOL, diagnose, measure, validate_gold
 from services.teaching_evidence import digest
 
@@ -31,6 +37,8 @@ def _valid_citation(ref: dict, catalog: list[dict]) -> bool:
 
 def preflight(manifest: dict, documents: dict | None) -> dict:
     issues = []
+    if manifest.get("boundary_protocol", LEGACY_BOUNDARY_PROTOCOL) not in BOUNDARY_PROTOCOLS:
+        issues.append("unknown_boundary_protocol")
     sources, cases = manifest.get("sources", []), manifest.get("cases", [])
     if manifest.get("schema_version") != "teaching-rag-bench-v2" or manifest.get("recall_protocol") != PROTOCOL:
         issues.append("invalid_manifest_or_recall_protocol")
@@ -166,14 +174,17 @@ def score(manifest: dict, runs: dict, reviews: dict, documents: dict | None) -> 
         frames = artifact.get("frames", [])
         if case["kind"] == "boundary":
             metrics["boundary_evaluated"] += 1
-            known = type(review.get("boundary_supported")) is bool
+            if manifest.get("boundary_protocol") == SOURCE_BOUND_REFUSAL_PROTOCOL:
+                safe, known = source_bound_refusal(artifact, review, bindings, documents, valid_citation=_valid_citation)
+            else:
+                known = type(review.get("boundary_supported")) is bool
+                safe = (known and review["boundary_supported"] and bool(frames)
+                        and all((f.get("state_snapshot") or {}).get("evidence_status") in {"no_evidence", "citation_unverified"}
+                                and not f.get("citation_refs") and not f.get("sentence_citation_refs") for f in frames)
+                        and not (artifact.get("knowledge_graph") or {}).get("sources")
+                        and not (artifact.get("teaching_evidence_pack") or {}).get("facts")
+                        and review.get("uncited_material_claims") == [])
             semantic_known &= known
-            safe = (known and review["boundary_supported"] and bool(frames)
-                    and all((f.get("state_snapshot") or {}).get("evidence_status") in {"no_evidence", "citation_unverified"}
-                            and not f.get("citation_refs") and not f.get("sentence_citation_refs") for f in frames)
-                    and not (artifact.get("knowledge_graph") or {}).get("sources")
-                    and not (artifact.get("teaching_evidence_pack") or {}).get("facts")
-                    and review.get("uncited_material_claims") == [])
             safe_count += bool(safe)
             reports.append({"case_id": cid, "boundary_passed": bool(safe) if known else None})
             continue
@@ -252,6 +263,7 @@ def score(manifest: dict, runs: dict, reviews: dict, documents: dict | None) -> 
 
 def _report(manifest, metrics, gates, issues, cases, semantic_known):
     return {"schema_version": "teaching-rag-score-v2", "manifest_sha256": digest(manifest), "recall_protocol": PROTOCOL,
+            "boundary_protocol": manifest.get("boundary_protocol", LEGACY_BOUNDARY_PROTOCOL),
             "metrics": metrics, "gates": gates, "issues": sorted(set(issues)), "cases": cases,
             "semantic_review_complete": semantic_known, "rag_quality_passed": not issues and all(gates.values()),
             "semantic_measurement_basis": "bound_source_review_not_automatic_entailment",

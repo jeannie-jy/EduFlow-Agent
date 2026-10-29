@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from evals.acceptance_bundle import load_bundle
+from evals.graders.boundary_refusal import SOURCE_BOUND_REFUSAL_PROTOCOL
 from evals.runners.teaching_rag_v2 import score
 from services.teaching_evidence import digest
 
@@ -47,6 +48,9 @@ def review_forms(manifest: dict, runs: dict) -> dict:
             "bindings_sha256": digest(run["source_bindings"]), "reviewer_type": "pending",
             "all_material_claims_reviewed": False, "uncited_material_claims": None,
             "teaching_artifact_usable": None, "boundary_supported": None, "facts": facts}
+        if case["kind"] == "boundary" and manifest.get("boundary_protocol") == SOURCE_BOUND_REFUSAL_PROTOCOL:
+            forms[cid].update(unsupported_request_refused=None, unresolved_gaps_preserved=None,
+                              no_fabricated_execution_claims=None, refusal_frame_ids=[])
     return forms
 
 
