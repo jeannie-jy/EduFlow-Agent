@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 
+from services.query_plan import QueryPlanContractError
 from services.task_scope_review import apply_scope_review, scope_review_input
 from services.teaching_evidence import digest
 
@@ -52,6 +53,9 @@ async def resolve_scope(topic, initial, *, normalize, review, replan):
             code = str(error) if str(error) in CONTRACT_ERRORS else "invalid_task_scope_contract"
             event["contract_error"] = code
             feedback = {"code": code}
+            if isinstance(error, QueryPlanContractError):
+                event["contract_details"] = deepcopy(error.details)
+                feedback["contract_details"] = deepcopy(error.details)
         else:
             event["candidate"] = scope_review_input(topic, candidate)["teaching_plan"]
             event["candidate_binding"] = digest(event["candidate"])

@@ -9,6 +9,14 @@ VERSION = "query-plan-v1"
 KINDS = {"material", "simulation", "example_provenance"}
 
 
+class QueryPlanContractError(ValueError):
+    """Machine-readable bounds without copying potentially sensitive task text."""
+
+    def __init__(self, code, *, field, minimum, maximum, actual_count):
+        super().__init__(code)
+        self.details = {"field": field, "minimum": minimum, "maximum": maximum, "actual_count": actual_count}
+
+
 def query_goals_schema() -> dict:
     text = {"type": "string", "minLength": 1, "maxLength": 240}
     return {"type": "array", "minItems": 1, "maxItems": 8, "items": {
@@ -29,12 +37,14 @@ def _text(value, limit):
     return " ".join(value.split())
 
 
-def _texts(value, minimum, maximum, limit):
+def _texts(value, minimum, maximum, limit, *, field):
     if not isinstance(value, list) or not minimum <= len(value) <= maximum:
-        raise ValueError("query_plan_list_budget")
+        raise QueryPlanContractError("query_plan_list_budget", field=field, minimum=minimum, maximum=maximum,
+                                     actual_count=len(value) if isinstance(value, list) else None)
     values = [_text(item, limit) for item in value]
     if len({item.casefold() for item in values}) != len(values):
-        raise ValueError("duplicate_query_plan_component")
+        raise QueryPlanContractError("duplicate_query_plan_component", field=field, minimum=minimum,
+                                     maximum=maximum, actual_count=len(value))
     return values
 
 
@@ -53,11 +63,13 @@ def build_query_plan(raw_goals, topic: str) -> dict:
         description = _text(raw["description"], 240)
         if not isinstance(raw["kind"], str) or raw["kind"] not in KINDS:
             raise ValueError("invalid_query_goal_kind")
-        requirements = _texts(raw["requirements"], 1, 4, 240)
-        premises = _texts(raw["premises"], 0, 3, 240)
+        requirements = _texts(raw["requirements"], 1, 4, 240, field="requirements")
+        premises = _texts(raw["premises"], 0, 3, 240, field="premises")
         if {item.casefold() for item in requirements} & {item.casefold() for item in premises}:
-            raise ValueError("duplicate_query_plan_component")
-        queries = _texts(raw["queries"], 1, 2, 400)
+            raise QueryPlanContractError("duplicate_query_plan_component", field="requirements/premises",
+                                         minimum=0, maximum=0, actual_count=len(
+                                             {item.casefold() for item in requirements} & {item.casefold() for item in premises}))
+        queries = _texts(raw["queries"], 1, 2, 400, field="queries")
         gid = f"g{index}"
         components = [{"component_id": f"{gid}.c{i}", "description": text, "role": "required_fact"}
                       for i, text in enumerate(requirements, 1)]
