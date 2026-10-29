@@ -1,0 +1,49 @@
+{
+  "schema_version": "repair-development-two-mode-v1",
+  "revision": "bd38558172a893942dd1a59e13724723b0c88197",
+  "suite_sha256": "58f8fccbce56eb78c56a6295d3faefd7632e603fea8e01c8eb0c0e88ec757cbb",
+  "case_order": [
+    "dijkstra",
+    "bfs",
+    "bubble_sort"
+  ],
+  "cases_per_mode": 3,
+  "attempts_per_mode": 1,
+  "modes": [
+    {
+      "mode": "baseline",
+      "hard_cap_including_embedding_cny": "1.00"
+    },
+    {
+      "mode": "candidate",
+      "hard_cap_including_embedding_cny": "1.50"
+    }
+  ],
+  "total_hard_cap_including_embedding_cny": "2.50",
+  "stage": "development",
+  "network": false,
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "additional_authorization_cny": "0",
+  "authorization_ledger_relative_path": "tmp\\rag-teaching-additional-20261029\\authorization-additional-50cny.sqlite3",
+  "authorization_ledger_sha256": "7e324409597807511e642fa8e40a059772cfdb0285a83504fc1b874c641fa243",
+  "accounting_before": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 12.7038495,
+    "remaining_cny": {
+      "baseline": 16.117956,
+      "candidate": 11.260088,
+      "development": 2.94803,
+      "embedding": 2.9700765,
+      "reserve": 4.0
+    }
+  },
+  "independent_acceptance": false,
+  "completion_guaranteed": false,
+  "authorization_granted": false,
+  "requires_explicit_execution_approval": true,
+  "provider_calls": 0,
+  "purpose": "Verify recent repairs on already exposed Runestone development tasks in both disabled and enabled modes; no reuse of failed independent dataset as fresh acceptance."
+}

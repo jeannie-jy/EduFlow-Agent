@@ -1,0 +1,134 @@
+{
+  "schema_version": "public-teaching-run-v1",
+  "manifest_sha256": "58f8fccbce56eb78c56a6295d3faefd7632e603fea8e01c8eb0c0e88ec757cbb",
+  "implementation": "G:\\github\\EduFlow-Agent",
+  "business_modified": false,
+  "results": {
+    "retest_dijkstra_updates": {
+      "artifact_sha256": "37835217bfccf11ad320b00a2ba63e49fb16ec4804b05d7541f5e4f608ac2bc1",
+      "citation_audit": {
+        "status": "unverified",
+        "issue_codes": [
+          "frame_3:sentence_3:unsupported_number",
+          "frame_9:sentence_1:example_scope_generalized"
+        ],
+        "catalog_binding": "21a79ffec2f2ca7a316dcd75e018c07bb58ab5de046da44a5c2cb9fe6df029cd",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "资料引用未通过核验，已保留错误代码，请补充证据或重新生成"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "retest_bfs_discovery": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "task_scope_review_rejected",
+        "repair_attempts": 1,
+        "review_attempts": 2
+      },
+      "execution_status": "planning_rejected"
+    },
+    "retest_bubble_scope": {
+      "artifact_sha256": "61fa1dfee8a97e39667c8e8704e4691c6cf93f917c7a201fe760d7371e02f606",
+      "citation_audit": {
+        "status": "unverified",
+        "issue_codes": [
+          "frame_3:unsupported_title_number"
+        ],
+        "catalog_binding": "f1b92632e0ffcd0b21bb56c96ec7a73ba4215b4c76e46fa45e3987764cd32b90",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "资料引用未通过核验，已保留错误代码，请补充证据或重新生成"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    }
+  },
+  "semantic_review_complete": false,
+  "quality_acceptance_passed": false,
+  "agentic_v3": false,
+  "independent_acceptance": false,
+  "development_retest": true,
+  "retest_mode": "baseline",
+  "budget_policy": "hard-cap-development-retest",
+  "run_complete": false,
+  "expected_cases": 3,
+  "completed_cases": 2,
+  "processed_cases": 3,
+  "failed_cases": 1,
+  "all_cases_processed": true,
+  "pricing_checked": "2026-10-29",
+  "base_revision": "bd38558172a893942dd1a59e13724723b0c88197",
+  "runtime_flags": {
+    "agentic_rag_enabled": false,
+    "agentic_open_rag_enabled": false,
+    "web_search_enabled": false,
+    "teaching_evidence_enabled": false
+  },
+  "implementation_sha256": {
+    "agents/nodes.py": "15846dfa253d79ea570219e9691270c8ebc27ae3a6973e5e42338a135ff55096",
+    "services/knowledge_library.py": "c7d344cbb345bfd2aa92593b8f220756c5b38d48ec333cc3c6ae20a496a4ece9",
+    "services/retrieval.py": "39fb8fbe1bee113a604988ac3ad51f82af034f4ae46a145dd3228a3ac553c593",
+    "services/module_dispatcher.py": "689c5b4466fd7918f7b5b46a5535bf5984cc76d2c8e4a45b2708cac8b5a38aa5",
+    "generators/frames_generator.py": "495ad0553a3d3dc3e398956aaec8301adaf1809accdf068432dbb540801849ae",
+    "generators/video_generator.py": "826ca9c6938f967874e6936b1dbbceb70595fd7c2867b928e7c2568e02931f6d",
+    "services/teaching_evidence.py": "0b010fa22c3cc15fbdfcd32d7f9270fd1007116c2e966ed0ea270a1020d75e94",
+    "agents/llm_client.py": "f783a8212fd9d80c36e148725924a6514d8723ee7a1561cae3dd17dd6c6e47b5",
+    "services/task_scope.py": "48c61670ee9379d42a4c8eed080bbb77d07b26728d5b89d30f1797889a969c8d",
+    "services/sentence_selectors.py": "aa29ef173f2eb1865c83f3dc9985384e3c897bfa2b9c8d9b7ba0667638389c5e",
+    "services/material_citations.py": "24ac71a166bd8886bee40714f309af507158208fb9a8172010dd4da8a6ead680",
+    "services/project_persistence.py": "1640f836ebba070f9dc8d59c7bfc8a6f966864a3b813de01591a8298c33da9f7",
+    "services/task_scope_review.py": "7e11e317272082ec9f89f8cd4a7f4a3c1dfbd3e3201b07eb562a81cecc5c47ab",
+    "services/scope_planning.py": "f6430c5435c9c36fedd22f974c04ab6134ca62b37505a36197d9b92c773593e9",
+    "services/question_outline.py": "23b0cb75d6d7b9f9f593c96fb8444995dca123c231c016753ea0eff9d6d82c5e",
+    "services/fact_selectors.py": "2d82a679f7236135968fc28ea902be0cd652fbe5063c9db5ef482eed117ec8e5",
+    "services/source_claim_scope.py": "72be38519c4ebdf1da991223a0fea2d00e360734ba7c7130212aeb194f6bd306",
+    "agents/graph.py": "8ef7e2a9729e47e87f4db7e4b1b95112cacfa56ede8481ec063ea5165ac58168",
+    "agents/state.py": "c13068f322048048fcf5d280cfc36f89a402fad650fc2b87c6a440a9cbbc64a5",
+    "schema/algorithm_trace.py": "150cd39ef9267faf4b396c89ebbecc590c78674e909cbb0e57faf5c0924e83f4",
+    "tools/algorithm_simulator.py": "71f430d933db20338e3cdbe7c4fdb68e6217017677227816fa40ae257f8ef3c2",
+    "tools/algorithm_trace_compiler.py": "79ac8d003af63a9871947919070acfb02f977f0d5fedb8b52ea3951444957dea",
+    "evals/case_execution.py": "4c205a27113432060729337a7d67f901b86079c43d64ceefa79ffd6cdcd9b7fa"
+  },
+  "served_model": "deepseek-flash",
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "database_cleaned": true,
+  "reserved_upper_cny": 0.800287,
+  "budget_stopped": false,
+  "estimated_cny": 0.800287,
+  "authorization": {
+    "authorization_cny": 50,
+    "reserved_upper_cny": 13.5041365,
+    "original_reserved_upper_cny": 68.229234,
+    "confirmed_usage_settlement_count": 1368,
+    "stage_reserved_cny": {
+      "baseline": 1.882044,
+      "candidate": 8.739912,
+      "development": 2.849838,
+      "embedding": 0.0323425
+    },
+    "allocation_policy": "additional-50cny-enablement-20261029",
+    "stage_caps_cny": {
+      "baseline": 18.0,
+      "candidate": 20.0,
+      "development": 5.0,
+      "embedding": 3.0,
+      "reserve": 4.0
+    },
+    "stage_remaining_cny": {
+      "baseline": 16.117956,
+      "candidate": 11.260088,
+      "development": 2.150162,
+      "embedding": 2.9676575,
+      "reserve": 4.0
+    },
+    "provider_invoice_checked": false
+  }
+}
