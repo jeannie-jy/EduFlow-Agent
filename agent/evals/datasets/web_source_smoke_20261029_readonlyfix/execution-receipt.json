@@ -1,0 +1,32 @@
+{
+  "schema_version": "web-source-smoke-report-v1",
+  "revision": "2ed8dc9935ea8eafbcabac9a42ec222b3d73c1c7",
+  "proposal_sha256": "2d881a10c5186a891151fd195b560cc7fe9410521a8dc881426580fdce05a94e",
+  "supplier_source_chain_verified": false,
+  "error_type": "ConnectionRefusedError",
+  "full_agentic_acceptance": false,
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "failure_phase": "local_preflight",
+  "provider_calls": 0,
+  "conservative_usage_upper_cny": "0",
+  "temporary_database_created": false,
+  "executed_attempts": 1,
+  "automatic_reruns": 0,
+  "authorization_ledger_sha256": "b654f21b0e39cbcecb215690ec5631913491f9dd52518c5b43f29e9979cb5190",
+  "original_accounting": {
+    "available": true,
+    "policy": "teaching-retest-followup-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 48.764193,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 0.583464,
+      "embedding": 0.1878875,
+      "reserve": 0.4644555
+    }
+  },
+  "raw_log_sha256": "b2e9a9090276743f5afed994782e32dc6b05b54ad3390f47590ed179fe006ec1",
+  "environment_diagnostic": "Docker Desktop Linux engine named pipe absent"
+}
