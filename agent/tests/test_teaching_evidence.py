@@ -31,6 +31,45 @@ def artifact(pack, sources):
                         "fact_ids": [pack["facts"][0]["fact_id"]], "visual_objects": []}]}
 
 
+@pytest.mark.asyncio
+async def test_coder_budget_stop_retains_facts_without_repair_or_export(sources):
+    from unittest.mock import AsyncMock, patch
+
+    from generators.frames_generator import FramesGenerator
+    from services.model_budget import ModelBudgetExceeded
+
+    pack = make_pack(sources)
+    with (patch("agents.nodes._generate_coder_batches", new=AsyncMock(side_effect=ModelBudgetExceeded("stop"))) as batches,
+          patch("agents.nodes._repair_material_citations_once", new=AsyncMock(side_effect=AssertionError("extra paid repair")))):
+        result = await FramesGenerator().generate(teaching_plan={},
+            knowledge_graph={"sources": sources, "teaching_evidence_pack": pack}, user_input="Dijkstra",
+            constraints={"knowledge_scope": "selected_materials"}, project_id="partial-test")
+    batches.assert_awaited_once()
+    assert result["frames"] and result["frames"][0]["fact_ids"] == [pack["facts"][0]["fact_id"]]
+    assert "Dijkstra" in result["frames"][0]["narration"]
+    assert result["generation_stop_reason"] == "budget_exceeded"
+    assert result["citation_audit"]["status"] == "incomplete"
+    with pytest.raises(ValueError):
+        ensure_exportable(result)
+    # Even a later structural recheck cannot turn a stopped run exportable.
+    with pytest.raises(ValueError):
+        ensure_exportable(apply_pack(result, pack, sources))
+
+
+@pytest.mark.asyncio
+async def test_budget_error_aborts_batches_instead_of_padding_and_continuing():
+    from unittest.mock import AsyncMock, patch
+
+    from agents.nodes import _generate_coder_batches
+    from services.model_budget import ModelBudgetExceeded
+
+    with patch("agents.nodes._call_coder_with_evidence", new=AsyncMock(side_effect=ModelBudgetExceeded("stop"))) as call:
+        with pytest.raises(ModelBudgetExceeded):
+            await _generate_coder_batches(user_message="explain", output_schema={"properties": {"frames": {"items": {}}}},
+                teaching_plan={"estimated_total_frames": 9}, knowledge_graph={}, constraints={}, user_input="BFS")
+    call.assert_awaited_once()
+
+
 def test_cross_page_fact_preserves_separate_quotes_and_fixed_statement(sources):
     pack = make_pack(sources)
     assert not pack["issues"]

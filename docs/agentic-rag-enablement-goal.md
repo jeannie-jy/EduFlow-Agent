@@ -63,3 +63,5 @@
 2026-10-29BFS事实与状态选查：第二帧旁白解释首次发现/白改灰后入队，但DSL为summary、全黑且空队列；编译状态合法不等于与本帧事实匹配。fact-presentation-review保存原交付物SHA、帧号与状态，属于DSL检查而非像素验收。FramesGenerator事实包上下文新增同帧事实/标题/高亮/状态对应同一时刻的约束，操作先后优先相应代码或步骤示意，不以终态冒充中间操作；严格按目标避免无要求的完整执行总结，仍保留真实要求的可执行演示与构造例子标注。没有关闭编译器或替换历史产物。50项生成器/分发测试、Ruff通过，测试结束有Connection._cancel未等待警告；未新增API，提示约束尚未证明真实生成已修好，不构成完整质量通过。
 
 2026-10-29 b1779b5获批0.43元复验：仅冒泡工作流返回且结构通过；BFS在coder调用前最坏预留不足，ModelBudgetExceeded后fallback无有效fact_ids、交付空帧；Dijkstra未执行。处理2、返回1、预算停止，整组未完成，不能宣称BFS画面对齐或Dijkstra范围修复已通过。9生成58向量67完整回执，含向量上界0.22143元；临时库清理并复核0，无重跑/追加/调配。账本占用49.5819065，剩开发0.220562、向量0.183076、预留0.0144555。结果见teaching_scope_presentation_retest_20261029，后续检查预算停止时保留事实的部分呈现，真实质量和独立验收仍欠，默认false。
+
+2026-10-29预算停止事实保留修复：coder批次遇budget_exceeded立即向上传播，不再占位填充或继续后批；模块FramesGenerator和旧coder事实包路径返回partial_pack_dsl，不做额外付费引用修订。部分事实预览即使覆盖所有组件也强制标记incomplete，generation_stop_reason阻止导出和视频依赖，apply_pack再核验不能抹去停止标记。上次真实BFS保存包零API回放保留6事实为1帧预览，原文身份验证与导出拒绝通过；不改写原预算停止报告，不算质量交付。71项事实/交付回放/生成器/分发测试及Ruff通过，仍有测试Connection._cancel警告。无新付费，完整Agentic RAG、BFS画面对齐、Dijkstra及独立验收仍未完成，默认false。

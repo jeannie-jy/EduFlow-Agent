@@ -401,6 +401,8 @@ def apply_pack(dsl: dict, pack: dict, sources: list[dict], *, render: bool = Fal
 
 def ensure_exportable(dsl: dict) -> None:
     """Reject incomplete/stale strict artifacts at the final dependency boundary."""
+    if dsl.get("generation_stop_reason"):
+        raise ValueError("生成已停止，保留事实仅供检查，不能作为完整交付导出")
     strict = (dsl.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
     if not strict and "teaching_evidence_pack" not in dsl:
         return
@@ -454,4 +456,7 @@ def partial_pack_dsl(pack: dict, sources: list[dict], *, topic: str, project_id:
                      "knowledge_graph": {"sources": sources}, "frames": frames, "assets": [], "parameters": []},
                     pack, sources)
     dsl["generation_stop_reason"] = reason
+    dsl["teaching_plan"]["status"] = "incomplete"
+    dsl["citation_audit"]["status"] = "incomplete"
+    dsl["citation_audit"]["issue_codes"] = ["generation_stopped_partial_facts_only"]
     return dsl

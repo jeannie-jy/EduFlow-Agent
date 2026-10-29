@@ -1,0 +1,13 @@
+{
+  "schema_version": "budget-stop-fact-replay-v1",
+  "raw_artifact_sha256": "5edece9ea9937b0df776efe2bd7594c7f427483b93d2eff8db3c4d7a1669667b",
+  "provider_calls": 0,
+  "retained_fact_count": 6,
+  "retained_frame_count": 1,
+  "generation_stop_reason": "budget_exceeded",
+  "citation_status": "incomplete",
+  "export_blocked": true,
+  "export_still_blocked_after_recheck": true,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false
+}

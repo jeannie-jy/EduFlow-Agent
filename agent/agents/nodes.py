@@ -1898,6 +1898,8 @@ async def _generate_coder_batches(
             frames = result.get("frames", []) if isinstance(result, dict) else []
             frames = [frame for frame in frames if isinstance(frame, dict)][:count]
         except Exception as exc:
+            if getattr(exc, "code", None) == "budget_exceeded":
+                raise  # Budget stops must not become generic padding or another batch.
             logger.warning(
                 "Coder batch failed; using deterministic fallback | batch=%d-%d error=%s",
                 batch_start,
@@ -2351,6 +2353,12 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
             )
     except Exception as exc:
         logger.error("Coder 生成失败: %s", exc)
+        if pack and getattr(exc, "code", None) == "budget_exceeded":
+            from services.teaching_evidence import partial_pack_dsl
+
+            return {"dsl": partial_pack_dsl(pack, knowledge_graph.get("sources", []), topic=user_input,
+                        project_id=project_id, reason="budget_exceeded", constraints=constraints),
+                    "status": "citation_unverified"}
         result = {
             "frames": [
                 _fallback_coder_frame("f_001", user_input, 0),

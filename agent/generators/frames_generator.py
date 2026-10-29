@@ -347,6 +347,11 @@ class FramesGenerator(BaseGenerator):
             )
         except Exception as exc:
             logger.error("FramesGenerator LLM 调用失败: %s", exc)
+            if pack and getattr(exc, "code", None) == "budget_exceeded":
+                from services.teaching_evidence import partial_pack_dsl
+
+                return partial_pack_dsl(pack, knowledge_graph.get("sources", []), topic=user_input,
+                                        project_id=project_id, reason="budget_exceeded", constraints=constraints)
             result = {
                 "frames": [
                     {
