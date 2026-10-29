@@ -20,6 +20,15 @@ from scripts.rag_next_stage_preflight import audit_ledger
 from services.teaching_evidence import digest
 
 
+def resolve_retest_ledger(workspace: Path, override: Path | None) -> Path:
+    if override is None:
+        return workspace / "tmp/rag-teaching-20261012/authorization-50cny.sqlite3"
+    path = override.resolve()
+    if not path.is_relative_to((workspace / "tmp").resolve()) or not path.is_file():
+        raise ValueError("existing_authorization_ledger_inside_workspace_tmp_required")
+    return path
+
+
 def retest_preflight(suite: dict, source_dir: Path, *, revision: str, exposed_hashes: set[str],
                      ledger: dict, budget_cny: Decimal) -> dict:
     load_bundle(suite, source_dir)
@@ -76,6 +85,8 @@ def main():
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--pricing-checked")
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--authorization-ledger", type=Path,
+                        help="Existing separately approved ledger inside shared workspace tmp; never creates one")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     workspace = shared_workspace(root)
@@ -89,7 +100,7 @@ def main():
     exposure = json.loads(exposure_path.read_text(encoding="utf-8"))
     if digest(exposure) != suite["source_exposure_manifest_sha256"]:
         parser.error("Source exposure manifest changed")
-    ledger = workspace / "tmp/rag-teaching-20261012/authorization-50cny.sqlite3"
+    ledger = resolve_retest_ledger(workspace, args.authorization_ledger)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     readiness = retest_preflight(suite, source_dir, revision=revision,
         exposed_hashes={source["sha256"] for source in exposure["sources"]}, ledger=audit_ledger(ledger), budget_cny=args.budget_cny)
