@@ -1,0 +1,47 @@
+{
+  "schema_version": "development-component-browser-review-v1",
+  "provider_calls": 0,
+  "frame_count": 7,
+  "input_visual_data_sha256": "1ae3c45a4da33fa15ffb9ea58e24edb67e7c43b92be49695a4ca811bd901a5a5",
+  "method": "Local Vite page imports production VisualObjectRenderer and globals.css; isolated headless Edge at 1440x1500",
+  "screenshots_sha256": {
+    "frame-0-after.png": "b16e8d7f9f4eeb2260ab7eed4d7e58bed55081e74d02e605d3a74e34273f821b",
+    "frame-0.png": "04fdc163a2a4b3532c9b065363893e907d85daaa2b0534492e5dabb4683afae5",
+    "frame-1-after.png": "470bd924c875abc0b0d8cc8d68c0f473e99f58fe2326b636e11228f6f6eff134",
+    "frame-1.png": "0401e0f8799eba7959212517ea111f58def3be8d09c8967cb163cddc3cdf68f0",
+    "frame-2-after.png": "e175f8132bc7c147efd2c1dc1f0c3ea53dac97549a907ccff9b48efdcd2927da",
+    "frame-2.png": "3a282907a4c817dafb61807e4f75fcde461843d0b890d90277da1b9058642295",
+    "frame-3-after.png": "68dd06903698cad2c849a9cddd69062f638f11d5aa4888744d1bdcc3a79c2a45",
+    "frame-3.png": "2d9360e1b2a2d6f598947206be8c7a93d021cb06fbba7b340f33f948eeb3b044",
+    "frame-4-after.png": "14e022caecba5e0b9b9ad2e32944ac5e44c35a2186720aa5b3ae78e6ae3be5a7",
+    "frame-4.png": "a3dac7874ef7d9511376c8ae06b4554d7a88b4389e56fb1f6a188f2a34b19174",
+    "frame-5-after.png": "fd9e35954117e0d01611101be0df5788d336d4e741779afeb3c2cace7bc5d701",
+    "frame-5.png": "489cf623d3979a6e2bbe9ef8522dfd2e698e996ff0157bd3641648f068535829",
+    "frame-6-after.png": "1cae41c830dde56094a792bc4d425fd70e477070f806770738dee678283ebd8f",
+    "frame-6.png": "e1ed418f275af4e1e42718e20943496090e6f19b4dc668a4883be87ab4b77731"
+  },
+  "visually_inspected_before_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "visually_inspected_after_indices": [
+    0,
+    5,
+    6
+  ],
+  "finding_fixed": "Array/table labels previously accessibility-only; construct/example labels now rendered as visible heading/caption.",
+  "code_highlights_and_formulas_visible": true,
+  "full_player_tested": false,
+  "video_export_tested": false,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "harness_limitations": [
+    "Temporary HTML lacked a standards doctype; KaTeX emitted quirks-mode warning. Repeat standards-mode screenshot check before final pixel acceptance.",
+    "Single component view only; complete simulation player and exported video not exercised."
+  ]
+}

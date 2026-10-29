@@ -75,3 +75,5 @@
 2026-10-29三题完整运行后的内容复核继续发现冒泡画面缺陷：第二帧讲逆序交换但排序编译器按末帧强制映射排序终态，并残留exchange/out_of_order真。新增严格限定的资料比较示意模式：事实目标全部material、每帧原数组与构造输入相同、比较对有效且相邻时，保留比较前数组、重算相邻/逆序条件，移除无对应后状态的swap动画并绑定高亮；显式simulation仍使用完整排序状态机。真实response-0081回放经finalize/apply_pack/导出结构检查、再次finalize幂等通过；未改写历史产物或调用API。22项排序/视频完整性/事实回放测试及Ruff通过。BFS代码高亮/步骤与先灰后入队对应；Dijkstra实际交付三帧视觉为空仍需查最终化丢失原因，尚无像素验收，不能宣告开发质量或独立组通过，默认false。
 
 2026-10-29Dijkstra视觉丢失根因：原始response-0061有3帧代码+表格，但dist.y/dist.z=null违反算法契约，finalize整帧降级导致视觉清空。新增严格限定的纯material讲解修复：仅当独立代码/表格/公式/文本视觉本身通过Frame契约时移除无效执行快照并记invalid_explanatory_snapshot_removed，不将null臆解为无穷远；图/数组或显式simulation不适用，仍走原执行校验/拒绝。真实原始响应回放保留每帧2视觉、全部fact_ids/引用结构，finalize幂等和导出结构核查通过；回放产物仅保存在tmp并记录SHA。35项最终化/事实/视频完整性测试及Ruff通过，无新API。未做像素/完整语义验收，独立组未执行，默认false。
+
+2026-10-29实际前端组件局部渲染：修复回放后的7帧通过本地Vite+真实VisualObjectRenderer和globals.css在独立headless Edge截图，逐帧检查代码/高亮/表格/公式；发现TableObject和ArrayObject标签仅aria-label、构造例子说明不可见，已加可见caption/标题，3项前端测试与tsc通过。截图修复后重点复查0/5/6帧，全部前后PNG及输入数据SHA见browser-component-review，实际文件留tmp。临时页面缺doctype触发KaTeX quirks警告，须补标准模式截图后才可最终像素验收；未测试完整播放器/视频，不宣称完整视觉或质量通过。临时Vite停止、3个页面/数据文件归档移除，无API调用，默认false。
