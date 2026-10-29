@@ -1,0 +1,32 @@
+{
+  "baseline": {
+    "passed": true,
+    "issues": [],
+    "manifest_sha256": "89ed96419136caa7f6436a0e8549d5550e327758a9487d69a3392f3000c6a6d6",
+    "distinct_gold_fact_count": 102,
+    "model_calls": 0,
+    "semantic_accuracy_measured": false,
+    "cost_envelope": null,
+    "budget_policy": "hard-cap-trial",
+    "partial_run_is_not_acceptance": true,
+    "canonical_documents": 8,
+    "parsed_documents": 8,
+    "provider_calls": 0,
+    "budget_authorized": false
+  },
+  "candidate": {
+    "passed": true,
+    "issues": [],
+    "manifest_sha256": "89ed96419136caa7f6436a0e8549d5550e327758a9487d69a3392f3000c6a6d6",
+    "distinct_gold_fact_count": 102,
+    "model_calls": 0,
+    "semantic_accuracy_measured": false,
+    "cost_envelope": null,
+    "budget_policy": "hard-cap-trial",
+    "partial_run_is_not_acceptance": true,
+    "canonical_documents": 8,
+    "parsed_documents": 8,
+    "provider_calls": 0,
+    "budget_authorized": false
+  }
+}

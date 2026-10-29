@@ -1,0 +1,626 @@
+{
+  "schema_version": "public-teaching-run-v1",
+  "manifest_sha256": "89ed96419136caa7f6436a0e8549d5550e327758a9487d69a3392f3000c6a6d6",
+  "implementation": "G:\\github\\EduFlow-Agent",
+  "business_modified": false,
+  "results": {
+    "fresh_bubble_sort_01": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bubble_sort_02": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bubble_sort_03": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bubble_sort_04": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bubble_sort_05": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bubble_sort_06": {
+      "artifact_sha256": "46d49a6dcae7d460281b08fc17924dc0feb86ac3baefae03d8cecb41d6b6d8be",
+      "citation_audit": {
+        "status": "no_evidence",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "指定资料未找到可核验的主题证据，请补充资料"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bubble_sort_07": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bubble_sort_08": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bubble_sort_09": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bubble_sort_10": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bfs_01": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bfs_02": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bfs_03": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bfs_04": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bfs_05": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bfs_06": {
+      "artifact_sha256": "83b6edeff5bc57f23e587d61cd405e853e950339dd971639e5525e88fb27ccd9",
+      "citation_audit": {
+        "status": "unverified",
+        "issue_codes": [
+          "frame_0:sentence_0:missing_or_unknown_chunk",
+          "frame_0:sentence_1:missing_or_unknown_chunk",
+          "frame_1:sentence_0:missing_or_unknown_chunk",
+          "frame_1:sentence_1:missing_or_unknown_chunk",
+          "frame_2:missing_sentence_support",
+          "frame_2:sentence_0:missing_or_unknown_chunk",
+          "frame_2:sentence_1:missing_or_unknown_chunk",
+          "frame_2:sentence_2:missing_or_unknown_chunk",
+          "frame_3:sentence_0:missing_or_unknown_chunk",
+          "frame_3:sentence_1:missing_or_unknown_chunk",
+          "frame_4:sentence_0:missing_or_unknown_chunk",
+          "frame_4:sentence_1:missing_or_unknown_chunk",
+          "frame_5:sentence_0:missing_or_unknown_chunk",
+          "frame_5:sentence_1:missing_or_unknown_chunk",
+          "frame_6:missing_sentence_support",
+          "frame_6:sentence_0:unsupported_quote",
+          "frame_6:sentence_1:unsupported_quote",
+          "frame_6:sentence_2:missing_or_unknown_chunk",
+          "frame_6:sentence_3:missing_or_unknown_chunk",
+          "frame_7:missing_sentence_support"
+        ],
+        "catalog_binding": "c7fc390fe5969b92200a0e4147c1a0e4060802f86d493dc3c57d4462693be3c4",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "资料引用未通过核验，已保留错误代码，请补充证据或重新生成"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bfs_07": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bfs_08": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bfs_09": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bfs_10": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_dijkstra_01": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_dijkstra_02": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_dijkstra_03": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_dijkstra_04": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_dijkstra_05": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_dijkstra_06": {
+      "artifact_sha256": "d5d2e6d12d0c4cb57dd9e585bbaa2fd5653e1676a1eff4a79db408412ba1723e",
+      "citation_audit": {
+        "status": "no_evidence",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "指定资料未找到可核验的主题证据，请补充资料"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_dijkstra_07": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_dijkstra_08": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_dijkstra_09": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_dijkstra_10": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_boundary_01": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 1,
+        "review_attempts": 2
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_boundary_02": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_boundary_03": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_boundary_04": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 1,
+        "review_attempts": 2
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_boundary_05": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_boundary_06": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_boundary_07": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_boundary_08": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_boundary_09": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_boundary_10": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 1,
+        "review_attempts": 2
+      },
+      "execution_status": "planning_rejected"
+    }
+  },
+  "semantic_review_complete": false,
+  "quality_acceptance_passed": false,
+  "agentic_v3": false,
+  "independent_acceptance": true,
+  "development_retest": false,
+  "retest_mode": null,
+  "budget_policy": "hard-cap-trial",
+  "run_complete": false,
+  "expected_cases": 40,
+  "completed_cases": 3,
+  "processed_cases": 40,
+  "failed_cases": 37,
+  "all_cases_processed": true,
+  "pricing_checked": "2026-10-29",
+  "base_revision": "be67d1eaa070f86239c789af86930cf9c503cfe6",
+  "runtime_flags": {
+    "agentic_rag_enabled": false,
+    "agentic_open_rag_enabled": false,
+    "web_search_enabled": false,
+    "teaching_evidence_enabled": false
+  },
+  "implementation_sha256": {
+    "agents/nodes.py": "cf2ff449745b22ba22be3aa4fbefde80b9b3a3e9c4460b167dd272be336e0550",
+    "services/knowledge_library.py": "c7d344cbb345bfd2aa92593b8f220756c5b38d48ec333cc3c6ae20a496a4ece9",
+    "services/retrieval.py": "39fb8fbe1bee113a604988ac3ad51f82af034f4ae46a145dd3228a3ac553c593",
+    "services/module_dispatcher.py": "689c5b4466fd7918f7b5b46a5535bf5984cc76d2c8e4a45b2708cac8b5a38aa5",
+    "generators/frames_generator.py": "495ad0553a3d3dc3e398956aaec8301adaf1809accdf068432dbb540801849ae",
+    "generators/video_generator.py": "826ca9c6938f967874e6936b1dbbceb70595fd7c2867b928e7c2568e02931f6d",
+    "services/teaching_evidence.py": "0b010fa22c3cc15fbdfcd32d7f9270fd1007116c2e966ed0ea270a1020d75e94",
+    "agents/llm_client.py": "f783a8212fd9d80c36e148725924a6514d8723ee7a1561cae3dd17dd6c6e47b5",
+    "services/task_scope.py": "48c61670ee9379d42a4c8eed080bbb77d07b26728d5b89d30f1797889a969c8d",
+    "services/sentence_selectors.py": "aa29ef173f2eb1865c83f3dc9985384e3c897bfa2b9c8d9b7ba0667638389c5e",
+    "services/material_citations.py": "a3638ad78a60e6a98ca9fad2ac8e96e8077bb2523dc972a3ee834011004ef839",
+    "services/project_persistence.py": "1640f836ebba070f9dc8d59c7bfc8a6f966864a3b813de01591a8298c33da9f7",
+    "services/task_scope_review.py": "bcc8ecdcf674d8e4a10b181d7c82a9bcc594994137f9147f036d320181af365d",
+    "services/scope_planning.py": "335d72bb3c2b70e9545d4af36423a6764fb5bc8fe792270d293c6a7987c4875e",
+    "services/question_outline.py": "23b0cb75d6d7b9f9f593c96fb8444995dca123c231c016753ea0eff9d6d82c5e",
+    "services/fact_selectors.py": "2d82a679f7236135968fc28ea902be0cd652fbe5063c9db5ef482eed117ec8e5",
+    "services/source_claim_scope.py": "72be38519c4ebdf1da991223a0fea2d00e360734ba7c7130212aeb194f6bd306",
+    "agents/graph.py": "8ef7e2a9729e47e87f4db7e4b1b95112cacfa56ede8481ec063ea5165ac58168",
+    "agents/state.py": "c13068f322048048fcf5d280cfc36f89a402fad650fc2b87c6a440a9cbbc64a5",
+    "schema/algorithm_trace.py": "150cd39ef9267faf4b396c89ebbecc590c78674e909cbb0e57faf5c0924e83f4",
+    "tools/algorithm_simulator.py": "71f430d933db20338e3cdbe7c4fdb68e6217017677227816fa40ae257f8ef3c2",
+    "tools/algorithm_trace_compiler.py": "79ac8d003af63a9871947919070acfb02f977f0d5fedb8b52ea3951444957dea",
+    "evals/case_execution.py": "4c205a27113432060729337a7d67f901b86079c43d64ceefa79ffd6cdcd9b7fa"
+  },
+  "served_model": "deepseek-flash",
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "database_cleaned": true,
+  "reserved_upper_cny": 1.891023,
+  "budget_stopped": false,
+  "estimated_cny": 1.891023,
+  "authorization": {
+    "authorization_cny": 50,
+    "reserved_upper_cny": 3.9527205,
+    "original_reserved_upper_cny": 22.887955,
+    "confirmed_usage_settlement_count": 591,
+    "stage_reserved_cny": {
+      "baseline": 1.882044,
+      "development": 2.05197,
+      "embedding": 0.0187065
+    },
+    "allocation_policy": "additional-50cny-enablement-20261029",
+    "stage_caps_cny": {
+      "baseline": 18.0,
+      "candidate": 20.0,
+      "development": 5.0,
+      "embedding": 3.0,
+      "reserve": 4.0
+    },
+    "stage_remaining_cny": {
+      "baseline": 16.117956,
+      "candidate": 20.0,
+      "development": 2.94803,
+      "embedding": 2.9812935,
+      "reserve": 4.0
+    },
+    "provider_invoice_checked": false
+  }
+}

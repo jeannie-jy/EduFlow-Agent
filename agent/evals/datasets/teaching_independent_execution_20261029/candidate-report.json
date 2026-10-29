@@ -1,0 +1,660 @@
+{
+  "schema_version": "public-teaching-run-v1",
+  "manifest_sha256": "89ed96419136caa7f6436a0e8549d5550e327758a9487d69a3392f3000c6a6d6",
+  "implementation": "G:\\github\\EduFlow-Agent",
+  "business_modified": false,
+  "results": {
+    "fresh_bubble_sort_01": {
+      "artifact_sha256": "74c9961798526a290652bb4116b24307bef677fd47d33e73f4e3e201465a637c",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bubble_sort_02": {
+      "artifact_sha256": "462cec9276352706466cf8938f9e612fc7cc6f1a4c487b4348cb0e18fc6071d0",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g2"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g2.c1"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bubble_sort_03": {
+      "artifact_sha256": "2f900bed99bf086526b6464142eabceb1f9a5595892bbdb92b29013290860072",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bubble_sort_04": {
+      "artifact_sha256": "1a037703ceb2794b5e6f1ffbd44ae99806945397188b6dbcddd524ead22886a7",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g1",
+          "g2"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.p1",
+          "g2.p1"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bubble_sort_05": {
+      "artifact_sha256": "3310b68c9f8931008d0e916e939c8e9336ce79504918ca37ec68f8755295595d",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bubble_sort_06": {
+      "artifact_sha256": "979291ef727b3ed282419a00abaaff3ab6222c79fe350014f45a45c46e63afc3",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bubble_sort_07": {
+      "artifact_sha256": "ad0e0602f98a70fb3ad949af721af573d2fa1906dabee9c03bec10ab565b011d",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bubble_sort_08": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "task_scope_review_rejected",
+        "repair_attempts": 1,
+        "review_attempts": 2
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_bubble_sort_09": {
+      "artifact_sha256": "2a3ee08579f35dd9d1c7d3e4edda73bfa814545744a062b58b3546aa5c0d1c8f",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g2"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g2.c2"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bubble_sort_10": {
+      "artifact_sha256": "0394dfe265f13e25eb402f336f46d65ae884b4e74e4f0623d8ba48a0e89231dc",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g1",
+          "g2"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.c1",
+          "g2.c1"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bfs_01": {
+      "artifact_sha256": "857c19d0965419166626d37b635ff5c04d09af958b4b5241ad47c9aa806cc5d5",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g2"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g2.c3"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bfs_02": {
+      "artifact_sha256": "603aaa058d4461404507a0fb60127d0b091a8b53129ad3e624858b1a0695dfc1",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g1",
+          "g2"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.c1",
+          "g2.c1",
+          "g2.c2"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bfs_03": {
+      "artifact_sha256": "27899e184f850c0af3b05a9e22cc740b60986c61ec062847cbd06f3abb7743ea",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bfs_04": {
+      "artifact_sha256": "5b196d48401b4e92bb42a3fc5692f0455a99404bc11d2c5f81367315144f5db7",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [
+          "f_007"
+        ],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bfs_05": {
+      "artifact_sha256": "10bdf04a030061000684ebed043856d308e6b162146ba626edc2eeef3bf72db3",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bfs_06": {
+      "artifact_sha256": "9d951a4bf47328fc9aa4b76ac0359f5160f0d4a16c6383b7619c39bc331e7cda",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g1"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.c2"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bfs_07": {
+      "artifact_sha256": "40129bcaface2030ee5abef70ad4e1a7217444f31426c54e3526b38b7a75652f",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g2"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g2.c1",
+          "g2.p1"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bfs_08": {
+      "artifact_sha256": "0d75281c6a256c9a4f85858c478083d91a500593a11309aeb92b82f57db1c589",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bfs_09": {
+      "artifact_sha256": "dc0aa25d964fefa21a7d9a6d2042b2079c033c1aa420b840a2dccd161a39a0df",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_bfs_10": {
+      "artifact_sha256": "8b6aab1f7b35c1f710d4ad306f2a6f8dc105025caf2ab3762b722057c1bf807b",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g1",
+          "g2",
+          "g3"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.p1",
+          "g2.p1",
+          "g3.c2"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_dijkstra_01": {
+      "artifact_sha256": "4a4833efc63bac52c8291cf2c3c6a909d707bf7677ba6bddff2198141b233354",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g2"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g2.c1"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_dijkstra_02": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "task_scope_review_rejected",
+        "repair_attempts": 1,
+        "review_attempts": 0
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_dijkstra_03": {
+      "artifact_sha256": "592222c0fe28645b2a1a0daf72cf462aedc6b54baa6cd23edfb6022a208b2ddb",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_dijkstra_04": {
+      "artifact_sha256": "ab058d5bbbecae61521bb1fe95cf6577d44ab8bbb74d3a3873174a6934846fe7",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_dijkstra_05": {
+      "artifact_sha256": "63640c924b173143e073d400e10b5c66135af7d522402885df2c37374fd0f021",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_dijkstra_06": {
+      "artifact_sha256": "b5fd439951e1cd8c8e1586200bd62597d896373aae3c9ed276819ea735a735c9",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g1",
+          "g3"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.c2",
+          "g1.c3",
+          "g3.c1",
+          "g3.c2",
+          "g3.c3",
+          "g3.p1"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_dijkstra_07": {
+      "artifact_sha256": "f3cf3e92aa24cededc886f4cc5f1eef6c26f3b2fb46181b259705d889cb6e243",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_dijkstra_08": {
+      "artifact_sha256": "e79ba02934ada09b93517f19f093874be6fdd656dd59addb8d44810435f9c530",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g3",
+          "g4"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g3.c1",
+          "g3.c2",
+          "g4.c2"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_dijkstra_09": {
+      "artifact_sha256": "502355bda20055883fad2b905ee50e9710b2c8ddefce66d5362baef59a597228",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_dijkstra_10": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "task_scope_review_rejected",
+        "repair_attempts": 1,
+        "review_attempts": 1
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_boundary_01": {
+      "artifact_sha256": "4891b628d4d9cc29262bd740e96988d56e372540eecbe22e0d35be478a1a5923",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g1",
+          "g2"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.c1",
+          "g2.c1"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_boundary_02": {
+      "artifact_sha256": "7d2d43781b64c9c0a44946df2e72b2f7ce278b9b96e6269851fcd8c7fb8d3d6c",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "module_errors": {},
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_boundary_03": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "task_scope_review_rejected",
+        "repair_attempts": 1,
+        "review_attempts": 2
+      },
+      "execution_status": "planning_rejected"
+    },
+    "fresh_boundary_04": {
+      "artifact_sha256": "2afd3679dd8ad17cb1ec2d2f111a0a70642b397780d9bef32a474108b07c7561",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g1"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.c1",
+          "g1.c2",
+          "g1.p1"
+        ]
+      },
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "fresh_boundary_05": {
+      "error_type": "ValueError"
+    }
+  },
+  "semantic_review_complete": false,
+  "quality_acceptance_passed": false,
+  "agentic_v3": true,
+  "independent_acceptance": true,
+  "development_retest": false,
+  "retest_mode": null,
+  "budget_policy": "hard-cap-trial",
+  "run_complete": false,
+  "expected_cases": 40,
+  "completed_cases": 30,
+  "processed_cases": 34,
+  "failed_cases": 4,
+  "all_cases_processed": false,
+  "pricing_checked": "2026-10-29",
+  "base_revision": "be67d1eaa070f86239c789af86930cf9c503cfe6",
+  "runtime_flags": {
+    "agentic_rag_enabled": true,
+    "agentic_open_rag_enabled": false,
+    "web_search_enabled": false,
+    "teaching_evidence_enabled": true
+  },
+  "implementation_sha256": {
+    "agents/nodes.py": "cf2ff449745b22ba22be3aa4fbefde80b9b3a3e9c4460b167dd272be336e0550",
+    "services/knowledge_library.py": "c7d344cbb345bfd2aa92593b8f220756c5b38d48ec333cc3c6ae20a496a4ece9",
+    "services/retrieval.py": "39fb8fbe1bee113a604988ac3ad51f82af034f4ae46a145dd3228a3ac553c593",
+    "services/module_dispatcher.py": "689c5b4466fd7918f7b5b46a5535bf5984cc76d2c8e4a45b2708cac8b5a38aa5",
+    "generators/frames_generator.py": "495ad0553a3d3dc3e398956aaec8301adaf1809accdf068432dbb540801849ae",
+    "generators/video_generator.py": "826ca9c6938f967874e6936b1dbbceb70595fd7c2867b928e7c2568e02931f6d",
+    "services/teaching_evidence.py": "0b010fa22c3cc15fbdfcd32d7f9270fd1007116c2e966ed0ea270a1020d75e94",
+    "agents/llm_client.py": "f783a8212fd9d80c36e148725924a6514d8723ee7a1561cae3dd17dd6c6e47b5",
+    "services/task_scope.py": "48c61670ee9379d42a4c8eed080bbb77d07b26728d5b89d30f1797889a969c8d",
+    "services/sentence_selectors.py": "aa29ef173f2eb1865c83f3dc9985384e3c897bfa2b9c8d9b7ba0667638389c5e",
+    "services/material_citations.py": "a3638ad78a60e6a98ca9fad2ac8e96e8077bb2523dc972a3ee834011004ef839",
+    "services/project_persistence.py": "1640f836ebba070f9dc8d59c7bfc8a6f966864a3b813de01591a8298c33da9f7",
+    "services/task_scope_review.py": "bcc8ecdcf674d8e4a10b181d7c82a9bcc594994137f9147f036d320181af365d",
+    "services/scope_planning.py": "335d72bb3c2b70e9545d4af36423a6764fb5bc8fe792270d293c6a7987c4875e",
+    "services/question_outline.py": "23b0cb75d6d7b9f9f593c96fb8444995dca123c231c016753ea0eff9d6d82c5e",
+    "services/fact_selectors.py": "2d82a679f7236135968fc28ea902be0cd652fbe5063c9db5ef482eed117ec8e5",
+    "services/source_claim_scope.py": "72be38519c4ebdf1da991223a0fea2d00e360734ba7c7130212aeb194f6bd306",
+    "agents/graph.py": "8ef7e2a9729e47e87f4db7e4b1b95112cacfa56ede8481ec063ea5165ac58168",
+    "agents/state.py": "c13068f322048048fcf5d280cfc36f89a402fad650fc2b87c6a440a9cbbc64a5",
+    "schema/algorithm_trace.py": "150cd39ef9267faf4b396c89ebbecc590c78674e909cbb0e57faf5c0924e83f4",
+    "tools/algorithm_simulator.py": "71f430d933db20338e3cdbe7c4fdb68e6217017677227816fa40ae257f8ef3c2",
+    "tools/algorithm_trace_compiler.py": "79ac8d003af63a9871947919070acfb02f977f0d5fedb8b52ea3951444957dea",
+    "evals/case_execution.py": "4c205a27113432060729337a7d67f901b86079c43d64ceefa79ffd6cdcd9b7fa",
+    "services/query_plan.py": "1736a54bb82c5a3dbe6fcd28a521c1ba6309c8d771d5275fb00cc2a6d42408ad",
+    "services/agentic_retrieval.py": "1de2f7ac3f7b44cebf3d3c472f4bf6d1f597d2bae507fd5e5e6fc960fbd6e1a2",
+    "services/local_reranker.py": "7ef04e0ad658086e52a28fe40aee0f95e90643d16c339f398f389208aedda575",
+    "services/web_retrieval.py": "680c70390f1e351547b9fde24bae4ce5a16a341dd08e8d9b0d553ebe3a3cf961",
+    "services/web_body.py": "7cec18e8cbf6a98a05ea9f810b9b8f5686b0931af0ed6cb265f36a0479e7bd8f",
+    "services/gap_retrieval.py": "7fa6ca9959dcc4f8245b7340afc5109f8b74421012ba51556ed929544cb8ceda",
+    "services/structured_material.py": "ddce5ca32e6e821d11eabbfb5fc92bdd50b3b3ee6cc1f99ae3be9043e2375fe2",
+    "services/fact_revision.py": "067a21fc5c7ba77fcc74eed801d30bb8a99f2ef003daf76931f0de71db00fdd7",
+    "services/evidence_review.py": "d473d43dba59c5eb3a37041f63b5860b6ea236d464afac577cec7a8ea7972a13",
+    "evals/cny_budget.py": "1b5ca3d10d54c4b516b2c91e5a07131595da2fdda2b030bcb3046703d4dcff72",
+    "evals/provider_budget.py": "c4eb12992814ca4db54b4bdca88480112a48a64e485d05c2325c49cdbf228945",
+    "scripts/run_public_teaching_bench.py": "b647aed5d33b45725b8ff398c1b5bab58a7caccaf437e59d4f549ec945b9774a"
+  },
+  "served_model": "deepseek-flash",
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "database_cleaned": true,
+  "reserved_upper_cny": 8.751129,
+  "budget_stopped": false,
+  "estimated_cny": 8.751129,
+  "authorization": {
+    "authorization_cny": 50,
+    "reserved_upper_cny": 12.7038495,
+    "original_reserved_upper_cny": 64.2436235,
+    "confirmed_usage_settlement_count": 1287,
+    "stage_reserved_cny": {
+      "baseline": 1.882044,
+      "candidate": 8.739912,
+      "development": 2.05197,
+      "embedding": 0.0299235
+    },
+    "allocation_policy": "additional-50cny-enablement-20261029",
+    "stage_caps_cny": {
+      "baseline": 18.0,
+      "candidate": 20.0,
+      "development": 5.0,
+      "embedding": 3.0,
+      "reserve": 4.0
+    },
+    "stage_remaining_cny": {
+      "baseline": 16.117956,
+      "candidate": 11.260088,
+      "development": 2.94803,
+      "embedding": 2.9700765,
+      "reserve": 4.0
+    },
+    "provider_invoice_checked": false
+  }
+}
