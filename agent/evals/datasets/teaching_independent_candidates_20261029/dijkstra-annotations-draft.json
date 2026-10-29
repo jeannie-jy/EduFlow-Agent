@@ -842,7 +842,7 @@
       "source_ids": [
         "cpp_bidirectional_dijkstra"
       ],
-      "question": "静态说明双向C++的workset初始构造、追加节点、visited共享方式、两方向的距离更新与入队，以及空队列退出和调用Shortest_Path_Distance的条件；不将注释视为正确性证明。",
+      "question": "静态说明双向C++的workset初始构造、追加节点、visited共享方式、两方向的距离更新与入队，以及空队列退出和调用Shortest_Path_Distance的条件与返回；解释该聚合helper的参数传递、候选初值、更新公式和返回类型，不将注释视为通用正确性证明。",
       "required_facts": [
         {
           "gold_fact_id": "d31",
@@ -978,6 +978,108 @@
               }
             ]
           ]
+        },
+        {
+          "gold_fact_id": "d41",
+          "statement": "C++双向主函数在循环因空队列break后到达return -1，而visited命中分支直接返回距离聚合helper的结果。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 6802,
+                "end": 6851,
+                "quote": "visited[currentNode] = true;\n    }\n    return -1;"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 5574,
+                "end": 5619,
+                "quote": "return Shortest_Path_Distance(workset, dist);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d43",
+          "statement": "C++双向Shortest_Path_Distance通过const引用接收workset和两方向的distance数组。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 2253,
+                "end": 2347,
+                "quote": "const std::vector<uint64_t> &workset_,\n    const std::vector<std::vector<uint64_t>> &distance_"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d44",
+          "statement": "C++双向聚合helper将候选distance声明为int64_t，初始值为INF。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 2355,
+                "end": 2378,
+                "quote": "int64_t distance = INF;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d45",
+          "statement": "C++双向聚合helper遍历workset中的i，仅在两方向距离和小于候选时用该和更新候选。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 2383,
+                "end": 2546,
+                "quote": "for (uint64_t i : workset_) {\n        if (distance_[0][i] + distance_[1][i] < distance) {\n            distance = distance_[0][i] + distance_[1][i];\n        }\n    }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d46",
+          "statement": "C++双向聚合helper声明返回uint64_t并返回候选distance；这与候选局部变量int64_t的类型不同。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 2216,
+                "end": 2248,
+                "quote": "uint64_t Shortest_Path_Distance("
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 2355,
+                "end": 2378,
+                "quote": "int64_t distance = INF;"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 2547,
+                "end": 2567,
+                "quote": "    return distance;"
+              }
+            ]
+          ]
         }
       ]
     },
@@ -988,59 +1090,11 @@
       "source_ids": [
         "cpp_dijkstra_greedy"
       ],
-      "question": "对照C++矩阵版本的mdist、vset声明、初始化循环及随后源点赋值，核查下标写入之前是否分配元素；只做静态源码审阅，不声称已成功运行。",
+      "question": "对照C++矩阵版本的mdist、vset声明、初始化循环及随后源点赋值，核查下标写入之前是否分配元素；再单独静态说明minimum_distance的参数传递、选择条件、平局及无候选时的返回，以及print的哨兵输出。不能据helper解释声称主函数已成功运行。",
       "required_facts": [
         {
-          "gold_fact_id": "d37",
-          "statement": "C++矩阵版在dijkstra函数内把mdist声明为没有初始元素的vector<int>。",
-          "evidence_groups": [
-            [
-              {
-                "source_id": "cpp_dijkstra_greedy",
-                "locator": "section:1",
-                "start": 3559,
-                "end": 3596,
-                "quote": "void dijkstra(Graph graph, int src) {"
-              }
-            ],
-            [
-              {
-                "source_id": "cpp_dijkstra_greedy",
-                "locator": "section:1",
-                "start": 3630,
-                "end": 3655,
-                "quote": "std::vector<int> mdist{};"
-              }
-            ]
-          ]
-        },
-        {
-          "gold_fact_id": "d38",
-          "statement": "C++矩阵版在dijkstra函数内把vset声明为没有初始元素的vector<bool>。",
-          "evidence_groups": [
-            [
-              {
-                "source_id": "cpp_dijkstra_greedy",
-                "locator": "section:1",
-                "start": 3559,
-                "end": 3596,
-                "quote": "void dijkstra(Graph graph, int src) {"
-              }
-            ],
-            [
-              {
-                "source_id": "cpp_dijkstra_greedy",
-                "locator": "section:1",
-                "start": 3703,
-                "end": 3728,
-                "quote": "std::vector<bool> vset{};"
-              }
-            ]
-          ]
-        },
-        {
           "gold_fact_id": "d39",
-          "statement": "C++矩阵版在上述空vector声明之后，直接在i<V循环中按下标写mdist[i]和vset[i]，这段初始化之前未分配元素或resize。",
+          "statement": "C++矩阵版将mdist和vset声明为空vector，未分配元素就在初始化循环按下标写入，随后还直接写mdist[src]=0；不能把这些写入当作已有存储的证明。",
           "evidence_groups": [
             [
               {
@@ -1050,13 +1104,7 @@
                 "end": 3977,
                 "quote": "void dijkstra(Graph graph, int src) {\n    int V = graph.vertexNum;\n    std::vector<int> mdist{};  // Stores updated distances to the vertex\n    std::vector<bool> vset{};  // `vset[i]` is true if the vertex `i` is included in the shortest path tree\n\n    // Initialize `mdist and `vset`. Set the distance of the source as zero\n    for (int i = 0; i < V; i++) {\n        mdist[i] = INT_MAX;\n        vset[i] = false;\n    }\n"
               }
-            ]
-          ]
-        },
-        {
-          "gold_fact_id": "d40",
-          "statement": "C++矩阵版随后还直接写mdist[src]=0，不能把该写法当成之前已分配距离数组的证据。",
-          "evidence_groups": [
+            ],
             [
               {
                 "source_id": "cpp_dijkstra_greedy",
@@ -1065,14 +1113,95 @@
                 "end": 3997,
                 "quote": "mdist[src] = 0;"
               }
-            ],
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d47",
+          "statement": "C++矩阵版minimum_distance的mdist和vset形参按值接收vector，未声明为引用。",
+          "evidence_groups": [
             [
               {
                 "source_id": "cpp_dijkstra_greedy",
                 "locator": "section:1",
-                "start": 3559,
-                "end": 3977,
-                "quote": "void dijkstra(Graph graph, int src) {\n    int V = graph.vertexNum;\n    std::vector<int> mdist{};  // Stores updated distances to the vertex\n    std::vector<bool> vset{};  // `vset[i]` is true if the vertex `i` is included in the shortest path tree\n\n    // Initialize `mdist and `vset`. Set the distance of the source as zero\n    for (int i = 0; i < V; i++) {\n        mdist[i] = INT_MAX;\n        vset[i] = false;\n    }\n"
+                "start": 2332,
+                "end": 2407,
+                "quote": "int minimum_distance(std::vector<int> mdist, std::vector<bool> vset, int V)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d48",
+          "statement": "C++矩阵版minimum_distance把minVal初始化为INT_MAX，同时把minInd初始化为0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra_greedy",
+                "locator": "section:1",
+                "start": 2414,
+                "end": 2447,
+                "quote": "int minVal = INT_MAX, minInd = 0;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d49",
+          "statement": "C++矩阵版选择器扫描i从0到V-1，只在vset[i]为false且mdist[i]严格小于当前minVal时同时更新minVal与minInd。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra_greedy",
+                "locator": "section:1",
+                "start": 2452,
+                "end": 2599,
+                "quote": "for (int i = 0; i < V; i++) {\n        if (!vset[i] && (mdist[i] < minVal)) {\n            minVal = mdist[i];\n            minInd = i;\n        }\n    }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d50",
+          "statement": "C++矩阵版选择器返回minInd下标；如果没有候选通过条件，就保留默认0，而不是返回一个独立的未找到标记。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra_greedy",
+                "locator": "section:1",
+                "start": 2332,
+                "end": 2621,
+                "quote": "int minimum_distance(std::vector<int> mdist, std::vector<bool> vset, int V) {\n    int minVal = INT_MAX, minInd = 0;\n    for (int i = 0; i < V; i++) {\n        if (!vset[i] && (mdist[i] < minVal)) {\n            minVal = mdist[i];\n            minInd = i;\n        }\n    }\n\n    return minInd;\n}"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d51",
+          "statement": "对于未被vset排除且具有相同有限最小距离的多个候选，C++矩阵版选择器因采用严格小于并按下标递增扫描，保留先扫描到的下标。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra_greedy",
+                "locator": "section:1",
+                "start": 2332,
+                "end": 2621,
+                "quote": "int minimum_distance(std::vector<int> mdist, std::vector<bool> vset, int V) {\n    int minVal = INT_MAX, minInd = 0;\n    for (int i = 0; i < V; i++) {\n        if (!vset[i] && (mdist[i] < minVal)) {\n            minVal = mdist[i];\n            minInd = i;\n        }\n    }\n\n    return minInd;\n}"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d52",
+          "statement": "C++矩阵版print在dist[i]<INT_MAX时打印数值，否则打印INF字符串。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra_greedy",
+                "locator": "section:1",
+                "start": 3098,
+                "end": 3259,
+                "quote": "if (dist[i] < INT_MAX) {\n            std::cout << i << \"\\t\" << dist[i] << \"\\n\";\n        }\n        else {\n            std::cout << i << \"\\tINF\" << \"\\n\";\n        }"
               }
             ]
           ]
@@ -1087,7 +1216,7 @@
         "cpp_dijkstra",
         "java_DijkstraAlgorithm"
       ],
-      "question": "对照两份单向源码说明邻接表和矩阵的边表示、不可达距离表示及返回接口的不同，保留类型与哨兵条件。",
+      "question": "对照两份单向源码说明邻接表和矩阵的边表示、不可达距离表示及返回/打印接口的不同，保留类型与哨兵条件。",
       "required_facts": [
         {
           "gold_fact_id": "d01",
@@ -1280,6 +1409,21 @@
                 "start": 1626,
                 "end": 1669,
                 "quote": "public int[] run(int[][] graph, int source)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d42",
+          "statement": "Java printDistances逐个输出顶点下标与distances[i]的整数值，没有把Integer.MAX_VALUE另行格式化为INF字符串。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2924,
+                "end": 3143,
+                "quote": "private void printDistances(int[] distances) {\n        System.out.println(\"Vertex \\t Distance\");\n        for (int i = 0; i < vertexCount; i++) {\n            System.out.println(i + \" \\t \" + distances[i]);\n        }\n    }"
               }
             ]
           ]
@@ -2009,56 +2153,8 @@
       ]
     },
     {
-      "gold_fact_id": "d37",
-      "statement": "C++矩阵版在dijkstra函数内把mdist声明为没有初始元素的vector<int>。",
-      "evidence_groups": [
-        [
-          {
-            "source_id": "cpp_dijkstra_greedy",
-            "locator": "section:1",
-            "start": 3559,
-            "end": 3596,
-            "quote": "void dijkstra(Graph graph, int src) {"
-          }
-        ],
-        [
-          {
-            "source_id": "cpp_dijkstra_greedy",
-            "locator": "section:1",
-            "start": 3630,
-            "end": 3655,
-            "quote": "std::vector<int> mdist{};"
-          }
-        ]
-      ]
-    },
-    {
-      "gold_fact_id": "d38",
-      "statement": "C++矩阵版在dijkstra函数内把vset声明为没有初始元素的vector<bool>。",
-      "evidence_groups": [
-        [
-          {
-            "source_id": "cpp_dijkstra_greedy",
-            "locator": "section:1",
-            "start": 3559,
-            "end": 3596,
-            "quote": "void dijkstra(Graph graph, int src) {"
-          }
-        ],
-        [
-          {
-            "source_id": "cpp_dijkstra_greedy",
-            "locator": "section:1",
-            "start": 3703,
-            "end": 3728,
-            "quote": "std::vector<bool> vset{};"
-          }
-        ]
-      ]
-    },
-    {
       "gold_fact_id": "d39",
-      "statement": "C++矩阵版在上述空vector声明之后，直接在i<V循环中按下标写mdist[i]和vset[i]，这段初始化之前未分配元素或resize。",
+      "statement": "C++矩阵版将mdist和vset声明为空vector，未分配元素就在初始化循环按下标写入，随后还直接写mdist[src]=0；不能把这些写入当作已有存储的证明。",
       "evidence_groups": [
         [
           {
@@ -2068,13 +2164,7 @@
             "end": 3977,
             "quote": "void dijkstra(Graph graph, int src) {\n    int V = graph.vertexNum;\n    std::vector<int> mdist{};  // Stores updated distances to the vertex\n    std::vector<bool> vset{};  // `vset[i]` is true if the vertex `i` is included in the shortest path tree\n\n    // Initialize `mdist and `vset`. Set the distance of the source as zero\n    for (int i = 0; i < V; i++) {\n        mdist[i] = INT_MAX;\n        vset[i] = false;\n    }\n"
           }
-        ]
-      ]
-    },
-    {
-      "gold_fact_id": "d40",
-      "statement": "C++矩阵版随后还直接写mdist[src]=0，不能把该写法当成之前已分配距离数组的证据。",
-      "evidence_groups": [
+        ],
         [
           {
             "source_id": "cpp_dijkstra_greedy",
@@ -2083,14 +2173,212 @@
             "end": 3997,
             "quote": "mdist[src] = 0;"
           }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d41",
+      "statement": "C++双向主函数在循环因空队列break后到达return -1，而visited命中分支直接返回距离聚合helper的结果。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 6802,
+            "end": 6851,
+            "quote": "visited[currentNode] = true;\n    }\n    return -1;"
+          }
         ],
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 5574,
+            "end": 5619,
+            "quote": "return Shortest_Path_Distance(workset, dist);"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d42",
+      "statement": "Java printDistances逐个输出顶点下标与distances[i]的整数值，没有把Integer.MAX_VALUE另行格式化为INF字符串。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 2924,
+            "end": 3143,
+            "quote": "private void printDistances(int[] distances) {\n        System.out.println(\"Vertex \\t Distance\");\n        for (int i = 0; i < vertexCount; i++) {\n            System.out.println(i + \" \\t \" + distances[i]);\n        }\n    }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d43",
+      "statement": "C++双向Shortest_Path_Distance通过const引用接收workset和两方向的distance数组。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 2253,
+            "end": 2347,
+            "quote": "const std::vector<uint64_t> &workset_,\n    const std::vector<std::vector<uint64_t>> &distance_"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d44",
+      "statement": "C++双向聚合helper将候选distance声明为int64_t，初始值为INF。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 2355,
+            "end": 2378,
+            "quote": "int64_t distance = INF;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d45",
+      "statement": "C++双向聚合helper遍历workset中的i，仅在两方向距离和小于候选时用该和更新候选。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 2383,
+            "end": 2546,
+            "quote": "for (uint64_t i : workset_) {\n        if (distance_[0][i] + distance_[1][i] < distance) {\n            distance = distance_[0][i] + distance_[1][i];\n        }\n    }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d46",
+      "statement": "C++双向聚合helper声明返回uint64_t并返回候选distance；这与候选局部变量int64_t的类型不同。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 2216,
+            "end": 2248,
+            "quote": "uint64_t Shortest_Path_Distance("
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 2355,
+            "end": 2378,
+            "quote": "int64_t distance = INF;"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 2547,
+            "end": 2567,
+            "quote": "    return distance;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d47",
+      "statement": "C++矩阵版minimum_distance的mdist和vset形参按值接收vector，未声明为引用。",
+      "evidence_groups": [
         [
           {
             "source_id": "cpp_dijkstra_greedy",
             "locator": "section:1",
-            "start": 3559,
-            "end": 3977,
-            "quote": "void dijkstra(Graph graph, int src) {\n    int V = graph.vertexNum;\n    std::vector<int> mdist{};  // Stores updated distances to the vertex\n    std::vector<bool> vset{};  // `vset[i]` is true if the vertex `i` is included in the shortest path tree\n\n    // Initialize `mdist and `vset`. Set the distance of the source as zero\n    for (int i = 0; i < V; i++) {\n        mdist[i] = INT_MAX;\n        vset[i] = false;\n    }\n"
+            "start": 2332,
+            "end": 2407,
+            "quote": "int minimum_distance(std::vector<int> mdist, std::vector<bool> vset, int V)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d48",
+      "statement": "C++矩阵版minimum_distance把minVal初始化为INT_MAX，同时把minInd初始化为0。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra_greedy",
+            "locator": "section:1",
+            "start": 2414,
+            "end": 2447,
+            "quote": "int minVal = INT_MAX, minInd = 0;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d49",
+      "statement": "C++矩阵版选择器扫描i从0到V-1，只在vset[i]为false且mdist[i]严格小于当前minVal时同时更新minVal与minInd。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra_greedy",
+            "locator": "section:1",
+            "start": 2452,
+            "end": 2599,
+            "quote": "for (int i = 0; i < V; i++) {\n        if (!vset[i] && (mdist[i] < minVal)) {\n            minVal = mdist[i];\n            minInd = i;\n        }\n    }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d50",
+      "statement": "C++矩阵版选择器返回minInd下标；如果没有候选通过条件，就保留默认0，而不是返回一个独立的未找到标记。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra_greedy",
+            "locator": "section:1",
+            "start": 2332,
+            "end": 2621,
+            "quote": "int minimum_distance(std::vector<int> mdist, std::vector<bool> vset, int V) {\n    int minVal = INT_MAX, minInd = 0;\n    for (int i = 0; i < V; i++) {\n        if (!vset[i] && (mdist[i] < minVal)) {\n            minVal = mdist[i];\n            minInd = i;\n        }\n    }\n\n    return minInd;\n}"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d51",
+      "statement": "对于未被vset排除且具有相同有限最小距离的多个候选，C++矩阵版选择器因采用严格小于并按下标递增扫描，保留先扫描到的下标。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra_greedy",
+            "locator": "section:1",
+            "start": 2332,
+            "end": 2621,
+            "quote": "int minimum_distance(std::vector<int> mdist, std::vector<bool> vset, int V) {\n    int minVal = INT_MAX, minInd = 0;\n    for (int i = 0; i < V; i++) {\n        if (!vset[i] && (mdist[i] < minVal)) {\n            minVal = mdist[i];\n            minInd = i;\n        }\n    }\n\n    return minInd;\n}"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d52",
+      "statement": "C++矩阵版print在dist[i]<INT_MAX时打印数值，否则打印INF字符串。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra_greedy",
+            "locator": "section:1",
+            "start": 3098,
+            "end": 3259,
+            "quote": "if (dist[i] < INT_MAX) {\n            std::cout << i << \"\\t\" << dist[i] << \"\\n\";\n        }\n        else {\n            std::cout << i << \"\\tINF\" << \"\\n\";\n        }"
           }
         ]
       ]
@@ -2179,5 +2467,16 @@
   },
   "gold_annotation_complete": false,
   "semantic_dedup_review_complete": false,
-  "annotation_note": "40 source-qualified candidate facts, not a certification of universal algorithm correctness; semantic deduplication and scope audit remain pending."
+  "semantic_merges": [
+    {
+      "excluded_ids": [
+        "d37",
+        "d38",
+        "d40"
+      ],
+      "retained_id": "d39",
+      "reason": "Empty declarations and subsequent writes are evidence for the same missing-allocation defect, not independent teaching conclusions."
+    }
+  ],
+  "annotation_note": "49 source-qualified candidate facts after a first semantic merge; full cross-topic equivalence and scope review remain pending."
 }

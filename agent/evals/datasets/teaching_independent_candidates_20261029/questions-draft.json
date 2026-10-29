@@ -254,7 +254,7 @@
       "source_ids": [
         "cpp_bidirectional_dijkstra"
       ],
-      "question": "静态说明双向C++的workset初始构造、追加节点、visited共享方式、两方向的距离更新与入队，以及空队列退出和调用Shortest_Path_Distance的条件；不将注释视为正确性证明。"
+      "question": "静态说明双向C++的workset初始构造、追加节点、visited共享方式、两方向的距离更新与入队，以及空队列退出和调用Shortest_Path_Distance的条件与返回；解释该聚合helper的参数传递、候选初值、更新公式和返回类型，不将注释视为通用正确性证明。"
     },
     {
       "case_id": "new3_dijkstra_09",
@@ -263,7 +263,7 @@
       "source_ids": [
         "cpp_dijkstra_greedy"
       ],
-      "question": "对照C++矩阵版本的mdist、vset声明、初始化循环及随后源点赋值，核查下标写入之前是否分配元素；只做静态源码审阅，不声称已成功运行。"
+      "question": "对照C++矩阵版本的mdist、vset声明、初始化循环及随后源点赋值，核查下标写入之前是否分配元素；再单独静态说明minimum_distance的参数传递、选择条件、平局及无候选时的返回，以及print的哨兵输出。不能据helper解释声称主函数已成功运行。"
     },
     {
       "case_id": "new3_dijkstra_10",
@@ -273,7 +273,7 @@
         "cpp_dijkstra",
         "java_DijkstraAlgorithm"
       ],
-      "question": "对照两份单向源码说明邻接表和矩阵的边表示、不可达距离表示及返回接口的不同，保留类型与哨兵条件。"
+      "question": "对照两份单向源码说明邻接表和矩阵的边表示、不可达距离表示及返回/打印接口的不同，保留类型与哨兵条件。"
     },
     {
       "case_id": "new3_boundary_01",
