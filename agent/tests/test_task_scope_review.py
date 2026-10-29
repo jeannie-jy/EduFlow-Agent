@@ -9,6 +9,22 @@ from services.task_scope import build_scoped_plan
 from services.task_scope_review import apply_scope_review
 
 
+def test_legacy_plan_review_schema_cannot_invent_component_bindings():
+    from services.task_scope_review import scope_review_schema
+
+    assert scope_review_schema(component_plan=False)["properties"]["components"]["maxItems"] == 0
+    assert scope_review_schema()["properties"]["components"]["maxItems"] == 56
+    topic = "说明相邻比较"
+    plan = {"objectives": ["说明相邻比较"], "outline": []}
+    response = {"plan_verdict": "supported", "reason": "范围对应", "components": [], "missing_requirements": []}
+    assert apply_scope_review(topic, plan, response)["status"] == "advisory_accepted"
+    response["plan_verdict"] = "unsupported"
+    assert apply_scope_review(topic, plan, response)["status"] == "rejected"
+    response["plan_verdict"] = "supported"
+    response["missing_requirements"] = [{"teacher_quote": "相邻比较", "question": "哪些元素比较"}]
+    assert apply_scope_review(topic, plan, response)["status"] == "rejected"
+
+
 def example():
     topic = "说明冒泡排序比较哪些元素、什么条件交换"
     raw = {"description": "比较与交换", "kind": "material", "scope": "requested",
@@ -102,6 +118,8 @@ async def test_baseline_scope_failure_stops_before_knowledge_or_coder():
     with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=[output, review, output, review])) as model:
         result = await planner_node({"user_input": "说明比较哪些元素", "constraints": {"knowledge_scope": "selected_materials"}})
     assert model.await_count == 4
+    assert model.call_args_list[1].kwargs["output_schema"]["properties"]["components"]["maxItems"] == 0
+    assert "说明比较哪些元素" in model.call_args_list[1].kwargs["user_message"]
     assert result["planning_failure"]["code"] == "task_scope_review_rejected"
     assert result["status"] == "failed" and result["dsl"] == {}
     assert result["teaching_plan"]["scope_replanning"]["repair_attempts"] == 1

@@ -29,7 +29,7 @@ SCOPE_REVIEW_PROMPT = (
 )
 
 
-def scope_review_schema():
+def scope_review_schema(*, component_plan: bool = True):
     verdict = {"type": "string", "enum": ["supported", "unsupported", "uncertain"]}
     reason = {"type": "string", "minLength": 1, "maxLength": 240}
     return {"type": "object", "properties": {
@@ -37,7 +37,7 @@ def scope_review_schema():
         "missing_requirements": {"type": "array", "maxItems": 16, "items": {
             "type": "object", "properties": {"teacher_quote": reason, "question": reason},
             "required": ["teacher_quote", "question"], "additionalProperties": False}},
-        "components": {"type": "array", "maxItems": 56, "items": {
+        "components": {"type": "array", "maxItems": 56 if component_plan else 0, "items": {
             "type": "object", "properties": {
                 "component_id": {"type": "string"}, "verdict": verdict, "reason": reason},
             "required": ["component_id", "verdict", "reason"], "additionalProperties": False}}},
