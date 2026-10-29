@@ -62,6 +62,7 @@ def _prepare_dsl_for_export(dsl: dict) -> dict:
     ensure_exportable(dsl)
     prepared = finalize_dsl(dsl, compile_sorting=True)
     prepared = compile_video_storyboard(prepared)
+    ensure_exportable(prepared)
     visual_result = check_visual_completeness(prepared.get("frames", []))
     if not visual_result["complete"]:
         details = "; ".join(

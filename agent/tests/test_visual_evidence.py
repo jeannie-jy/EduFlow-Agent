@@ -315,6 +315,33 @@ async def test_persisted_frame_reload_preserves_reviewed_example_provenance():
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("change_visual", [False, True])
+async def test_export_rechecks_final_compiled_visual_payload(change_visual):
+    from api.export import _prepare_dsl_for_export
+
+    artifact, pack, sources, _ = fixture()
+    checked = await review_visuals_once(artifact, pack, sources,
+        llm_call=AsyncMock(side_effect=lambda **kwargs: response(kwargs)))
+
+    def compile_storyboard(dsl):
+        result = deepcopy(dsl)
+        if change_visual:
+            result["frames"][0]["visual_objects"][0]["latex"] = "UNREVIEWED_EXPORT_FORMULA"
+        result["video_storyboard_report"] = {"compiled": True}
+        return result
+
+    with (patch("tools.finalize_dsl.finalize_dsl", side_effect=lambda dsl, **kwargs: deepcopy(dsl)),
+          patch("tools.compile_video_storyboard.compile_video_storyboard", side_effect=compile_storyboard)):
+        if change_visual:
+            with pytest.raises(ValueError):
+                _prepare_dsl_for_export(checked)
+        else:
+            prepared = _prepare_dsl_for_export(checked)
+            assert prepared["video_storyboard_report"]["compiled"]
+            ensure_exportable(prepared)
+
+
+@pytest.mark.asyncio
 async def test_module_rejects_visually_unsupported_lesson_without_discarding_facts():
     import asyncio
     from types import SimpleNamespace
