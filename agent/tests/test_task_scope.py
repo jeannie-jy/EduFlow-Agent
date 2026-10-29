@@ -89,3 +89,65 @@ def test_short_request_schema_uses_literal_clauses_not_model_paraphrases():
     assert teacher_quote_options("很长" * 241) == []
 
 
+def test_short_quote_selectors_resolve_exact_original_text_and_given_inputs():
+    from services.task_scope import scoped_goals_schema, teacher_quote_choices
+
+    topic = "限定本题参数为正，说明容器何时移除顶部元素。"
+    choices = teacher_quote_choices(topic)
+    required = next(key for key, text in choices.items() if text == "说明容器何时移除顶部元素")
+    given = next(key for key, text in choices.items() if text == "限定本题参数为正")
+    schema = scoped_goals_schema(topic, use_quote_ids=True)["items"]["properties"]
+    assert "task_quote" not in schema["requirements"]["items"]["properties"]
+    assert schema["requirements"]["items"]["properties"]["task_quote_id"]["enum"] == list(choices)
+    raw = scoped_goal()
+    raw["requirements"] = [{"question": "移除条件是什么", "task_quote_id": required}]
+    raw["premises"] = [{"question": "本题参数的限制", "required_for": 1, "necessity": "保持指定输入范围",
+                         "basis": "teacher_given", "task_quote_id": given}]
+    plan, scope = build_scoped_plan([raw], topic)
+    anchor = scope["requirement_anchors"][0]
+    assert anchor["task_quote"] == topic[anchor["start"]:anchor["end"]] == choices[required]
+    assert scope["input_assumptions"][0]["task_quote"] == choices[given]
+    assert len(plan["goals"][0]["components"]) == 1
+    assert scope["semantic_alignment_verified"] is False
+
+
+@pytest.mark.parametrize("choice", ["T999", "t1", "1", None, 1, []])
+def test_quote_selector_is_closed_and_never_repairs_or_guesses_unknown_ids(choice):
+    raw = scoped_goal()
+    raw["requirements"] = [{"question": "移除条件是什么", "task_quote_id": choice}]
+    with pytest.raises(ValueError, match="unknown_teacher_quote_id"):
+        build_scoped_plan([raw], "解释容器何时移除顶部元素")
+
+
+def test_quote_selectors_do_not_erase_source_conditions_or_legacy_anchor_failures():
+    topic = "解释容器何时移除顶部元素"
+    raw = scoped_goal()
+    raw["requirements"] = [{"question": "移除条件是什么", "task_quote_id": "T1"}]
+    raw["premises"] = [{"question": "接口使用前提是什么", "required_for": 1, "necessity": "核对接口条件",
+                         "basis": "source_applicability", "task_quote_id": ""}]
+    plan, scope = build_scoped_plan([raw], topic)
+    assert len(plan["goals"][0]["components"]) == 2
+    assert scope["prerequisite_dependencies"][0]["component_id"] == "g1.p1"
+    raw["premises"][0]["task_quote_id"] = "T1"
+    with pytest.raises(ValueError, match="source_condition_task_quote_must_be_empty"):
+        build_scoped_plan([raw], topic)
+    legacy = scoped_goal()
+    legacy["requirements"][0]["task_quote"] = "改写教师不存在的原句"
+    with pytest.raises(ValueError, match="task_anchor_not_in_user_request"):
+        build_scoped_plan([legacy], topic)
+
+
+def test_long_request_falls_back_to_exact_text_without_truncating_or_minting_ids():
+    from services.task_scope import scoped_goals_schema, teacher_quote_choices
+
+    topic = "额外上下文" * 241 + "。解释容器何时移除顶部元素"
+    assert teacher_quote_choices(topic) == {}
+    schema = scoped_goals_schema(topic, use_quote_ids=True)["items"]["properties"]
+    assert "task_quote" in schema["requirements"]["items"]["properties"]
+    assert "task_quote_id" not in schema["requirements"]["items"]["properties"]
+    plan, scope = build_scoped_plan([scoped_goal()], topic)
+    anchor = scope["requirement_anchors"][0]
+    assert topic[anchor["start"]:anchor["end"]] == anchor["task_quote"]
+    assert plan["goals"]
+
+

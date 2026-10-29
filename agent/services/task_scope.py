@@ -20,7 +20,12 @@ def teacher_quote_options(topic: str) -> list[str]:
     return list(dict.fromkeys(([topic] if 0 < len(topic) <= 240 else []) + clauses))
 
 
-def scoped_goals_schema(topic: str | None = None) -> dict:
+def teacher_quote_choices(topic: str) -> dict[str, str]:
+    """Short immutable selectors; selecting one never certifies scope meaning."""
+    return {f"T{index}": quote for index, quote in enumerate(teacher_quote_options(topic), 1)}
+
+
+def scoped_goals_schema(topic: str | None = None, *, use_quote_ids: bool = False) -> dict:
     schema = query_goals_schema()
     item = schema["items"]
     text = {"type": "string", "minLength": 1, "maxLength": 240}
@@ -41,6 +46,13 @@ def scoped_goals_schema(topic: str | None = None) -> dict:
             "type": "string", "enum": options}
         item["properties"]["premises"]["items"]["properties"]["task_quote"] = {
             "type": "string", "enum": ["", *options]}
+        if use_quote_ids:
+            choices = list(teacher_quote_choices(topic))
+            for field, values in (("requirements", choices), ("premises", ["", *choices])):
+                row = item["properties"][field]["items"]
+                del row["properties"]["task_quote"]
+                row["properties"]["task_quote_id"] = {"type": "string", "enum": values}
+                row["required"] = ["task_quote_id" if key == "task_quote" else key for key in row["required"]]
     return schema
 
 
@@ -48,6 +60,18 @@ def _text(value) -> str:
     if not isinstance(value, str) or not value.strip() or len(value) > 240:
         raise ValueError("invalid_task_scope_text")
     return value.strip()
+
+
+def _task_quote(row, topic):
+    if "task_quote_id" not in row:
+        return row["task_quote"]
+    choice = row["task_quote_id"]
+    if choice == "":
+        return ""
+    choices = teacher_quote_choices(topic)
+    if not isinstance(choice, str) or choice not in choices:
+        raise ValueError("unknown_teacher_quote_id")
+    return choices[choice]
 
 
 def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
@@ -71,9 +95,9 @@ def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
         questions, prerequisite_questions = [], []
         gid = f"g{len(mandatory) + 1}"
         for index, row in enumerate(requirements, 1):
-            if not isinstance(row, dict) or set(row) != {"question", "task_quote"}:
+            if not isinstance(row, dict) or set(row) not in ({"question", "task_quote"}, {"question", "task_quote_id"}):
                 raise ValueError("requirement_task_anchor_required")
-            question, quote = _text(row["question"]), _text(row["task_quote"])
+            question, quote = _text(row["question"]), _text(_task_quote(row, topic))
             questions.append(question)
             if raw["scope"] == "requested":
                 start = topic.find(quote)
@@ -83,7 +107,9 @@ def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
                                 "start": start, "end": start + len(quote)})
         for row in premises:
             legacy_fields = {"question", "required_for", "necessity"}
-            if not isinstance(row, dict) or set(row) not in (legacy_fields, legacy_fields | {"basis", "task_quote"}):
+            if not isinstance(row, dict) or set(row) not in (
+                legacy_fields, legacy_fields | {"basis", "task_quote"}, legacy_fields | {"basis", "task_quote_id"}
+            ):
                 raise ValueError("prerequisite_dependency_required")
             question, necessity = _text(row["question"]), _text(row["necessity"])
             target = row["required_for"]
@@ -93,7 +119,7 @@ def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
             if not isinstance(basis, str) or basis not in {"source_applicability", "teacher_given"}:
                 raise ValueError("invalid_premise_basis")
             if basis == "teacher_given":
-                quote = _text(row["task_quote"])
+                quote = _text(_task_quote(row, topic))
                 start = topic.find(quote)
                 if start < 0:
                     raise ValueError("task_anchor_not_in_user_request")
@@ -102,7 +128,7 @@ def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
                                    "related_requirement_id": f"{gid}.c{target}",
                                    "source_verification_required": False})
                 continue
-            if "basis" in row and row["task_quote"] != "":
+            if "basis" in row and _task_quote(row, topic) != "":
                 raise ValueError("source_condition_task_quote_must_be_empty")
             prerequisite_questions.append(question)
             if raw["scope"] == "requested":

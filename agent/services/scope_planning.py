@@ -16,7 +16,9 @@ def protected_requirements(plan, receipt):
             cid = component["component_id"]
             if component["role"] == "required_fact" and cid in supported and cid in anchors:
                 quote = anchors[cid]["task_quote"]
-                protected[quote] = {"task_quote": quote, "prior_kind": goal["kind"],
+                # One clause may contain several distinct reviewed questions;
+                # keying only by quote silently discarded all but the last.
+                protected[(quote, goal["kind"], component["description"])] = {"task_quote": quote, "prior_kind": goal["kind"],
                     "prior_planner_question": component["description"]}
     return list(protected.values())
 
@@ -26,6 +28,7 @@ CONTRACT_ERRORS = {"invalid_scoped_goals", "invalid_task_scope_topic", "explicit
     "requirement_task_anchor_required", "invalid_task_scope_text", "task_anchor_not_in_user_request",
     "prerequisite_dependency_required", "unknown_prerequisite_requirement", "invalid_premise_basis",
     "source_condition_task_quote_must_be_empty",
+    "unknown_teacher_quote_id",
     "invalid_query_plan", "invalid_query_goal_fields", "invalid_query_plan_text", "invalid_query_goal_kind",
     "query_plan_list_budget", "duplicate_query_plan_component", "duplicate_query_goal"}
 

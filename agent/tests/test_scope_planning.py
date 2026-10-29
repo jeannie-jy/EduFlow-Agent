@@ -7,8 +7,24 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from services.model_budget import ModelBudgetExceeded
-from services.scope_planning import resolve_scope
+from services.scope_planning import protected_requirements, resolve_scope
 from services.task_scope import build_scoped_plan
+
+
+def test_shared_teacher_clause_retains_every_supported_question_in_repair_feedback():
+    quote = "说明容器比较、取出和更新三个问题"
+    descriptions = ["比较什么", "何时取出", "何时更新"]
+    plan = {"query_plan": {"goals": [{"kind": "material", "components": [
+        {"component_id": f"g1.c{index}", "description": question, "role": "required_fact"}
+        for index, question in enumerate(descriptions, 1)]}]}, "task_scope": {"requirement_anchors": [
+            {"component_id": f"g1.c{index}", "task_quote": quote} for index in range(1, 4)]}}
+    receipt = {"response": {"components": [{"component_id": f"g1.c{index}", "verdict": "supported"}
+                                            for index in range(1, 4)]}}
+    protected = protected_requirements(plan, receipt)
+    assert [item["prior_planner_question"] for item in protected] == descriptions
+    assert {item["task_quote"] for item in protected} == {quote}
+    receipt["response"]["components"][1]["verdict"] = "unsupported"
+    assert [item["prior_planner_question"] for item in protected_requirements(plan, receipt)] == [descriptions[0], descriptions[2]]
 
 
 def saved_failure():

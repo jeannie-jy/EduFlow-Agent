@@ -421,10 +421,19 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
         "\n只回答教师原始需求中的教学问题；输入限制是本题假设，不能自动变成新的理论目标。"
         "不要为短问题补齐整节课：objectives和outline不得强制加入未要求的推演、比较或复杂度。"
     )
+    quote_choices = {}
+    quote_field = "task_quote"
+    quote_rule = "task_quote必须逐字摘自本次用户原始需求，不能引用outline、课件或你自行新增的目标。"
     if agentic_plan:
-        from services.task_scope import scoped_goals_schema
+        from services.task_scope import scoped_goals_schema, teacher_quote_choices
 
-        output_schema["properties"]["query_goals"] = scoped_goals_schema(user_input)
+        quote_choices = teacher_quote_choices(user_input)
+        if quote_choices:
+            quote_field = "task_quote_id"
+            quote_rule = ("task_quote_id只选择下表中教师原句的ID，不返回或改写task_quote文字；"
+                          "服务端解析原句，选中ID不代表该问题已通过范围复核。\n"
+                          + _prompt_json({"teacher_quote_choices": quote_choices}))
+        output_schema["properties"]["query_goals"] = scoped_goals_schema(user_input, use_quote_ids=True)
         output_schema["required"].append("query_goals")
         user_message += (
             "\n同时给出 query_goals：将用户要求拆成最多8个可独立检索的教学目标，"
@@ -449,13 +458,13 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
             "教学组织可以辅助讲解，但必答目标须对齐原任务。"
             "仅从用户需求和教学组织规划目标，不预设课件已经给出答案，不使用评测答案。"
             "\n范围契约优先：每个目标声明scope=requested或optional_extension。"
-            "requested只包含教师实际提出的问题；每项requirements返回question及task_quote，"
-            "task_quote必须逐字摘自本次用户原始需求，不能引用outline、课件或你自行新增的目标。"
+            f"requested只包含教师实际提出的问题；每项requirements返回question及{quote_field}。"
+            + quote_rule +
             "不要按固定数量凑满目标或每目标的要点；短问题可以只有一个目标、一个要点及空premises。"
-            "premises每项返回question、required_for（本目标requirements的1起始序号）、necessity、basis和task_quote。"
-            "basis=teacher_given用于教师已给定的输入假设，task_quote逐字引用该假设；"
+            f"premises每项返回question、required_for（本目标requirements的1起始序号）、necessity、basis和{quote_field}。"
+            f"basis=teacher_given用于教师已给定的输入假设，{quote_field}选择或逐字引用该假设；"
             "它保留为任务输入，不需要课件再次证明，不得变为理论教学目标。"
-            "basis=source_applicability用于需要资料核查的真实适用条件，task_quote填空字符串；"
+            f"basis=source_applicability用于需要资料核查的真实适用条件，{quote_field}填空字符串；"
             "说明不核查该条件会使哪个必答结论失效；不把操作细节、存储约定或额外教学内容当作条件。"
             "只有实际必要的条件才列为premises，不能靠关联某要点把可选扩展变成必答前提。"
             "辅助例子、补充扫描细节、推广或比较等未被要求的内容放optional_extension，"
@@ -538,11 +547,14 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
                               "依据代码解释不是simulation；只有教师要求实际执行/推演才设置requested simulation。"
                               "移除未被要求的扩展，输入假设不提升为教学目标，不用固定目标或要点数凑课。"
                               "如果只是契约锚点错误，修复原有问题的锚点，不把所有问题重置成提供代码。"
+                              "一个教师原句可能包含多个必答问题，protected_task_questions中引用相同原句的不同问题均须保留。"
+                              "requirements每目标最多4项不代表整份任务最多4项；超出时拆成多个目标，不能删掉原始问题。"
                               "重新给出全部objectives、outline、query_goals（仅当schema要求）和提纲帧数。"
-                              "尚未检索，不预填算法答案；query_goals严格遵守原scope/schema和逐字task_quote。\n"
+                              "尚未检索，不预填算法答案；query_goals严格遵守原scope/schema。\n"
                               "requirements必须是待回答的教学问题，不是获取完整代码、定位资料等准备工作。"
-                              "premises声明basis：teacher_given为已给输入假设并逐字引用task_quote；"
-                              "source_applicability才需要来源核查，task_quote填空字符串。\n"
+                              f"premises声明basis：teacher_given为已给输入假设并选择或逐字引用{quote_field}；"
+                              f"source_applicability才需要来源核查，{quote_field}填空字符串。\n"
+                              + quote_rule + "\n"
                               + _prompt_json({"teacher_request": user_input,
                                   "rejected_plan": scope_review_input(user_input, candidate)["teaching_plan"],
                                   "unparsed_query_goals": candidate.get("query_goals"),

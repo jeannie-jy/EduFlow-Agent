@@ -68,7 +68,7 @@ async def test_agentic_task_plan_does_not_read_source_answers_before_retrieval(m
     response = {"objectives": [topic], "outline": [{"step": 1, "title": "机制", "key_points": [topic],
         "estimated_frames": 2}], "teaching_approach": "问题驱动", "estimated_total_frames": 2,
         "query_goals": [{"description": topic, "kind": "material", "scope": "requested",
-            "requirements": [{"question": "队列按何种顺序访问", "task_quote": "队列访问机制"}],
+            "requirements": [{"question": "队列按何种顺序访问", "task_quote_id": "T1"}],
             "premises": [], "queries": ["queue access order"]}]}
     state = {"user_input": topic, "constraints": {"knowledge_scope": "selected_materials"},
              "materials": [{"content_text": "SOURCE_ANSWER_SENTINEL 错误的教材答案"}]}
@@ -81,3 +81,36 @@ async def test_agentic_task_plan_does_not_read_source_answers_before_retrieval(m
     assert "SOURCE_ANSWER_SENTINEL" not in request and "user_materials" not in request
     assert state["materials"][0]["content_text"].startswith("SOURCE_ANSWER_SENTINEL")
     assert validate_query_plan(result["teaching_plan"]["query_plan"], topic)
+    requirements_schema = model.await_args_list[0].kwargs["output_schema"]["properties"]["query_goals"]["items"]["properties"]["requirements"]["items"]
+    assert "task_quote_id" in requirements_schema["required"]
+    assert "teacher_quote_choices" in model.await_args_list[0].kwargs["user_message"]
+    assert result["teaching_plan"]["task_scope"]["requirement_anchors"][0]["task_quote"] == topic
+
+
+@pytest.mark.asyncio
+async def test_quote_id_repair_still_requires_independent_review_and_stops_after_one_replan(monkeypatch):
+    from copy import deepcopy
+    from unittest.mock import AsyncMock, patch
+
+    from agents.nodes import planner_node
+    from config import get_settings
+
+    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
+    topic = "解释队列访问机制"
+    valid = {"objectives": [topic], "outline": [], "teaching_approach": "解释",
+             "estimated_total_frames": 2, "query_goals": [{"description": topic, "kind": "material", "scope": "requested",
+                "requirements": [{"question": "队列按何种顺序访问", "task_quote_id": "T1"}],
+                "premises": [], "queries": ["queue order"]}]}
+    invalid = deepcopy(valid)
+    invalid["query_goals"][0]["requirements"][0]["task_quote_id"] = "T999"
+    rejected = {"plan_verdict": "unsupported", "reason": "Synthetic semantic refusal despite valid anchor",
+                "components": [{"component_id": "g1.c1", "verdict": "unsupported", "reason": "Synthetic review"}],
+                "missing_requirements": []}
+    with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=[invalid, valid, rejected])) as model:
+        result = await planner_node({"user_input": topic, "constraints": {"knowledge_scope": "selected_materials"}})
+    assert model.await_count == 3
+    trace = result["teaching_plan"]["scope_replanning"]
+    assert trace["repair_attempts"] == 1 and trace["review_attempts"] == 1
+    assert trace["attempts"][0]["contract_error"] == "unknown_teacher_quote_id"
+    assert "teacher_quote_choices" in model.await_args_list[1].kwargs["user_message"]
+    assert result["planning_failure"]["code"] == "task_scope_review_rejected"
