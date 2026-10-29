@@ -1,0 +1,1384 @@
+{
+  "schema_version": "anchor-terminal-development-diagnostic-v1",
+  "automatic_reruns": 0,
+  "temporary_database_count": 0,
+  "conservative_usage_upper_cny_exact": "0.5686815",
+  "original_ledger_unchanged": true,
+  "independent_acceptance": false,
+  "semantic_review_complete": false,
+  "visual_review_complete": false,
+  "raw_artifact_sha256": {
+    "cost-ledger.json": "db827a1fdecee80528581e19333c6ab265fdab4f03c00759c96e374d4f35bf9c",
+    "migration.log": "a297e3b9d352b3f3b29b34a3e8c1bc153601415ef81575c24dc70a28e9b358bc",
+    "report.json": "7959a1ed54965c2a0fd383375179bcd135f0f7ec4a9084ab4f20a2c797a0c690",
+    "response-0051.json": "9696a06a0a72422507192790cae9308adf2a8c9e5b913ac3006a6927911702f4",
+    "response-0052.json": "8f62faeca993a7d30257961ffd78529d5eb47313fd7ad88ac5a2c33f88246463",
+    "response-0059.json": "a529ac006fdb1f228bac827a9973ef1eac30f3aa73f0a9ab464270fb39f21da3",
+    "response-0060.json": "76cf6b6abfb8aa2da4db70fd08c595ff35b9d340105c25bebd258910139d2be3",
+    "response-0061.json": "81ed454fc3da7a4db2bf184bae26bdeaeebd6528788935bbaf60048a881902cf",
+    "response-0062.json": "a020ee26da2a663837c4078bf4824f25e4afb180638b8a9a4a4a98cd8568aece",
+    "response-0063.json": "18411a8b6368550c13b0c98493d3b0e8adfabcc725488732507bcd9dc4198755",
+    "response-0068.json": "de1971a6835676b2b7fd3c7f3c896aa5d4d72eb942e338d4eb94737f3677fd42",
+    "response-0069.json": "bc287e4700101aa01e969f8f3aba461a593a0d88223f03bd750e41055c7f8032",
+    "response-0070.json": "cd4159e6a1e7bb45f9b4ed093cf5bb2f386768876777830c4ab7da38f1af52e4",
+    "response-0071.json": "8cfdcbd5f1d5c6624f5f72c3261f9b59c7f6601f0f3fbc3a20590d1cc11f7fff",
+    "response-0072.json": "3517efcf6db0411823685b67379c23f67057f74071e7e87af3e85365c3cd3964",
+    "response-0073.json": "52c7f05180d55084643ae718743702a79f4d287da389aa0c57161064ce00ce11",
+    "response-0074.json": "8b6526a48af8b71e2e0dce598f5b62b0f3349a69769914fee613bb4a556b6ee6",
+    "response-0079.json": "2f08bce73de9d35dece8d28a418bb4bddbd19fd6e9a12d09331efab454d22461",
+    "response-0080.json": "089499021c0aee7a1cda7c7718dcd106f5e9b4a39705d7915b381d99be112ba4",
+    "response-0081.json": "53914c524685616594658f424df926ff0e2079f9f81f2b08d3a0746c862ada3f",
+    "retest_bfs_discovery.json": "188982bd7b24cef01ac99adedb1bba185f0f28eb90854126d9801c332e508f11",
+    "retest_bubble_scope.json": "f21456685c102aeea596bd14c6bc8b989a64f88b385ec4ef65647494d2c94e08",
+    "retest_dijkstra_updates.json": "461e162e70aa9296693aebfa48db1a6640ab6b7137c348f9fdcd72966e671998"
+  },
+  "cases": [
+    {
+      "case_id": "retest_bfs_discovery",
+      "planning_failure": null,
+      "teaching_plan": {
+        "target_audience_level": "undergraduate_cs",
+        "prerequisites": [
+          "图的邻接表或邻接矩阵表示",
+          "队列（FIFO）的基本操作：入队、出队、判空",
+          "图的顶点与边的概念，以及顶点访问标记（颜色/visited）的用途"
+        ],
+        "objectives": [
+          "依据资料说明BFS中队列的处理顺序：顶点如何从队列取出并被扩展。",
+          "依据资料说明首次发现一个邻居顶点时，标记颜色与入队两步的先后关系。"
+        ],
+        "outline": [
+          {
+            "step": 1,
+            "title": "资料中BFS主循环对队列的处理顺序是怎样的（何时出队、何时扩展邻居）？",
+            "key_points": [
+              "资料中BFS主循环对队列的处理顺序是怎样的（何时出队、何时扩展邻居）？"
+            ],
+            "estimated_frames": 1
+          },
+          {
+            "step": 2,
+            "title": "资料中首次发现邻居时，是先标记颜色还是先入队，二者次序如何？",
+            "key_points": [
+              "资料中首次发现邻居时，是先标记颜色还是先入队，二者次序如何？"
+            ],
+            "estimated_frames": 1
+          }
+        ],
+        "teaching_approach": "资料驱动：先定位资料中BFS主循环的原文描述，再逐条提取队列处理顺序与首次发现邻居时的颜色/入队次序，最后对照原文归纳结论，不做资料外的扩展推演。",
+        "difficulty_curve": "beginner_friendly",
+        "estimated_total_frames": 2,
+        "risk_notes": [
+          "资料可能只给出伪代码而未显式说明次序，需要从代码行序中谨慎提取",
+          "“首次发现”与“已访问”容易混淆，需在讲解中明确区分",
+          "不得引入资料未提及的复杂度分析或算法比较"
+        ],
+        "suggested_parameters": [
+          {
+            "key": "initial_values",
+            "label": "初始数据",
+            "param_type": "array",
+            "default_value": [
+              5,
+              3,
+              8,
+              1,
+              9,
+              2
+            ],
+            "constraints": {
+              "min_length": 3,
+              "max_length": 50
+            },
+            "visibility": "student",
+            "recompute_scope": "all_frames"
+          },
+          {
+            "key": "show_pointers",
+            "label": "显示指针/引用",
+            "param_type": "boolean",
+            "default_value": true,
+            "constraints": {},
+            "visibility": "teacher",
+            "recompute_scope": "local"
+          }
+        ],
+        "query_plan": {
+          "schema_version": "query-plan-v1",
+          "topic_sha256": "f2ca530f5abaab05edea86873aef53da8c00ba65f80976d6b263daa41dbfb025",
+          "goals": [
+            {
+              "goal_id": "g1",
+              "description": "依据资料说明BFS中队列的处理顺序：顶点如何从队列取出并被扩展。",
+              "kind": "material",
+              "components": [
+                {
+                  "component_id": "g1.c1",
+                  "description": "资料中BFS主循环对队列的处理顺序是怎样的（何时出队、何时扩展邻居）？",
+                  "role": "required_fact"
+                }
+              ],
+              "queries": [
+                "BFS 队列 处理顺序 出队 扩展邻居 伪代码",
+                "breadth-first search queue dequeue order pseudocode"
+              ]
+            },
+            {
+              "goal_id": "g2",
+              "description": "依据资料说明首次发现一个邻居顶点时，标记颜色与入队两步的先后关系。",
+              "kind": "material",
+              "components": [
+                {
+                  "component_id": "g2.c1",
+                  "description": "资料中首次发现邻居时，是先标记颜色还是先入队，二者次序如何？",
+                  "role": "required_fact"
+                }
+              ],
+              "queries": [
+                "BFS 首次发现邻居 标记颜色 入队 先后",
+                "BFS discover neighbor color enqueue order"
+              ]
+            }
+          ],
+          "semantic_coverage_verified": false,
+          "plan_digest": "4a7bec1fc22b3ae4294a646bc3fa101e031393dedc89eca9e88c48fe1ef98592"
+        },
+        "task_scope": {
+          "schema_version": "task-scope-v3",
+          "topic_sha256": "f2ca530f5abaab05edea86873aef53da8c00ba65f80976d6b263daa41dbfb025",
+          "semantic_alignment_verified": false,
+          "requirement_anchors": [
+            {
+              "component_id": "g1.c1",
+              "task_quote": "只依据资料说明BFS队列的处理顺序",
+              "start": 0,
+              "end": 17
+            },
+            {
+              "component_id": "g2.c1",
+              "task_quote": "以及首次发现邻居时颜色和入队的先后",
+              "start": 18,
+              "end": 35
+            }
+          ],
+          "prerequisite_dependencies": [],
+          "optional_extensions": [],
+          "input_assumptions": []
+        },
+        "question_outline": {
+          "schema_version": "question-outline-v1",
+          "original_outline_sha256": "e684a685a84331e5a22b6541f5ea880756070eccffd2ef12804f669918084c4d",
+          "query_plan_digest": "4a7bec1fc22b3ae4294a646bc3fa101e031393dedc89eca9e88c48fe1ef98592",
+          "component_ids": [
+            "g1.c1",
+            "g2.c1"
+          ],
+          "semantic_alignment_verified": false
+        },
+        "scope_review": {
+          "schema_version": "task-scope-review-v2",
+          "status": "advisory_accepted",
+          "input_binding": "ddde8f6ea636150a57055b78f73e97034942a8abc4d873822edf0317b9122def",
+          "response": {
+            "plan_verdict": "supported",
+            "reason": "计划仅覆盖教师要求的两个问题：BFS队列处理顺序，以及首次发现邻居时颜色标记与入队的先后；未新增证明、复杂度、代码实现等必答内容，也未遗漏原问题。",
+            "components": [
+              {
+                "component_id": "g1.c1",
+                "verdict": "supported",
+                "reason": "对应教师原话“只依据资料说明BFS队列的处理顺序”，要求说明出队与扩展邻居的顺序，属于原问题。"
+              },
+              {
+                "component_id": "g2.c1",
+                "verdict": "supported",
+                "reason": "对应教师原话“以及首次发现邻居时颜色和入队的先后”，要求说明标记颜色与入队的先后，属于原问题。"
+              }
+            ],
+            "missing_requirements": []
+          },
+          "semantic_alignment_verified": false,
+          "release_authority": false
+        },
+        "scope_replanning": {
+          "schema_version": "scope-replanning-v3",
+          "repair_limit": 1,
+          "repair_attempts": 0,
+          "protection_policy": "teacher_anchors_plus_independent_review",
+          "review_attempts": 1,
+          "attempts": [
+            {
+              "phase": "initial",
+              "candidate": {
+                "objectives": [
+                  "依据资料说明BFS中队列的处理顺序：顶点如何从队列取出并被扩展。",
+                  "依据资料说明首次发现一个邻居顶点时，标记颜色与入队两步的先后关系。"
+                ],
+                "outline": [
+                  {
+                    "step": 1,
+                    "title": "资料中BFS主循环对队列的处理顺序是怎样的（何时出队、何时扩展邻居）？",
+                    "key_points": [
+                      "资料中BFS主循环对队列的处理顺序是怎样的（何时出队、何时扩展邻居）？"
+                    ],
+                    "estimated_frames": 1
+                  },
+                  {
+                    "step": 2,
+                    "title": "资料中首次发现邻居时，是先标记颜色还是先入队，二者次序如何？",
+                    "key_points": [
+                      "资料中首次发现邻居时，是先标记颜色还是先入队，二者次序如何？"
+                    ],
+                    "estimated_frames": 1
+                  }
+                ],
+                "teaching_approach": "资料驱动：先定位资料中BFS主循环的原文描述，再逐条提取队列处理顺序与首次发现邻居时的颜色/入队次序，最后对照原文归纳结论，不做资料外的扩展推演。",
+                "query_plan": {
+                  "schema_version": "query-plan-v1",
+                  "topic_sha256": "f2ca530f5abaab05edea86873aef53da8c00ba65f80976d6b263daa41dbfb025",
+                  "goals": [
+                    {
+                      "goal_id": "g1",
+                      "description": "依据资料说明BFS中队列的处理顺序：顶点如何从队列取出并被扩展。",
+                      "kind": "material",
+                      "components": [
+                        {
+                          "component_id": "g1.c1",
+                          "description": "资料中BFS主循环对队列的处理顺序是怎样的（何时出队、何时扩展邻居）？",
+                          "role": "required_fact"
+                        }
+                      ],
+                      "queries": [
+                        "BFS 队列 处理顺序 出队 扩展邻居 伪代码",
+                        "breadth-first search queue dequeue order pseudocode"
+                      ]
+                    },
+                    {
+                      "goal_id": "g2",
+                      "description": "依据资料说明首次发现一个邻居顶点时，标记颜色与入队两步的先后关系。",
+                      "kind": "material",
+                      "components": [
+                        {
+                          "component_id": "g2.c1",
+                          "description": "资料中首次发现邻居时，是先标记颜色还是先入队，二者次序如何？",
+                          "role": "required_fact"
+                        }
+                      ],
+                      "queries": [
+                        "BFS 首次发现邻居 标记颜色 入队 先后",
+                        "BFS discover neighbor color enqueue order"
+                      ]
+                    }
+                  ],
+                  "semantic_coverage_verified": false,
+                  "plan_digest": "4a7bec1fc22b3ae4294a646bc3fa101e031393dedc89eca9e88c48fe1ef98592"
+                },
+                "task_scope": {
+                  "schema_version": "task-scope-v3",
+                  "topic_sha256": "f2ca530f5abaab05edea86873aef53da8c00ba65f80976d6b263daa41dbfb025",
+                  "semantic_alignment_verified": false,
+                  "requirement_anchors": [
+                    {
+                      "component_id": "g1.c1",
+                      "task_quote": "只依据资料说明BFS队列的处理顺序",
+                      "start": 0,
+                      "end": 17
+                    },
+                    {
+                      "component_id": "g2.c1",
+                      "task_quote": "以及首次发现邻居时颜色和入队的先后",
+                      "start": 18,
+                      "end": 35
+                    }
+                  ],
+                  "prerequisite_dependencies": [],
+                  "optional_extensions": [],
+                  "input_assumptions": []
+                }
+              },
+              "candidate_binding": "ab1c249a316c635dbc850b3faf8febd49e552aa0860adf80723e1ac0969247d9",
+              "review": {
+                "schema_version": "task-scope-review-v2",
+                "status": "advisory_accepted",
+                "input_binding": "ddde8f6ea636150a57055b78f73e97034942a8abc4d873822edf0317b9122def",
+                "response": {
+                  "plan_verdict": "supported",
+                  "reason": "计划仅覆盖教师要求的两个问题：BFS队列处理顺序，以及首次发现邻居时颜色标记与入队的先后；未新增证明、复杂度、代码实现等必答内容，也未遗漏原问题。",
+                  "components": [
+                    {
+                      "component_id": "g1.c1",
+                      "verdict": "supported",
+                      "reason": "对应教师原话“只依据资料说明BFS队列的处理顺序”，要求说明出队与扩展邻居的顺序，属于原问题。"
+                    },
+                    {
+                      "component_id": "g2.c1",
+                      "verdict": "supported",
+                      "reason": "对应教师原话“以及首次发现邻居时颜色和入队的先后”，要求说明标记颜色与入队的先后，属于原问题。"
+                    }
+                  ],
+                  "missing_requirements": []
+                },
+                "semantic_alignment_verified": false,
+                "release_authority": false
+              }
+            }
+          ],
+          "semantic_alignment_verified": false,
+          "status": "advisory_accepted",
+          "stop_reason": "scope_accepted"
+        }
+      },
+      "frames": [
+        {
+          "frame_id": "f_001",
+          "title": "队列处理顺序",
+          "fact_ids": [
+            "F7c194c95b827aef183604a4c689eeafb7ef63d810d5340c6be9eedea798e0472"
+          ],
+          "phase": "main_loop_order",
+          "visual_types": [
+            "code_block",
+            "table"
+          ]
+        },
+        {
+          "frame_id": "f_002",
+          "title": "先标灰再入队",
+          "fact_ids": [
+            "Fba2a9e5a623610cd847e4d07185e08e1d602a5b1e438ae9e8c798557883a4afe",
+            "Fc168b14fe4fe1a3b745e102bb05786732bbaa5a54531e49a99e2924e4c572cd0"
+          ],
+          "phase": "discover_neighbor_order",
+          "visual_types": [
+            "code_block",
+            "table"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "retest_bubble_scope",
+      "planning_failure": null,
+      "teaching_plan": {
+        "target_audience_level": "undergraduate_cs",
+        "prerequisites": [
+          "数组与下标的基本概念",
+          "相邻元素与元素对的位置关系",
+          "依据给定资料提取事实而非凭记忆作答的习惯"
+        ],
+        "objectives": [
+          "依据所选资料，确定冒泡排序中每次比较所涉及的元素对及其位置关系。",
+          "依据所选资料，确定冒泡排序中触发元素交换的判断条件。"
+        ],
+        "outline": [
+          {
+            "step": 1,
+            "title": "资料中冒泡排序比较的是哪两个元素？",
+            "key_points": [
+              "资料中冒泡排序比较的是哪两个元素？",
+              "这两个被比较的元素在序列中的位置关系是什么？"
+            ],
+            "estimated_frames": 1
+          },
+          {
+            "step": 2,
+            "title": "资料中冒泡排序在什么条件下交换两个元素？",
+            "key_points": [
+              "资料中冒泡排序在什么条件下交换两个元素？"
+            ],
+            "estimated_frames": 1
+          }
+        ],
+        "teaching_approach": "资料定位 → 逐句提取比较对象 → 逐句提取交换条件 → 归纳比较与交换的区别",
+        "difficulty_curve": "beginner_friendly",
+        "estimated_total_frames": 2,
+        "risk_notes": [
+          "不要把“条件不成立时如何处理”等资料未要求的内容加入讲解",
+          "需严格区分比较动作与交换动作，避免混淆"
+        ],
+        "suggested_parameters": [
+          {
+            "key": "input_size",
+            "label": "输入规模",
+            "param_type": "number",
+            "default_value": 8,
+            "constraints": {
+              "min": 3,
+              "max": 100,
+              "step": 1
+            },
+            "visibility": "student",
+            "recompute_scope": "all_frames"
+          },
+          {
+            "key": "show_pseudocode",
+            "label": "显示伪代码",
+            "param_type": "boolean",
+            "default_value": true,
+            "constraints": {},
+            "visibility": "student",
+            "recompute_scope": "local"
+          },
+          {
+            "key": "animation_speed",
+            "label": "动画速度",
+            "param_type": "number",
+            "default_value": 1.0,
+            "constraints": {
+              "min": 0.25,
+              "max": 3.0,
+              "step": 0.25
+            },
+            "visibility": "student",
+            "recompute_scope": "local"
+          }
+        ],
+        "query_plan": {
+          "schema_version": "query-plan-v1",
+          "topic_sha256": "4067eae5d8c441b44f88c5381ed66e1097da9ba36266db47a59da73f46f2c64b",
+          "goals": [
+            {
+              "goal_id": "g1",
+              "description": "依据所选资料，确定冒泡排序中每次比较所涉及的元素对及其位置关系。",
+              "kind": "material",
+              "components": [
+                {
+                  "component_id": "g1.c1",
+                  "description": "资料中冒泡排序比较的是哪两个元素？",
+                  "role": "required_fact"
+                },
+                {
+                  "component_id": "g1.c2",
+                  "description": "这两个被比较的元素在序列中的位置关系是什么？",
+                  "role": "required_fact"
+                }
+              ],
+              "queries": [
+                "冒泡排序 比较相邻元素 资料描述",
+                "bubble sort compare adjacent elements"
+              ]
+            },
+            {
+              "goal_id": "g2",
+              "description": "依据所选资料，确定冒泡排序中触发元素交换的判断条件。",
+              "kind": "material",
+              "components": [
+                {
+                  "component_id": "g2.c1",
+                  "description": "资料中冒泡排序在什么条件下交换两个元素？",
+                  "role": "required_fact"
+                }
+              ],
+              "queries": [
+                "冒泡排序 交换条件 资料",
+                "bubble sort swap condition"
+              ]
+            }
+          ],
+          "semantic_coverage_verified": false,
+          "plan_digest": "d528126955792841f929c78f24a1e3d5d6b50a93fc191525074b48abfa2835e3"
+        },
+        "task_scope": {
+          "schema_version": "task-scope-v3",
+          "topic_sha256": "4067eae5d8c441b44f88c5381ed66e1097da9ba36266db47a59da73f46f2c64b",
+          "semantic_alignment_verified": false,
+          "requirement_anchors": [
+            {
+              "component_id": "g1.c1",
+              "task_quote": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+              "start": 0,
+              "end": 25
+            },
+            {
+              "component_id": "g1.c2",
+              "task_quote": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+              "start": 0,
+              "end": 25
+            },
+            {
+              "component_id": "g2.c1",
+              "task_quote": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+              "start": 0,
+              "end": 25
+            }
+          ],
+          "prerequisite_dependencies": [],
+          "optional_extensions": [],
+          "input_assumptions": []
+        },
+        "question_outline": {
+          "schema_version": "question-outline-v1",
+          "original_outline_sha256": "ab7933790e18e7fd3b4f91b6eee720dde9b9aca77db6a9cc041599c8ca4bfc27",
+          "query_plan_digest": "d528126955792841f929c78f24a1e3d5d6b50a93fc191525074b48abfa2835e3",
+          "component_ids": [
+            "g1.c1",
+            "g1.c2",
+            "g2.c1"
+          ],
+          "semantic_alignment_verified": false
+        },
+        "scope_review": {
+          "schema_version": "task-scope-review-v2",
+          "status": "advisory_accepted",
+          "input_binding": "f3d706fa12d6509b944d29efc9d2cf9dd8b44bb01bbb96056f92d21cd99e4be1",
+          "response": {
+            "plan_verdict": "supported",
+            "reason": "计划仅围绕教师要求的两个问题：比较哪些元素（含位置关系）和什么条件交换，均限定依据资料，未新增执行、复杂度或证明等必答内容。",
+            "components": [
+              {
+                "component_id": "g1.c1",
+                "verdict": "supported",
+                "reason": "对应教师原话“比较哪些元素”，要求从资料中确定被比较的元素。"
+              },
+              {
+                "component_id": "g1.c2",
+                "verdict": "supported",
+                "reason": "“哪些元素”自然包含元素对的位置关系，属于同一比较问题的必要细化，未扩题。"
+              },
+              {
+                "component_id": "g2.c1",
+                "verdict": "supported",
+                "reason": "对应教师原话“什么条件交换”，要求从资料中确定交换判断条件。"
+              }
+            ],
+            "missing_requirements": []
+          },
+          "semantic_alignment_verified": false,
+          "release_authority": false
+        },
+        "scope_replanning": {
+          "schema_version": "scope-replanning-v3",
+          "repair_limit": 1,
+          "repair_attempts": 1,
+          "protection_policy": "teacher_anchors_plus_independent_review",
+          "review_attempts": 2,
+          "attempts": [
+            {
+              "phase": "initial",
+              "candidate": {
+                "objectives": [
+                  "依据所选资料，确定冒泡排序中每次比较所涉及的元素对及其位置关系。",
+                  "依据所选资料，确定冒泡排序中触发元素交换的判断条件。"
+                ],
+                "outline": [
+                  {
+                    "step": 1,
+                    "title": "资料中冒泡排序每一轮比较的是哪两个元素？",
+                    "key_points": [
+                      "资料中冒泡排序每一轮比较的是哪两个元素？",
+                      "这两个被比较的元素在序列中的位置关系是什么？"
+                    ],
+                    "estimated_frames": 1
+                  },
+                  {
+                    "step": 2,
+                    "title": "资料中冒泡排序在什么条件下交换两个元素？",
+                    "key_points": [
+                      "资料中冒泡排序在什么条件下交换两个元素？",
+                      "条件不成立时资料描述的处理方式是什么？"
+                    ],
+                    "estimated_frames": 1
+                  }
+                ],
+                "teaching_approach": "资料定位 → 逐句提取比较对象 → 逐句提取交换条件 → 归纳比较与交换的区别",
+                "query_plan": {
+                  "schema_version": "query-plan-v1",
+                  "topic_sha256": "4067eae5d8c441b44f88c5381ed66e1097da9ba36266db47a59da73f46f2c64b",
+                  "goals": [
+                    {
+                      "goal_id": "g1",
+                      "description": "依据所选资料，确定冒泡排序中每次比较所涉及的元素对及其位置关系。",
+                      "kind": "material",
+                      "components": [
+                        {
+                          "component_id": "g1.c1",
+                          "description": "资料中冒泡排序每一轮比较的是哪两个元素？",
+                          "role": "required_fact"
+                        },
+                        {
+                          "component_id": "g1.c2",
+                          "description": "这两个被比较的元素在序列中的位置关系是什么？",
+                          "role": "required_fact"
+                        }
+                      ],
+                      "queries": [
+                        "冒泡排序 比较相邻元素 资料描述",
+                        "bubble sort compare adjacent elements"
+                      ]
+                    },
+                    {
+                      "goal_id": "g2",
+                      "description": "依据所选资料，确定冒泡排序中触发元素交换的判断条件。",
+                      "kind": "material",
+                      "components": [
+                        {
+                          "component_id": "g2.c1",
+                          "description": "资料中冒泡排序在什么条件下交换两个元素？",
+                          "role": "required_fact"
+                        },
+                        {
+                          "component_id": "g2.c2",
+                          "description": "条件不成立时资料描述的处理方式是什么？",
+                          "role": "required_fact"
+                        }
+                      ],
+                      "queries": [
+                        "冒泡排序 交换条件 资料",
+                        "bubble sort swap condition"
+                      ]
+                    }
+                  ],
+                  "semantic_coverage_verified": false,
+                  "plan_digest": "5891c0eab4c54724a86c7e6db9336f3190c5ec2144330fd0228cb173e3da5194"
+                },
+                "task_scope": {
+                  "schema_version": "task-scope-v3",
+                  "topic_sha256": "4067eae5d8c441b44f88c5381ed66e1097da9ba36266db47a59da73f46f2c64b",
+                  "semantic_alignment_verified": false,
+                  "requirement_anchors": [
+                    {
+                      "component_id": "g1.c1",
+                      "task_quote": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+                      "start": 0,
+                      "end": 25
+                    },
+                    {
+                      "component_id": "g1.c2",
+                      "task_quote": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+                      "start": 0,
+                      "end": 25
+                    },
+                    {
+                      "component_id": "g2.c1",
+                      "task_quote": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+                      "start": 0,
+                      "end": 25
+                    },
+                    {
+                      "component_id": "g2.c2",
+                      "task_quote": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+                      "start": 0,
+                      "end": 25
+                    }
+                  ],
+                  "prerequisite_dependencies": [],
+                  "optional_extensions": [],
+                  "input_assumptions": []
+                }
+              },
+              "candidate_binding": "b7b310a639383b736ce8f4ad780860468c7ed835564b22a3cc242927a4e5e85b",
+              "review": {
+                "schema_version": "task-scope-review-v2",
+                "status": "rejected",
+                "input_binding": "8dafdcb28e765697c21071217f868ab9e01a768210a2c071f78a68e1d26bcc63",
+                "response": {
+                  "plan_verdict": "unsupported",
+                  "reason": "计划覆盖了比较元素和交换条件两个核心问题，但g2.c2“条件不成立时的处理方式”并非教师原话明确要求，属于扩题；同时未遗漏原始问题。",
+                  "components": [
+                    {
+                      "component_id": "g1.c1",
+                      "verdict": "supported",
+                      "reason": "对应教师要求的“比较哪些元素”，是原始问题的一部分。"
+                    },
+                    {
+                      "component_id": "g1.c2",
+                      "verdict": "supported",
+                      "reason": "位置关系是说明“比较哪些元素”时确定元素对的必要内容，未超出原意。"
+                    },
+                    {
+                      "component_id": "g2.c1",
+                      "verdict": "supported",
+                      "reason": "对应教师要求的“什么条件交换”，是原始问题的一部分。"
+                    },
+                    {
+                      "component_id": "g2.c2",
+                      "verdict": "unsupported",
+                      "reason": "教师只要求说明什么条件交换，未要求说明条件不成立时的处理方式，属于扩题。"
+                    }
+                  ],
+                  "missing_requirements": []
+                },
+                "semantic_alignment_verified": false,
+                "release_authority": false
+              }
+            },
+            {
+              "phase": "repair",
+              "candidate": {
+                "objectives": [
+                  "依据所选资料，确定冒泡排序中每次比较所涉及的元素对及其位置关系。",
+                  "依据所选资料，确定冒泡排序中触发元素交换的判断条件。"
+                ],
+                "outline": [
+                  {
+                    "step": 1,
+                    "title": "资料中冒泡排序比较的是哪两个元素？",
+                    "key_points": [
+                      "资料中冒泡排序比较的是哪两个元素？",
+                      "这两个被比较的元素在序列中的位置关系是什么？"
+                    ],
+                    "estimated_frames": 1
+                  },
+                  {
+                    "step": 2,
+                    "title": "资料中冒泡排序在什么条件下交换两个元素？",
+                    "key_points": [
+                      "资料中冒泡排序在什么条件下交换两个元素？"
+                    ],
+                    "estimated_frames": 1
+                  }
+                ],
+                "teaching_approach": "资料定位 → 逐句提取比较对象 → 逐句提取交换条件 → 归纳比较与交换的区别",
+                "query_plan": {
+                  "schema_version": "query-plan-v1",
+                  "topic_sha256": "4067eae5d8c441b44f88c5381ed66e1097da9ba36266db47a59da73f46f2c64b",
+                  "goals": [
+                    {
+                      "goal_id": "g1",
+                      "description": "依据所选资料，确定冒泡排序中每次比较所涉及的元素对及其位置关系。",
+                      "kind": "material",
+                      "components": [
+                        {
+                          "component_id": "g1.c1",
+                          "description": "资料中冒泡排序比较的是哪两个元素？",
+                          "role": "required_fact"
+                        },
+                        {
+                          "component_id": "g1.c2",
+                          "description": "这两个被比较的元素在序列中的位置关系是什么？",
+                          "role": "required_fact"
+                        }
+                      ],
+                      "queries": [
+                        "冒泡排序 比较相邻元素 资料描述",
+                        "bubble sort compare adjacent elements"
+                      ]
+                    },
+                    {
+                      "goal_id": "g2",
+                      "description": "依据所选资料，确定冒泡排序中触发元素交换的判断条件。",
+                      "kind": "material",
+                      "components": [
+                        {
+                          "component_id": "g2.c1",
+                          "description": "资料中冒泡排序在什么条件下交换两个元素？",
+                          "role": "required_fact"
+                        }
+                      ],
+                      "queries": [
+                        "冒泡排序 交换条件 资料",
+                        "bubble sort swap condition"
+                      ]
+                    }
+                  ],
+                  "semantic_coverage_verified": false,
+                  "plan_digest": "d528126955792841f929c78f24a1e3d5d6b50a93fc191525074b48abfa2835e3"
+                },
+                "task_scope": {
+                  "schema_version": "task-scope-v3",
+                  "topic_sha256": "4067eae5d8c441b44f88c5381ed66e1097da9ba36266db47a59da73f46f2c64b",
+                  "semantic_alignment_verified": false,
+                  "requirement_anchors": [
+                    {
+                      "component_id": "g1.c1",
+                      "task_quote": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+                      "start": 0,
+                      "end": 25
+                    },
+                    {
+                      "component_id": "g1.c2",
+                      "task_quote": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+                      "start": 0,
+                      "end": 25
+                    },
+                    {
+                      "component_id": "g2.c1",
+                      "task_quote": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+                      "start": 0,
+                      "end": 25
+                    }
+                  ],
+                  "prerequisite_dependencies": [],
+                  "optional_extensions": [],
+                  "input_assumptions": []
+                }
+              },
+              "candidate_binding": "c63c0586127ff179fefd8b057215b7065f1eee421ec56f064de8a8fef7fe7ff3",
+              "review": {
+                "schema_version": "task-scope-review-v2",
+                "status": "advisory_accepted",
+                "input_binding": "f3d706fa12d6509b944d29efc9d2cf9dd8b44bb01bbb96056f92d21cd99e4be1",
+                "response": {
+                  "plan_verdict": "supported",
+                  "reason": "计划仅围绕教师要求的两个问题：比较哪些元素（含位置关系）和什么条件交换，均限定依据资料，未新增执行、复杂度或证明等必答内容。",
+                  "components": [
+                    {
+                      "component_id": "g1.c1",
+                      "verdict": "supported",
+                      "reason": "对应教师原话“比较哪些元素”，要求从资料中确定被比较的元素。"
+                    },
+                    {
+                      "component_id": "g1.c2",
+                      "verdict": "supported",
+                      "reason": "“哪些元素”自然包含元素对的位置关系，属于同一比较问题的必要细化，未扩题。"
+                    },
+                    {
+                      "component_id": "g2.c1",
+                      "verdict": "supported",
+                      "reason": "对应教师原话“什么条件交换”，要求从资料中确定交换判断条件。"
+                    }
+                  ],
+                  "missing_requirements": []
+                },
+                "semantic_alignment_verified": false,
+                "release_authority": false
+              }
+            }
+          ],
+          "semantic_alignment_verified": false,
+          "status": "advisory_accepted",
+          "stop_reason": "scope_accepted_after_repair"
+        }
+      },
+      "frames": [
+        {
+          "frame_id": "f_001",
+          "title": "比较哪两个元素",
+          "fact_ids": [
+            "F1bca1df16457210eca2b97c2205086550ee334f5f7e9a7220843b71006209246",
+            "F5be4dc20b11269c42c82dc239c58d25c2312589ee36fa870b591684290eb6f56"
+          ],
+          "phase": "init",
+          "visual_types": [
+            "array",
+            "formula"
+          ]
+        },
+        {
+          "frame_id": "f_002",
+          "title": "什么条件交换",
+          "fact_ids": [
+            "Fdbe683046fc2dae7940264e4bbf57ef544a862d8871667fc4c8e0e12f05d6d23"
+          ],
+          "phase": "done",
+          "visual_types": [
+            "array",
+            "formula"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "retest_dijkstra_updates",
+      "planning_failure": null,
+      "teaching_plan": {
+        "target_audience_level": "undergraduate_cs",
+        "prerequisites": [
+          "图的邻接表/邻接矩阵表示与带权有向图基本概念",
+          "优先队列（最小堆）的基本操作：插入、取最小、减小键",
+          "单源最短路径问题的定义与松弛（relax）操作的直觉",
+          "前驱数组（parent/prev）用于记录路径的含义"
+        ],
+        "objectives": [
+          "依据代码说明 Dijkstra 中如何比较候选新距离与当前距离",
+          "依据代码说明 Dijkstra 中前驱数组在何时、如何被更新",
+          "依据代码说明 Dijkstra 中优先队列的优先级如何随距离更新而更新"
+        ],
+        "outline": [
+          {
+            "step": 1,
+            "title": "代码中候选新距离由哪些量构成",
+            "key_points": [
+              "代码中候选新距离由哪些量构成",
+              "比较的双方分别是什么，比较结果如何决定后续分支"
+            ],
+            "estimated_frames": 1
+          },
+          {
+            "step": 2,
+            "title": "前驱数组在代码的哪个分支被写入",
+            "key_points": [
+              "前驱数组在代码的哪个分支被写入",
+              "写入前驱的值来自哪个结点"
+            ],
+            "estimated_frames": 1
+          },
+          {
+            "step": 3,
+            "title": "距离变小后优先队列的键值如何被更新",
+            "key_points": [
+              "距离变小后优先队列的键值如何被更新",
+              "代码采用减小键还是重复插入新条目的方式"
+            ],
+            "estimated_frames": 1
+          }
+        ],
+        "teaching_approach": "代码先行：先定位代码中的三个数据结构，再逐行解释比较分支与更新分支，最后把一次成功松弛的完整路径串起来；不做完整算法推演与复杂度分析",
+        "difficulty_curve": "beginner_friendly",
+        "estimated_total_frames": 3,
+        "risk_notes": [
+          "学生易混淆'距离更新'与'队列更新'的先后与依赖关系",
+          "不同教材对优先队列采用减小键或重复插入，需说明代码采用哪一种",
+          "前驱更新容易被误认为独立于距离比较而发生",
+          "边权为正的前提需与比较逻辑挂钩，避免学生误以为该比较对负权同样成立"
+        ],
+        "suggested_parameters": [
+          {
+            "key": "num_nodes",
+            "type": "number",
+            "description": "示例图的结点数",
+            "default": 5
+          },
+          {
+            "key": "num_edges",
+            "type": "number",
+            "description": "示例图的边数",
+            "default": 7
+          },
+          {
+            "key": "source_node",
+            "type": "number",
+            "description": "单源最短路径的起点编号",
+            "default": 0
+          }
+        ],
+        "query_plan": {
+          "schema_version": "query-plan-v1",
+          "topic_sha256": "5530c5b04e67d3a42fe2063eff567f216926cf1815ca7b0c03d1114ceb994174",
+          "goals": [
+            {
+              "goal_id": "g1",
+              "description": "依据代码说明 Dijkstra 中如何比较候选新距离与当前距离",
+              "kind": "material",
+              "components": [
+                {
+                  "component_id": "g1.c1",
+                  "description": "代码中候选新距离由哪些量构成",
+                  "role": "required_fact"
+                },
+                {
+                  "component_id": "g1.c2",
+                  "description": "比较的双方分别是什么，比较结果如何决定后续分支",
+                  "role": "required_fact"
+                }
+              ],
+              "queries": [
+                "Dijkstra 比较新旧距离 代码 dist[u]+w < dist[v]",
+                "Dijkstra relax comparison new distance current distance code"
+              ]
+            },
+            {
+              "goal_id": "g2",
+              "description": "依据代码说明 Dijkstra 中前驱数组在何时、如何被更新",
+              "kind": "material",
+              "components": [
+                {
+                  "component_id": "g2.c1",
+                  "description": "前驱数组在代码的哪个分支被写入",
+                  "role": "required_fact"
+                },
+                {
+                  "component_id": "g2.c2",
+                  "description": "写入前驱的值来自哪个结点",
+                  "role": "required_fact"
+                }
+              ],
+              "queries": [
+                "Dijkstra 前驱数组 prev 更新 代码",
+                "Dijkstra predecessor update relaxation code"
+              ]
+            },
+            {
+              "goal_id": "g3",
+              "description": "依据代码说明 Dijkstra 中优先队列的优先级如何随距离更新而更新",
+              "kind": "material",
+              "components": [
+                {
+                  "component_id": "g3.c1",
+                  "description": "距离变小后优先队列的键值如何被更新",
+                  "role": "required_fact"
+                },
+                {
+                  "component_id": "g3.c2",
+                  "description": "代码采用减小键还是重复插入新条目的方式",
+                  "role": "required_fact"
+                }
+              ],
+              "queries": [
+                "Dijkstra 优先队列 减小键 decrease-key 代码",
+                "Dijkstra priority queue decrease key vs lazy insertion"
+              ]
+            }
+          ],
+          "semantic_coverage_verified": false,
+          "plan_digest": "583fbc25cbb4a4fdcfbecaa391c7783416a70cba9ed449dcbf5c6531e44a8f74"
+        },
+        "task_scope": {
+          "schema_version": "task-scope-v3",
+          "topic_sha256": "5530c5b04e67d3a42fe2063eff567f216926cf1815ca7b0c03d1114ceb994174",
+          "semantic_alignment_verified": false,
+          "requirement_anchors": [
+            {
+              "component_id": "g1.c1",
+              "task_quote": "依据代码解释Dijkstra如何比较新旧距离",
+              "start": 13,
+              "end": 35
+            },
+            {
+              "component_id": "g1.c2",
+              "task_quote": "依据代码解释Dijkstra如何比较新旧距离",
+              "start": 13,
+              "end": 35
+            },
+            {
+              "component_id": "g2.c1",
+              "task_quote": "并更新前驱和队列优先级",
+              "start": 36,
+              "end": 47
+            },
+            {
+              "component_id": "g2.c2",
+              "task_quote": "并更新前驱和队列优先级",
+              "start": 36,
+              "end": 47
+            },
+            {
+              "component_id": "g3.c1",
+              "task_quote": "并更新前驱和队列优先级",
+              "start": 36,
+              "end": 47
+            },
+            {
+              "component_id": "g3.c2",
+              "task_quote": "并更新前驱和队列优先级",
+              "start": 36,
+              "end": 47
+            }
+          ],
+          "prerequisite_dependencies": [],
+          "optional_extensions": [],
+          "input_assumptions": [
+            {
+              "task_quote": "限定本题输入所有边权为正",
+              "start": 0,
+              "end": 12,
+              "related_requirement_id": "g1.c1",
+              "source_verification_required": false
+            }
+          ]
+        },
+        "question_outline": {
+          "schema_version": "question-outline-v1",
+          "original_outline_sha256": "73ad9a0d5c918cd652bb4508c56239d3a1d7d9cf61e8406bf3832f183c6589e7",
+          "query_plan_digest": "583fbc25cbb4a4fdcfbecaa391c7783416a70cba9ed449dcbf5c6531e44a8f74",
+          "component_ids": [
+            "g1.c1",
+            "g1.c2",
+            "g2.c1",
+            "g2.c2",
+            "g3.c1",
+            "g3.c2"
+          ],
+          "semantic_alignment_verified": false
+        },
+        "scope_review": {
+          "schema_version": "task-scope-review-v2",
+          "status": "advisory_accepted",
+          "input_binding": "83af07d7f83ae1fc07189735bb99c6119d6ebb1013a8d4021da800898bee4255",
+          "response": {
+            "plan_verdict": "supported",
+            "reason": "计划围绕教师要求的比较新旧距离、更新前驱、更新队列优先级三个问题展开，均要求依据代码解释；未新增证明正权适用性、复杂度或完整推演等必答内容，也未遗漏原问题。",
+            "components": [
+              {
+                "component_id": "g1.c1",
+                "verdict": "supported",
+                "reason": "对应教师要求依据代码解释比较新旧距离，候选新距离构成是解释比较的必要内容。"
+              },
+              {
+                "component_id": "g1.c2",
+                "verdict": "supported",
+                "reason": "比较双方及分支结果直接回答如何比较新旧距离，属于原问题。"
+              },
+              {
+                "component_id": "g2.c1",
+                "verdict": "supported",
+                "reason": "前驱数组在哪个分支被写入，直接回答何时更新前驱。"
+              },
+              {
+                "component_id": "g2.c2",
+                "verdict": "supported",
+                "reason": "写入前驱的值来自哪个结点，直接回答如何更新前驱。"
+              },
+              {
+                "component_id": "g3.c1",
+                "verdict": "supported",
+                "reason": "距离变小后优先队列键值如何更新，直接回答队列优先级更新。"
+              },
+              {
+                "component_id": "g3.c2",
+                "verdict": "supported",
+                "reason": "减小键还是重复插入是解释队列优先级更新方式的具体内容，未超出原问题。"
+              }
+            ],
+            "missing_requirements": []
+          },
+          "semantic_alignment_verified": false,
+          "release_authority": false
+        },
+        "scope_replanning": {
+          "schema_version": "scope-replanning-v3",
+          "repair_limit": 1,
+          "repair_attempts": 0,
+          "protection_policy": "teacher_anchors_plus_independent_review",
+          "review_attempts": 1,
+          "attempts": [
+            {
+              "phase": "initial",
+              "candidate": {
+                "objectives": [
+                  "依据代码说明 Dijkstra 中如何比较候选新距离与当前距离",
+                  "依据代码说明 Dijkstra 中前驱数组在何时、如何被更新",
+                  "依据代码说明 Dijkstra 中优先队列的优先级如何随距离更新而更新"
+                ],
+                "outline": [
+                  {
+                    "step": 1,
+                    "title": "代码中候选新距离由哪些量构成",
+                    "key_points": [
+                      "代码中候选新距离由哪些量构成",
+                      "比较的双方分别是什么，比较结果如何决定后续分支"
+                    ],
+                    "estimated_frames": 1
+                  },
+                  {
+                    "step": 2,
+                    "title": "前驱数组在代码的哪个分支被写入",
+                    "key_points": [
+                      "前驱数组在代码的哪个分支被写入",
+                      "写入前驱的值来自哪个结点"
+                    ],
+                    "estimated_frames": 1
+                  },
+                  {
+                    "step": 3,
+                    "title": "距离变小后优先队列的键值如何被更新",
+                    "key_points": [
+                      "距离变小后优先队列的键值如何被更新",
+                      "代码采用减小键还是重复插入新条目的方式"
+                    ],
+                    "estimated_frames": 1
+                  }
+                ],
+                "teaching_approach": "代码先行：先定位代码中的三个数据结构，再逐行解释比较分支与更新分支，最后把一次成功松弛的完整路径串起来；不做完整算法推演与复杂度分析",
+                "query_plan": {
+                  "schema_version": "query-plan-v1",
+                  "topic_sha256": "5530c5b04e67d3a42fe2063eff567f216926cf1815ca7b0c03d1114ceb994174",
+                  "goals": [
+                    {
+                      "goal_id": "g1",
+                      "description": "依据代码说明 Dijkstra 中如何比较候选新距离与当前距离",
+                      "kind": "material",
+                      "components": [
+                        {
+                          "component_id": "g1.c1",
+                          "description": "代码中候选新距离由哪些量构成",
+                          "role": "required_fact"
+                        },
+                        {
+                          "component_id": "g1.c2",
+                          "description": "比较的双方分别是什么，比较结果如何决定后续分支",
+                          "role": "required_fact"
+                        }
+                      ],
+                      "queries": [
+                        "Dijkstra 比较新旧距离 代码 dist[u]+w < dist[v]",
+                        "Dijkstra relax comparison new distance current distance code"
+                      ]
+                    },
+                    {
+                      "goal_id": "g2",
+                      "description": "依据代码说明 Dijkstra 中前驱数组在何时、如何被更新",
+                      "kind": "material",
+                      "components": [
+                        {
+                          "component_id": "g2.c1",
+                          "description": "前驱数组在代码的哪个分支被写入",
+                          "role": "required_fact"
+                        },
+                        {
+                          "component_id": "g2.c2",
+                          "description": "写入前驱的值来自哪个结点",
+                          "role": "required_fact"
+                        }
+                      ],
+                      "queries": [
+                        "Dijkstra 前驱数组 prev 更新 代码",
+                        "Dijkstra predecessor update relaxation code"
+                      ]
+                    },
+                    {
+                      "goal_id": "g3",
+                      "description": "依据代码说明 Dijkstra 中优先队列的优先级如何随距离更新而更新",
+                      "kind": "material",
+                      "components": [
+                        {
+                          "component_id": "g3.c1",
+                          "description": "距离变小后优先队列的键值如何被更新",
+                          "role": "required_fact"
+                        },
+                        {
+                          "component_id": "g3.c2",
+                          "description": "代码采用减小键还是重复插入新条目的方式",
+                          "role": "required_fact"
+                        }
+                      ],
+                      "queries": [
+                        "Dijkstra 优先队列 减小键 decrease-key 代码",
+                        "Dijkstra priority queue decrease key vs lazy insertion"
+                      ]
+                    }
+                  ],
+                  "semantic_coverage_verified": false,
+                  "plan_digest": "583fbc25cbb4a4fdcfbecaa391c7783416a70cba9ed449dcbf5c6531e44a8f74"
+                },
+                "task_scope": {
+                  "schema_version": "task-scope-v3",
+                  "topic_sha256": "5530c5b04e67d3a42fe2063eff567f216926cf1815ca7b0c03d1114ceb994174",
+                  "semantic_alignment_verified": false,
+                  "requirement_anchors": [
+                    {
+                      "component_id": "g1.c1",
+                      "task_quote": "依据代码解释Dijkstra如何比较新旧距离",
+                      "start": 13,
+                      "end": 35
+                    },
+                    {
+                      "component_id": "g1.c2",
+                      "task_quote": "依据代码解释Dijkstra如何比较新旧距离",
+                      "start": 13,
+                      "end": 35
+                    },
+                    {
+                      "component_id": "g2.c1",
+                      "task_quote": "并更新前驱和队列优先级",
+                      "start": 36,
+                      "end": 47
+                    },
+                    {
+                      "component_id": "g2.c2",
+                      "task_quote": "并更新前驱和队列优先级",
+                      "start": 36,
+                      "end": 47
+                    },
+                    {
+                      "component_id": "g3.c1",
+                      "task_quote": "并更新前驱和队列优先级",
+                      "start": 36,
+                      "end": 47
+                    },
+                    {
+                      "component_id": "g3.c2",
+                      "task_quote": "并更新前驱和队列优先级",
+                      "start": 36,
+                      "end": 47
+                    }
+                  ],
+                  "prerequisite_dependencies": [],
+                  "optional_extensions": [],
+                  "input_assumptions": [
+                    {
+                      "task_quote": "限定本题输入所有边权为正",
+                      "start": 0,
+                      "end": 12,
+                      "related_requirement_id": "g1.c1",
+                      "source_verification_required": false
+                    }
+                  ]
+                }
+              },
+              "candidate_binding": "29aee139600e927c6bd56396d1478858d3b197855ac911672a879db602d27943",
+              "review": {
+                "schema_version": "task-scope-review-v2",
+                "status": "advisory_accepted",
+                "input_binding": "83af07d7f83ae1fc07189735bb99c6119d6ebb1013a8d4021da800898bee4255",
+                "response": {
+                  "plan_verdict": "supported",
+                  "reason": "计划围绕教师要求的比较新旧距离、更新前驱、更新队列优先级三个问题展开，均要求依据代码解释；未新增证明正权适用性、复杂度或完整推演等必答内容，也未遗漏原问题。",
+                  "components": [
+                    {
+                      "component_id": "g1.c1",
+                      "verdict": "supported",
+                      "reason": "对应教师要求依据代码解释比较新旧距离，候选新距离构成是解释比较的必要内容。"
+                    },
+                    {
+                      "component_id": "g1.c2",
+                      "verdict": "supported",
+                      "reason": "比较双方及分支结果直接回答如何比较新旧距离，属于原问题。"
+                    },
+                    {
+                      "component_id": "g2.c1",
+                      "verdict": "supported",
+                      "reason": "前驱数组在哪个分支被写入，直接回答何时更新前驱。"
+                    },
+                    {
+                      "component_id": "g2.c2",
+                      "verdict": "supported",
+                      "reason": "写入前驱的值来自哪个结点，直接回答如何更新前驱。"
+                    },
+                    {
+                      "component_id": "g3.c1",
+                      "verdict": "supported",
+                      "reason": "距离变小后优先队列键值如何更新，直接回答队列优先级更新。"
+                    },
+                    {
+                      "component_id": "g3.c2",
+                      "verdict": "supported",
+                      "reason": "减小键还是重复插入是解释队列优先级更新方式的具体内容，未超出原问题。"
+                    }
+                  ],
+                  "missing_requirements": []
+                },
+                "semantic_alignment_verified": false,
+                "release_authority": false
+              }
+            }
+          ],
+          "semantic_alignment_verified": false,
+          "status": "advisory_accepted",
+          "stop_reason": "scope_accepted"
+        }
+      },
+      "frames": [
+        {
+          "frame_id": "f_001",
+          "title": "候选新距离构成",
+          "fact_ids": [
+            "F18cd1672e8dabce683ed75bb170e51fea08c5253d889897b4cf78b4cd4940619",
+            "Ff8aaef9f25268567944a0958fdd51ece967bcc44e3abc254baaea34c57b8c917"
+          ],
+          "phase": null,
+          "visual_types": []
+        },
+        {
+          "frame_id": "f_002",
+          "title": "前驱在分支内写入",
+          "fact_ids": [
+            "F9933361059aff0bbbdbae2f6b720d6fc96165e35b72c2000a6553926bd82bbec",
+            "F6c7902eaab6cd8f9d70486a6f944d462d28e7a7c6b0da0e8595f4870b01b494a"
+          ],
+          "phase": null,
+          "visual_types": []
+        },
+        {
+          "frame_id": "f_003",
+          "title": "队列优先级更新",
+          "fact_ids": [
+            "F7728618b00bc01278b18a5eb3e55cff529724c1da8ddcf045cf90ba7e1c22416",
+            "F17fdf65a216bc2a19efa0650c26aed22263f897492126ae3ccb10d13370ed817"
+          ],
+          "phase": null,
+          "visual_types": []
+        }
+      ]
+    }
+  ]
+}
