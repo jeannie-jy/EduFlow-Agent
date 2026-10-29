@@ -1,0 +1,86 @@
+{
+  "schema_version": "independent-new-source-two-stage-execution-v2",
+  "revision": "e2bb21ef1c793ef7c11a8116da8399a0517218f0",
+  "manifest_sha256": "3ed024e3636d37593787387048339ef23387390a44fac6baeb7d4a0c0555ff97",
+  "manifest_path": "tmp\\teaching-independent-new3-20261029\\manifest.json",
+  "source_dir": "agent\\evals\\datasets\\teaching_independent_candidates_20261029",
+  "new_sources": 10,
+  "collections": 2,
+  "cases_per_stage": 40,
+  "positive_cases": 30,
+  "boundary_cases": 10,
+  "source_qualified_gold_facts": 100,
+  "annotation_reviewer_type": "self_source_review",
+  "stages": [
+    {
+      "stage": "baseline",
+      "attempts": 1,
+      "hard_cap_including_embedding_cny": "12.00"
+    },
+    {
+      "stage": "candidate",
+      "attempts": 1,
+      "hard_cap_including_embedding_cny": "11.25"
+    }
+  ],
+  "stage_order": [
+    "baseline",
+    "candidate"
+  ],
+  "execute_candidate_after_incomplete_baseline": true,
+  "budget_policy": "hard-cap-trial",
+  "explicit_trial_ceiling_cny": {
+    "baseline": "12.00",
+    "candidate": "11.25"
+  },
+  "total_hard_cap_including_embedding_cny": "23.25",
+  "network": false,
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "additional_authorization_cny": "0",
+  "authorization_ledger_relative_path": "tmp\\rag-teaching-additional-20261029\\authorization-additional-50cny.sqlite3",
+  "authorization_ledger_sha256": "e0e1e6c9f022d6d04e10b884b64f29d92deb187bd3725e4948e292a9a60652a4",
+  "original_ledger_sha256": "0b480f69fee30c2695954851dc87dca88956b5fa89852dade950f922837df469",
+  "accounting_before": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 14.0703845,
+    "remaining_cny": {
+      "baseline": 16.117956,
+      "candidate": 11.260088,
+      "development": 1.586348,
+      "embedding": 2.9652235,
+      "reserve": 4.0
+    }
+  },
+  "full_worst_case_envelope_covered": false,
+  "completion_guaranteed": false,
+  "partial_run_is_not_acceptance": true,
+  "authorization_granted": false,
+  "requires_explicit_execution_approval": true,
+  "provider_calls": 0,
+  "boundary_protocol": "source-bound-refusal-v2",
+  "boundary_protocol_change": "Opt-in source-validated counterevidence with manually reviewed explicit refusal, unresolved gaps and no fabricated execution claims. No positive fact credit; legacy protocol and failures unchanged.",
+  "execution_stop_rules": "Each stage once. Request reservation before every call; insufficient balance or unpriced/missing model identity stops the stage. Infrastructure failure stops the execution until diagnosis; no automatic retry. Normal incomplete baseline can be followed once by candidate with its separate cap.",
+  "scoring": "A stage must complete all 40 tasks before bound source/manual visual review. Positive distinct facts>=100; Recall@5>=90%; support>=95%; coverage/delivery>=90%; boundary10/10. Do not tune on heldout answers or claim quality from structure checks.",
+  "limitations": "New sources may contain defects and absent helper dependencies; retain original bytes and scope-qualified annotations. Manual traces are constructed examples, not source execution. This offline run does not verify web generation, video, deployment or login. Defaults remain false until all enablement gates pass.",
+  "pricing_checked_at": "2026-10-29",
+  "pricing": {
+    "generation_peak_usd_per_million": {
+      "input_cache_miss": "0.30",
+      "output": "1.20"
+    },
+    "conservative_cny_per_usd": "10",
+    "embedding_cny_per_million_input": "0.5",
+    "sources": [
+      "https://api-docs.deepseek.com/quick_start/pricing/",
+      "https://help.aliyun.com/zh/model-studio/text-embedding-v4"
+    ],
+    "note": "Official pricing read during offline preparation; recheck execution date. Conservative budget receipts are not invoice verification."
+  },
+  "environment_readiness_file": "environment-readiness.json",
+  "environment_readiness_sha256": "a85788292daf537cbfdd6d9f60d459cd94979ba875976ca542de79096b6725ed",
+  "credential_material_id": "792a0e2c-0b53-479f-ac89-fe4fa845a2e2",
+  "execution_commands_file": "execution-commands.json"
+}
