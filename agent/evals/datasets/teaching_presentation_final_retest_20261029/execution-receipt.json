@@ -1,0 +1,60 @@
+{
+  "schema_version": "presentation-final-development-receipt-v1",
+  "user_answer": "批准本次1.50元复验",
+  "revision": "8a62bddac0b7b0dc33688b9c6edacc79248c679c",
+  "authorized_attempts": 1,
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "hard_cap_including_embedding_cny": "1.50",
+  "conservative_usage_upper_cny_exact": "0.5355740",
+  "request_counts": {
+    "embedding": 62,
+    "generation": 15
+  },
+  "all_receipts_complete": true,
+  "temporary_database_count": 0,
+  "accounting_after": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 1.489943,
+    "remaining_cny": {
+      "baseline": 18.0,
+      "candidate": 20.0,
+      "development": 3.517346,
+      "embedding": 2.992711,
+      "reserve": 4.0
+    }
+  },
+  "raw_files_sha256": {
+    "cost-ledger.json": "d7b84e17d6ae841497eb419aa62315a270471e163494a3baa51d6747e5aeaa5e",
+    "migration.log": "314bb45df0ac2baec72699596c8e3cbd28a1ce36b79104ee763b7761c7ac1c86",
+    "report.json": "b5f6f69dd6ec7c30561c789d857cc9bb2afbb6d0af118390065b9d23a91edb37",
+    "response-0051.json": "ce32db4d899067ed20a2d4bce302a3fa567f3d7119a01f321803ab76285bfb4c",
+    "response-0052.json": "b82413493e5fe69296f45e1a746591a384acb491549ca3956220cbc9a85554ad",
+    "response-0059.json": "c86e12defdfbd609156e4e37bb47fcb85d1d571d744595ec90367a36612ec58e",
+    "response-0060.json": "4a28a0438bce430a0dd1e9c9bab841e3bdc87a4240541f65d3065a95955cecf0",
+    "response-0061.json": "af90f83b5d5f4b94797a2862692e166f2ef112950338d14aa9f31616af317455",
+    "response-0062.json": "78a606a5bd2f5fbae1ce71ba3a29afa913ca03123a886c16cc7cc296d73b2233",
+    "response-0063.json": "ade47f317d670569016bb40c7c2f6d3aa49e3b04694ceb69b298397064b5766d",
+    "response-0066.json": "d0d217fdb594251728690c459180dd208e696db309f9f85d63916e097f849e74",
+    "response-0067.json": "5c1ed91072a9e6543ecac70a6ec320ffdfa5662025f8dc6f4782198bfc8ff1d7",
+    "response-0068.json": "875e89a42e9997fa0c221b3a31126e2a79b57bcb8aaafb8b0183f440d504235d",
+    "response-0069.json": "f9da3ccc8401eea0c8c2f646f11d6e7b67fde6375a7806f840f82e294004d690",
+    "response-0070.json": "c1f740568ef44e6de27e45c9079bf40940f61939864d5b2eb99b8d4337a81552",
+    "response-0075.json": "601bc2e33b2b7bf950a1af108703a1c2791270e0c290b651af9bde2fd2546f58",
+    "response-0076.json": "03533ca93f41e2395ad54b038b14a4414c1b594b4d2f7ce87d1378c72840b824",
+    "response-0077.json": "6ff985d9c49f8e5ecb61a26198513fa1a2f92a7906c05b922c124c07032e1e72",
+    "retest_bfs_discovery.json": "236d117a287f4cf663dfc8eff6a3ab74995a6494626556ac3edda5b98242e1d9",
+    "retest_bubble_scope.json": "00065871a6e22a369bea05ec83de68c4413b811928ef88a2ff92ae831ee79b52",
+    "retest_dijkstra_updates.json": "cc2ccfa712e1e41d631d23a0493e4213f33bef44e1dd9a5994afdd6dbb43bf37"
+  },
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "findings": [
+    "Three tasks returned complete workflows; this is not semantic acceptance.",
+    "Dijkstra code visuals retained, but missing priority facts were appended to shortest unrelated frames by complete_fact_selection; model code highlights also lag calculation/comparison by one line.",
+    "BFS narration and code/table agree on dequeue and gray-before-enqueue.",
+    "Bubble comparison illustration lacks compare_pair hints, falls through to execution compiler, and becomes sorted terminal array despite explanatory goal."
+  ]
+}
