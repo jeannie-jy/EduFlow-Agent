@@ -436,7 +436,7 @@ class FramesGenerator(BaseGenerator):
         if pack:
             from services.teaching_evidence import complete_fact_selection, finish_teaching_trace
 
-            dsl = finish_teaching_trace(dsl)
+            dsl = finish_teaching_trace(dsl, pack)
             dsl = complete_fact_selection(dsl, pack)
         dsl = finalize_dsl(dsl)
         if strict or pack:

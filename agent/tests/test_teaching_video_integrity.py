@@ -8,6 +8,16 @@ from tools.algorithm_trace_compiler import compile_algorithm_trace
 from tools.normalize_dsl import normalize_dsl
 
 
+def test_material_explanation_keeps_last_step_instead_of_forcing_completion():
+    dsl = {"topic": "BFS", "frames": [{"title": "队首取出"}, {
+        "title": "先改灰再入队", "state_snapshot": {"phase": "discover"},
+        "visual_objects": [{"type": "code_block", "code": "color = gray; enqueue(v)"}]}]}
+    assert finish_teaching_trace(dsl, {"goals": [{"kind": "material"}]}) == dsl
+    changed = finish_teaching_trace(dsl, {"goals": [{"kind": "simulation"}]})
+    assert changed["frames"][-1]["state_snapshot"]["phase"] == "summary"
+    assert dsl["frames"][-1]["state_snapshot"]["phase"] == "discover"
+
+
 def test_long_narration_retains_ending_fact_and_citation_in_srt():
     text = "需要保留的事实和适用条件。" * 30 + "END_REQUIRED_CITATION"
     srt = generate_subtitles_srt({"frames": [{"narration": text}]})

@@ -76,3 +76,16 @@ def test_unanchored_or_unplanned_requirements_fail_instead_of_disappearing(chang
         raw["scope"] = "optional_extension"
     with pytest.raises(ValueError, match=error):
         build_scoped_plan([raw], "解释栈何时移除顶部元素")
+def test_short_request_schema_uses_literal_clauses_not_model_paraphrases():
+    from services.task_scope import scoped_goals_schema, teacher_quote_options
+
+    topic = "限定本题输入图中所有边权为正。根据代码解释Dijkstra如何比较新旧距离，更新了前驱和队列优先级。"
+    schema = scoped_goals_schema(topic)["items"]["properties"]
+    choices = schema["requirements"]["items"]["properties"]["task_quote"]["enum"]
+    assert choices and all(quote in topic for quote in choices)
+    assert "更新了前驱和队列优先级" in choices
+    assert "更新前驱" not in choices
+    assert "限定本题输入所有边权为正" not in choices
+    assert teacher_quote_options("很长" * 241) == []
+
+

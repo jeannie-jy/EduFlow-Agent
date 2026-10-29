@@ -7,10 +7,20 @@ is used here; evidence still has to support every accepted factual claim.
 
 from __future__ import annotations
 
+import re
+
 from services.query_plan import build_query_plan, query_goals_schema
 
 
-def scoped_goals_schema() -> dict:
+def teacher_quote_options(topic: str) -> list[str]:
+    """Closed exact clauses for short requests; never silently clip long tasks."""
+    clauses = list(dict.fromkeys(part.strip() for part in re.split(r"[，。；！？\n]+", topic) if part.strip()))
+    if not clauses or len(clauses) > 32 or any(len(part) > 240 for part in clauses):
+        return []
+    return list(dict.fromkeys(([topic] if 0 < len(topic) <= 240 else []) + clauses))
+
+
+def scoped_goals_schema(topic: str | None = None) -> dict:
     schema = query_goals_schema()
     item = schema["items"]
     text = {"type": "string", "minLength": 1, "maxLength": 240}
@@ -25,6 +35,12 @@ def scoped_goals_schema() -> dict:
             "basis": {"type": "string", "enum": ["source_applicability", "teacher_given"]},
             "task_quote": {"type": "string", "maxLength": 240}},
         "required": ["question", "required_for", "necessity", "basis", "task_quote"], "additionalProperties": False}
+    options = teacher_quote_options(topic) if isinstance(topic, str) else []
+    if options:
+        item["properties"]["requirements"]["items"]["properties"]["task_quote"] = {
+            "type": "string", "enum": options}
+        item["properties"]["premises"]["items"]["properties"]["task_quote"] = {
+            "type": "string", "enum": ["", *options]}
     return schema
 
 

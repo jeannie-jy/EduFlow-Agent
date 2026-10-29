@@ -424,7 +424,7 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
     if agentic_plan:
         from services.task_scope import scoped_goals_schema
 
-        output_schema["properties"]["query_goals"] = scoped_goals_schema()
+        output_schema["properties"]["query_goals"] = scoped_goals_schema(user_input)
         output_schema["required"].append("query_goals")
         user_message += (
             "\n同时给出 query_goals：将用户要求拆成最多8个可独立检索的教学目标，"
@@ -2459,7 +2459,7 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
     if knowledge_graph.get("teaching_evidence_pack") and not regeneration_scope:
         from services.teaching_evidence import complete_fact_selection, finish_teaching_trace
 
-        dsl = finish_teaching_trace(dsl)
+        dsl = finish_teaching_trace(dsl, pack)
         dsl = complete_fact_selection(dsl, knowledge_graph["teaching_evidence_pack"])
     # Never expose a model-authored artifact directly.  The final boundary
     # canonicalizes legacy shapes, compiles executable algorithm state and

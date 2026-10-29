@@ -67,3 +67,5 @@
 2026-10-29预算停止事实保留修复：coder批次遇budget_exceeded立即向上传播，不再占位填充或继续后批；模块FramesGenerator和旧coder事实包路径返回partial_pack_dsl，不做额外付费引用修订。部分事实预览即使覆盖所有组件也强制标记incomplete，generation_stop_reason阻止导出和视频依赖，apply_pack再核验不能抹去停止标记。上次真实BFS保存包零API回放保留6事实为1帧预览，原文身份验证与导出拒绝通过；不改写原预算停止报告，不算质量交付。71项事实/交付回放/生成器/分发测试及Ruff通过，仍有测试Connection._cancel警告。无新付费，完整Agentic RAG、BFS画面对齐、Dijkstra及独立验收仍未完成，默认false。
 
 2026-10-29新增50元经具体方案批准后建立唯一独立账本，D5/B18/C20/E3/R4，原账本SHA不变。e12327e首轮单次1.50元候选三题已执行：三题处理、BFS/冒泡结构通过，Dijkstra两次task_anchor_not_in_user_request未进入语义复核；整组仍失败。BFS新帧仅代码/表格，但第二帧仍误标推演完成/summary，待查最终化处理。12生成58向量70完整回执，含向量保守0.3856875元，未预算停止/重跑；临时库清理复核0。新增剩开发4.616717、向量2.9975955、baseline18、candidate20、预留4，总49.6143125；独立阶段未授权执行，预留未调配。见teaching_additional_development_20261029，默认false。
+
+2026-10-29定位并修复两处：finish_teaching_trace原先仅靠BFS/Dijkstra主题强制末帧summary并覆盖标题，现传入事实包，非simulation目标保留讲解帧；显式推演仍保留终态编译。真实BFS原始response-0061末帧本为着色先于入队/discover_white_neighbor，零API回放确认完整保留，不修改历史产物。Dijkstra原始task_quote多处改写教师句子；短需求schema改为原始整句/分句枚举，teacher_given前提允许相同枚举，来源条件仅允许空引用。长需求不静默裁切，回退原字符串契约。字面正确仍必须完整独立语义复核，手工精确引文回放只证明结构可通过，不自动修订或自动放行旧模型问题。108项范围/事实/视频完整性/生成器/分发测试及Ruff通过；仍有测试Connection._cancel警告。未新增付费，尚需真实模型开发复验和独立验收，默认false。

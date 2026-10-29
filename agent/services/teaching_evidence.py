@@ -36,9 +36,11 @@ def digest(value: Any) -> str:
                                     separators=(",", ":"), allow_nan=False).encode()).hexdigest()
 
 
-def finish_teaching_trace(dsl: dict) -> dict:
+def finish_teaching_trace(dsl: dict, pack: dict | None = None) -> dict:
     """A complete lesson ends at the simulator's terminal state, never a model estimate."""
     result = deepcopy(dsl)
+    if pack is not None and not any(goal.get("kind") == "simulation" for goal in pack.get("goals", [])):
+        return result  # Explaining source facts does not require a terminal execution frame.
     frames = result.get("frames", [])
     if len(frames) >= 2 and re.search(r"Dijkstra|BFS|广度优先", str(result.get("topic", "")), re.I):
         last = frames[-1]
