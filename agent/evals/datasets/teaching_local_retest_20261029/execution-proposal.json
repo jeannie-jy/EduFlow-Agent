@@ -1,0 +1,45 @@
+{
+  "schema_version": "local-development-retest-proposal-v1",
+  "revision": "0449f4a3694249ed9fe55e8baf62e9407c00939d",
+  "suite_sha256": "167cdd1e5d1c38a517f68515d3cbeeec10a4867721bd26e23e4c817c6c5f45af",
+  "authorization_ledger_sha256": "211cfb5ac8e8b3b4a1e01e52d00a3d19c35ed9da7d759d88bccf257d6a246d0a",
+  "original_accounting": {
+    "available": true,
+    "policy": "teaching-retest-followup-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 48.9466295,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 0.40103,
+      "embedding": 0.187885,
+      "reserve": 0.4644555
+    }
+  },
+  "proposed_remaining_cny": {
+    "baseline": 0.0,
+    "candidate": 0.0,
+    "development": 0.85103,
+    "embedding": 0.187885,
+    "reserve": 0.0144555
+  },
+  "transfer_cny": "0.45",
+  "transfer_from": "reserve",
+  "transfer_to": "development",
+  "policy_name": "teaching-local-20261029",
+  "total_authorization_cny": "50",
+  "additional_authorization_cny": "0",
+  "mode": "candidate",
+  "run_count": 1,
+  "case_count": 3,
+  "hard_cap_including_embedding_cny": "0.85",
+  "network": false,
+  "automatic_reruns": 0,
+  "stop_before_unreservable_request": true,
+  "completion_guaranteed": false,
+  "full_worst_case_covered": false,
+  "independent_acceptance": false,
+  "requires_explicit_user_authorization": true,
+  "authorization_granted": false,
+  "purpose": "Recheck all three exposed tasks after question-outline and teacher-input fixes; inspect frames, facts, source support and unresolved scope failure. No held-out data."
+}

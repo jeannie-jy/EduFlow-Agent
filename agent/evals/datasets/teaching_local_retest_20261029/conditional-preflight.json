@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "issues": [],
+  "suite_sha256": "167cdd1e5d1c38a517f68515d3cbeeec10a4867721bd26e23e4c817c6c5f45af",
+  "provider_calls": 0,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "budget_authorized": false,
+  "requested_run_limit_cny": "0.85",
+  "development_stage_remaining_cny": "0.85103",
+  "production_profile": {
+    "modules": [
+      "frames"
+    ],
+    "generation": "production_defaults",
+    "network": false
+  },
+  "allocation_applied": false,
+  "balance_is_proposed_not_actual": true
+}
