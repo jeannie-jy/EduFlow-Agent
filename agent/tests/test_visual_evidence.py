@@ -1,0 +1,277 @@
+"""Synthetic source-visual transport/gate fixtures, not model accuracy proof."""
+
+import json
+from copy import deepcopy
+from unittest.mock import AsyncMock, patch
+
+import pytest
+
+from services.model_budget import ModelBudgetExceeded
+from services.teaching_evidence import apply_pack, build_pack, ensure_exportable
+from services.visual_evidence import POLICY, review_visuals_once
+
+
+def fixture():
+    sources = [{"source_id": "synthetic", "chunk_id": "c1", "version": "v1", "title": "Synthetic",
+                "locator": "section:1;char:0-20", "content": "Queue appends items."}]
+    plan = {"objectives": ["Explain append"]}
+    pack = build_pack([{"statement": "队列追加元素", "premises": [], "goal_ids": ["g1"],
+                       "evidence_refs": [{"tag": "E1", "quote": sources[0]["content"]}]}], sources, plan)
+    frame = {"frame_id": "f1", "title": "Synthetic visual", "fact_ids": [pack["facts"][0]["fact_id"]],
+             "visual_objects": [{"id": "claim", "type": "formula", "latex": "X \\Rightarrow Y"}],
+             "state_snapshot": {}, "animations": [], "interaction_hooks": [], "checks": []}
+    artifact = apply_pack({"schema_version": "1.0", "project_id": "synthetic", "topic": "Explain append",
+        "constraints": {"knowledge_scope": "selected_materials"}, "knowledge_graph": {"sources": sources},
+        "frames": [frame]}, pack, sources)
+    return artifact, pack, sources, plan
+
+
+def response(kwargs, verdict="supported"):
+    payload = json.loads(kwargs["user_message"])
+    return {"review_scope": payload["review_scope"], "reviews": [
+        {"frame_id": frame["frame_id"], "verdict": verdict, "reason": "Synthetic transport verdict, not entailment"}
+        for frame in payload["frames"]]}
+
+
+@pytest.mark.asyncio
+async def test_exact_supported_review_is_bound_and_survives_citation_rendering():
+    artifact, pack, sources, _ = fixture()
+    model = AsyncMock(side_effect=lambda **kwargs: response(kwargs))
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=model)
+    assert model.await_count == 1 and model.await_args.kwargs["max_attempts"] == 1
+    payload = json.loads(model.await_args.kwargs["user_message"])
+    assert payload["quoted_spans"][0]["quote"] == sources[0]["content"]
+    assert payload["facts"][0]["fact_id"] == pack["facts"][0]["fact_id"]
+    assert checked["visual_evidence_audit"]["status"] == "advisory_supported"
+    assert checked["visual_evidence_audit"]["semantic_entailment_verified"] is False
+    ensure_exportable(checked)
+    ensure_exportable(apply_pack(checked, pack, sources, render=True))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change", ["formula", "state", "title", "asset", "parameter", "constraint", "unknown_policy", "missing_receipt"])
+async def test_visual_or_state_changes_cannot_reuse_supported_receipt(change):
+    artifact, pack, sources, _ = fixture()
+    checked = await review_visuals_once(artifact, pack, sources,
+        llm_call=AsyncMock(side_effect=lambda **kwargs: response(kwargs)))
+    if change == "formula":
+        checked["frames"][0]["visual_objects"][0]["latex"] = "invented guarantee"
+    elif change == "state":
+        checked["frames"][0]["state_snapshot"] = {"n": 8}
+    elif change == "title":
+        checked["frames"][0]["title"] = "unreviewed guarantee"
+    elif change == "asset":
+        checked["assets"] = [{"id": "unreviewed"}]
+    elif change == "parameter":
+        checked["parameters"] = [{"key": "n", "default_value": 8}]
+    elif change == "constraint":
+        checked["constraints"]["authoritative_user_definition"] = {"definition": "changed"}
+    elif change == "unknown_policy":
+        checked["visual_evidence_policy"] = "unknown"
+    else:
+        del checked["visual_evidence_audit"]
+    with pytest.raises(ValueError):
+        ensure_exportable(checked)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("verdict", ["unsupported", "uncertain"])
+async def test_rejected_frame_loses_untrusted_visuals_states_and_titles_but_keeps_facts(verdict):
+    artifact, pack, sources, _ = fixture()
+    original = deepcopy(artifact)
+    checked = await review_visuals_once(artifact, pack, sources,
+        llm_call=AsyncMock(side_effect=lambda **kwargs: response(kwargs, verdict)))
+    assert artifact == original
+    assert checked["frames"][0]["narration"] == original["frames"][0]["narration"]
+    assert checked["frames"][0]["fact_ids"] == original["frames"][0]["fact_ids"]
+    assert checked["frames"][0]["visual_objects"] == []
+    assert "X \\Rightarrow Y" not in str(checked["frames"])
+    assert checked["frames"][0]["state_snapshot"] == {"evidence_status": "visual_unverified"}
+    assert checked["visual_evidence_audit"]["status"] == "rejected"
+    again = apply_pack(checked, pack, sources, render=True)
+    assert again["citation_audit"]["status"] == "incomplete"
+    assert again["teaching_plan"]["status"] == "incomplete"
+    with pytest.raises(ValueError):
+        ensure_exportable(again)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change", ["scope", "missing", "duplicate", "invented", "bad_verdict", "bad_reason", "extra"])
+async def test_malformed_review_never_exposes_original_visuals_or_retries(change):
+    artifact, pack, sources, _ = fixture()
+    def malformed(**kwargs):
+        value = response(kwargs)
+        if change == "scope":
+            value["review_scope"] = "old"
+        elif change == "missing":
+            value["reviews"] = []
+        elif change == "duplicate":
+            value["reviews"] *= 2
+        elif change == "invented":
+            value["reviews"][0]["frame_id"] = "other"
+        elif change == "bad_verdict":
+            value["reviews"][0]["verdict"] = "trusted"
+        elif change == "bad_reason":
+            value["reviews"][0]["reason"] = None
+        else:
+            value["auto_pass"] = True
+        return value
+    model = AsyncMock(side_effect=malformed)
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=model)
+    assert model.await_count == 1
+    assert checked["visual_evidence_audit"]["status"] == "unavailable"
+    assert all(not frame["visual_objects"] for frame in checked["frames"])
+    assert checked["teaching_plan"]["facts"] == pack["facts"]
+    with pytest.raises(ValueError):
+        ensure_exportable(checked)
+
+
+@pytest.mark.asyncio
+async def test_budget_stop_returns_checked_fact_preview_without_further_model_work():
+    artifact, pack, sources, _ = fixture()
+    model = AsyncMock(side_effect=ModelBudgetExceeded("secret diagnostic"))
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=model)
+    assert model.await_count == 1
+    assert checked["generation_stop_reason"] == "budget_exceeded"
+    assert "secret diagnostic" not in str(checked)
+    model.reset_mock()
+    await review_visuals_once(checked, pack, sources, llm_call=model)
+    model.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change", ["too_many_frames", "too_large", "unknown_fact", "duplicate_frame"])
+async def test_unbound_or_oversized_inputs_stop_before_provider(change):
+    artifact, pack, sources, _ = fixture()
+    if change == "too_many_frames":
+        artifact["frames"] = [{**deepcopy(artifact["frames"][0]), "frame_id": f"f{i}"} for i in range(33)]
+    elif change == "too_large":
+        artifact["frames"][0]["visual_objects"][0]["latex"] = "x" * 100_000
+    elif change == "unknown_fact":
+        artifact["frames"][0]["fact_ids"] = ["unknown"]
+    else:
+        artifact["frames"] *= 2
+    model = AsyncMock(side_effect=AssertionError("unexpected provider call"))
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=model)
+    model.assert_not_awaited()
+    assert checked["generation_stop_reason"] == "visual_review_input_invalid_or_too_large"
+
+
+@pytest.mark.asyncio
+async def test_stale_pack_never_reaches_visual_provider():
+    artifact, pack, sources, _ = fixture()
+    sources[0]["version"] = "changed"
+    model = AsyncMock()
+    with pytest.raises(ValueError, match="stale_evidence_catalog"):
+        await review_visuals_once(artifact, pack, sources, llm_call=model)
+    model.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_payload_change_during_review_cannot_borrow_old_receipt():
+    artifact, pack, sources, _ = fixture()
+    async def changed(**kwargs):
+        artifact["frames"][0]["title"] = "changed while awaiting"
+        return response(kwargs)
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=changed)
+    assert checked["generation_stop_reason"] == "visual_review_input_changed"
+    assert all(not frame["visual_objects"] for frame in checked["frames"])
+
+
+@pytest.mark.asyncio
+async def test_production_frames_generator_runs_visual_veto_after_fact_citation_gate(monkeypatch):
+    from config import get_settings
+    from generators.frames_generator import FramesGenerator
+
+    artifact, pack, sources, plan = fixture()
+    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
+    model = AsyncMock(side_effect=lambda **kwargs: response(kwargs, "unsupported"))
+    with (patch("agents.nodes._generate_coder_batches", new=AsyncMock(return_value={"frames": artifact["frames"]})),
+          patch("agents.llm_client.call_llm_structured", new=model)):
+        checked = await FramesGenerator().generate(teaching_plan=plan,
+            knowledge_graph={"sources": sources, "teaching_evidence_pack": pack}, user_input="Explain append",
+            constraints={"knowledge_scope": "selected_materials"}, project_id="synthetic")
+    assert model.await_count == 1
+    assert checked["visual_evidence_policy"] == POLICY
+    assert checked["visual_evidence_audit"]["status"] == "rejected"
+    assert checked["frames"][0]["visual_objects"] == []
+
+
+@pytest.mark.asyncio
+async def test_legacy_disabled_path_does_not_add_a_provider_request(monkeypatch):
+    from agents.nodes import _review_material_visuals
+    from config import get_settings
+
+    artifact, _, sources, _ = fixture()
+    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", False)
+    with patch("services.visual_evidence.review_visuals_once", new=AsyncMock()) as review:
+        assert await _review_material_visuals(artifact, {"retrieval": {"sources": sources}}) is artifact
+    review.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_production_coder_path_runs_the_same_bound_visual_veto(monkeypatch):
+    from agents.nodes import coder_node
+    from config import get_settings
+
+    artifact, pack, sources, plan = fixture()
+    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
+    model = AsyncMock(side_effect=lambda **kwargs: response(kwargs, "uncertain"))
+    with (patch("agents.nodes._generate_coder_batches", new=AsyncMock(return_value={"frames": artifact["frames"]})),
+          patch("agents.llm_client.call_llm_structured", new=model)):
+        result = await coder_node({"teaching_plan": plan, "knowledge_graph": {"sources": sources, "teaching_evidence_pack": pack},
+            "retrieval": {"sources": sources}, "constraints": {"knowledge_scope": "selected_materials"},
+            "user_input": "Explain append", "project_id": "synthetic", "coder_batch_mode": True})
+    assert model.await_count == 1
+    assert result["dsl"]["visual_evidence_audit"]["status"] == "rejected"
+    assert result["dsl"]["frames"][0]["visual_objects"] == []
+
+
+@pytest.mark.asyncio
+async def test_no_accepted_facts_never_reaches_visual_provider():
+    artifact, _, sources, plan = fixture()
+    empty = build_pack([], sources, plan)
+    model = AsyncMock(side_effect=AssertionError("unexpected visual call"))
+    checked = await review_visuals_once(artifact, empty, sources, llm_call=model)
+    model.assert_not_awaited()
+    assert checked["generation_stop_reason"] == "no_accepted_facts"
+    assert checked["frames"][0]["state_snapshot"]["evidence_status"] == "citation_unverified"
+
+
+@pytest.mark.asyncio
+async def test_module_preserves_reviewed_teacher_constraints():
+    import asyncio
+    from types import SimpleNamespace
+
+    from services.module_dispatcher import _run_module
+
+    artifact, pack, sources, _ = fixture()
+    artifact["constraints"]["difficulty"] = "intermediate"
+    checked = await review_visuals_once(artifact, pack, sources,
+        llm_call=AsyncMock(side_effect=lambda **kwargs: response(kwargs)))
+    gen = SimpleNamespace(generate=AsyncMock(return_value=checked), validate=lambda _value: [])
+    _, output, _, error = await _run_module("frames", gen, semaphore=asyncio.Semaphore(1),
+        constraints=artifact["constraints"], knowledge_graph={"sources": sources})
+    assert error is None
+    assert output["constraints"] == artifact["constraints"]
+    ensure_exportable(output)
+
+
+@pytest.mark.asyncio
+async def test_module_rejects_visually_unsupported_lesson_without_discarding_facts():
+    import asyncio
+    from types import SimpleNamespace
+
+    from services.module_dispatcher import _run_module
+
+    artifact, pack, sources, _ = fixture()
+    checked = await review_visuals_once(artifact, pack, sources,
+        llm_call=AsyncMock(side_effect=lambda **kwargs: response(kwargs, "unsupported")))
+    gen = SimpleNamespace(generate=AsyncMock(return_value=checked), validate=lambda _value: [])
+    _, output, _, error = await _run_module("frames", gen, semaphore=asyncio.Semaphore(1),
+        constraints=artifact["constraints"], knowledge_graph={"sources": sources})
+    assert error is not None
+    assert output["teaching_plan"]["facts"] == artifact["teaching_plan"]["facts"]
+    assert all(not frame["visual_objects"] for frame in output["frames"])
+    with pytest.raises(ValueError):
+        ensure_exportable(output)

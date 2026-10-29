@@ -531,6 +531,10 @@ def ensure_exportable(dsl: dict) -> None:
     status = (dsl.get("citation_audit") or {}).get("status")
     if status not in {"structure_checked", "locator_checked_not_semantically_verified"}:
         raise ValueError("资料证据未完成核验，请补充缺失目标或重新生成后导出")
+    if "visual_evidence_policy" in dsl:
+        from services.visual_evidence import require_valid_visual_audit
+
+        require_valid_visual_audit(dsl)
     if dsl.get("teaching_evidence_pack"):
         checked = apply_pack(dsl, dsl["teaching_evidence_pack"], (dsl.get("knowledge_graph") or {}).get("sources", []),
                              render=bool((dsl.get("citation_audit") or {}).get("rendered")))

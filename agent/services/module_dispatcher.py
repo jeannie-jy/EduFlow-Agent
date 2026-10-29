@@ -351,7 +351,8 @@ async def _run_module(mod_id: str, gen, *, semaphore: asyncio.Semaphore, **kwarg
             from services.material_citations import citation_catalog_binding, citation_refusal
             from services.teaching_evidence import ensure_exportable
 
-            output["constraints"] = {"knowledge_scope": "selected_materials"}
+            output["constraints"] = {**(output.get("constraints") if isinstance(output.get("constraints"), dict) else {}),
+                                     "knowledge_scope": "selected_materials"}
             expected_sources = (kwargs.get("knowledge_graph") or {}).get("sources", [])
             audit = output.get("citation_audit") or {}
             if audit.get("status") == "unverified" and audit.get("catalog_binding") == citation_catalog_binding(expected_sources):
@@ -378,6 +379,10 @@ async def _run_module(mod_id: str, gen, *, semaphore: asyncio.Semaphore, **kwarg
                 if (output.get("citation_audit") or {}).get("status") == "no_evidence":
                     return mod_id, output, [], "指定资料未找到可核验的主题证据，请补充资料"
                 if output.get("teaching_evidence_pack"):
+                    if output.get("generation_stop_reason") == "budget_exceeded":
+                        return mod_id, output, [], "生成预算不足，已保留资料事实供核查；交付未完成，不能导出"
+                    if output.get("visual_evidence_policy"):
+                        return mod_id, output, [], "画面尚未通过资料核验，已保留可核验事实；请补充证据或修订画面"
                     return mod_id, output, [], "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
                 raise
         if strict and mod_id == "video":

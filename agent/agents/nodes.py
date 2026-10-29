@@ -1317,6 +1317,17 @@ def _apply_material_citation_gate(
     return citation_refusal(dsl, sources, issues)
 
 
+async def _review_material_visuals(dsl: dict[str, Any], state: AgentState) -> dict[str, Any]:
+    """Candidate facts also constrain every visible/state claim in the frames."""
+    pack = dsl.get("teaching_evidence_pack")
+    if (not get_settings().agentic_rag_enabled or not pack
+            or (dsl.get("citation_audit") or {}).get("status") == "unverified"):
+        return dsl
+    from services.visual_evidence import review_visuals_once
+
+    return await review_visuals_once(dsl, pack, (state.get("retrieval") or {}).get("sources", []))
+
+
 async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState) -> dict[str, Any]:
     """Give a structurally invalid draft one bounded repair, then recheck normally.
 
@@ -2512,6 +2523,7 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
     )
     dsl = await _repair_material_citations_once(dsl, state)
     dsl = _apply_material_citation_gate(dsl, state)
+    dsl = await _review_material_visuals(dsl, state)
 
     frame_count = len(dsl["frames"])
     logger.info("Coder: 完成 | frames=%d", frame_count)
