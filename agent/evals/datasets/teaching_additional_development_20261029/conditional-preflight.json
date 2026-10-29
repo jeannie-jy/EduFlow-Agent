@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "issues": [],
+  "suite_sha256": "22eed09b958af24919309b9c08d54e692bd18d7998c16169a4a45de50a51ec30",
+  "provider_calls": 0,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "budget_authorized": false,
+  "requested_run_limit_cny": "1.5",
+  "development_stage_remaining_cny": "5",
+  "production_profile": {
+    "modules": [
+      "frames"
+    ],
+    "generation": "production_defaults",
+    "network": false
+  },
+  "conditional_on_new_authorization": true,
+  "actual_new_ledger_created": false
+}

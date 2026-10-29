@@ -65,3 +65,5 @@
 2026-10-29 b1779b5获批0.43元复验：仅冒泡工作流返回且结构通过；BFS在coder调用前最坏预留不足，ModelBudgetExceeded后fallback无有效fact_ids、交付空帧；Dijkstra未执行。处理2、返回1、预算停止，整组未完成，不能宣称BFS画面对齐或Dijkstra范围修复已通过。9生成58向量67完整回执，含向量上界0.22143元；临时库清理并复核0，无重跑/追加/调配。账本占用49.5819065，剩开发0.220562、向量0.183076、预留0.0144555。结果见teaching_scope_presentation_retest_20261029，后续检查预算停止时保留事实的部分呈现，真实质量和独立验收仍欠，默认false。
 
 2026-10-29预算停止事实保留修复：coder批次遇budget_exceeded立即向上传播，不再占位填充或继续后批；模块FramesGenerator和旧coder事实包路径返回partial_pack_dsl，不做额外付费引用修订。部分事实预览即使覆盖所有组件也强制标记incomplete，generation_stop_reason阻止导出和视频依赖，apply_pack再核验不能抹去停止标记。上次真实BFS保存包零API回放保留6事实为1帧预览，原文身份验证与导出拒绝通过；不改写原预算停止报告，不算质量交付。71项事实/交付回放/生成器/分发测试及Ruff通过，仍有测试Connection._cancel警告。无新付费，完整Agentic RAG、BFS画面对齐、Dijkstra及独立验收仍未完成，默认false。
+
+2026-10-29新增50元经具体方案批准后建立唯一独立账本，D5/B18/C20/E3/R4，原账本SHA不变。e12327e首轮单次1.50元候选三题已执行：三题处理、BFS/冒泡结构通过，Dijkstra两次task_anchor_not_in_user_request未进入语义复核；整组仍失败。BFS新帧仅代码/表格，但第二帧仍误标推演完成/summary，待查最终化处理。12生成58向量70完整回执，含向量保守0.3856875元，未预算停止/重跑；临时库清理复核0。新增剩开发4.616717、向量2.9975955、baseline18、candidate20、预留4，总49.6143125；独立阶段未授权执行，预留未调配。见teaching_additional_development_20261029，默认false。
