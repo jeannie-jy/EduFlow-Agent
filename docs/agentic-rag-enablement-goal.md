@@ -111,3 +111,5 @@
 2026-10-29第三轮未曝光来源准备：新取TheAlgorithms C++/Java两个集合10文件，固定fdcc29b/2319794，保留各自MIT许可、原字节及Git blob/SHA256。raw下载通道无落盘后终止，改同提交GitHub内容接口完成。structured-v3原文规范解析通过；与已记录历史manifest/suite/acquisition/development_source_sha256摘要无重合，inventory保留实际计数。未调用项目LLM/embedding/reranker或付费供应商。尚未出40题或100事实，不宣称新独立集准备完毕；仍需逐实现/依赖/注释审阅、语义去重标注、冻结及单独预算授权，默认false。资料目录teaching_independent_candidates_20261029。
 
 2026-10-29第三轮来源核心契约人工审阅10文件完成，source-contract-review绑定43处精确原文跨度，记录注释/代码差异与类型/依赖边界，不声称运行正确性。发现C++递归冒泡最好线性注释无提前停分支支持、矩阵Dijkstra空vector直接写下标、双向版共用visited与非空workset构造，均保留限制；JavaBFS值判重/跨调用字段与根值比较差异亦标注。编制questions-draft共30正例/10不同边界，覆盖10源，包含冒泡/BFS/Dijkstra三种构造输入显式手动推演，不降低为全静态解释。尚欠每题必答事实、至少100条语义去重证据、范围自审与正式冻结；未送项目LLM/embedding/reranker，无付费调用，未据新题修改应用，默认false。
+
+2026-10-29新集排序10题首版事实标注完成：23条source-qualified候选事实按题复用同一编号，精确canonical跨度与每题授权来源集合校验通过，sorting-annotations-draft保存。C++注释与代码冲突以两组联合证据记录，不把注释O(n)当已证实结论；Java外部helper只标调用不猜内部。构造[6,2,5,2]三轮结果及标志另记手工代码推导，非来源原例、非实测，也不直接用于凑100条资料事实。仍欠BFS/Dijkstra标注、跨题语义去重/覆盖自审和完整冻结；无项目模型/向量/重排调用、无新增费用，默认false。
