@@ -101,3 +101,5 @@
 2026-10-29候选目录传递只读追踪：knowledge节点将revise_facts_bounded返回的pack和retrieval.sources一起写回，正常返回未发现独立替换目录证据；真实异常发生于run_public_teaching_bench工作流返回后的第二次引用门禁。因原异常题没有完整state快照，不能确认唯一根因。新增本地failure-case快照：门禁异常时保存白名单DSL/knowledge_graph/retrieval/plan等及三处目录绑定摘要，排除顶层身份/凭据上下文，错误文本仅固定安全码；新文件不覆盖，快照写失败不掩盖原异常，仍抛错终止整组不重跑。9项快照/拒答/执行计数测试及Ruff通过，无模型调用。快照含原始资料，只留本地运行目录不直接提交；旧独立报告和默认开关不变。后续仍需开发验证及新的未曝光独立输入。
 
 2026-10-29候选四例规划拒绝分型（仅读运行trace、不读gold）：bubble08及boundary03为两次语义范围拒绝，dijkstra02两次duplicate_query_plan_component，dijkstra10初次范围拒绝后query_plan_list_budget。保留语义拒绝，不放宽为自动通过。新增QueryPlanContractError兼容原ValueError错误码，并附出错requirements/premises/queries字段及上下限/实际数量；resolve_scope向唯一一次修订传递并持久化这些服务端契约详情，不包含问题正文、不自动删组件或增加重试。36项scope/契约/范围复核测试及Ruff通过，未调用模型，尚未证明真实修订质量改善，默认false。
+
+2026-10-29最近修复统一离线回归完成：64项范围/单次重规划/事实修订/交付/拒答重入/快照/执行计数测试，6项缺证检索与联网工作流测试及Ruff通过，无API。证据enablement_repair_integration_20261029.json，不代替真实开发生成或独立验收。下一阶段采用已曝光Runestone三题做baseline/candidate开发复验，拟分别限1.00/1.50元、合计最多2.50元含向量，使用现有开发2.94803余额、不调配不追加，各一次且不自动重跑，尚未授权执行。
