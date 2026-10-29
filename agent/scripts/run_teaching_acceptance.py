@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from evals.acceptance_bundle import bundle_preflight, shared_workspace
+from evals.acceptance_bundle import bundle_preflight, resolve_authorization_ledger, shared_workspace
 from scripts.rag_next_stage_preflight import audit_ledger
 
 
@@ -26,6 +26,8 @@ def main():
     parser.add_argument("--budget-cny", type=Decimal)
     parser.add_argument("--pricing-checked")
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--authorization-ledger", type=Path,
+                        help="Existing separately approved ledger inside shared workspace tmp; never creates one")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
@@ -34,7 +36,7 @@ def main():
     readiness = bundle_preflight(manifest, args.source_dir, stage=args.stage, revision=revision, envelope=envelope,
                                  budget_policy=args.budget_policy)
     workspace = shared_workspace(root)
-    ledger = workspace / "tmp/rag-teaching-20261012/authorization-50cny.sqlite3"
+    ledger = resolve_authorization_ledger(workspace, args.authorization_ledger)
     readiness["ledger"] = audit_ledger(ledger)
     print(json.dumps(readiness, ensure_ascii=False, indent=2))
     if not args.execute:

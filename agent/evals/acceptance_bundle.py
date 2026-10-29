@@ -19,6 +19,16 @@ def shared_workspace(checkout: Path) -> Path:
     return (common if common.is_absolute() else checkout / common).resolve().parent
 
 
+def resolve_authorization_ledger(workspace: Path, override: Path | None) -> Path:
+    """Select an existing approved ledger; never create one or combine balances."""
+    if override is None:
+        return workspace / "tmp/rag-teaching-20261012/authorization-50cny.sqlite3"
+    path = override.resolve()
+    if not path.is_relative_to((workspace / "tmp").resolve()) or not path.is_file():
+        raise ValueError("existing_authorization_ledger_inside_workspace_tmp_required")
+    return path
+
+
 def pin_served_model(report: dict, model: str | None) -> None:
     from services.model_budget import ModelBudgetExceeded
 

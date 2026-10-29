@@ -15,18 +15,19 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from evals.acceptance_bundle import case_constraints, case_sources, load_bundle, shared_workspace
+from evals.acceptance_bundle import (
+    case_constraints,
+    case_sources,
+    load_bundle,
+    resolve_authorization_ledger,
+    shared_workspace,
+)
 from scripts.rag_next_stage_preflight import audit_ledger
 from services.teaching_evidence import digest
 
 
 def resolve_retest_ledger(workspace: Path, override: Path | None) -> Path:
-    if override is None:
-        return workspace / "tmp/rag-teaching-20261012/authorization-50cny.sqlite3"
-    path = override.resolve()
-    if not path.is_relative_to((workspace / "tmp").resolve()) or not path.is_file():
-        raise ValueError("existing_authorization_ledger_inside_workspace_tmp_required")
-    return path
+    return resolve_authorization_ledger(workspace, override)
 
 
 def retest_preflight(suite: dict, source_dir: Path, *, revision: str, exposed_hashes: set[str],
