@@ -1,0 +1,132 @@
+{
+  "schema_version": "web-source-smoke-report-v1",
+  "proposal_sha256": "cbe1d90020c0ef56e034a3b72e951089a347f47b9ad5dacbd0478e6bbfbc6fea",
+  "revision": "a2e918cb8b271dbb5a6bf62782aec6b298702dd8",
+  "supplier_source_chain_verified": true,
+  "full_agentic_acceptance": false,
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "new_independent_sources_consumed": false,
+  "business_database_written": false,
+  "database_cleaned": true,
+  "snapshot_count": 2,
+  "isolated_quota_counters": true,
+  "initial_local_status": "no_evidence",
+  "initial_local_source_count": 0,
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "result_status": "ok",
+  "web_usage": [
+    {
+      "operation": "search",
+      "reserved_credits": 1,
+      "usage": {
+        "credits": 1
+      },
+      "status": "returned",
+      "request_id": "87939588-1de9-45bf-95e3-f86a3b5f77eb",
+      "elapsed_ms": 3361.692
+    },
+    {
+      "operation": "extract",
+      "reserved_credits": 1,
+      "usage": {
+        "credits": 0
+      },
+      "status": "returned",
+      "request_id": "760f45df-3540-41d2-b2d1-50e8603d161f",
+      "elapsed_ms": 5740.288
+    }
+  ],
+  "web_retrieval": {
+    "status": "ok",
+    "provider": "tavily",
+    "queries": [
+      "breadth-first search algorithm explanation prerequisites pseudocode"
+    ],
+    "rejected": [
+      {
+        "reason": "unsafe_or_unreachable_url"
+      }
+    ],
+    "reranker": {
+      "model_id": "BAAI/bge-reranker-v2-m3",
+      "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "device": "cuda",
+      "requested_device": "auto",
+      "degradation_reason": null,
+      "batch_size": 4,
+      "max_tokens": 512,
+      "window_count": 44,
+      "passage_count": 40,
+      "query_tokens": 14,
+      "query_window_count": 1,
+      "query_truncated": false,
+      "passage_truncated": false,
+      "score_semantics": "relevance_logit_not_support_probability",
+      "elapsed_ms": 69070.97
+    },
+    "search_requests": 1,
+    "extract_requests": 1,
+    "usage": [
+      {
+        "operation": "search",
+        "reserved_credits": 1,
+        "usage": {
+          "credits": 1
+        },
+        "status": "returned",
+        "request_id": "87939588-1de9-45bf-95e3-f86a3b5f77eb",
+        "elapsed_ms": 3361.692
+      },
+      {
+        "operation": "extract",
+        "reserved_credits": 1,
+        "usage": {
+          "credits": 0
+        },
+        "status": "returned",
+        "request_id": "760f45df-3540-41d2-b2d1-50e8603d161f",
+        "elapsed_ms": 5740.288
+      }
+    ],
+    "semantic_coverage_verified": false
+  },
+  "gap_assessment": {
+    "missing_component_ids": [],
+    "conflicting_component_ids": []
+  },
+  "source_count": 5,
+  "conservative_usage_upper_cny": "0.182436500",
+  "combined_limit_cny": "0.35",
+  "authorization": {
+    "authorization_cny": 50,
+    "reserved_upper_cny": 48.9466295,
+    "original_reserved_upper_cny": 113.5789515,
+    "confirmed_usage_settlement_count": 1809,
+    "stage_reserved_cny": {
+      "baseline": 17.174286,
+      "candidate": 18.494451,
+      "development": 11.86207,
+      "embedding": 1.4158225
+    },
+    "allocation_policy": "teaching-retest-followup-20261028",
+    "stage_caps_cny": {
+      "baseline": 17.174286,
+      "candidate": 18.494451,
+      "development": 12.2631,
+      "embedding": 1.6037075,
+      "reserve": 0.4644555
+    },
+    "stage_remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 0.40103,
+      "embedding": 0.187885,
+      "reserve": 0.4644555
+    },
+    "provider_invoice_checked": false
+  },
+  "supplier_invoice_checked": false
+}

@@ -1,0 +1,75 @@
+{
+  "limit_cny": 0.19,
+  "reserved_upper_cny": 0.0224365,
+  "requests": [
+    {
+      "operation": "embedding",
+      "upper_cny": 0.0010325,
+      "status": "completed",
+      "authorization_request_id": "7c6e34767f894355a89c6a37ea36f1bf",
+      "usage_complete": true,
+      "input_tokens": 5,
+      "output_tokens": 0,
+      "estimated_cny": 2.5e-06,
+      "confirmed_upper_cny": 2.5e-06,
+      "settlement_status": "confirmed_conservative_upper",
+      "usage_receipt": {
+        "operation": "embedding",
+        "requested_model": "text-embedding-v4",
+        "served_model": "text-embedding-v4",
+        "usage_complete": true,
+        "prompt_tokens": 5,
+        "completion_tokens": 0,
+        "total_tokens": 5,
+        "pricing_checked": "2026-10-29",
+        "provider_response_id": "a3123c93-d80e-908e-beb1-7fe95377f138"
+      }
+    },
+    {
+      "operation": "generation",
+      "upper_cny": 0.073989,
+      "status": "completed",
+      "authorization_request_id": "2a8679ac35e044719b03ca867fa60a1f",
+      "usage_complete": true,
+      "input_tokens": 4723,
+      "output_tokens": 156,
+      "estimated_cny": 0.016041,
+      "confirmed_upper_cny": 0.016041,
+      "settlement_status": "confirmed_conservative_upper",
+      "usage_receipt": {
+        "operation": "generation",
+        "requested_model": "deepseek-v4-flash",
+        "served_model": "deepseek-flash",
+        "usage_complete": true,
+        "prompt_tokens": 4723,
+        "completion_tokens": 156,
+        "total_tokens": 4879,
+        "pricing_checked": "2026-10-29",
+        "provider_response_id": "8f1a9372-5369-4f89-bb2d-3569ee3e1c85"
+      }
+    },
+    {
+      "operation": "generation",
+      "upper_cny": 0.044631,
+      "status": "completed",
+      "authorization_request_id": "6ccbc2a2a3384dada57bef9a34992e10",
+      "usage_complete": true,
+      "input_tokens": 2067,
+      "output_tokens": 16,
+      "estimated_cny": 0.006393,
+      "confirmed_upper_cny": 0.006393,
+      "settlement_status": "confirmed_conservative_upper",
+      "usage_receipt": {
+        "operation": "generation",
+        "requested_model": "deepseek-v4-flash",
+        "served_model": "deepseek-flash",
+        "usage_complete": true,
+        "prompt_tokens": 2067,
+        "completion_tokens": 16,
+        "total_tokens": 2083,
+        "pricing_checked": "2026-10-29",
+        "provider_response_id": "35d210df-c2ae-43ab-a1f4-aa6b7d9bb678"
+      }
+    }
+  ]
+}
