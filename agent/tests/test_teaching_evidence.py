@@ -87,6 +87,26 @@ def test_gap_report_keeps_material_components_and_unfinished_simulation_goals(so
     assert checked["teaching_plan"]["status"] == "incomplete"
 
 
+@pytest.mark.parametrize("render", [False, True])
+def test_stopped_preview_cannot_upgrade_audit_when_every_fact_target_is_covered(sources, render):
+    from agents.nodes import _apply_material_citation_gate
+    from services.teaching_evidence import partial_pack_dsl
+
+    pack = make_pack(sources)
+    preview = partial_pack_dsl(pack, sources, topic="Synthetic", project_id="stopped", reason="budget_exceeded")
+    state = {"knowledge_graph": {"sources": sources, "teaching_evidence_pack": pack},
+             "retrieval": {"sources": sources}, "constraints": {"knowledge_scope": "selected_materials"}}
+    checked = _apply_material_citation_gate(preview, state, render=render)
+    assert checked["frames"] and not checked["teaching_plan"]["missing_goal_ids"]
+    assert checked["generation_stop_reason"] == "budget_exceeded"
+    assert checked["teaching_plan"]["status"] == "incomplete"
+    assert checked["citation_audit"]["status"] == "incomplete"
+    assert checked["citation_audit"]["issue_codes"] == ["generation_stopped_partial_facts_only"]
+    assert apply_pack(checked, pack, sources, render=render) == checked
+    with pytest.raises(ValueError, match="生成已停止"):
+        ensure_exportable(checked)
+
+
 @pytest.mark.asyncio
 async def test_coder_budget_stop_retains_facts_without_repair_or_export(sources):
     from unittest.mock import AsyncMock, patch

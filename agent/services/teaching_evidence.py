@@ -491,7 +491,8 @@ def apply_pack(dsl: dict, pack: dict, sources: list[dict], *, render: bool = Fal
         delivered_goals.update(goal["goal_id"] for goal in validated["goals"]
                                if goal["kind"] in {"simulation", "example_provenance"})
     missing = sorted({goal["goal_id"] for goal in validated["goals"]} - delivered_goals)
-    complete = bool(accepted and validated["goals"] and not missing and not rejected)
+    complete = bool(accepted and validated["goals"] and not missing and not rejected
+                    and not result.get("generation_stop_reason"))
     result.update({"frames": accepted, "teaching_evidence_pack": validated,
                    "citation_policy_version": validated["schema_version"],
                    "teaching_plan": {"status": "complete" if complete else "incomplete",
@@ -505,6 +506,8 @@ def apply_pack(dsl: dict, pack: dict, sources: list[dict], *, render: bool = Fal
     if component_mode:
         result["teaching_plan"]["missing_component_ids"] = missing_components
         result["citation_audit"]["missing_component_ids"] = missing_components
+    if result.get("generation_stop_reason"):
+        result["citation_audit"]["issue_codes"] = ["generation_stopped_partial_facts_only"]
     result.pop("evidence_gaps", None)
     if missing:
         missing_components = result["teaching_plan"].get("missing_component_ids", [])
