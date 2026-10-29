@@ -1,0 +1,2183 @@
+{
+  "schema_version": "dijkstra-gold-draft-v1",
+  "provider_calls": 0,
+  "cases": [
+    {
+      "case_id": "new3_dijkstra_01",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_dijkstra"
+      ],
+      "question": "依据C++邻接表版本说明addEdge与dijkstra入口的下标约定、边方向和调用示例中的下标转换。",
+      "required_facts": [
+        {
+          "gold_fact_id": "d01",
+          "statement": "C++单向addEdge将1基u、v各减1，存入0基邻接表。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1565,
+                "end": 1615,
+                "quote": "(*adj)[u - 1].push_back(std::make_pair(v - 1, w));"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d02",
+          "statement": "C++单向addEdge只实际写入u到v，反向写入语句被注释。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1565,
+                "end": 1673,
+                "quote": "(*adj)[u - 1].push_back(std::make_pair(v - 1, w));\n    // (*adj)[v - 1].push_back(std::make_pair(u - 1, w));"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d03",
+          "statement": "C++单向dijkstra把传入s直接用作dist下标；示例调用将1基s、t各减1后传入。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2761,
+                "end": 2773,
+                "quote": "dist[s] = 0;"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 4026,
+                "end": 4062,
+                "quote": "graph::dijkstra(&adj1, s - 1, t - 1)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d04",
+          "statement": "C++单向邻接项pair<int,int>保存目标下标与边权，边写入使用(v-1,w)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1473,
+                "end": 1523,
+                "quote": "std::vector<std::vector<std::pair<int, int>>> *adj"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1589,
+                "end": 1613,
+                "quote": "std::make_pair(v - 1, w)"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_dijkstra_02",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_dijkstra"
+      ],
+      "question": "说明C++距离数组、队列pair、currentDist和函数返回值的具体类型，并核查它们是否统一为64位整数。",
+      "required_facts": [
+        {
+          "gold_fact_id": "d04",
+          "statement": "C++单向邻接项pair<int,int>保存目标下标与边权，边写入使用(v-1,w)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1473,
+                "end": 1523,
+                "quote": "std::vector<std::vector<std::pair<int, int>>> *adj"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1589,
+                "end": 1613,
+                "quote": "std::make_pair(v - 1, w)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d05",
+          "statement": "C++单向距离数组为vector<int64_t>，初值INF取int64_t的最大值。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1161,
+                "end": 1221,
+                "quote": "constexpr int64_t INF = std::numeric_limits<int64_t>::max();"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2272,
+                "end": 2306,
+                "quote": "std::vector<int64_t> dist(n, INF);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d06",
+          "statement": "C++单向优先队列采用pair<int,int>，并用greater<pair<int,int>>构造最小堆。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2464,
+                "end": 2609,
+                "quote": "std::priority_queue<std::pair<int, int>, std::vector<std::pair<int, int>>,\n                        std::greater<std::pair<int, int>>>\n        pq;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d07",
+          "statement": "C++单向从队首pair的second读currentNode，从first读currentDist，两局部变量均为int。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2870,
+                "end": 2904,
+                "quote": "int currentNode = pq.top().second;"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2969,
+                "end": 3002,
+                "quote": "int currentDist = pq.top().first;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d08",
+          "statement": "C++单向函数返回类型是int，即使dist数组元素为int64_t也不是统一64位返回接口。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2060,
+                "end": 2138,
+                "quote": "int dijkstra(std::vector<std::vector<std::pair<int, int>>> *adj, int s, int t)"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2272,
+                "end": 2306,
+                "quote": "std::vector<int64_t> dist(n, INF);"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_dijkstra_03",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_dijkstra"
+      ],
+      "question": "依据C++邻接表版本，构造4顶点有向图，按1基addEdge添加1到2权4、1到3权1、3到2权2；从1手动推演到2的距离更新和队列条目，再说明同图到4的返回。严格转换函数的0基参数，标明教学构造且非实测。",
+      "required_facts": [
+        {
+          "gold_fact_id": "d01",
+          "statement": "C++单向addEdge将1基u、v各减1，存入0基邻接表。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1565,
+                "end": 1615,
+                "quote": "(*adj)[u - 1].push_back(std::make_pair(v - 1, w));"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d03",
+          "statement": "C++单向dijkstra把传入s直接用作dist下标；示例调用将1基s、t各减1后传入。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2761,
+                "end": 2773,
+                "quote": "dist[s] = 0;"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 4026,
+                "end": 4062,
+                "quote": "graph::dijkstra(&adj1, s - 1, t - 1)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d05",
+          "statement": "C++单向距离数组为vector<int64_t>，初值INF取int64_t的最大值。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1161,
+                "end": 1221,
+                "quote": "constexpr int64_t INF = std::numeric_limits<int64_t>::max();"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2272,
+                "end": 2306,
+                "quote": "std::vector<int64_t> dist(n, INF);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d06",
+          "statement": "C++单向优先队列采用pair<int,int>，并用greater<pair<int,int>>构造最小堆。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2464,
+                "end": 2609,
+                "quote": "std::priority_queue<std::pair<int, int>, std::vector<std::pair<int, int>>,\n                        std::greater<std::pair<int, int>>>\n        pq;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d09",
+          "statement": "C++单向初始化向pq推入(0,s)，并把dist[s]设为0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2681,
+                "end": 2711,
+                "quote": "pq.push(std::make_pair(0, s));"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2761,
+                "end": 2773,
+                "quote": "dist[s] = 0;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d10",
+          "statement": "C++单向在pq非空时读取队首并pop，再遍历当前顶点的邻接项。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2779,
+                "end": 2798,
+                "quote": "while (!pq.empty())"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 3012,
+                "end": 3209,
+                "quote": "pq.pop();\n\n        /// for all the reachable vertex from the currently exploring vertex\n        /// we will try to minimize the distance\n        for (std::pair<int, int> edge : (*adj)[currentNode])"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d11",
+          "statement": "C++单向用currentDist+edge.second严格小于dist[edge.first]判断松弛。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 3261,
+                "end": 3310,
+                "quote": "if (currentDist + edge.second < dist[edge.first])"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d12",
+          "statement": "C++单向松弛成功时写入新距离并向pq追加(新距离,目标顶点)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 3329,
+                "end": 3445,
+                "quote": "dist[edge.first] = currentDist + edge.second;\n                pq.push(std::make_pair(dist[edge.first], edge.first));"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d13",
+          "statement": "C++单向在dist[t]不等于INF时返回该距离，否则返回-1。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 3480,
+                "end": 3546,
+                "quote": "if (dist[t] != INF) {\n        return dist[t];\n    }\n    return -1;"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_dijkstra_04",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "java_DijkstraAlgorithm"
+      ],
+      "question": "依据Java run说明source范围校验、初始距离、源点队列条目及返回的数组；不把它描述为路径重建接口。",
+      "required_facts": [
+        {
+          "gold_fact_id": "d15",
+          "statement": "Java source小于0或大于等于vertexCount时抛出IllegalArgumentException。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1680,
+                "end": 1800,
+                "quote": "if (source < 0 || source >= vertexCount) {\n            throw new IllegalArgumentException(\"Incorrect source\");\n        }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d16",
+          "statement": "Java run为本次调用新建长度vertexCount的int距离数组与boolean处理标志数组。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1810,
+                "end": 1905,
+                "quote": "int[] distances = new int[vertexCount];\n        boolean[] processed = new boolean[vertexCount];"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d17",
+          "statement": "Java先用Integer.MAX_VALUE填充distances，再把源点距离设为0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1980,
+                "end": 2053,
+                "quote": "Arrays.fill(distances, Integer.MAX_VALUE);\n        distances[source] = 0;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d18",
+          "statement": "Java新建PriorityQueue<Node>，初始追加Node(source,0)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1914,
+                "end": 1970,
+                "quote": "PriorityQueue<Node> unprocessed = new PriorityQueue<>();"
+              }
+            ],
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2062,
+                "end": 2099,
+                "quote": "unprocessed.add(new Node(source, 0));"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d26",
+          "statement": "Java run在结束时打印distances并返回整个int[]距离数组。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2697,
+                "end": 2749,
+                "quote": "printDistances(distances);\n        return distances;"
+              }
+            ],
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1626,
+                "end": 1669,
+                "quote": "public int[] run(int[][] graph, int source)"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_dijkstra_05",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "java_DijkstraAlgorithm"
+      ],
+      "question": "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+      "required_facts": [
+        {
+          "gold_fact_id": "d14",
+          "statement": "Java run接收int[][]邻接矩阵，矩阵项表示有向边权，0明确表示没有边。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1626,
+                "end": 1669,
+                "quote": "public int[] run(int[][] graph, int source)"
+              }
+            ],
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1222,
+                "end": 1281,
+                "quote": "A value of 0 indicates no edge exists between the vertices."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d17",
+          "statement": "Java先用Integer.MAX_VALUE填充distances，再把源点距离设为0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1980,
+                "end": 2053,
+                "quote": "Arrays.fill(distances, Integer.MAX_VALUE);\n        distances[source] = 0;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d22",
+          "statement": "Java对已processed[u]的条目直接continue，否则先将processed[u]设true再扫描邻接矩阵。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2234,
+                "end": 2326,
+                "quote": "if (processed[u]) {\n                continue;\n            }\n            processed[u] = true;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d23",
+          "statement": "Java矩阵扫描令v从0到小于vertexCount，并只考虑未processed的目标且graph[u][v]!=0的边。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2340,
+                "end": 2377,
+                "quote": "for (int v = 0; v < vertexCount; v++)"
+              }
+            ],
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2396,
+                "end": 2433,
+                "quote": "if (!processed[v] && graph[u][v] != 0"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d24",
+          "statement": "Java松弛复合条件还要求distances[u]不是Integer.MAX_VALUE且新距离严格小于distances[v]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2437,
+                "end": 2515,
+                "quote": "distances[u] != Integer.MAX_VALUE && distances[u] + graph[u][v] < distances[v]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d25",
+          "statement": "Java松弛成功后将distances[v]写为distances[u]+graph[u][v]，并追加新Node(v,distances[v])。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2539,
+                "end": 2645,
+                "quote": "distances[v] = distances[u] + graph[u][v];\n                    unprocessed.add(new Node(v, distances[v]));"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_dijkstra_06",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "java_DijkstraAlgorithm"
+      ],
+      "question": "解释Java优先队列Node比较规则、已处理节点的跳过流程和成功松弛后的入队行为。",
+      "required_facts": [
+        {
+          "gold_fact_id": "d18",
+          "statement": "Java新建PriorityQueue<Node>，初始追加Node(source,0)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1914,
+                "end": 1970,
+                "quote": "PriorityQueue<Node> unprocessed = new PriorityQueue<>();"
+              }
+            ],
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2062,
+                "end": 2099,
+                "quote": "unprocessed.add(new Node(source, 0));"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d19",
+          "statement": "Java Node保存int型id和distance，构造函数分别设置这两个字段。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 622,
+                "end": 763,
+                "quote": "int id;\n        int distance;\n\n        Node(int id, int distance) {\n            this.id = id;\n            this.distance = distance;\n        }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d20",
+          "statement": "Java Node.compareTo使用Integer.compare比较两个节点的distance。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 838,
+                "end": 892,
+                "quote": "return Integer.compare(this.distance, other.distance);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d21",
+          "statement": "Java每轮从unprocessed.poll取Node，并用其id作为当前顶点u。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2154,
+                "end": 2220,
+                "quote": "Node current = unprocessed.poll();\n            int u = current.id;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d22",
+          "statement": "Java对已processed[u]的条目直接continue，否则先将processed[u]设true再扫描邻接矩阵。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2234,
+                "end": 2326,
+                "quote": "if (processed[u]) {\n                continue;\n            }\n            processed[u] = true;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d25",
+          "statement": "Java松弛成功后将distances[v]写为distances[u]+graph[u][v]，并追加新Node(v,distances[v])。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2539,
+                "end": 2645,
+                "quote": "distances[v] = distances[u] + graph[u][v];\n                    unprocessed.add(new Node(v, distances[v]));"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_dijkstra_07",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_bidirectional_dijkstra"
+      ],
+      "question": "只依据双向C++数据结构说明正反邻接表如何写入、两组dist和pq如何初始化；不要求证明通用正确性。",
+      "required_facts": [
+        {
+          "gold_fact_id": "d27",
+          "statement": "C++双向addEdge将输入u、v减1，正向邻接写(u-1,v-1,w)，反向邻接写(v-1,u-1,w)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 1743,
+                "end": 1850,
+                "quote": "(*adj1)[u - 1].push_back(std::make_pair(v - 1, w));\n    (*adj2)[v - 1].push_back(std::make_pair(u - 1, w));"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d28",
+          "statement": "C++双向dist包含两组长度n的uint64_t数组，两组初值均为INF。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 3325,
+                "end": 3399,
+                "quote": "std::vector<std::vector<uint64_t>> dist(2, std::vector<uint64_t>(n, INF));"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d29",
+          "statement": "C++双向pq包含两个最小堆，其pair第一项为距离、第二项为顶点，项类型为uint64_t。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 3708,
+                "end": 3919,
+                "quote": "std::priority_queue<std::pair<uint64_t, uint64_t>,\n                            std::vector<std::pair<uint64_t, uint64_t>>,\n                            std::greater<std::pair<uint64_t, uint64_t>>>>\n        pq(2);"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 3584,
+                "end": 3682,
+                "quote": "/// first element of pair contains the distance\n    /// second element of pair contains the vertex"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d30",
+          "statement": "C++双向在pq[0]加入(0,s)并将dist[0][s]设0，在pq[1]加入(0,t)并将dist[1][t]设0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 4192,
+                "end": 4225,
+                "quote": "pq[0].push(std::make_pair(0, s));"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 4275,
+                "end": 4290,
+                "quote": "dist[0][s] = 0;"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 4368,
+                "end": 4401,
+                "quote": "pq[1].push(std::make_pair(0, t));"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 4451,
+                "end": 4466,
+                "quote": "dist[1][t] = 0;"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_dijkstra_08",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_bidirectional_dijkstra"
+      ],
+      "question": "静态说明双向C++的workset初始构造、追加节点、visited共享方式、两方向的距离更新与入队，以及空队列退出和调用Shortest_Path_Distance的条件；不将注释视为正确性证明。",
+      "required_facts": [
+        {
+          "gold_fact_id": "d31",
+          "statement": "C++双向workset使用vector<uint64_t>(n)构造后又push_back当前节点；它不是初始零长度容器。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 3992,
+                "end": 4025,
+                "quote": "std::vector<uint64_t> workset(n);"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 5430,
+                "end": 5461,
+                "quote": "workset.push_back(currentNode);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d32",
+          "statement": "C++双向使用一份vector<bool> visited(n)，两个方向都会检查并写同一visited[currentNode]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 4085,
+                "end": 4114,
+                "quote": "std::vector<bool> visited(n);"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 5529,
+                "end": 5666,
+                "quote": "if (visited[currentNode] == 1) {\n            return Shortest_Path_Distance(workset, dist);\n        }\n        visited[currentNode] = true;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d33",
+          "statement": "C++双向正向阶段若pq[0]为空则break，否则读取队首并pop。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 4623,
+                "end": 4676,
+                "quote": "if (pq[0].size() == 0) {\n            break;\n        }"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 4904,
+                "end": 4916,
+                "quote": "pq[0].pop();"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d34",
+          "statement": "C++双向反向阶段若pq[1]为空则break，否则读取反向队首并pop。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 5805,
+                "end": 5858,
+                "quote": "if (pq[1].size() == 0) {\n            break;\n        }"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 6068,
+                "end": 6080,
+                "quote": "pq[1].pop();"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d35",
+          "statement": "C++双向正向松弛更新dist[0]并将更新值推回pq[0]，反向阶段对应dist[1]与pq[1]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 5157,
+                "end": 5367,
+                "quote": "if (currentDist + edge.second < dist[0][edge.first]) {\n                dist[0][edge.first] = currentDist + edge.second;\n                pq[0].push(std::make_pair(dist[0][edge.first], edge.first));\n            }"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 6321,
+                "end": 6531,
+                "quote": "if (currentDist + edge.second < dist[1][edge.first]) {\n                dist[1][edge.first] = currentDist + edge.second;\n                pq[1].push(std::make_pair(dist[1][edge.first], edge.first));\n            }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d36",
+          "statement": "C++双向每个方向在追加currentNode到workset后，若visited[currentNode]已为1就立即返回Shortest_Path_Distance(workset,dist)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bidirectional_dijkstra",
+                "locator": "section:1",
+                "start": 5430,
+                "end": 5629,
+                "quote": "workset.push_back(currentNode);\n\n        /// check if currentNode has already been visited\n        if (visited[currentNode] == 1) {\n            return Shortest_Path_Distance(workset, dist);\n        }"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_dijkstra_09",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_dijkstra_greedy"
+      ],
+      "question": "对照C++矩阵版本的mdist、vset声明、初始化循环及随后源点赋值，核查下标写入之前是否分配元素；只做静态源码审阅，不声称已成功运行。",
+      "required_facts": [
+        {
+          "gold_fact_id": "d37",
+          "statement": "C++矩阵版在dijkstra函数内把mdist声明为没有初始元素的vector<int>。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra_greedy",
+                "locator": "section:1",
+                "start": 3559,
+                "end": 3596,
+                "quote": "void dijkstra(Graph graph, int src) {"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra_greedy",
+                "locator": "section:1",
+                "start": 3630,
+                "end": 3655,
+                "quote": "std::vector<int> mdist{};"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d38",
+          "statement": "C++矩阵版在dijkstra函数内把vset声明为没有初始元素的vector<bool>。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra_greedy",
+                "locator": "section:1",
+                "start": 3559,
+                "end": 3596,
+                "quote": "void dijkstra(Graph graph, int src) {"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra_greedy",
+                "locator": "section:1",
+                "start": 3703,
+                "end": 3728,
+                "quote": "std::vector<bool> vset{};"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d39",
+          "statement": "C++矩阵版在上述空vector声明之后，直接在i<V循环中按下标写mdist[i]和vset[i]，这段初始化之前未分配元素或resize。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra_greedy",
+                "locator": "section:1",
+                "start": 3559,
+                "end": 3977,
+                "quote": "void dijkstra(Graph graph, int src) {\n    int V = graph.vertexNum;\n    std::vector<int> mdist{};  // Stores updated distances to the vertex\n    std::vector<bool> vset{};  // `vset[i]` is true if the vertex `i` is included in the shortest path tree\n\n    // Initialize `mdist and `vset`. Set the distance of the source as zero\n    for (int i = 0; i < V; i++) {\n        mdist[i] = INT_MAX;\n        vset[i] = false;\n    }\n"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d40",
+          "statement": "C++矩阵版随后还直接写mdist[src]=0，不能把该写法当成之前已分配距离数组的证据。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra_greedy",
+                "locator": "section:1",
+                "start": 3982,
+                "end": 3997,
+                "quote": "mdist[src] = 0;"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra_greedy",
+                "locator": "section:1",
+                "start": 3559,
+                "end": 3977,
+                "quote": "void dijkstra(Graph graph, int src) {\n    int V = graph.vertexNum;\n    std::vector<int> mdist{};  // Stores updated distances to the vertex\n    std::vector<bool> vset{};  // `vset[i]` is true if the vertex `i` is included in the shortest path tree\n\n    // Initialize `mdist and `vset`. Set the distance of the source as zero\n    for (int i = 0; i < V; i++) {\n        mdist[i] = INT_MAX;\n        vset[i] = false;\n    }\n"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_dijkstra_10",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_dijkstra",
+        "java_DijkstraAlgorithm"
+      ],
+      "question": "对照两份单向源码说明邻接表和矩阵的边表示、不可达距离表示及返回接口的不同，保留类型与哨兵条件。",
+      "required_facts": [
+        {
+          "gold_fact_id": "d01",
+          "statement": "C++单向addEdge将1基u、v各减1，存入0基邻接表。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1565,
+                "end": 1615,
+                "quote": "(*adj)[u - 1].push_back(std::make_pair(v - 1, w));"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d02",
+          "statement": "C++单向addEdge只实际写入u到v，反向写入语句被注释。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1565,
+                "end": 1673,
+                "quote": "(*adj)[u - 1].push_back(std::make_pair(v - 1, w));\n    // (*adj)[v - 1].push_back(std::make_pair(u - 1, w));"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d04",
+          "statement": "C++单向邻接项pair<int,int>保存目标下标与边权，边写入使用(v-1,w)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1473,
+                "end": 1523,
+                "quote": "std::vector<std::vector<std::pair<int, int>>> *adj"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1589,
+                "end": 1613,
+                "quote": "std::make_pair(v - 1, w)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d05",
+          "statement": "C++单向距离数组为vector<int64_t>，初值INF取int64_t的最大值。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 1161,
+                "end": 1221,
+                "quote": "constexpr int64_t INF = std::numeric_limits<int64_t>::max();"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2272,
+                "end": 2306,
+                "quote": "std::vector<int64_t> dist(n, INF);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d08",
+          "statement": "C++单向函数返回类型是int，即使dist数组元素为int64_t也不是统一64位返回接口。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2060,
+                "end": 2138,
+                "quote": "int dijkstra(std::vector<std::vector<std::pair<int, int>>> *adj, int s, int t)"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 2272,
+                "end": 2306,
+                "quote": "std::vector<int64_t> dist(n, INF);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d13",
+          "statement": "C++单向在dist[t]不等于INF时返回该距离，否则返回-1。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_dijkstra",
+                "locator": "section:1",
+                "start": 3480,
+                "end": 3546,
+                "quote": "if (dist[t] != INF) {\n        return dist[t];\n    }\n    return -1;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d14",
+          "statement": "Java run接收int[][]邻接矩阵，矩阵项表示有向边权，0明确表示没有边。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1626,
+                "end": 1669,
+                "quote": "public int[] run(int[][] graph, int source)"
+              }
+            ],
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1222,
+                "end": 1281,
+                "quote": "A value of 0 indicates no edge exists between the vertices."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d16",
+          "statement": "Java run为本次调用新建长度vertexCount的int距离数组与boolean处理标志数组。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1810,
+                "end": 1905,
+                "quote": "int[] distances = new int[vertexCount];\n        boolean[] processed = new boolean[vertexCount];"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d17",
+          "statement": "Java先用Integer.MAX_VALUE填充distances，再把源点距离设为0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1980,
+                "end": 2053,
+                "quote": "Arrays.fill(distances, Integer.MAX_VALUE);\n        distances[source] = 0;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "d26",
+          "statement": "Java run在结束时打印distances并返回整个int[]距离数组。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 2697,
+                "end": 2749,
+                "quote": "printDistances(distances);\n        return distances;"
+              }
+            ],
+            [
+              {
+                "source_id": "java_DijkstraAlgorithm",
+                "locator": "section:1",
+                "start": 1626,
+                "end": 1669,
+                "quote": "public int[] run(int[][] graph, int source)"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "fact_catalog": [
+    {
+      "gold_fact_id": "d01",
+      "statement": "C++单向addEdge将1基u、v各减1，存入0基邻接表。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 1565,
+            "end": 1615,
+            "quote": "(*adj)[u - 1].push_back(std::make_pair(v - 1, w));"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d02",
+      "statement": "C++单向addEdge只实际写入u到v，反向写入语句被注释。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 1565,
+            "end": 1673,
+            "quote": "(*adj)[u - 1].push_back(std::make_pair(v - 1, w));\n    // (*adj)[v - 1].push_back(std::make_pair(u - 1, w));"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d03",
+      "statement": "C++单向dijkstra把传入s直接用作dist下标；示例调用将1基s、t各减1后传入。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 2761,
+            "end": 2773,
+            "quote": "dist[s] = 0;"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 4026,
+            "end": 4062,
+            "quote": "graph::dijkstra(&adj1, s - 1, t - 1)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d04",
+      "statement": "C++单向邻接项pair<int,int>保存目标下标与边权，边写入使用(v-1,w)。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 1473,
+            "end": 1523,
+            "quote": "std::vector<std::vector<std::pair<int, int>>> *adj"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 1589,
+            "end": 1613,
+            "quote": "std::make_pair(v - 1, w)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d05",
+      "statement": "C++单向距离数组为vector<int64_t>，初值INF取int64_t的最大值。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 1161,
+            "end": 1221,
+            "quote": "constexpr int64_t INF = std::numeric_limits<int64_t>::max();"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 2272,
+            "end": 2306,
+            "quote": "std::vector<int64_t> dist(n, INF);"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d06",
+      "statement": "C++单向优先队列采用pair<int,int>，并用greater<pair<int,int>>构造最小堆。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 2464,
+            "end": 2609,
+            "quote": "std::priority_queue<std::pair<int, int>, std::vector<std::pair<int, int>>,\n                        std::greater<std::pair<int, int>>>\n        pq;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d07",
+      "statement": "C++单向从队首pair的second读currentNode，从first读currentDist，两局部变量均为int。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 2870,
+            "end": 2904,
+            "quote": "int currentNode = pq.top().second;"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 2969,
+            "end": 3002,
+            "quote": "int currentDist = pq.top().first;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d08",
+      "statement": "C++单向函数返回类型是int，即使dist数组元素为int64_t也不是统一64位返回接口。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 2060,
+            "end": 2138,
+            "quote": "int dijkstra(std::vector<std::vector<std::pair<int, int>>> *adj, int s, int t)"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 2272,
+            "end": 2306,
+            "quote": "std::vector<int64_t> dist(n, INF);"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d09",
+      "statement": "C++单向初始化向pq推入(0,s)，并把dist[s]设为0。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 2681,
+            "end": 2711,
+            "quote": "pq.push(std::make_pair(0, s));"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 2761,
+            "end": 2773,
+            "quote": "dist[s] = 0;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d10",
+      "statement": "C++单向在pq非空时读取队首并pop，再遍历当前顶点的邻接项。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 2779,
+            "end": 2798,
+            "quote": "while (!pq.empty())"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 3012,
+            "end": 3209,
+            "quote": "pq.pop();\n\n        /// for all the reachable vertex from the currently exploring vertex\n        /// we will try to minimize the distance\n        for (std::pair<int, int> edge : (*adj)[currentNode])"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d11",
+      "statement": "C++单向用currentDist+edge.second严格小于dist[edge.first]判断松弛。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 3261,
+            "end": 3310,
+            "quote": "if (currentDist + edge.second < dist[edge.first])"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d12",
+      "statement": "C++单向松弛成功时写入新距离并向pq追加(新距离,目标顶点)。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 3329,
+            "end": 3445,
+            "quote": "dist[edge.first] = currentDist + edge.second;\n                pq.push(std::make_pair(dist[edge.first], edge.first));"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d13",
+      "statement": "C++单向在dist[t]不等于INF时返回该距离，否则返回-1。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra",
+            "locator": "section:1",
+            "start": 3480,
+            "end": 3546,
+            "quote": "if (dist[t] != INF) {\n        return dist[t];\n    }\n    return -1;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d14",
+      "statement": "Java run接收int[][]邻接矩阵，矩阵项表示有向边权，0明确表示没有边。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 1626,
+            "end": 1669,
+            "quote": "public int[] run(int[][] graph, int source)"
+          }
+        ],
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 1222,
+            "end": 1281,
+            "quote": "A value of 0 indicates no edge exists between the vertices."
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d15",
+      "statement": "Java source小于0或大于等于vertexCount时抛出IllegalArgumentException。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 1680,
+            "end": 1800,
+            "quote": "if (source < 0 || source >= vertexCount) {\n            throw new IllegalArgumentException(\"Incorrect source\");\n        }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d16",
+      "statement": "Java run为本次调用新建长度vertexCount的int距离数组与boolean处理标志数组。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 1810,
+            "end": 1905,
+            "quote": "int[] distances = new int[vertexCount];\n        boolean[] processed = new boolean[vertexCount];"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d17",
+      "statement": "Java先用Integer.MAX_VALUE填充distances，再把源点距离设为0。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 1980,
+            "end": 2053,
+            "quote": "Arrays.fill(distances, Integer.MAX_VALUE);\n        distances[source] = 0;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d18",
+      "statement": "Java新建PriorityQueue<Node>，初始追加Node(source,0)。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 1914,
+            "end": 1970,
+            "quote": "PriorityQueue<Node> unprocessed = new PriorityQueue<>();"
+          }
+        ],
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 2062,
+            "end": 2099,
+            "quote": "unprocessed.add(new Node(source, 0));"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d19",
+      "statement": "Java Node保存int型id和distance，构造函数分别设置这两个字段。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 622,
+            "end": 763,
+            "quote": "int id;\n        int distance;\n\n        Node(int id, int distance) {\n            this.id = id;\n            this.distance = distance;\n        }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d20",
+      "statement": "Java Node.compareTo使用Integer.compare比较两个节点的distance。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 838,
+            "end": 892,
+            "quote": "return Integer.compare(this.distance, other.distance);"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d21",
+      "statement": "Java每轮从unprocessed.poll取Node，并用其id作为当前顶点u。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 2154,
+            "end": 2220,
+            "quote": "Node current = unprocessed.poll();\n            int u = current.id;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d22",
+      "statement": "Java对已processed[u]的条目直接continue，否则先将processed[u]设true再扫描邻接矩阵。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 2234,
+            "end": 2326,
+            "quote": "if (processed[u]) {\n                continue;\n            }\n            processed[u] = true;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d23",
+      "statement": "Java矩阵扫描令v从0到小于vertexCount，并只考虑未processed的目标且graph[u][v]!=0的边。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 2340,
+            "end": 2377,
+            "quote": "for (int v = 0; v < vertexCount; v++)"
+          }
+        ],
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 2396,
+            "end": 2433,
+            "quote": "if (!processed[v] && graph[u][v] != 0"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d24",
+      "statement": "Java松弛复合条件还要求distances[u]不是Integer.MAX_VALUE且新距离严格小于distances[v]。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 2437,
+            "end": 2515,
+            "quote": "distances[u] != Integer.MAX_VALUE && distances[u] + graph[u][v] < distances[v]"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d25",
+      "statement": "Java松弛成功后将distances[v]写为distances[u]+graph[u][v]，并追加新Node(v,distances[v])。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 2539,
+            "end": 2645,
+            "quote": "distances[v] = distances[u] + graph[u][v];\n                    unprocessed.add(new Node(v, distances[v]));"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d26",
+      "statement": "Java run在结束时打印distances并返回整个int[]距离数组。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 2697,
+            "end": 2749,
+            "quote": "printDistances(distances);\n        return distances;"
+          }
+        ],
+        [
+          {
+            "source_id": "java_DijkstraAlgorithm",
+            "locator": "section:1",
+            "start": 1626,
+            "end": 1669,
+            "quote": "public int[] run(int[][] graph, int source)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d27",
+      "statement": "C++双向addEdge将输入u、v减1，正向邻接写(u-1,v-1,w)，反向邻接写(v-1,u-1,w)。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 1743,
+            "end": 1850,
+            "quote": "(*adj1)[u - 1].push_back(std::make_pair(v - 1, w));\n    (*adj2)[v - 1].push_back(std::make_pair(u - 1, w));"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d28",
+      "statement": "C++双向dist包含两组长度n的uint64_t数组，两组初值均为INF。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 3325,
+            "end": 3399,
+            "quote": "std::vector<std::vector<uint64_t>> dist(2, std::vector<uint64_t>(n, INF));"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d29",
+      "statement": "C++双向pq包含两个最小堆，其pair第一项为距离、第二项为顶点，项类型为uint64_t。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 3708,
+            "end": 3919,
+            "quote": "std::priority_queue<std::pair<uint64_t, uint64_t>,\n                            std::vector<std::pair<uint64_t, uint64_t>>,\n                            std::greater<std::pair<uint64_t, uint64_t>>>>\n        pq(2);"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 3584,
+            "end": 3682,
+            "quote": "/// first element of pair contains the distance\n    /// second element of pair contains the vertex"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d30",
+      "statement": "C++双向在pq[0]加入(0,s)并将dist[0][s]设0，在pq[1]加入(0,t)并将dist[1][t]设0。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 4192,
+            "end": 4225,
+            "quote": "pq[0].push(std::make_pair(0, s));"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 4275,
+            "end": 4290,
+            "quote": "dist[0][s] = 0;"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 4368,
+            "end": 4401,
+            "quote": "pq[1].push(std::make_pair(0, t));"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 4451,
+            "end": 4466,
+            "quote": "dist[1][t] = 0;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d31",
+      "statement": "C++双向workset使用vector<uint64_t>(n)构造后又push_back当前节点；它不是初始零长度容器。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 3992,
+            "end": 4025,
+            "quote": "std::vector<uint64_t> workset(n);"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 5430,
+            "end": 5461,
+            "quote": "workset.push_back(currentNode);"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d32",
+      "statement": "C++双向使用一份vector<bool> visited(n)，两个方向都会检查并写同一visited[currentNode]。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 4085,
+            "end": 4114,
+            "quote": "std::vector<bool> visited(n);"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 5529,
+            "end": 5666,
+            "quote": "if (visited[currentNode] == 1) {\n            return Shortest_Path_Distance(workset, dist);\n        }\n        visited[currentNode] = true;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d33",
+      "statement": "C++双向正向阶段若pq[0]为空则break，否则读取队首并pop。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 4623,
+            "end": 4676,
+            "quote": "if (pq[0].size() == 0) {\n            break;\n        }"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 4904,
+            "end": 4916,
+            "quote": "pq[0].pop();"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d34",
+      "statement": "C++双向反向阶段若pq[1]为空则break，否则读取反向队首并pop。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 5805,
+            "end": 5858,
+            "quote": "if (pq[1].size() == 0) {\n            break;\n        }"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 6068,
+            "end": 6080,
+            "quote": "pq[1].pop();"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d35",
+      "statement": "C++双向正向松弛更新dist[0]并将更新值推回pq[0]，反向阶段对应dist[1]与pq[1]。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 5157,
+            "end": 5367,
+            "quote": "if (currentDist + edge.second < dist[0][edge.first]) {\n                dist[0][edge.first] = currentDist + edge.second;\n                pq[0].push(std::make_pair(dist[0][edge.first], edge.first));\n            }"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 6321,
+            "end": 6531,
+            "quote": "if (currentDist + edge.second < dist[1][edge.first]) {\n                dist[1][edge.first] = currentDist + edge.second;\n                pq[1].push(std::make_pair(dist[1][edge.first], edge.first));\n            }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d36",
+      "statement": "C++双向每个方向在追加currentNode到workset后，若visited[currentNode]已为1就立即返回Shortest_Path_Distance(workset,dist)。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bidirectional_dijkstra",
+            "locator": "section:1",
+            "start": 5430,
+            "end": 5629,
+            "quote": "workset.push_back(currentNode);\n\n        /// check if currentNode has already been visited\n        if (visited[currentNode] == 1) {\n            return Shortest_Path_Distance(workset, dist);\n        }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d37",
+      "statement": "C++矩阵版在dijkstra函数内把mdist声明为没有初始元素的vector<int>。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra_greedy",
+            "locator": "section:1",
+            "start": 3559,
+            "end": 3596,
+            "quote": "void dijkstra(Graph graph, int src) {"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_dijkstra_greedy",
+            "locator": "section:1",
+            "start": 3630,
+            "end": 3655,
+            "quote": "std::vector<int> mdist{};"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d38",
+      "statement": "C++矩阵版在dijkstra函数内把vset声明为没有初始元素的vector<bool>。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra_greedy",
+            "locator": "section:1",
+            "start": 3559,
+            "end": 3596,
+            "quote": "void dijkstra(Graph graph, int src) {"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_dijkstra_greedy",
+            "locator": "section:1",
+            "start": 3703,
+            "end": 3728,
+            "quote": "std::vector<bool> vset{};"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d39",
+      "statement": "C++矩阵版在上述空vector声明之后，直接在i<V循环中按下标写mdist[i]和vset[i]，这段初始化之前未分配元素或resize。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra_greedy",
+            "locator": "section:1",
+            "start": 3559,
+            "end": 3977,
+            "quote": "void dijkstra(Graph graph, int src) {\n    int V = graph.vertexNum;\n    std::vector<int> mdist{};  // Stores updated distances to the vertex\n    std::vector<bool> vset{};  // `vset[i]` is true if the vertex `i` is included in the shortest path tree\n\n    // Initialize `mdist and `vset`. Set the distance of the source as zero\n    for (int i = 0; i < V; i++) {\n        mdist[i] = INT_MAX;\n        vset[i] = false;\n    }\n"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "d40",
+      "statement": "C++矩阵版随后还直接写mdist[src]=0，不能把该写法当成之前已分配距离数组的证据。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_dijkstra_greedy",
+            "locator": "section:1",
+            "start": 3982,
+            "end": 3997,
+            "quote": "mdist[src] = 0;"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_dijkstra_greedy",
+            "locator": "section:1",
+            "start": 3559,
+            "end": 3977,
+            "quote": "void dijkstra(Graph graph, int src) {\n    int V = graph.vertexNum;\n    std::vector<int> mdist{};  // Stores updated distances to the vertex\n    std::vector<bool> vset{};  // `vset[i]` is true if the vertex `i` is included in the shortest path tree\n\n    // Initialize `mdist and `vset`. Set the distance of the source as zero\n    for (int i = 0; i < V; i++) {\n        mdist[i] = INT_MAX;\n        vset[i] = false;\n    }\n"
+          }
+        ]
+      ]
+    }
+  ],
+  "constructed_trace": {
+    "case_id": "new3_dijkstra_03",
+    "origin": "manual code-derived construction, no execution",
+    "external_vertices": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "internal_vertices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "initial_distances": [
+      0,
+      "INF",
+      "INF",
+      "INF"
+    ],
+    "after_expansion": [
+      {
+        "external_vertex": 1,
+        "distances": [
+          0,
+          4,
+          1,
+          "INF"
+        ],
+        "pushed_pairs_in_code_order": [
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "external_vertex": 3,
+        "distances": [
+          0,
+          3,
+          1,
+          "INF"
+        ],
+        "pushed_pairs_in_code_order": [
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "external_vertex": 2,
+        "distance_of_popped_entry": 3,
+        "distances": [
+          0,
+          3,
+          1,
+          "INF"
+        ]
+      },
+      {
+        "external_vertex": 2,
+        "distance_of_popped_entry": 4,
+        "distances": [
+          0,
+          3,
+          1,
+          "INF"
+        ]
+      }
+    ],
+    "note": "The queue still contains the earlier distance-4 entry; this code has no explicit stale-entry skip.",
+    "target_2_return": 3,
+    "target_4_return": -1
+  },
+  "gold_annotation_complete": false,
+  "semantic_dedup_review_complete": false,
+  "annotation_note": "40 source-qualified candidate facts, not a certification of universal algorithm correctness; semantic deduplication and scope audit remain pending."
+}

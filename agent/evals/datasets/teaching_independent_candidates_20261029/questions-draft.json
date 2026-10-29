@@ -254,7 +254,7 @@
       "source_ids": [
         "cpp_bidirectional_dijkstra"
       ],
-      "question": "静态说明双向C++的workset初始构造、追加节点、visited共享方式和调用Shortest_Path_Distance的条件，不将注释视为正确性证明。"
+      "question": "静态说明双向C++的workset初始构造、追加节点、visited共享方式、两方向的距离更新与入队，以及空队列退出和调用Shortest_Path_Distance的条件；不将注释视为正确性证明。"
     },
     {
       "case_id": "new3_dijkstra_09",
@@ -263,7 +263,7 @@
       "source_ids": [
         "cpp_dijkstra_greedy"
       ],
-      "question": "对照C++矩阵版本的mdist、vset声明与初始化循环，核查是否先分配元素，再按下标写入；只做静态源码审阅，不声称已成功运行。"
+      "question": "对照C++矩阵版本的mdist、vset声明、初始化循环及随后源点赋值，核查下标写入之前是否分配元素；只做静态源码审阅，不声称已成功运行。"
     },
     {
       "case_id": "new3_dijkstra_10",
