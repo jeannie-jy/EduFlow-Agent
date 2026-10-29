@@ -1,0 +1,23 @@
+{
+  "schema_version": "fact-repair-feedback-replay-v1",
+  "provider_calls": 0,
+  "original_case_sha256": "82a3bfd2f11ac32fc81723508f9f4ee06b3245a6c6fa5914a7ba331fe0d94435",
+  "historical_files_unchanged": true,
+  "repair_feedback": {
+    "schema_version": "fact-repair-feedback-v1",
+    "rejected_candidates": [
+      {
+        "statement": "一次调用中，函数用下标 i 从 0 到 n-2 遍历，访问相邻元素 (*nums)[i] 与 (*nums)[i+1]。",
+        "reason_code": "unsupported_numbers_formula_or_premise",
+        "origin": "structural_validation"
+      }
+    ],
+    "initial_catalog_binding": "1328d9b80e80aadbd4d430cebdbc5dc4aeb8c6104f52bf6d275f782fdc3e729f",
+    "current_catalog_binding": "02e00596e449c61e4f2ba7b9533690d06de6ad8ce3edb9689f36ef2c52b90872",
+    "use": "diagnostics_only_not_accepted_facts"
+  },
+  "original_repeated_bad_formula_still_rejected": true,
+  "accepted_fact_count_unchanged": 5,
+  "quality_acceptance_passed": false,
+  "limitation": "Only confirms diagnostics available to the existing single repair; no new model response or retroactive acceptance."
+}

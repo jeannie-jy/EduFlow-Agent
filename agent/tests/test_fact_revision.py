@@ -31,6 +31,64 @@ async def supported(pack, _sources):
 
 
 @pytest.mark.asyncio
+async def test_single_repair_receives_rejection_reason_without_stale_tags_or_automatic_acceptance(fixture):
+    from copy import deepcopy
+
+    topic, plan, sources, initial = fixture
+    rejected = deepcopy(initial)
+    rejected[0]["statement"] = "松弛更新17次暂定距离"
+    original = deepcopy(rejected)
+    draft = build_pack(rejected, sources, plan)
+    assert draft["issues"] == ["fact_0:unsupported_numbers_formula_or_premise"]
+    async def repair(pack, catalog):
+        feedback = pack["repair_feedback"]
+        assert feedback["use"] == "diagnostics_only_not_accepted_facts"
+        assert feedback["rejected_candidates"] == [{"statement": original[0]["statement"],
+            "reason_code": "unsupported_numbers_formula_or_premise", "origin": "structural_validation"}]
+        assert "E1" not in str(feedback)
+        assert pack["facts"] == []  # Rejected diagnostics never become accepted facts.
+        return initial + additions(catalog)
+    callback, review = AsyncMock(side_effect=repair), AsyncMock(side_effect=supported)
+    pack, result = await revise_facts_bounded(topic, plan, {"sources": sources}, rejected,
+        retrieve=AsyncMock(return_value={"status": "ok", "sources": sources}), repair=callback, review=review)
+    assert callback.await_count == 1 and review.await_count == 1
+    assert rejected == original and "repair_feedback" not in pack
+    assert not pack["missing_component_ids"]
+    assert result["fact_revision"]["repair_feedback"]["rejected_candidates"]
+
+
+@pytest.mark.asyncio
+async def test_advisory_rejection_feedback_survives_catalog_reorder_and_still_needs_new_review(fixture):
+    from copy import deepcopy
+
+    topic, plan, sources, initial = fixture
+    calls = 0
+    async def review(pack, catalog):
+        nonlocal calls
+        calls += 1
+        response = await supported(pack, catalog)
+        if calls == 1:
+            response["reviews"][0].update(verdict="unsupported", conditions_verdict="unsupported", reason="Missing source condition")
+        return response
+    async def repair(pack, catalog):
+        feedback = pack["repair_feedback"]
+        assert feedback["initial_catalog_binding"] != feedback["current_catalog_binding"]
+        assert feedback["rejected_candidates"] == [{"statement": initial[0]["statement"],
+            "reason_code": "advisory_review_rejected", "reason": "Missing source condition", "origin": "advisory_review"}]
+        assert "evidence_refs" not in str(feedback)
+        corrected = deepcopy(initial)
+        position = next(index for index, source in enumerate(catalog, 1) if source["chunk_id"] == "c0")
+        corrected[0]["evidence_refs"][0]["tag"] = f"E{position}"
+        return corrected + additions(catalog)
+    pack, result = await revise_facts_bounded(topic, plan, {"sources": sources}, initial,
+        retrieve=AsyncMock(return_value={"status": "ok", "sources": list(reversed(sources))}),
+        repair=repair, review=review)
+    assert calls == 2 and not pack["missing_component_ids"]
+    assert result["fact_revision"]["repair_attempts"] == 1
+    assert "repair_feedback" not in pack
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("key", ["scope_verdict", "conditions_verdict", "conflict_verdict"])
 async def test_any_failed_source_check_vetoes_overall_supported_and_retains_gap(fixture, key):
     _, plan, sources, initial = fixture

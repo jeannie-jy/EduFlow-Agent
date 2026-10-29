@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from copy import deepcopy
 
 from config import get_settings
@@ -13,6 +14,32 @@ from services.evidence_revision import (
 )
 from services.query_plan import gap_query_plan
 from services.teaching_evidence import build_pack
+
+
+def _repair_feedback(draft, raw_facts, receipts, current):
+    """Bounded rejected claims, without stale E tags or unverified proof refs."""
+    rejected = []
+    for issue in draft.get("issues", [])[:24]:
+        match = re.fullmatch(r"fact_(\d+):([a-z_]+)", issue)
+        if match is None or int(match[1]) >= len(raw_facts):
+            continue
+        raw = raw_facts[int(match[1])]
+        if not isinstance(raw, dict):
+            continue
+        statement = raw.get("statement")
+        rejected.append({"statement": statement[:800] if isinstance(statement, str) else "",
+                         "reason_code": match[2], "origin": "structural_validation"})
+    statements = {fact["fact_id"]: fact["statement"] for fact in draft.get("facts", [])}
+    for receipt in receipts[:2]:
+        excluded = set(receipt.get("rejected_fact_ids", []))
+        for row in receipt.get("reviews", [])[:24]:
+            if row.get("fact_id") in excluded:
+                rejected.append({"statement": statements.get(row["fact_id"], ""),
+                                 "reason_code": "advisory_review_rejected", "reason": row.get("reason", ""),
+                                 "origin": "advisory_review"})
+    return {"schema_version": "fact-repair-feedback-v1", "rejected_candidates": rejected,
+            "initial_catalog_binding": draft["catalog_binding"], "current_catalog_binding": current["catalog_binding"],
+            "use": "diagnostics_only_not_accepted_facts"}
 
 
 async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, repair, review, retrieve_gaps=None):
@@ -101,7 +128,12 @@ async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, r
 
     trace["repair_attempts"] = 1
     try:
-        repaired_raw = await repair(pack, sources)
+        feedback = _repair_feedback(draft, raw_facts, trace["reviews"], pack)
+        trace["repair_feedback"] = deepcopy(feedback)
+        # Callback contract remains two arguments. Diagnostics live only in
+        # its private input, not the accepted pack or source proof catalog.
+        repair_input = {**deepcopy(pack), "repair_feedback": feedback}
+        repaired_raw = await repair(repair_input, sources)
         candidate = build_pack(repaired_raw, sources, plan)
         trace["drafts"].append({"phase": "repair", "raw_facts": deepcopy(repaired_raw), "pack": deepcopy(candidate)})
         old_ids = {fact["fact_id"] for fact in pack["facts"]}
