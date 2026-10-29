@@ -1,0 +1,85 @@
+{
+  "schema_version": "actual-development-visual-source-review-v1",
+  "provider_calls": 0,
+  "artifact_generation_revision": "3a767b144bca6070d01d416c0a5700885954e790",
+  "reviewer_type": "agent_manual_source_and_browser_review",
+  "artifacts_modified": false,
+  "method": "Nine original delivered/stopped-preview frames mounted in production FrameWorkbench without projectId; isolated Edge; standards HTML; 1440x1050.",
+  "visually_inspected_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "screenshots_sha256": {
+    "frame-0.png": "a29630bbb3f7e8b563a76d252e8d6e989529e51d66984367536720dd6e94dca5",
+    "frame-1.png": "76a15e66f74e92993f74b6984e7f7583551fc96268c7983ae47a1b624c3f73b9",
+    "frame-2.png": "f0d670b10780cc23c0a5bdec0b0ccc2b7f502b4b859e1c3f0d0c62767618da48",
+    "frame-3.png": "6d682fee652ed9f1b5cfc7ea468891d85825deccfe929b6cf721ae00e91a4f10",
+    "frame-4.png": "2c1dfd43b41c94298637952ebadd4fdda7561ed2424c9f409d2faa97e2ebf555",
+    "frame-5.png": "03e2be1f3ab53dc50b5693844588a4a10812cb22b95a3ebac302918759c301f0",
+    "frame-6.png": "72c9828b61f3c685f37975586458bd90457e6a0fc46ae0e8a47b97dcf486e9f1",
+    "frame-7.png": "69e0d4f146df2f4f3a429a4c2bec60282e0d6535bd14e80ea105624056fdbff9",
+    "frame-8.png": "ef4d674d698c267e75cd49d910cba7e33b58f7547660f81bd156657a0723c128"
+  },
+  "harness_sha256": {
+    "rag-source-review-20261030.html": "986d32d4c106c7deb70fadb0fcec332304d5905c4009070d17debb8b726a70bd",
+    "rag-source-review-20261030.json": "c37725f99be0bca106fbeb4d70d0933fef50c83b1dbdbc112e0c524aca2e57bf",
+    "rag-source-review-20261030.tsx": "f31b5c84eb86c72e9c1008502aaebd724000d5d3dc69831732f363d50dff4175"
+  },
+  "original_artifacts_sha256": {
+    "dev_bfs_parallel_boundary.json": "db196b0ffaf633a54ee75a6f6d9c23b9af109507faf4a816469ed173b3ccd6de",
+    "dev_bubble_recursive_scope.json": "e5f1a2375a37acc14ee214eba4f83b0a8dc423a6db534ba84500112a0b77b16b",
+    "dev_dijkstra_condition_scope.json": "53194a6908a7282de6bb79c1a2365ece15dbb79c48a7adb6db8b90ec622c0b5d"
+  },
+  "findings": [
+    {
+      "case_id": "dev_bfs_parallel_boundary",
+      "frame_id": "f_003",
+      "object_id": "verdict_formula",
+      "status": "unsupported_visual_claim",
+      "problem": "Displayed implication: linearizability follows from synchronization or atomic operations. No cited fact establishes that sufficient condition; the formula adds a new guarantee mechanism beyond the supported narration."
+    },
+    {
+      "case_id": "dev_bfs_parallel_boundary",
+      "frame_id": "f_002",
+      "object_id": "rw_table",
+      "status": "needs_scope_review",
+      "problem": "Synchronization-measure cells show none; local quoted read/write statements alone do not exclude an enclosing guard. Narration is more narrowly worded, but visual scope appears broader."
+    },
+    {
+      "case_id": "dev_bubble_recursive_scope",
+      "frame_id": "f_001/f_003",
+      "status": "unlabelled_constructed_values",
+      "problem": "Tables use concrete nums length 1 and n=8→7 examples without a visible construction label. Distinguish initial input assumptions, active prefix length, and persistent vector length."
+    },
+    {
+      "case_id": "dev_bubble_recursive_scope",
+      "frame_id": "evidence_004",
+      "status": "needs_index_context",
+      "problem": "Documentation iteration i is presented beside source loop i without explaining their different roles; literal quotation alone does not certify that mapping."
+    },
+    {
+      "case_id": "dev_dijkstra_condition_scope",
+      "frame_id": "partial_1",
+      "status": "stopped_preview_only",
+      "problem": "Text is readable and title says unfinished, but the run stopped before generated visuals; no complete-delivery claim."
+    }
+  ],
+  "verified_observations": [
+    "BFS gap frame visibly declines unsupported properties and lists three missing components.",
+    "Bubble loop code highlights and accepted narration use original i<n-1 condition after the single repair.",
+    "All nine screens rendered without blocking clipping at the inspected viewport."
+  ],
+  "development_manual_review_passed": false,
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "new_paid_calls_authorized": false,
+  "next_required_change": "Add bound, fail-closed source review of visual payloads, constructed provenance and visible state before complete delivery/export; narration citations alone do not establish visual claims.",
+  "cleanup": "Owned Vite stopped; temporary web entries archived and removed."
+}
