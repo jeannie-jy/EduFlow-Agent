@@ -20,6 +20,10 @@ SCOPE_REVIEW_PROMPT = (
     "不核查是否真的使所关联答案失效，不能采信planner的necessity自述。"
     "kind=simulation必须对应教师要求的执行/推演，按代码解释或定位代码不等同于要求推演。"
     "不因两个问题引用同一短语就机械拒绝，也不因引用合法就通过。"
+    "判断缺题时必须回到完整teacher_request，不能把组件task_quote较短等同于计划遗漏。"
+    "教师原话、planner转述和算法常识必须分开：只有原话明确要求的遗漏才列入missing_requirements，"
+    "每项给出逐字teacher_quote和缺失问题；不能因算法通常还要执行某操作就声称教师明确提出该操作。"
+    "相关条件不等于独立新问题，按代码解释也不要求逐行覆盖全部实现。"
     "可选扩展不能混入objectives或outline成为必教内容。"
     "只给supported/unsupported/uncertain；有扩题、缺题或无法判断时不通过。"
 )
@@ -30,11 +34,14 @@ def scope_review_schema():
     reason = {"type": "string", "minLength": 1, "maxLength": 240}
     return {"type": "object", "properties": {
         "plan_verdict": verdict, "reason": reason,
+        "missing_requirements": {"type": "array", "maxItems": 16, "items": {
+            "type": "object", "properties": {"teacher_quote": reason, "question": reason},
+            "required": ["teacher_quote", "question"], "additionalProperties": False}},
         "components": {"type": "array", "maxItems": 56, "items": {
             "type": "object", "properties": {
                 "component_id": {"type": "string"}, "verdict": verdict, "reason": reason},
             "required": ["component_id", "verdict", "reason"], "additionalProperties": False}}},
-        "required": ["plan_verdict", "reason", "components"], "additionalProperties": False}
+        "required": ["plan_verdict", "reason", "components", "missing_requirements"], "additionalProperties": False}
 
 
 def scope_review_input(topic, plan):
@@ -47,15 +54,26 @@ def apply_scope_review(topic, plan, response):
     payload = scope_review_input(topic, plan)
     expected = {c["component_id"] for g in plan.get("query_plan", {}).get("goals", [])
                 for c in g["components"]}
-    if not isinstance(response, dict) or set(response) != {"plan_verdict", "reason", "components"}:
+    # Historical receipts retain their old shape. Newly generated responses
+    # must supply missing_requirements via the structured output schema above.
+    base = {"plan_verdict", "reason", "components"}
+    if not isinstance(response, dict) or set(response) not in (base, base | {"missing_requirements"}):
         raise ValueError("invalid_task_scope_review")
+    missing = response.get("missing_requirements", [])
+    if not isinstance(missing, list) or len(missing) > 16:
+        raise ValueError("invalid_missing_scope_requirements")
+    for item in missing:
+        if (not isinstance(item, dict) or set(item) != {"teacher_quote", "question"}
+                or any(not isinstance(item[key], str) or not 1 <= len(item[key]) <= 240 for key in item)
+                or not item["teacher_quote"].strip() or item["teacher_quote"] not in topic):
+            raise ValueError("unbound_missing_scope_requirement")
     rows = response["components"]
     if not isinstance(rows, list) or len(rows) != len(expected):
         raise ValueError("incomplete_task_scope_review")
     seen = set()
     for row in [response, *rows]:
         is_plan = row is response
-        fields = {"plan_verdict", "reason", "components"} if is_plan else {"component_id", "verdict", "reason"}
+        fields = set(response) if is_plan else {"component_id", "verdict", "reason"}
         if (not isinstance(row, dict) or set(row) != fields
                 or row.get("plan_verdict" if is_plan else "verdict") not in {"supported", "unsupported", "uncertain"}
                 or not isinstance(row.get("reason"), str) or not 1 <= len(row["reason"]) <= 240):
@@ -65,7 +83,7 @@ def apply_scope_review(topic, plan, response):
             if not isinstance(cid, str) or cid not in expected or cid in seen:
                 raise ValueError("invalid_task_scope_review_binding")
             seen.add(cid)
-    accepted = response["plan_verdict"] == "supported" and all(r["verdict"] == "supported" for r in rows)
-    return {"schema_version": "task-scope-review-v1", "status": "advisory_accepted" if accepted else "rejected",
+    accepted = not missing and response["plan_verdict"] == "supported" and all(r["verdict"] == "supported" for r in rows)
+    return {"schema_version": "task-scope-review-v2", "status": "advisory_accepted" if accepted else "rejected",
             "input_binding": digest(payload), "response": response,
             "semantic_alignment_verified": False, "release_authority": False}

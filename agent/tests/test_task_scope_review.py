@@ -1,4 +1,6 @@
+import json
 from copy import deepcopy
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -29,6 +31,44 @@ def test_review_is_bound_to_entire_outline_and_remains_advisory():
     assert first["input_binding"] != apply_scope_review(topic, altered, response)["input_binding"]
     assert first["semantic_alignment_verified"] is False
     assert first["status"] == "advisory_accepted"
+
+
+def test_missing_requirement_requires_exact_teacher_words():
+    topic, plan, response = example()
+    response["plan_verdict"] = "unsupported"
+    response["missing_requirements"] = [{"teacher_quote": "证明复杂度", "question": "为何为二次复杂度"}]
+    with pytest.raises(ValueError, match="unbound_missing_scope_requirement"):
+        apply_scope_review(topic, plan, response)
+
+
+def test_grounded_missing_requirement_still_vetoes_supported_components():
+    topic, plan, response = example()
+    response["missing_requirements"] = [{"teacher_quote": "什么条件交换", "question": "什么条件交换"}]
+    assert apply_scope_review(topic, plan, response)["status"] == "rejected"
+
+
+def test_no_missing_requirement_does_not_override_component_rejection():
+    topic, plan, response = example()
+    response["missing_requirements"] = []
+    response["components"][0]["verdict"] = "unsupported"
+    assert apply_scope_review(topic, plan, response)["status"] == "rejected"
+
+
+def test_new_model_contract_requires_grounded_missing_diagnostics():
+    from services.task_scope_review import scope_review_schema
+    assert "missing_requirements" in scope_review_schema()["required"]
+
+
+def test_saved_dijkstra_failure_cannot_claim_invented_teacher_words():
+    path = Path(__file__).resolve().parents[1] / "evals/datasets/teaching_local_retest_20261029/selected-diagnostic.json"
+    case = next(c for c in json.loads(path.read_text(encoding="utf-8"))["cases"]
+                if c["case_id"] == "retest_dijkstra_updates")
+    topic, plan = case["question"], case["teaching_plan"]
+    original = deepcopy(plan["scope_review"]["response"])
+    assert apply_scope_review(topic, plan, original)["status"] == "rejected"
+    original["missing_requirements"] = [{"teacher_quote": "更新距离数组", "question": "距离数组如何更新"}]
+    with pytest.raises(ValueError, match="unbound_missing_scope_requirement"):
+        apply_scope_review(topic, plan, original)
 
 
 @pytest.mark.parametrize("verdict", ["unsupported", "uncertain"])
