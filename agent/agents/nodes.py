@@ -420,6 +420,9 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
     user_message += (
         "\n只回答教师原始需求中的教学问题；输入限制是本题假设，不能自动变成新的理论目标。"
         "不要为短问题补齐整节课：objectives和outline不得强制加入未要求的推演、比较或复杂度。"
+        "若教师要求仅凭既有资料保证或证明结论，该结论是待核验目标，不是已满足的输入假设。"
+        "先规划核验现有实现能否支持该结论；未要求改造时，不把问题改成修改实现或另行设计保证方案。"
+        "证据不足或存在反证时应明确不能保证并保留缺口，不能预设保证成立或补造验证结果。"
     )
     quote_choices = {}
     quote_field = "task_quote"
@@ -549,6 +552,8 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
                               "如果只是契约锚点错误，修复原有问题的锚点，不把所有问题重置成提供代码。"
                               "一个教师原句可能包含多个必答问题，protected_task_questions中引用相同原句的不同问题均须保留。"
                               "requirements每目标最多4项不代表整份任务最多4项；超出时拆成多个目标，不能删掉原始问题。"
+                              "教师限定仅凭既有资料证明或保证时，保留核验原实现是否支持所请求结论的问题；"
+                              "不改成设计或修改实现来实现保证，不把待证明结论变成已给假设，不因缺少证据而预填保证方案。"
                               "重新给出全部objectives、outline、query_goals（仅当schema要求）和提纲帧数。"
                               "尚未检索，不预填算法答案；query_goals严格遵守原scope/schema。\n"
                               "requirements必须是待回答的教学问题，不是获取完整代码、定位资料等准备工作。"
