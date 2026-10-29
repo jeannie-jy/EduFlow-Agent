@@ -4,6 +4,27 @@ from schema.dsl import RenderScript
 from tools.finalize_dsl import finalize_dsl
 
 
+def test_invalid_explanatory_snapshot_does_not_destroy_valid_code_visual():
+    dsl = _dsl()
+    dsl["topic"] = "Dijkstra按资料解释比较条件"
+    dsl["knowledge_graph"] = {"teaching_evidence_pack": {"goals": [{"kind": "material"}]}}
+    frame = dsl["frames"][0]
+    frame["fact_ids"] = ["source-bound-fact"]
+    frame["visual_objects"] = [{"id": "code", "type": "code_block", "language": "python",
+                                 "code": "if new_distance < old_distance: update()", "highlight_lines": [1]}]
+    frame["state_snapshot"] = {"schema_version": "algorithm-trace-v1", "algorithm": "dijkstra", "dist": {"y": None}}
+    result = finalize_dsl(dsl)
+    assert result["frames"][0]["visual_objects"][0]["code"] == frame["visual_objects"][0]["code"]
+    assert result["frames"][0]["fact_ids"] == frame["fact_ids"]
+    assert "invalid_explanatory_snapshot_removed" in result["finalization_report"]["repair_types"]
+    assert finalize_dsl(result)["frames"] == result["frames"]
+    # An explicit simulation must not hide the invalid executable state.
+    dsl["knowledge_graph"]["teaching_evidence_pack"]["goals"] = [{"kind": "simulation"}]
+    simulation = finalize_dsl(dsl)
+    assert "invalid_frame_to_text_fallback" in simulation["finalization_report"]["repair_types"]
+    assert not simulation["frames"][0]["visual_objects"]
+
+
 def _dsl() -> dict:
     return {
         "project_id": "finalizer-test",

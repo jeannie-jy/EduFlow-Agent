@@ -212,6 +212,9 @@ def _sanitize_root(result: dict[str, Any], repairs: list[str]) -> None:
 
 
 def _sanitize_frames(result: dict[str, Any], repairs: list[str]) -> None:
+    pack = (result.get("knowledge_graph") or {}).get("teaching_evidence_pack") or result.get("teaching_evidence_pack") or {}
+    goals = pack.get("goals", [])
+    material_only = bool(goals) and all(goal.get("kind") == "material" for goal in goals)
     raw_frames = result.get("frames", [])
     frames = raw_frames if isinstance(raw_frames, list) else []
     if not frames:
@@ -231,6 +234,15 @@ def _sanitize_frames(result: dict[str, Any], repairs: list[str]) -> None:
         used.add(frame_id)
 
         frame_errors = validate_algorithm_snapshot(frame.get("state_snapshot"))
+        visuals = frame.get("visual_objects", [])
+        if (frame_errors and material_only and isinstance(visuals, list) and visuals
+                and all(isinstance(visual, dict) and visual.get("type") in {"code_block", "table", "formula", "text"}
+                        for visual in visuals)):
+            explanation = {**frame, "state_snapshot": {}}
+            if _model_accepts(Frame, explanation):
+                frame = explanation
+                frame_errors = []
+                repairs.append("invalid_explanatory_snapshot_removed")
         if not _model_accepts(Frame, frame) or frame_errors:
             frame = _safe_frame(raw_frame, index=index, frame_id=frame_id)
             repairs.append("invalid_frame_to_text_fallback")
