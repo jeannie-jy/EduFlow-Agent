@@ -24,6 +24,8 @@ def main():
     parser.add_argument("--credential-material-id")
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--budget-cny", type=Decimal)
+    parser.add_argument("--hard-cap-trial-ceiling-cny", type=Decimal, default=Decimal("6.5"),
+                        help="Explicit separately approved trial ceiling, at most 15 CNY; default remains 6.5")
     parser.add_argument("--pricing-checked")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--authorization-ledger", type=Path,
@@ -47,11 +49,13 @@ def main():
     upper = Decimal(readiness["cost_envelope"]["upper_cny"]) if readiness["cost_envelope"] else None
     today = datetime.now(UTC).date().isoformat()
     if (not args.budget_cny or not args.budget_cny.is_finite() or not 0 < args.budget_cny <= 15
-            or (trial and args.budget_cny > Decimal("6.5"))
+            or not args.hard_cap_trial_ceiling_cny.is_finite()
+            or not 0 < args.hard_cap_trial_ceiling_cny <= 15
+            or (trial and args.budget_cny > args.hard_cap_trial_ceiling_cny)
             or (not trial and (upper is None or upper > args.budget_cny))
             or not args.credential_material_id or not args.output_dir
             or args.pricing_checked != today or (envelope and envelope.get("pricing_checked_at") != today)):
-        parser.error("Explicit budget (trial <=6.5 CNY), current verified prices, credential reference and new output required")
+        parser.error("Explicit budget within reviewed trial ceiling (default 6.5, maximum 15 CNY), current verified prices, credential reference and new output required")
     available = readiness["ledger"].get("remaining_cny", {}).get(args.stage, 0)
     if args.budget_cny > Decimal(str(available)):
         parser.error("Run limit exceeds remaining stage authorization")
