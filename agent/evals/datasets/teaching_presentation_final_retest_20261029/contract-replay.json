@@ -7,7 +7,7 @@
     {
       "case": "dijkstra_updates",
       "raw_response_sha256": "af90f83b5d5f4b94797a2862692e166f2ef112950338d14aa9f31616af317455",
-      "replay_sha256": "3af9956d3d7ee5003474f2a33abc460777340ff467a2591c999e32eb0c2366f5",
+      "replay_sha256": "c4e6f64800b4a6fa237911de959d20a2cf6711729a12e2d88dd4e682b69d0a1a",
       "frame_count": 5,
       "original_fact_selections_preserved": true,
       "all_frames_have_visuals": true,

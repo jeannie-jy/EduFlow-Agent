@@ -72,9 +72,11 @@ def complete_fact_selection(dsl: dict, pack: dict) -> dict:
             available = next((fact for fact in pack["facts"] if key in fact.get(binding, [])), None)
             if available is None:
                 continue  # Missing evidence stays missing; only existing source-bound facts can be delivered.
-            frame_id = "evidence_" + available["fact_id"]
+            index = len(frames) + 1
+            frame_id = f"evidence_{index:03d}"
             while frame_id in used_ids:
-                frame_id += "_"
+                index += 1
+                frame_id = f"evidence_{index:03d}"
             used_ids.add(frame_id)
             title = goal.get("description") or "资料事实补充"
             frames.append({"frame_id": frame_id, "title": title, "learning_goal": title,

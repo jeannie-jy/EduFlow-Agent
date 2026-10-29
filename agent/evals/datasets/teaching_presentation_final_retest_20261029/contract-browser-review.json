@@ -1,0 +1,52 @@
+{
+  "schema_version": "development-contract-browser-review-v1",
+  "provider_calls": 0,
+  "code_sha256": {
+    "services/teaching_evidence.py": "9fb9e79a06ce4960445e6c9408c727b2d6c288ca86eb3e0061a94e8a8404fab7",
+    "tools/sorting_trace_compiler.py": "671e5a48b89ff8053d8e55eb5f859d40dc32288843aed0638518b5a1612dc219"
+  },
+  "method": "Production FrameWorkbench, no projectId, standards HTML, local Vite and isolated headless Edge at 1440x1050.",
+  "compat_mode": "CSS1Compat",
+  "visually_inspected_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "screenshots_sha256": {
+    "frame-0.png": "76518066dd88aa6491780a621a6f299bd11086bb74b70208da331e05b0758c8c",
+    "frame-1.png": "1c60a8d7e9ccb09daa5c31f6c3aea544ecff5370ed9c563fe8b398d97d5d70b3",
+    "frame-2.png": "c0059c6ba58a82ad2a5e9e52ee6a45f5573f2c12f763decfdb2353a1d9c8f844",
+    "frame-3.png": "b62ea1a72ecf470b04c0c6629c47552b1c66297869a4c7e517d8f0897a492899",
+    "frame-4.png": "b14c1cb4245726f9d372706a5c3be72466d3209ae2cfe3bc5530dce002f803c6",
+    "frame-5.png": "5a41b0c0e18381b2aa622f556d63cff0e2e2b8626265d0adb7bf4689cacf3947",
+    "frame-6.png": "06c2a2803b3daf984fd8dba90dfb7d459288aaf5cd54052b35a57b94d1ef4c77",
+    "frame-7.png": "3c646d1acf78a78804a4a44f03428d536929194944c3d6a2ae430263853065cf",
+    "frame-8.png": "3bb647dda62f5638ea7ab02c24bb7ca7abde0015accf930490b5e2b1a73d9ee4"
+  },
+  "harness_sha256": {
+    "rag-final-review-20261029.html": "ee83798827515f34133f7984f939c69f00ce8bf3749b141c4d813112f4f17630",
+    "rag-final-review-20261029.json": "7d53347ad4a63e9acfd7f9b5ea71c9460c59d0cc5b9f4eabe3969d0ed75c1c4f",
+    "rag-final-review-20261029.tsx": "b61fb457676f0a11801703f2aab2a9461ee71129470f1d9c75155160a87fb6f5"
+  },
+  "findings": [
+    "Dijkstra calculation/comparison highlighter now points to displayed lines 8/9; predecessor conditional spans 9-11.",
+    "Two omitted priority facts have separate titled, readable fact tables and cited narration instead of unrelated-frame injection.",
+    "New frame identifiers shortened after visual review; inspected replacement screenshots 3/4. Earlier long-id screenshots retained locally.",
+    "BFS source code and queue/discovery tables align with narration; gray precedes enqueue.",
+    "Bubble comparison input [5,3,8,1] and highlighted pairs [1,2]/[0,1] persist; no sorted terminal substitution. Formula rendering readable.",
+    "No blocking clipping seen at this viewport; detailed inspector values use scrollbars."
+  ],
+  "browser_navigation_interactions_tested": false,
+  "authenticated_business_flow_tested": false,
+  "video_export_tested": false,
+  "fresh_generation_after_latest_fixes_tested": false,
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "cleanup": "Three temporary web files archived and removed; owned Vite stopped."
+}
