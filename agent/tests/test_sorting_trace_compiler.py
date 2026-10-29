@@ -4,6 +4,23 @@ from tools.algorithm_trace_compiler import compile_algorithm_trace
 from tools.validate_dsl import check_sorting_invariants
 
 
+def test_material_comparison_example_does_not_become_sorted_terminal_state():
+    from tools.sorting_trace_compiler import compile_sorting_trace
+
+    dsl = _dsl("冒泡排序", frame_count=2)
+    dsl["knowledge_graph"] = {"teaching_evidence_pack": {"goals": [{"kind": "material"}]}}
+    for frame, pair in zip(dsl["frames"], ([1, 2], [0, 1]), strict=True):
+        frame["state_snapshot"] = {"array": [5, 3, 8, 4], "compare_pair": pair, "out_of_order": True}
+        frame["animations"] = [{"type": "swap"}]
+    result = compile_sorting_trace(dsl, algorithm_input=[5, 3, 8, 4])
+    assert result["sorting_trace_compilation"]["mode"] == "deterministic_comparison_illustration"
+    assert result["frames"][0]["state_snapshot"]["out_of_order"] is False
+    assert result["frames"][1]["state_snapshot"]["exchange"] is True
+    assert all(f["state_snapshot"]["array"] == [5, 3, 8, 4] and not f["animations"] for f in result["frames"])
+    dsl["knowledge_graph"]["teaching_evidence_pack"]["goals"] = [{"kind": "simulation"}]
+    assert compile_sorting_trace(dsl, algorithm_input=[5, 3, 8, 4])["frames"][-1]["state_snapshot"]["phase"] == "done"
+
+
 def _dsl(topic: str, frame_count: int = 5) -> dict:
     return {
         "project_id": "sorting-compiler-test",

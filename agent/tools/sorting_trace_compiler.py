@@ -301,6 +301,39 @@ def compile_sorting_trace(
         report["status"] = "skipped_input_unavailable"
         result["sorting_trace_compilation"] = report
         return result
+    pack = (result.get("knowledge_graph") or {}).get("teaching_evidence_pack") or result.get("teaching_evidence_pack") or {}
+    goals = pack.get("goals", [])
+    frames = result["frames"]
+    # A material-only comparison diagram is a predicate on the supplied input,
+    # not a request to sample an entire execution from init through done.
+    hints = [frame.get("state_snapshot", {}) for frame in frames if isinstance(frame, dict)]
+    if (algorithm == "bubble_sort" and goals and all(goal.get("kind") == "material" for goal in goals)
+            and len(hints) == len(frames) and hints and all(
+                isinstance(hint, dict) and hint.get("array") == values
+                and isinstance(hint.get("compare_pair"), list) and len(hint["compare_pair"]) == 2
+                and all(type(index) is int for index in hint["compare_pair"])
+                and 0 <= hint["compare_pair"][0] < hint["compare_pair"][1] < len(values)
+                and hint["compare_pair"][1] == hint["compare_pair"][0] + 1 for hint in hints)):
+        for frame, hint in zip(frames, hints, strict=True):
+            left, right = hint["compare_pair"]
+            unordered = _sort_key(values[left]) > _sort_key(values[right])
+            frame["state_snapshot"] = {"array": deepcopy(values), "compare_pair": [left, right],
+                "adjacent": True, "out_of_order": unordered, "exchange": unordered,
+                "sorting_algorithm": algorithm, "phase": "compare", "illustration_only": True}
+            # The diagram shows the comparison BEFORE any exchange. A swap
+            # animation would mutate the input without a corresponding state.
+            frame["animations"] = [a for a in frame.get("animations", [])
+                                   if not isinstance(a, dict) or a.get("type") != "swap"]
+            for visual in frame.get("visual_objects", []):
+                if isinstance(visual, dict) and visual.get("type") == "array":
+                    _compile_visual_array(visual, {"array": values})
+                    visual["label"] = "比较前的教学构造输入"
+                    for index, cell in enumerate(visual.get("cells", [])):
+                        cell["highlight"] = index in (left, right)
+        report.update(applied=True, mode="deterministic_comparison_illustration",
+                      frames_compiled=len(frames), state_count=0)
+        result["sorting_trace_compilation"] = report
+        return result
     if algorithm == "bubble_sort":
         options = algorithm_input if isinstance(algorithm_input, dict) else result.get("algorithm_input", {})
         mode = options.get("early_stop", (result.get("constraints") or {}).get("bubble_early_stop", True)) if isinstance(options, dict) else True

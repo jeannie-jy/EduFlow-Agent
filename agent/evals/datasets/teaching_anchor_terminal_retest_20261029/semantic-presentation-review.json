@@ -1,0 +1,18 @@
+{
+  "schema_version": "development-semantic-presentation-review-v1",
+  "provider_calls": 0,
+  "bubble_raw_response_sha256": "53914c524685616594658f424df926ff0e2079f9f81f2b08d3a0746c862ada3f",
+  "bubble_raw_replay_new_mode": "deterministic_comparison_illustration",
+  "bubble_comparison_array_preserved": true,
+  "bubble_condition_recomputed": true,
+  "finalization_idempotent": true,
+  "replayed_citation_structure_checked": true,
+  "all_cases_quality_passed": false,
+  "independent_acceptance": false,
+  "remaining_findings": [
+    "Dijkstra delivered frames have no visual objects; code-based explanation needs visual review before acceptance.",
+    "BFS code highlights and table steps agree with gray-before-enqueue; no pixel render performed.",
+    "Dijkstra final priority-update statement contrasts reinsertion using cited explanatory paragraph; verify exact support including implementation context."
+  ],
+  "historical_artifacts_modified": false
+}
