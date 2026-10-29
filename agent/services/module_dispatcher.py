@@ -97,7 +97,15 @@ async def dispatch_modules(
     try:
             # ── 1. Knowledge Node：所有模块的共享前置 ──────────────────
         kg = state.get("knowledge_graph")
-        if (not kg or not kg.get("concepts")) and (state.get("retrieval") or {}).get("status") not in {"no_evidence", "unavailable"}:
+        from services.teaching_evidence import READABLE_POLICIES
+
+        pack = (kg or {}).get("teaching_evidence_pack")
+        has_evidence_result = isinstance(pack, dict) and pack.get("schema_version") in READABLE_POLICIES
+        # A reviewed zero-fact pack is a completed evidence decision, not a
+        # missing knowledge stage. Repeating it resets the shared repair bound
+        # and can replace the catalog after the graph's knowledge checkpoint.
+        if (not has_evidence_result and (not kg or not kg.get("concepts"))
+                and (state.get("retrieval") or {}).get("status") not in {"no_evidence", "unavailable"}):
             yield _sse("progress", {
                 "phase": "knowledge",
                 "message": "正在构建知识图谱...",

@@ -1,5 +1,7 @@
 # 完整 Agentic RAG 启用目标
 
+2026-10-30模块证据交接修复：已识别的版本化事实包即使concepts/facts为空，也算已完成的一次证据决策，不让dispatcher重启knowledge_node并重置两轮补检索/一次修订额度。确需首次初始化知识的调度路径由modules_node显式返回knowledge_graph/retrieval/teaching_evidence_pack/key_terms/tool_calls，避免LangGraph只checkpoint DSL而遗失对应目录。60项合成LangGraph/模块/工作流/事实/引用回归及Ruff通过；本次真实failure快照零API回放确认原失配仍拒绝、新调度不额外调用知识或模型、目录一致、历史文件SHA不变。回放仍空帧且incomplete，不算边界安全或独立验收通过；下一步须补真实缺证可见拒绝交付，并诊断范围复核失败。没有新增付费授权或调用。
+
 2026-10-30本地归档：e2bb21e新独立40题双阶段已按批准的12/11.25元单次上限执行结束，均未通过。基线处理40、返回26、规划失败14；候选处理计数32、返回27、规划失败5，第33题最终引用门禁stale_evidence_catalog，后7题未执行。合计保守12.8865775元，所有用量回执完整、未预算停止/调配/重跑、原账本SHA不变、临时库清理并恢复PostgreSQL后只读核对残留0。见teaching_independent_new3_execution_20261029。快照揭示根状态零事实包及目录与DSL五事实包及目录分别有效却不同；调度器空concepts会重复调用知识节点且modules_node遗漏回传更新状态，待合成复现与修复。该集现已曝光，不能再当新独立集；未正式质量评分，默认仍false。本次单次授权已结束，不复用剩余额度调用API。
 
 2026-10-29边界协议修复：新增显式选择的source-bound-refusal-v2，允许已核验反证与真实拒绝并存，要求逐句审阅、拒绝画面、缺口与无伪造执行声明的明确审阅；重新核验目录及保留事实包，反证不计入正向100事实。旧协议与历史失败不改写。81项合成评分/资料冻结/入口整合测试及Ruff通过，详见teaching-boundary-protocol-v2.md。新40题尚未发送项目模型；下一步冻结题集与双模式单次硬限额方案，批准后执行，未通过前默认仍false。

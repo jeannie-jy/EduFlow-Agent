@@ -692,6 +692,11 @@ async def modules_node(state: AgentState) -> dict[str, Any]:
         outputs = dict(state["module_context_outputs"])
     frames_output = outputs.get("frames") if isinstance(outputs, dict) else None
     return {
+        # The scheduler may initialize genuinely missing knowledge. LangGraph
+        # checkpoints returned updates, not mutations of this node's input.
+        # Return the complete evidence tuple used by the generators together.
+        **{key: state[key] for key in ("knowledge_graph", "retrieval", "teaching_evidence_pack", "key_terms", "tool_calls")
+           if key in state},
         "module_outputs": outputs,
         "module_errors": final.get("module_errors") or {},
         "module_dependencies": final.get("module_dependencies") or {},

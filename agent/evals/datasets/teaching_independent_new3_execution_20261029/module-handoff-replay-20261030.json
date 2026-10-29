@@ -1,0 +1,14 @@
+{
+  "schema_version": "module-evidence-handoff-zero-api-replay-v1",
+  "original_snapshot_sha256": "238e2f5fec4f8db64ce2bd670e80d240ecb55ac366b9588b339c1f69b846cd4e",
+  "original_mismatch_still_rejected": true,
+  "repeated_knowledge_calls": 0,
+  "provider_calls": 0,
+  "authoritative_zero_fact_result_preserved": true,
+  "catalog_tuple_consistent_after_modules": true,
+  "historical_files_unchanged": true,
+  "frame_count": 0,
+  "status": "incomplete",
+  "quality_acceptance_passed": false,
+  "remaining_gap": "Zero-fact result still has no visible refusal frame. This replay proves catalog consistency, not safe boundary delivery."
+}
