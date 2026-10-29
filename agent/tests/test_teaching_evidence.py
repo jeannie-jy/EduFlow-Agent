@@ -124,8 +124,33 @@ def test_omitted_available_goal_fact_can_be_selected_but_missing_evidence_cannot
     pack = build_pack(raw, sources, plan)
     dsl = artifact(pack, sources)
     selected = complete_fact_selection(dsl, pack)
-    assert selected["frames"][0]["fact_ids"] == [fact["fact_id"] for fact in pack["facts"]]
+    assert selected["frames"][0] == dsl["frames"][0]
+    assert [f["fact_ids"][0] for f in selected["frames"]] == [fact["fact_id"] for fact in pack["facts"]]
+    assert complete_fact_selection(selected, pack) == selected
     assert apply_pack(selected, pack, sources)["citation_audit"]["missing_goal_ids"] == ["g3"]
+
+
+def test_exact_source_code_excerpt_repairs_line_numbers_without_guessing(sources):
+    from services.teaching_evidence import complete_fact_selection
+
+    code = 'def relax():\n    new_distance = distance + weight\n    if new_distance < old_distance:\n        previous = current'
+    sources[0]["content"] = code
+    pack = build_pack([{"statement": "计算候选距离", "premises": [], "goal_ids": ["g1"],
+                       "evidence_refs": [{"tag": "E1", "quote": code}]}], sources, {"objectives": ["计算候选距离"]})
+    dsl = artifact(pack, sources)
+    frame = dsl["frames"][0]
+    frame.update(visual_objects=[{"id": "code", "type": "code_block", "code": code, "highlight_lines": [1]}],
+        citation_support=[{"tag": "E1", "quote": "new_distance = distance + weight"}],
+        animations=[{"type": "highlight", "target": "code", "params": {"lines": [1]}}])
+    result = complete_fact_selection(dsl, pack)
+    assert result["frames"][0]["visual_objects"][0]["highlight_lines"] == [2]
+    assert result["frames"][0]["animations"][0]["params"]["lines"] == [2]
+    for quote, tag, visible in [("invented()", "E1", code),
+                                ("new_distance = distance + weight", "E9", code),
+                                ("new_distance = distance + weight", "E1", code + '\n    new_distance = distance + weight')]:
+        frame["citation_support"] = [{"tag": tag, "quote": quote}]
+        frame["visual_objects"][0]["code"] = visible
+        assert complete_fact_selection(dsl, pack)["frames"][0]["visual_objects"][0]["highlight_lines"] == [1]
 
 
 def test_unknown_fact_cannot_become_dependency(sources):

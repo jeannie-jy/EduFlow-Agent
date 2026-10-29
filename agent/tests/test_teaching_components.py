@@ -56,7 +56,9 @@ def test_binding_g1_does_not_cover_its_unanswered_premise(sources, plan):
 def test_selection_delivers_every_available_component_without_inventing_missing_facts(sources, plan):
     pack = build_pack([raw(sources), raw(sources, premise=True)], sources, plan)
     selected = complete_fact_selection(dsl(pack, sources), pack)
-    assert len(selected["frames"][0]["fact_ids"]) == 2
+    assert len(selected["frames"][0]["fact_ids"]) == 1
+    assert len(selected["frames"]) == 2
+    assert selected["frames"][1]["visual_objects"][0]["rows"] == [[pack["facts"][1]["statement"]]]
     checked = apply_pack(selected, pack, sources)
     assert not checked["citation_audit"]["missing_component_ids"]
     assert checked["citation_audit"]["semantic_entailment_verified"] is False

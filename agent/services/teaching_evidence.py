@@ -50,40 +50,80 @@ def finish_teaching_trace(dsl: dict, pack: dict | None = None) -> dict:
 
 
 def complete_fact_selection(dsl: dict, pack: dict) -> dict:
-    """Place omitted goal facts from the SAME pack; never add a new assertion."""
+    """Give omitted material facts their own explanation, preserving existing frames."""
     result = deepcopy(dsl)
-    frames = [frame for frame in result.get("frames", []) if isinstance(frame, dict)
-              and isinstance(frame.get("fact_ids"), list) and len(frame["fact_ids"]) < 8]
+    frames = result.setdefault("frames", [])
+    if not frames:
+        return result
     facts = {fact["fact_id"]: fact for fact in pack["facts"]}
-    selected = {fid for frame in result.get("frames", []) for fid in frame.get("fact_ids", []) if fid in facts}
+    selected = {fid for frame in frames if isinstance(frame, dict) for fid in frame.get("fact_ids", []) if fid in facts}
     component_mode = pack.get("schema_version") in COMPONENT_POLICIES
     delivered = {goal for fid in selected for goal in facts[fid].get("component_ids", [])} if component_mode else {
         goal for fid in selected for goal in facts[fid]["goal_ids"]}
-    if component_mode:
-        for goal in pack["goals"]:
-            if goal["kind"] != "material":
-                continue
-            for component in goal["components"]:
-                cid = component["component_id"]
-                if cid in delivered or not frames:
-                    continue
-                available = next((fact for fact in pack["facts"] if cid in fact["component_ids"]), None)
-                if available:
-                    target = min(frames, key=lambda frame: len(frame["fact_ids"]))
-                    target["fact_ids"].append(available["fact_id"])
-                    delivered.update(available["component_ids"])
-                    frames = [frame for frame in frames if len(frame["fact_ids"]) < 8]
-        return result
+    used_ids = {frame.get("frame_id") for frame in frames if isinstance(frame, dict)}
     for goal in pack["goals"]:
-        if goal["kind"] != "material" or goal["goal_id"] in delivered or not frames:
+        if goal["kind"] != "material":
             continue
-        available = next((fact for fact in pack["facts"] if goal["goal_id"] in fact["goal_ids"]), None)
-        if available:
-            target = min(frames, key=lambda frame: len(frame["fact_ids"]))
-            target["fact_ids"].append(available["fact_id"])
-            delivered.update(available["goal_ids"])
-            frames = [frame for frame in frames if len(frame["fact_ids"]) < 8]
+        required = [c["component_id"] for c in goal["components"]] if component_mode else [goal["goal_id"]]
+        binding = "component_ids" if component_mode else "goal_ids"
+        for key in required:
+            if key in delivered:
+                continue
+            available = next((fact for fact in pack["facts"] if key in fact.get(binding, [])), None)
+            if available is None:
+                continue  # Missing evidence stays missing; only existing source-bound facts can be delivered.
+            frame_id = "evidence_" + available["fact_id"]
+            while frame_id in used_ids:
+                frame_id += "_"
+            used_ids.add(frame_id)
+            title = goal.get("description") or "资料事实补充"
+            frames.append({"frame_id": frame_id, "title": title, "learning_goal": title,
+                "fact_ids": [available["fact_id"]], "narration": available["statement"],
+                "visual_objects": [{"id": "evidence_fact", "type": "table", "label": title,
+                                    "headers": ["资料事实"], "rows": [[available["statement"]]]}],
+                "state_snapshot": {}, "animations": [], "interaction_hooks": [], "checks": [],
+                "depends_on_parameters": []})
+            delivered.update(available.get(binding, []))
+    _align_source_code_highlights(frames, facts)
     return result
+
+
+def _align_source_code_highlights(frames: list[dict], facts: dict) -> None:
+    """Resolve exact, source-bound code excerpts to unique displayed line numbers."""
+    def normalize(value):
+        return "\n".join(line.strip() for line in value.splitlines() if line.strip())
+    for frame in frames:
+        if not isinstance(frame, dict):
+            continue
+        refs = [ref for fid in frame.get("fact_ids", []) if fid in facts
+                for ref in facts[fid].get("evidence_refs", [])]
+        anchors = []
+        for support in frame.get("citation_support", []):
+            if not isinstance(support, dict) or not isinstance(support.get("quote"), str):
+                continue
+            quote = normalize(support["quote"])
+            if len(quote) >= 8 and any(support.get("tag") == ref.get("tag")
+                    and quote in normalize(ref.get("quote", "")) for ref in refs):
+                anchors.append(quote.splitlines())
+        for visual in frame.get("visual_objects", []):
+            if not isinstance(visual, dict) or visual.get("type") != "code_block":
+                continue
+            lines = str(visual.get("code", "")).splitlines()
+            numbered = [(i + 1, line.strip()) for i, line in enumerate(lines) if line.strip()]
+            highlights = set()
+            for anchor in anchors:
+                matches = [i for i in range(len(numbered) - len(anchor) + 1)
+                           if [line for _, line in numbered[i:i + len(anchor)]] == anchor]
+                if len(matches) == 1:
+                    highlights.update(number for number, _ in numbered[matches[0]:matches[0] + len(anchor)])
+            if highlights:
+                visual["highlight_lines"] = sorted(highlights)
+                for animation in frame.get("animations", []):
+                    if (isinstance(animation, dict) and animation.get("type") == "highlight"
+                            and animation.get("target") == visual.get("id")):
+                        if not isinstance(animation.get("params"), dict):
+                            animation["params"] = {}
+                        animation["params"]["lines"] = sorted(highlights)
 
 
 def objectives(plan: dict) -> list[dict]:

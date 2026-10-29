@@ -309,7 +309,7 @@ def compile_sorting_trace(
     hints = [frame.get("state_snapshot", {}) for frame in frames if isinstance(frame, dict)]
     if (algorithm == "bubble_sort" and goals and all(goal.get("kind") == "material" for goal in goals)
             and len(hints) == len(frames) and hints and all(
-                isinstance(hint, dict) and hint.get("array") == values
+                isinstance(hint, dict) and hint.get("array", hint.get("array_before")) == values
                 and isinstance(hint.get("compare_pair"), list) and len(hint["compare_pair"]) == 2
                 and all(type(index) is int for index in hint["compare_pair"])
                 and 0 <= hint["compare_pair"][0] < hint["compare_pair"][1] < len(values)
@@ -332,6 +332,12 @@ def compile_sorting_trace(
                         cell["highlight"] = index in (left, right)
         report.update(applied=True, mode="deterministic_comparison_illustration",
                       frames_compiled=len(frames), state_count=0)
+        result["sorting_trace_compilation"] = report
+        return result
+    if goals and all(goal.get("kind") == "material" for goal in goals):
+        # No execution was requested. Incomplete comparison hints must not turn
+        # an explanation into a sampled init-to-done simulation.
+        report.update(status="skipped_material_explanation", mode="material_explanation")
         result["sorting_trace_compilation"] = report
         return result
     if algorithm == "bubble_sort":

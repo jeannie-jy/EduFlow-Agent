@@ -21,6 +21,26 @@ def test_material_comparison_example_does_not_become_sorted_terminal_state():
     assert compile_sorting_trace(dsl, algorithm_input=[5, 3, 8, 4])["frames"][-1]["state_snapshot"]["phase"] == "done"
 
 
+def test_material_before_after_example_and_absent_hints_never_force_sorted_terminal():
+    from tools.sorting_trace_compiler import compile_sorting_trace
+
+    dsl = _dsl("冒泡排序", frame_count=2)
+    dsl["knowledge_graph"] = {"teaching_evidence_pack": {"goals": [{"kind": "material"}]}}
+    for frame in dsl["frames"]:
+        frame["state_snapshot"] = {"array_before": [5, 3, 8, 1], "array_after": [3, 5, 8, 1],
+                                   "compare_pair": [0, 1], "swapped": True}
+        frame["animations"] = [{"type": "swap", "target": "array-view"}]
+    result = compile_sorting_trace(dsl, algorithm_input=[5, 3, 8, 1])
+    assert result["sorting_trace_compilation"]["mode"] == "deterministic_comparison_illustration"
+    assert all(f["state_snapshot"]["array"] == [5, 3, 8, 1] and not f["animations"] for f in result["frames"])
+    assert compile_sorting_trace(result, algorithm_input=[5, 3, 8, 1])["frames"] == result["frames"]
+    dsl["frames"][1]["state_snapshot"].pop("compare_pair")
+    skipped = compile_sorting_trace(dsl, algorithm_input=[5, 3, 8, 1])
+    assert not skipped["sorting_trace_compilation"]["applied"]
+    assert skipped["sorting_trace_compilation"]["status"] == "skipped_material_explanation"
+    assert skipped["frames"] == dsl["frames"]
+
+
 def _dsl(topic: str, frame_count: int = 5) -> dict:
     return {
         "project_id": "sorting-compiler-test",
