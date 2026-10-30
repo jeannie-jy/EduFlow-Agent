@@ -33,6 +33,7 @@ from services.material_citations import (
     support_schema,
 )
 from services.retrieval import _is_abstention_intent
+from services.task_scope import SOURCE_CONTEXT_SCOPE_RULE
 from tools.finalize_dsl import finalize_dsl
 
 from .llm_client import call_llm_structured
@@ -438,6 +439,7 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
                           + _prompt_json({"teacher_quote_choices": quote_choices}))
         output_schema["properties"]["query_goals"] = scoped_goals_schema(user_input, use_quote_ids=True)
         output_schema["required"].append("query_goals")
+        user_message += SOURCE_CONTEXT_SCOPE_RULE
         user_message += (
             "\n同时给出 query_goals：将用户要求拆成最多8个可独立检索的教学目标，"
             "各目标有1至4项必答事实 requirements 和至多3项需要来源支持的适用前提 premises。"
@@ -552,6 +554,7 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
                               "复核指出扩题时，从原始需求重新确定最小必答集合；删除该独立问题及其objectives/outline项，"
                               "不能把被拒的扩展改写成局限、反例、区分或另一前提后继续列为必答。"
                               "只修复被指出的问题并保留其余原始问题；不要为已删除项添加替代目标或预设新结论。"
+                              + SOURCE_CONTEXT_SCOPE_RULE +
                               "如果只是契约锚点错误，修复原有问题的锚点，不把所有问题重置成提供代码。"
                               "一个教师原句可能包含多个必答问题，protected_task_questions中引用相同原句的不同问题均须保留。"
                               "requirements每目标最多4项不代表整份任务最多4项；超出时拆成多个目标，不能删掉原始问题。"

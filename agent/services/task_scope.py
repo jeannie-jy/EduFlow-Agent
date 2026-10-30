@@ -11,6 +11,15 @@ import re
 
 from services.query_plan import build_query_plan, query_goals_schema
 
+SOURCE_CONTEXT_SCOPE_RULE = (
+    "区分来源理解准备与教学前提：为读懂资料查找声明、初始化约定、上下文或某符号含义的来源，"
+    "通常属于原问题的检索/解释过程，不因需要查找就新增独立premise。"
+    "教师仅要求说明某语义或定位代码条件时，不自动增加该语义对其他部分的影响、"
+    "两部分之间的依赖或表示方式普适性问题。"
+    "若教师明确询问这些依赖或适用条件，仍须完整保留；真正决定所请求结论是否成立的必要限制也须核查。"
+    "不能将事实应保留的真实条件删除，只是不把所有理解资料的准备步骤变成额外必教目标。"
+)
+
 
 def teacher_quote_options(topic: str) -> list[str]:
     """Closed exact clauses for short requests; never silently clip long tasks."""
