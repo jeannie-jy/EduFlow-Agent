@@ -1,0 +1,12 @@
+{
+  "provider_calls": 0,
+  "unexecuted_cases": [
+    "dev_bubble_recursive_scope",
+    "dev_dijkstra_condition_scope"
+  ],
+  "preview_export_blocked": true,
+  "generation_stop_reason": "budget_exceeded",
+  "accepted_fact_count": 7,
+  "preview_frame_count": 2,
+  "new_visual_review_quality_verified": false
+}
