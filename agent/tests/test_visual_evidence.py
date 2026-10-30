@@ -381,3 +381,24 @@ async def test_module_rejects_visually_unsupported_lesson_without_discarding_fac
     assert all(not frame["visual_objects"] for frame in output["frames"])
     with pytest.raises(ValueError):
         ensure_exportable(output)
+
+
+@pytest.mark.asyncio
+async def test_real_supported_visual_but_missing_component_reports_fact_gap():
+    import asyncio
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from services.module_dispatcher import _run_module
+
+    path = Path(__file__).parents[1] / "evals/datasets/teaching_material_intent_scope_retest_20261030/candidate/dev_bubble_recursive_scope.json"
+    artifact = json.loads(path.read_text(encoding="utf-8"))["artifact"]
+    assert artifact["visual_evidence_audit"]["status"] == "advisory_supported"
+    assert artifact["citation_audit"]["missing_component_ids"] == ["g2.c1"]
+    generator = SimpleNamespace(generate=AsyncMock(return_value=artifact), validate=lambda _value: [])
+    _, output, _, error = await _run_module("frames", generator, semaphore=asyncio.Semaphore(1),
+        constraints=artifact["constraints"], knowledge_graph=artifact["knowledge_graph"])
+    assert error == "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+    assert output["visual_evidence_audit"] == artifact["visual_evidence_audit"]
+    with pytest.raises(ValueError):
+        ensure_exportable(output)

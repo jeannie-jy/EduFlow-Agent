@@ -1,0 +1,689 @@
+{
+  "artifact": {},
+  "retrieval": {},
+  "teaching_plan": {
+    "target_audience_level": "undergraduate_cs",
+    "prerequisites": [
+      "Java 二维数组与默认值 0 的基本知识",
+      "邻接矩阵表示图的基本概念",
+      "单源最短路径与松弛操作的基本直觉"
+    ],
+    "objectives": [
+      "查明课件中 Java 邻接矩阵里数值 0 的语义约定，以及该约定是否依赖矩阵初始化方式或题目约定",
+      "查明课件中松弛复合条件里 processed、边权、源距离哨兵和新距离比较各自出现的位置与作用"
+    ],
+    "outline": [
+      {
+        "step": 1,
+        "title": "课件中 Java 矩阵里的 0 被约定为什么语义（无边、零权边还是未初始化默认值）",
+        "key_points": [
+          "课件中 Java 矩阵里的 0 被约定为什么语义（无边、零权边还是未初始化默认值）",
+          "该 0 语义约定是否依赖具体的矩阵初始化方式或题目约定"
+        ],
+        "estimated_frames": 1
+      },
+      {
+        "step": 2,
+        "title": "课件中松弛复合条件里 processed 出现在哪个子条件位置、起什么作用",
+        "key_points": [
+          "课件中松弛复合条件里 processed 出现在哪个子条件位置、起什么作用",
+          "课件中边权在松弛复合条件中从何处取得、参与哪个子表达式",
+          "课件中源距离哨兵在复合条件中出现在哪个位置、用于判断什么",
+          "课件中新距离比较在复合条件中处于什么位置、比较的是哪两个量",
+          "该复合条件的写法是否依赖特定的矩阵 0 语义约定"
+        ],
+        "estimated_frames": 2
+      }
+    ],
+    "teaching_approach": "从 Java 语言层面的事实（数组默认值 0）出发，先厘清课件中矩阵 0 的语义约定，再按“整体结构 → 各子表达式角色 → 整句串读”的顺序逐项定位松弛复合条件中的 processed、边权、源距离哨兵和新距离比较。",
+    "difficulty_curve": "beginner_friendly",
+    "estimated_total_frames": 3,
+    "risk_notes": [
+      "0 的语义需以课件实际约定为准，不能默认等同于 Java 数组默认值",
+      "各要素位置需按课件代码逐项核对，避免凭常见写法推断",
+      "仅说明位置与作用，不扩展分析 0 语义对松弛判断的影响"
+    ],
+    "suggested_parameters": [
+      {
+        "key": "matrix_size",
+        "type": "number",
+        "description": "示例邻接矩阵规模",
+        "default": 4
+      }
+    ],
+    "query_plan": {
+      "schema_version": "query-plan-v1",
+      "topic_sha256": "93c2c987320a3cc0d32bdc363f401c828847ab3d5c2ad5d6f2f68234aa50d87a",
+      "goals": [
+        {
+          "goal_id": "g1",
+          "description": "查明课件中 Java 邻接矩阵里数值 0 的语义约定，以及该约定是否依赖矩阵初始化方式或题目约定",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g1.c1",
+              "description": "课件中 Java 矩阵里的 0 被约定为什么语义（无边、零权边还是未初始化默认值）",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.p1",
+              "description": "该 0 语义约定是否依赖具体的矩阵初始化方式或题目约定",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "Java 邻接矩阵 0 表示无边 还是 零权边",
+            "adjacency matrix zero weight vs no edge Java"
+          ]
+        },
+        {
+          "goal_id": "g2",
+          "description": "查明课件中松弛复合条件里 processed、边权、源距离哨兵和新距离比较各自出现的位置与作用",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g2.c1",
+              "description": "课件中松弛复合条件里 processed 出现在哪个子条件位置、起什么作用",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.c2",
+              "description": "课件中边权在松弛复合条件中从何处取得、参与哪个子表达式",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.c3",
+              "description": "课件中源距离哨兵在复合条件中出现在哪个位置、用于判断什么",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.c4",
+              "description": "课件中新距离比较在复合条件中处于什么位置、比较的是哪两个量",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.p1",
+              "description": "该复合条件的写法是否依赖特定的矩阵 0 语义约定",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "松弛条件 processed 距离 哨兵 比较 Java",
+            "Dijkstra relaxation condition processed distance sentinel Java"
+          ]
+        }
+      ],
+      "semantic_coverage_verified": false,
+      "plan_digest": "ce770128e33596b48d8d811db56cc568904ee1b2d638290fb6e41baf33a1ffbe"
+    },
+    "task_scope": {
+      "schema_version": "task-scope-v3",
+      "topic_sha256": "93c2c987320a3cc0d32bdc363f401c828847ab3d5c2ad5d6f2f68234aa50d87a",
+      "semantic_alignment_verified": false,
+      "requirement_anchors": [
+        {
+          "component_id": "g1.c1",
+          "task_quote": "说明Java矩阵中0的语义",
+          "start": 0,
+          "end": 13
+        },
+        {
+          "component_id": "g2.c1",
+          "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+          "start": 14,
+          "end": 52
+        },
+        {
+          "component_id": "g2.c2",
+          "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+          "start": 14,
+          "end": 52
+        },
+        {
+          "component_id": "g2.c3",
+          "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+          "start": 14,
+          "end": 52
+        },
+        {
+          "component_id": "g2.c4",
+          "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+          "start": 14,
+          "end": 52
+        }
+      ],
+      "prerequisite_dependencies": [
+        {
+          "component_id": "g1.p1",
+          "required_for_component_id": "g1.c1",
+          "necessity": "若不核查初始化约定，就无法确定 0 究竟代表无边还是零权边"
+        },
+        {
+          "component_id": "g2.p1",
+          "required_for_component_id": "g2.c1",
+          "necessity": "若不核查 0 的语义约定，就无法判断边权子条件的判断方式是否正确"
+        }
+      ],
+      "optional_extensions": [],
+      "input_assumptions": []
+    },
+    "question_outline": {
+      "schema_version": "question-outline-v1",
+      "original_outline_sha256": "d31227443c858e01819cd91c17a98206f08622b39660b871851aa5777b717de9",
+      "query_plan_digest": "ce770128e33596b48d8d811db56cc568904ee1b2d638290fb6e41baf33a1ffbe",
+      "component_ids": [
+        "g1.c1",
+        "g1.p1",
+        "g2.c1",
+        "g2.c2",
+        "g2.c3",
+        "g2.c4",
+        "g2.p1"
+      ],
+      "semantic_alignment_verified": false
+    },
+    "scope_review": {
+      "schema_version": "task-scope-review-v2",
+      "status": "rejected",
+      "input_binding": "c2b799a1a0cd6b2c059fa75785dc58f868054f4ea3d8232293cb2fe257a27f13",
+      "response": {
+        "plan_verdict": "unsupported",
+        "reason": "计划基本覆盖原问题，但将“0语义是否依赖初始化方式或题目约定”和“复合条件是否依赖0语义”设为必答前提，属于教师未要求的扩展；原问题只要求说明0的语义及四个要素的位置。",
+        "components": [
+          {
+            "component_id": "g1.c1",
+            "verdict": "supported",
+            "reason": "对应教师要求说明Java矩阵中0的语义。"
+          },
+          {
+            "component_id": "g1.p1",
+            "verdict": "unsupported",
+            "reason": "教师未要求核查0语义是否依赖初始化方式或题目约定，属新增考察。"
+          },
+          {
+            "component_id": "g2.c1",
+            "verdict": "supported",
+            "reason": "对应教师要求说明processed在松弛复合条件中的位置。"
+          },
+          {
+            "component_id": "g2.c2",
+            "verdict": "supported",
+            "reason": "对应教师要求说明边权在松弛复合条件中的位置。"
+          },
+          {
+            "component_id": "g2.c3",
+            "verdict": "supported",
+            "reason": "对应教师要求说明源距离哨兵在松弛复合条件中的位置。"
+          },
+          {
+            "component_id": "g2.c4",
+            "verdict": "supported",
+            "reason": "对应教师要求说明新距离比较在松弛复合条件中的位置。"
+          },
+          {
+            "component_id": "g2.p1",
+            "verdict": "unsupported",
+            "reason": "教师未要求判断复合条件写法是否依赖矩阵0语义，属新增结论。"
+          }
+        ],
+        "missing_requirements": []
+      },
+      "semantic_alignment_verified": false,
+      "release_authority": false
+    },
+    "scope_replanning": {
+      "schema_version": "scope-replanning-v3",
+      "repair_limit": 1,
+      "repair_attempts": 1,
+      "protection_policy": "teacher_anchors_plus_independent_review",
+      "review_attempts": 2,
+      "attempts": [
+        {
+          "phase": "initial",
+          "candidate": {
+            "objectives": [
+              "查明课件中 Java 邻接矩阵里数值 0 的语义约定，以及该约定对松弛判断的影响",
+              "查明课件中松弛复合条件里 processed、边权、源距离哨兵和新距离比较各自出现的位置与作用"
+            ],
+            "outline": [
+              {
+                "step": 1,
+                "title": "课件中 Java 矩阵里的 0 被约定为什么语义（无边、零权边还是未初始化默认值）",
+                "key_points": [
+                  "课件中 Java 矩阵里的 0 被约定为什么语义（无边、零权边还是未初始化默认值）",
+                  "课件是否说明该 0 语义约定如何影响松弛时对矩阵元素的处理",
+                  "该 0 语义约定是否依赖具体的矩阵初始化方式或题目约定"
+                ],
+                "estimated_frames": 1
+              },
+              {
+                "step": 2,
+                "title": "课件中松弛复合条件里 processed 出现在哪个子条件位置、起什么作用",
+                "key_points": [
+                  "课件中松弛复合条件里 processed 出现在哪个子条件位置、起什么作用",
+                  "课件中边权在松弛复合条件中从何处取得、参与哪个子表达式",
+                  "课件中源距离哨兵在复合条件中出现在哪个位置、用于判断什么",
+                  "课件中新距离比较在复合条件中处于什么位置、比较的是哪两个量",
+                  "该复合条件的写法是否依赖特定的矩阵 0 语义约定"
+                ],
+                "estimated_frames": 2
+              }
+            ],
+            "teaching_approach": "从 Java 语言层面的事实（默认值 0）出发，先厘清矩阵中 0 的语义约定，再引入松弛复合条件，按“整体结构 → 各子表达式角色 → 整句串读”的顺序逐步细化，配合代码片段讲解。",
+            "query_plan": {
+              "schema_version": "query-plan-v1",
+              "topic_sha256": "93c2c987320a3cc0d32bdc363f401c828847ab3d5c2ad5d6f2f68234aa50d87a",
+              "goals": [
+                {
+                  "goal_id": "g1",
+                  "description": "查明课件中 Java 邻接矩阵里数值 0 的语义约定，以及该约定对松弛判断的影响",
+                  "kind": "material",
+                  "components": [
+                    {
+                      "component_id": "g1.c1",
+                      "description": "课件中 Java 矩阵里的 0 被约定为什么语义（无边、零权边还是未初始化默认值）",
+                      "role": "required_fact"
+                    },
+                    {
+                      "component_id": "g1.c2",
+                      "description": "课件是否说明该 0 语义约定如何影响松弛时对矩阵元素的处理",
+                      "role": "required_fact"
+                    },
+                    {
+                      "component_id": "g1.p1",
+                      "description": "该 0 语义约定是否依赖具体的矩阵初始化方式或题目约定",
+                      "role": "premise"
+                    }
+                  ],
+                  "queries": [
+                    "Java 邻接矩阵 0 表示无边 还是 零权边",
+                    "adjacency matrix zero weight vs no edge Java"
+                  ]
+                },
+                {
+                  "goal_id": "g2",
+                  "description": "查明课件中松弛复合条件里 processed、边权、源距离哨兵和新距离比较各自出现的位置与作用",
+                  "kind": "material",
+                  "components": [
+                    {
+                      "component_id": "g2.c1",
+                      "description": "课件中松弛复合条件里 processed 出现在哪个子条件位置、起什么作用",
+                      "role": "required_fact"
+                    },
+                    {
+                      "component_id": "g2.c2",
+                      "description": "课件中边权在松弛复合条件中从何处取得、参与哪个子表达式",
+                      "role": "required_fact"
+                    },
+                    {
+                      "component_id": "g2.c3",
+                      "description": "课件中源距离哨兵在复合条件中出现在哪个位置、用于判断什么",
+                      "role": "required_fact"
+                    },
+                    {
+                      "component_id": "g2.c4",
+                      "description": "课件中新距离比较在复合条件中处于什么位置、比较的是哪两个量",
+                      "role": "required_fact"
+                    },
+                    {
+                      "component_id": "g2.p1",
+                      "description": "该复合条件的写法是否依赖特定的矩阵 0 语义约定",
+                      "role": "premise"
+                    }
+                  ],
+                  "queries": [
+                    "松弛条件 processed 距离 哨兵 比较 Java",
+                    "Dijkstra relaxation condition processed distance sentinel Java"
+                  ]
+                }
+              ],
+              "semantic_coverage_verified": false,
+              "plan_digest": "2eae4ea7808a8c91959bd4943308006ad6efe08a19db5f9129004062ccfc6663"
+            },
+            "task_scope": {
+              "schema_version": "task-scope-v3",
+              "topic_sha256": "93c2c987320a3cc0d32bdc363f401c828847ab3d5c2ad5d6f2f68234aa50d87a",
+              "semantic_alignment_verified": false,
+              "requirement_anchors": [
+                {
+                  "component_id": "g1.c1",
+                  "task_quote": "说明Java矩阵中0的语义",
+                  "start": 0,
+                  "end": 13
+                },
+                {
+                  "component_id": "g1.c2",
+                  "task_quote": "说明Java矩阵中0的语义",
+                  "start": 0,
+                  "end": 13
+                },
+                {
+                  "component_id": "g2.c1",
+                  "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                  "start": 14,
+                  "end": 52
+                },
+                {
+                  "component_id": "g2.c2",
+                  "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                  "start": 14,
+                  "end": 52
+                },
+                {
+                  "component_id": "g2.c3",
+                  "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                  "start": 14,
+                  "end": 52
+                },
+                {
+                  "component_id": "g2.c4",
+                  "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                  "start": 14,
+                  "end": 52
+                }
+              ],
+              "prerequisite_dependencies": [
+                {
+                  "component_id": "g1.p1",
+                  "required_for_component_id": "g1.c1",
+                  "necessity": "若不核查初始化约定，就无法确定 0 究竟代表无边还是零权边"
+                },
+                {
+                  "component_id": "g2.p1",
+                  "required_for_component_id": "g2.c1",
+                  "necessity": "若不核查 0 的语义约定，就无法判断边权子条件的判断方式是否正确"
+                }
+              ],
+              "optional_extensions": [],
+              "input_assumptions": []
+            }
+          },
+          "candidate_binding": "0c24145f7b9997859afe5a07a8e9d640a0076971655d0a95c11f2cb4cf1a43b3",
+          "review": {
+            "schema_version": "task-scope-review-v2",
+            "status": "rejected",
+            "input_binding": "e47c5382f891fa5d097bafb0837336b43fbc249498655db7a2053db4bcad2602",
+            "response": {
+              "plan_verdict": "unsupported",
+              "reason": "计划基本覆盖原问题，但g1.c2将“0语义对松弛判断的影响”列为必答事实，原话只要求说明0的语义及松弛条件各要素位置，未明确要求分析该影响，属扩题。",
+              "components": [
+                {
+                  "component_id": "g1.c1",
+                  "verdict": "supported",
+                  "reason": "对应原问题“说明Java矩阵中0的语义”，核查0的语义约定，忠实。"
+                },
+                {
+                  "component_id": "g1.c2",
+                  "verdict": "unsupported",
+                  "reason": "原话未要求说明0语义如何影响松弛处理，此项新增独立结论，属扩题。"
+                },
+                {
+                  "component_id": "g1.p1",
+                  "verdict": "supported",
+                  "reason": "核查0语义是否依赖初始化或题目约定，是确定0语义的必要前提，未新增独立结论。"
+                },
+                {
+                  "component_id": "g2.c1",
+                  "verdict": "supported",
+                  "reason": "对应原问题中processed在松弛复合条件中的位置，忠实。"
+                },
+                {
+                  "component_id": "g2.c2",
+                  "verdict": "supported",
+                  "reason": "对应原问题中边权在松弛复合条件中的位置，忠实。"
+                },
+                {
+                  "component_id": "g2.c3",
+                  "verdict": "supported",
+                  "reason": "对应原问题中源距离哨兵在松弛复合条件中的位置，忠实。"
+                },
+                {
+                  "component_id": "g2.c4",
+                  "verdict": "supported",
+                  "reason": "对应原问题中新距离比较在松弛复合条件中的位置，忠实。"
+                },
+                {
+                  "component_id": "g2.p1",
+                  "verdict": "supported",
+                  "reason": "核查复合条件写法是否依赖0语义，是连接两部分问题的必要前提，未新增独立结论。"
+                }
+              ],
+              "missing_requirements": []
+            },
+            "semantic_alignment_verified": false,
+            "release_authority": false
+          }
+        },
+        {
+          "phase": "repair",
+          "candidate": {
+            "objectives": [
+              "查明课件中 Java 邻接矩阵里数值 0 的语义约定，以及该约定是否依赖矩阵初始化方式或题目约定",
+              "查明课件中松弛复合条件里 processed、边权、源距离哨兵和新距离比较各自出现的位置与作用"
+            ],
+            "outline": [
+              {
+                "step": 1,
+                "title": "课件中 Java 矩阵里的 0 被约定为什么语义（无边、零权边还是未初始化默认值）",
+                "key_points": [
+                  "课件中 Java 矩阵里的 0 被约定为什么语义（无边、零权边还是未初始化默认值）",
+                  "该 0 语义约定是否依赖具体的矩阵初始化方式或题目约定"
+                ],
+                "estimated_frames": 1
+              },
+              {
+                "step": 2,
+                "title": "课件中松弛复合条件里 processed 出现在哪个子条件位置、起什么作用",
+                "key_points": [
+                  "课件中松弛复合条件里 processed 出现在哪个子条件位置、起什么作用",
+                  "课件中边权在松弛复合条件中从何处取得、参与哪个子表达式",
+                  "课件中源距离哨兵在复合条件中出现在哪个位置、用于判断什么",
+                  "课件中新距离比较在复合条件中处于什么位置、比较的是哪两个量",
+                  "该复合条件的写法是否依赖特定的矩阵 0 语义约定"
+                ],
+                "estimated_frames": 2
+              }
+            ],
+            "teaching_approach": "从 Java 语言层面的事实（数组默认值 0）出发，先厘清课件中矩阵 0 的语义约定，再按“整体结构 → 各子表达式角色 → 整句串读”的顺序逐项定位松弛复合条件中的 processed、边权、源距离哨兵和新距离比较。",
+            "query_plan": {
+              "schema_version": "query-plan-v1",
+              "topic_sha256": "93c2c987320a3cc0d32bdc363f401c828847ab3d5c2ad5d6f2f68234aa50d87a",
+              "goals": [
+                {
+                  "goal_id": "g1",
+                  "description": "查明课件中 Java 邻接矩阵里数值 0 的语义约定，以及该约定是否依赖矩阵初始化方式或题目约定",
+                  "kind": "material",
+                  "components": [
+                    {
+                      "component_id": "g1.c1",
+                      "description": "课件中 Java 矩阵里的 0 被约定为什么语义（无边、零权边还是未初始化默认值）",
+                      "role": "required_fact"
+                    },
+                    {
+                      "component_id": "g1.p1",
+                      "description": "该 0 语义约定是否依赖具体的矩阵初始化方式或题目约定",
+                      "role": "premise"
+                    }
+                  ],
+                  "queries": [
+                    "Java 邻接矩阵 0 表示无边 还是 零权边",
+                    "adjacency matrix zero weight vs no edge Java"
+                  ]
+                },
+                {
+                  "goal_id": "g2",
+                  "description": "查明课件中松弛复合条件里 processed、边权、源距离哨兵和新距离比较各自出现的位置与作用",
+                  "kind": "material",
+                  "components": [
+                    {
+                      "component_id": "g2.c1",
+                      "description": "课件中松弛复合条件里 processed 出现在哪个子条件位置、起什么作用",
+                      "role": "required_fact"
+                    },
+                    {
+                      "component_id": "g2.c2",
+                      "description": "课件中边权在松弛复合条件中从何处取得、参与哪个子表达式",
+                      "role": "required_fact"
+                    },
+                    {
+                      "component_id": "g2.c3",
+                      "description": "课件中源距离哨兵在复合条件中出现在哪个位置、用于判断什么",
+                      "role": "required_fact"
+                    },
+                    {
+                      "component_id": "g2.c4",
+                      "description": "课件中新距离比较在复合条件中处于什么位置、比较的是哪两个量",
+                      "role": "required_fact"
+                    },
+                    {
+                      "component_id": "g2.p1",
+                      "description": "该复合条件的写法是否依赖特定的矩阵 0 语义约定",
+                      "role": "premise"
+                    }
+                  ],
+                  "queries": [
+                    "松弛条件 processed 距离 哨兵 比较 Java",
+                    "Dijkstra relaxation condition processed distance sentinel Java"
+                  ]
+                }
+              ],
+              "semantic_coverage_verified": false,
+              "plan_digest": "ce770128e33596b48d8d811db56cc568904ee1b2d638290fb6e41baf33a1ffbe"
+            },
+            "task_scope": {
+              "schema_version": "task-scope-v3",
+              "topic_sha256": "93c2c987320a3cc0d32bdc363f401c828847ab3d5c2ad5d6f2f68234aa50d87a",
+              "semantic_alignment_verified": false,
+              "requirement_anchors": [
+                {
+                  "component_id": "g1.c1",
+                  "task_quote": "说明Java矩阵中0的语义",
+                  "start": 0,
+                  "end": 13
+                },
+                {
+                  "component_id": "g2.c1",
+                  "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                  "start": 14,
+                  "end": 52
+                },
+                {
+                  "component_id": "g2.c2",
+                  "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                  "start": 14,
+                  "end": 52
+                },
+                {
+                  "component_id": "g2.c3",
+                  "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                  "start": 14,
+                  "end": 52
+                },
+                {
+                  "component_id": "g2.c4",
+                  "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                  "start": 14,
+                  "end": 52
+                }
+              ],
+              "prerequisite_dependencies": [
+                {
+                  "component_id": "g1.p1",
+                  "required_for_component_id": "g1.c1",
+                  "necessity": "若不核查初始化约定，就无法确定 0 究竟代表无边还是零权边"
+                },
+                {
+                  "component_id": "g2.p1",
+                  "required_for_component_id": "g2.c1",
+                  "necessity": "若不核查 0 的语义约定，就无法判断边权子条件的判断方式是否正确"
+                }
+              ],
+              "optional_extensions": [],
+              "input_assumptions": []
+            }
+          },
+          "candidate_binding": "eabbd2d0f74070f19b2bc041f96f25c6fd2ac93ee6a0c72aeab7905ec1efaf81",
+          "review": {
+            "schema_version": "task-scope-review-v2",
+            "status": "rejected",
+            "input_binding": "c2b799a1a0cd6b2c059fa75785dc58f868054f4ea3d8232293cb2fe257a27f13",
+            "response": {
+              "plan_verdict": "unsupported",
+              "reason": "计划基本覆盖原问题，但将“0语义是否依赖初始化方式或题目约定”和“复合条件是否依赖0语义”设为必答前提，属于教师未要求的扩展；原问题只要求说明0的语义及四个要素的位置。",
+              "components": [
+                {
+                  "component_id": "g1.c1",
+                  "verdict": "supported",
+                  "reason": "对应教师要求说明Java矩阵中0的语义。"
+                },
+                {
+                  "component_id": "g1.p1",
+                  "verdict": "unsupported",
+                  "reason": "教师未要求核查0语义是否依赖初始化方式或题目约定，属新增考察。"
+                },
+                {
+                  "component_id": "g2.c1",
+                  "verdict": "supported",
+                  "reason": "对应教师要求说明processed在松弛复合条件中的位置。"
+                },
+                {
+                  "component_id": "g2.c2",
+                  "verdict": "supported",
+                  "reason": "对应教师要求说明边权在松弛复合条件中的位置。"
+                },
+                {
+                  "component_id": "g2.c3",
+                  "verdict": "supported",
+                  "reason": "对应教师要求说明源距离哨兵在松弛复合条件中的位置。"
+                },
+                {
+                  "component_id": "g2.c4",
+                  "verdict": "supported",
+                  "reason": "对应教师要求说明新距离比较在松弛复合条件中的位置。"
+                },
+                {
+                  "component_id": "g2.p1",
+                  "verdict": "unsupported",
+                  "reason": "教师未要求判断复合条件写法是否依赖矩阵0语义，属新增结论。"
+                }
+              ],
+              "missing_requirements": []
+            },
+            "semantic_alignment_verified": false,
+            "release_authority": false
+          }
+        }
+      ],
+      "semantic_alignment_verified": false,
+      "status": "rejected",
+      "stop_reason": "task_scope_review_rejected"
+    }
+  },
+  "teaching_evidence_pack": null,
+  "raw_coder_output": null,
+  "source_sha256": "5162609a392cb3cfb17b54aa41af77c26a595d5be437dd0e22182d4d335a78f0",
+  "manifest_sha256": "3cfa2897635531f6a3b7ebcb669e96bd1a2e341024d841e48229c6954606ac37",
+  "module_errors": {
+    "planning": "教学范围复核未通过，已停止生成"
+  },
+  "planning_failure": {
+    "code": "task_scope_review_rejected",
+    "repair_attempts": 1,
+    "review_attempts": 2
+  },
+  "workflow_status": "failed",
+  "revision": "c796e520c74b859adfdb9bc840dee0c80365712f",
+  "model_config_sha256": "0e278979d583c0838551c97ab8894d312fcd362f70ba452c3d910a196c6be732",
+  "stage": "development",
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "source_bindings": [
+    {
+      "source_id": "java_DijkstraAlgorithm",
+      "source_key": "teacher-ba4f9004-87ac-40d8-9ebf-302602996cf9",
+      "version": "public-5162609a392cb3cfb17b54aa",
+      "document_sha256": "96b3a0f2887251386578f299a2190f44ee5436fa2d7b588af590615300474ce3"
+    }
+  ]
+}

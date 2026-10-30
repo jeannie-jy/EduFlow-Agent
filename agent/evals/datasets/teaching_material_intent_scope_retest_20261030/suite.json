@@ -1,0 +1,123 @@
+{
+  "schema_version": "teaching-rag-development-retest-v1",
+  "revision": "c796e520c74b859adfdb9bc840dee0c80365712f",
+  "source_dir": "agent/evals/datasets/teaching_independent_candidates_20261029",
+  "source_exposure_manifest": "agent\\evals\\datasets\\teaching_independent_new3_execution_20261029\\manifest.json",
+  "source_exposure_manifest_sha256": "3ed024e3636d37593787387048339ef23387390a44fac6baeb7d4a0c0555ff97",
+  "evaluation_profile": {
+    "modules": [
+      "frames"
+    ],
+    "generation": "production_defaults",
+    "network": false
+  },
+  "model_config_sha256": "0e278979d583c0838551c97ab8894d312fcd362f70ba452c3d910a196c6be732",
+  "sources": [
+    {
+      "repository": "TheAlgorithms/C-Plus-Plus",
+      "upstream_commit": "fdcc29b0ac2848e9d1a8d926e171cc5b39f97759",
+      "path": "cpp/sorting/recursive_bubble_sort.cpp",
+      "upstream_path": "sorting/recursive_bubble_sort.cpp",
+      "url": "https://raw.githubusercontent.com/TheAlgorithms/C-Plus-Plus/fdcc29b0ac2848e9d1a8d926e171cc5b39f97759/sorting/recursive_bubble_sort.cpp",
+      "sha256": "68734c2c768aa0c8ecff77c800f044054a7b5d05cf206bd91817622e404488a5",
+      "bytes": 4784,
+      "model_processing_performed": false,
+      "acquisition_api_url": "https://api.github.com/repos/TheAlgorithms/C-Plus-Plus/contents/sorting/recursive_bubble_sort.cpp?ref=fdcc29b0ac2848e9d1a8d926e171cc5b39f97759",
+      "verified_git_blob_sha": "da12f479c926b941012893b3d47757bb3acf3db9",
+      "source_id": "cpp_recursive_bubble_sort",
+      "collection_id": "TheAlgorithms/C-Plus-Plus",
+      "prior_development_use": true,
+      "license_review_complete": true,
+      "usage_basis": "MIT; original copyright and LICENSE retained; evaluation data only, not imported or executed",
+      "role": "candidate_source",
+      "canonical_path": "canonical/cpp_recursive_bubble_sort.document.json",
+      "parsed_path": "canonical/cpp_recursive_bubble_sort.parsed.json",
+      "document_sha256": "fe283abb3e43d3af117ac4c7809bad6aa952eb56185eff048d007b11f9528923",
+      "parsed_document_sha256": "bceaa6500c56bb19c794428e8dc25b96a071557c301e73445c221a3dce89c0e0",
+      "parser_version": "structured-v3",
+      "filename": "recursive_bubble_sort.cpp",
+      "model_processing_authorized": true
+    },
+    {
+      "repository": "TheAlgorithms/Java",
+      "upstream_commit": "231979449940934d77c34ba8fa2cb7143de71916",
+      "path": "java/src/main/java/com/thealgorithms/datastructures/graphs/DijkstraAlgorithm.java",
+      "upstream_path": "src/main/java/com/thealgorithms/datastructures/graphs/DijkstraAlgorithm.java",
+      "url": "https://raw.githubusercontent.com/TheAlgorithms/Java/231979449940934d77c34ba8fa2cb7143de71916/src/main/java/com/thealgorithms/datastructures/graphs/DijkstraAlgorithm.java",
+      "sha256": "5162609a392cb3cfb17b54aa41af77c26a595d5be437dd0e22182d4d335a78f0",
+      "bytes": 3146,
+      "model_processing_performed": false,
+      "acquisition_api_url": "https://api.github.com/repos/TheAlgorithms/Java/contents/src/main/java/com/thealgorithms/datastructures/graphs/DijkstraAlgorithm.java?ref=231979449940934d77c34ba8fa2cb7143de71916",
+      "verified_git_blob_sha": "1b5f765843be75a8bf8dd855852ec7519d79c725",
+      "source_id": "java_DijkstraAlgorithm",
+      "collection_id": "TheAlgorithms/Java",
+      "prior_development_use": true,
+      "license_review_complete": true,
+      "usage_basis": "MIT; original copyright and LICENSE retained; evaluation data only, not imported or executed",
+      "role": "candidate_source",
+      "canonical_path": "canonical/java_DijkstraAlgorithm.document.json",
+      "parsed_path": "canonical/java_DijkstraAlgorithm.parsed.json",
+      "document_sha256": "96b3a0f2887251386578f299a2190f44ee5436fa2d7b588af590615300474ce3",
+      "parsed_document_sha256": "c8a0aa5ee670128f902d1c0264b3ea6e16781c4d40db9855b129e7d726cbaa4e",
+      "parser_version": "structured-v3",
+      "filename": "DijkstraAlgorithm.java",
+      "model_processing_authorized": true
+    },
+    {
+      "repository": "TheAlgorithms/Java",
+      "upstream_commit": "231979449940934d77c34ba8fa2cb7143de71916",
+      "path": "java/src/main/java/com/thealgorithms/searches/BreadthFirstSearch.java",
+      "upstream_path": "src/main/java/com/thealgorithms/searches/BreadthFirstSearch.java",
+      "url": "https://raw.githubusercontent.com/TheAlgorithms/Java/231979449940934d77c34ba8fa2cb7143de71916/src/main/java/com/thealgorithms/searches/BreadthFirstSearch.java",
+      "sha256": "830a110a2827d491a5ce9efc4dd49110171950b587ddc2e379c89016c80690e0",
+      "bytes": 2049,
+      "model_processing_performed": false,
+      "acquisition_api_url": "https://api.github.com/repos/TheAlgorithms/Java/contents/src/main/java/com/thealgorithms/searches/BreadthFirstSearch.java?ref=231979449940934d77c34ba8fa2cb7143de71916",
+      "verified_git_blob_sha": "7ac9c7b01526a1d6c70e3fa799095dd2d1b614bd",
+      "source_id": "java_BreadthFirstSearch",
+      "collection_id": "TheAlgorithms/Java",
+      "prior_development_use": true,
+      "license_review_complete": true,
+      "usage_basis": "MIT; original copyright and LICENSE retained; evaluation data only, not imported or executed",
+      "role": "candidate_source",
+      "canonical_path": "canonical/java_BreadthFirstSearch.document.json",
+      "parsed_path": "canonical/java_BreadthFirstSearch.parsed.json",
+      "document_sha256": "4435f89baf52037730005303259696457430922660ed1228a0f5b523d2a411ae",
+      "parsed_document_sha256": "1d875271e3c8e5fecc37f35eeb4f02cb3c18dc45c8f2d01a8faab3af547c3474",
+      "parser_version": "structured-v3",
+      "filename": "BreadthFirstSearch.java",
+      "model_processing_authorized": true
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "dev_bfs_parallel_boundary",
+      "kind": "development",
+      "topic": "bfs",
+      "question": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+      "source_ids": [
+        "java_BreadthFirstSearch"
+      ]
+    },
+    {
+      "case_id": "dev_bubble_recursive_scope",
+      "kind": "development",
+      "topic": "bubble_sort",
+      "question": "以n>=1且等于vector长度为前提，按递归函数代码说明终止条件、一次扫描和下一次调用的参数变化。",
+      "source_ids": [
+        "cpp_recursive_bubble_sort"
+      ]
+    },
+    {
+      "case_id": "dev_dijkstra_condition_scope",
+      "kind": "development",
+      "topic": "dijkstra",
+      "question": "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+      "source_ids": [
+        "java_DijkstraAlgorithm"
+      ]
+    }
+  ],
+  "independent_acceptance": false,
+  "no_gold_answers_sent_to_model": true
+}

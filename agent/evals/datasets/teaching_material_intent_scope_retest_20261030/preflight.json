@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "issues": [],
+  "suite_sha256": "3cfa2897635531f6a3b7ebcb669e96bd1a2e341024d841e48229c6954606ac37",
+  "provider_calls": 0,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "budget_authorized": false,
+  "requested_run_limit_cny": "1.10",
+  "development_stage_remaining_cny": "1.137361",
+  "production_profile": {
+    "modules": [
+      "frames"
+    ],
+    "generation": "production_defaults",
+    "network": false
+  }
+}

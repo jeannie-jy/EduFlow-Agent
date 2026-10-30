@@ -385,7 +385,12 @@ async def _run_module(mod_id: str, gen, *, semaphore: asyncio.Semaphore, **kwarg
                     if output.get("generation_stop_reason") == "budget_exceeded":
                         return mod_id, output, [], "生成预算不足，已保留资料事实供核查；交付未完成，不能导出"
                     if output.get("visual_evidence_policy"):
-                        return mod_id, output, [], "画面尚未通过资料核验，已保留可核验事实；请补充证据或修订画面"
+                        from services.visual_evidence import require_valid_visual_audit
+
+                        try:
+                            require_valid_visual_audit(output)
+                        except (ValueError, KeyError, TypeError):
+                            return mod_id, output, [], "画面尚未通过资料核验，已保留可核验事实；请补充证据或修订画面"
                     return mod_id, output, [], "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
                 raise
         if strict and mod_id == "video":
