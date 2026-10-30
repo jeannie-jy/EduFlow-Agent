@@ -1,0 +1,52 @@
+{
+  "provider_calls": 0,
+  "historical_case_sha256": "55090f5c115d41e0f5f6a219f797106fcc5a4e8ac022345f9e8b4dc42ea8e1fb",
+  "teacher_request": "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+  "attempts": [
+    {
+      "phase": "initial",
+      "replay_status": "rejected",
+      "reason": "计划将“0的语义”拆成对角线、无边、零权边、数组默认值四个必答事实，超出教师原话；g2.p1把“是否依赖0语义”设为前提，也属新增普适性考察。原问题仅要求说明0的语义及四个成分的位置，计划未遗漏但存在扩题。",
+      "unsupported_components": [
+        {
+          "component_id": "g1.c1",
+          "verdict": "unsupported",
+          "reason": "教师只要求说明Java矩阵中0的语义，未要求单独核查对角线元素取值与含义。"
+        },
+        {
+          "component_id": "g1.c3",
+          "verdict": "unsupported",
+          "reason": "教师未要求核查是否存在真实零权边及其书写方式，属新增独立问题。"
+        },
+        {
+          "component_id": "g1.c4",
+          "verdict": "unsupported",
+          "reason": "教师未要求说明Java数组默认值0与矩阵语义的关系，属扩题。"
+        },
+        {
+          "component_id": "g2.p1",
+          "verdict": "unsupported",
+          "reason": "教师未要求考察复合条件是否依赖0的语义约定，该前提属新增普适性结论。"
+        }
+      ],
+      "missing_requirements": []
+    },
+    {
+      "phase": "repair",
+      "replay_status": "rejected",
+      "reason": "g1.c2将“仅凭0无法区分无边与真实零权边”列为必答事实，但教师只要求说明0的语义，未要求论证该区分；这属于新增独立结论，构成扩题。其余组件忠实覆盖原问题。",
+      "unsupported_components": [
+        {
+          "component_id": "g1.c2",
+          "verdict": "unsupported",
+          "reason": "教师未要求论证仅凭0无法区分无边与真实零权边，这是新增的独立结论。"
+        }
+      ],
+      "missing_requirements": []
+    }
+  ],
+  "historical_rejection_preserved": true,
+  "conclusion": "Original plan expanded scope; the only repair retained a new zero-weight distinction. Keep veto; clarify minimal deletion rather than rephrasing expansions.",
+  "new_model_response_verified": false,
+  "independent_acceptance": false
+}
