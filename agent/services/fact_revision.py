@@ -12,6 +12,7 @@ from services.evidence_revision import (
     raw_facts_for_catalog,
     source_identity,
 )
+from services.material_citations import _unsupported_index_formulas
 from services.query_plan import gap_query_plan
 from services.teaching_evidence import build_pack
 
@@ -29,6 +30,18 @@ def _repair_feedback(draft, raw_facts, receipts, current):
         statement = raw.get("statement")
         rejected.append({"statement": statement[:800] if isinstance(statement, str) else "",
                          "reason_code": match[2], "origin": "structural_validation"})
+        if match[2] == "unsupported_numbers_formula_or_premise" and isinstance(statement, str):
+            quotes = " ".join(ref.get("quote", "") for ref in raw.get("evidence_refs", [])
+                              if isinstance(ref, dict) and isinstance(ref.get("quote"), str))
+            unmatched = _unsupported_index_formulas(statement, {"content": quotes})
+            compact_quote = re.sub(r"\s+", "", quotes).casefold()
+            for expression in re.findall(r"(?<![A-Za-z0-9_])[A-Za-z_]\w*\s*[+-]\s*\d+(?![A-Za-z0-9_])", statement):
+                compact = re.sub(r"\s+", "", expression).casefold()
+                if compact not in compact_quote:
+                    unmatched.add(compact)
+            formulas = sorted(unmatched)
+            if formulas:
+                rejected[-1]["unmatched_index_formulas"] = [formula[:80] for formula in formulas[:8]]
     statements = {fact["fact_id"]: fact["statement"] for fact in draft.get("facts", [])}
     for receipt in receipts[:2]:
         excluded = set(receipt.get("rejected_fact_ids", []))

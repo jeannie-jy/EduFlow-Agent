@@ -30,6 +30,26 @@ async def supported(pack, _sources):
                          "reason": "Synthetic review fixture, not acceptance proof."} for fact in pack["facts"]]}
 
 
+def test_real_recursive_scan_feedback_identifies_unmatched_formula_without_accepting_it():
+    import json
+    from copy import deepcopy
+    from pathlib import Path
+
+    from services.fact_revision import _repair_feedback
+
+    path = Path(__file__).parents[1] / "evals/datasets/teaching_material_intent_scope_retest_20261030/candidate/dev_bubble_recursive_scope.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    raw = record["retrieval"]["fact_revision"]["drafts"][0]["raw_facts"]
+    original = deepcopy(raw)
+    index = next(i for i, row in enumerate(raw) if "n-2" in row.get("statement", ""))
+    pack = {"catalog_binding": "synthetic-current", "facts": []}
+    feedback = _repair_feedback({**pack, "issues": [f"fact_{index}:unsupported_numbers_formula_or_premise"]}, raw, [], pack)
+    assert feedback["rejected_candidates"][0]["unmatched_index_formulas"] == ["n-2"]
+    assert feedback["use"] == "diagnostics_only_not_accepted_facts"
+    assert raw == original and pack["facts"] == []
+    assert "evidence_refs" not in str(feedback) and "E6" not in str(feedback)
+
+
 @pytest.mark.asyncio
 async def test_single_repair_receives_rejection_reason_without_stale_tags_or_automatic_acceptance(fixture):
     from copy import deepcopy
