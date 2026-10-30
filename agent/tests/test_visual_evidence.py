@@ -342,6 +342,28 @@ async def test_export_rechecks_final_compiled_visual_payload(change_visual):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("kinds", [["material"], ["material", "simulation"], []])
+async def test_every_coder_batch_preserves_material_vs_simulation_intent(kinds):
+    from agents.nodes import _generate_coder_batches
+
+    model = AsyncMock(return_value={"frames": []})
+    await _generate_coder_batches(user_message="Explain BFS source",
+        output_schema={"properties": {"frames": {"items": {}}}},
+        teaching_plan={"estimated_total_frames": 6},
+        knowledge_graph={"teaching_evidence_pack": {"goals": [{"kind": kind} for kind in kinds]}},
+        constraints={}, user_input="Explain BFS source", llm_call=model)
+    assert model.await_count == 2
+    for call in model.await_args_list:
+        prompt = call.kwargs["user_message"]
+        if kinds == ["material"]:
+            assert "不因算法主题强制生成主执行图" in prompt
+            assert "主图 visual_object 必须" not in prompt
+        else:
+            assert "主图 visual_object 必须" in prompt
+        assert "cells与state_snapshot中的values须逐项一致" in prompt
+
+
+@pytest.mark.asyncio
 async def test_module_rejects_visually_unsupported_lesson_without_discarding_facts():
     import asyncio
     from types import SimpleNamespace

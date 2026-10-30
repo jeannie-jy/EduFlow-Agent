@@ -1811,6 +1811,16 @@ async def _generate_coder_batches(
     merged_assets: list[dict[str, Any]] = []
     generation_failures = []
     required_concepts = _required_concepts(constraints)
+    evidence_goals = (knowledge_graph.get("teaching_evidence_pack") or {}).get("goals", [])
+    material_only = bool(evidence_goals) and all(goal.get("kind") == "material" for goal in evidence_goals)
+    graph_instruction = (
+        "本任务全部为资料说明，不因算法主题强制生成主执行图或运行轨迹；优先源码、关系表与证据缺口。"
+        "只有确需解释本帧已接受事实时才使用可见标注的构造示意，不增加模拟执行目标。\n"
+        if material_only else
+        "如果主题包含图算法：主图 visual_object 必须使用稳定 id=primary_graph、"
+        "graph_role=primary；后续批次不得改变其 nodes/edges/weight。路径树、负权反例、"
+        "练习图必须分别标记 graph_role=derived 或 secondary，不得当作主执行轨迹。\n"
+    )
     compact_context = _compact_coder_context(
         user_input=user_input,
         teaching_plan=teaching_plan,
@@ -1910,9 +1920,9 @@ async def _generate_coder_batches(
             "除第一批外，只返回 frames，不要重复输出 parameters 或 assets。\n"
             "每个必需知识点至少在一个 frame 的 narration、visual label 或 code_block 中原样出现："
             f"{_prompt_json(required_concepts)}。\n"
-            "如果主题包含图算法：主图 visual_object 必须使用稳定 id=primary_graph、"
-            "graph_role=primary；后续批次不得改变其 nodes/edges/weight。路径树、负权反例、"
-            "练习图必须分别标记 graph_role=derived 或 secondary，不得当作主执行轨迹。\n"
+            f"{graph_instruction}"
+            "使用数组示意时，cells与state_snapshot中的values须逐项一致；n、物理长度及活动前缀须明确区分。"
+            "不得补零凑长度或凭空新增元素；没有一致数据时用源码/规则表说明，不伪造运行快照。\n"
             "</frame_batch>"
         )
         if merged_frames:
