@@ -1,0 +1,24 @@
+{
+  "terminal": true,
+  "mode_exit_codes": {
+    "baseline": 2,
+    "candidate": 2
+  },
+  "accounting_after": {
+    "available": true,
+    "policy": "visual-evidence-export-development-20261030",
+    "invoice_verified": false,
+    "occupied_cny": 29.4117715,
+    "remaining_cny": {
+      "baseline": 8.443807,
+      "candidate": 4.063766,
+      "development": 1.137361,
+      "embedding": 2.9432945,
+      "reserve": 4.0
+    }
+  },
+  "conservative_cost_cny": "1.3023700",
+  "original_ledger_unchanged": true,
+  "automatic_reruns": 0,
+  "ended_at_utc": "2026-10-30T01:05:41.006317+00:00"
+}

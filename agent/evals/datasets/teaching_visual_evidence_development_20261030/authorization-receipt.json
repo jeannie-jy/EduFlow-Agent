@@ -1,0 +1,16 @@
+{
+  "user_answer": "批准",
+  "received_at_utc": "2026-10-30T01:00:16.481540+00:00",
+  "proposal_sha256": "45f013529db67e36176e01eff5a860dd7a30e16e13ba7c7f378b227ea5094e88",
+  "revision": "957cfc88b71e1462c1fd6fa3d60f71c2655eb092",
+  "transfer_cny": "2.00",
+  "from": "baseline",
+  "to": "development",
+  "total_cap_including_embedding_cny": "2.40",
+  "baseline_cap_cny": "0.90",
+  "candidate_cap_cny": "1.50",
+  "attempts_per_mode": 1,
+  "automatic_reruns": 0,
+  "network": false,
+  "independent_acceptance": false
+}

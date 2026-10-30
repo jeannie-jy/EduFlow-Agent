@@ -1,0 +1,160 @@
+{
+  "schema_version": "public-teaching-run-v1",
+  "manifest_sha256": "867184a63e0fad1fa1b6fa74bef79e3dd3aeca9fd9dd1dbab130e33880155b87",
+  "implementation": "G:\\github\\EduFlow-Agent",
+  "business_modified": false,
+  "results": {
+    "dev_bfs_parallel_boundary": {
+      "artifact_sha256": "df1d1567b694a96b90e0d9bb410e6596d69eb575b198f4b3cf7268a261288eec",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g1",
+          "g2",
+          "g4"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.p1",
+          "g2.p1",
+          "g4.p1"
+        ],
+        "issue_codes": [
+          "generation_stopped_partial_facts_only"
+        ]
+      },
+      "module_errors": {
+        "frames": "画面尚未通过资料核验，已保留可核验事实；请补充证据或修订画面"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "dev_bubble_recursive_scope": {
+      "artifact_sha256": "f38cc89cf60df01bba6b5d6414ff4d00474a0ca67ba41faeddf5b3788d74b2dc",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [],
+        "issue_codes": [
+          "generation_stopped_partial_facts_only"
+        ]
+      },
+      "module_errors": {
+        "frames": "画面尚未通过资料核验，已保留可核验事实；请补充证据或修订画面"
+      },
+      "execution_status": "workflow_returned_not_quality_verified"
+    },
+    "dev_dijkstra_condition_scope": {
+      "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "citation_audit": null,
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "planning_failure": {
+        "code": "task_scope_review_rejected",
+        "repair_attempts": 1,
+        "review_attempts": 2
+      },
+      "execution_status": "planning_rejected"
+    }
+  },
+  "semantic_review_complete": false,
+  "quality_acceptance_passed": false,
+  "agentic_v3": true,
+  "independent_acceptance": false,
+  "development_retest": true,
+  "retest_mode": "candidate",
+  "budget_policy": "hard-cap-development-retest",
+  "run_complete": false,
+  "expected_cases": 3,
+  "completed_cases": 2,
+  "processed_cases": 3,
+  "failed_cases": 1,
+  "all_cases_processed": true,
+  "pricing_checked": "2026-10-30",
+  "base_revision": "957cfc88b71e1462c1fd6fa3d60f71c2655eb092",
+  "runtime_flags": {
+    "agentic_rag_enabled": true,
+    "agentic_open_rag_enabled": false,
+    "web_search_enabled": false,
+    "teaching_evidence_enabled": true
+  },
+  "implementation_sha256": {
+    "agents/nodes.py": "4e710973f9573a570db2cac088ce6e0d668323ebcbd7cde166f219e39db2b39e",
+    "services/knowledge_library.py": "c7d344cbb345bfd2aa92593b8f220756c5b38d48ec333cc3c6ae20a496a4ece9",
+    "services/retrieval.py": "39fb8fbe1bee113a604988ac3ad51f82af034f4ae46a145dd3228a3ac553c593",
+    "services/module_dispatcher.py": "6dc36559c98b7f96e196bb212230a49b2c40eb34fd76c16ada740d8458975fac",
+    "generators/frames_generator.py": "c4ba8da5b08a37f9a701b4c9825d366b231e5e50920aaeb0be074ce5b071b2cc",
+    "generators/video_generator.py": "826ca9c6938f967874e6936b1dbbceb70595fd7c2867b928e7c2568e02931f6d",
+    "services/teaching_evidence.py": "d55336f46433b024444264b467ad6f39b7c5f86ad621dc4659e1a24d7f4fd519",
+    "agents/llm_client.py": "f783a8212fd9d80c36e148725924a6514d8723ee7a1561cae3dd17dd6c6e47b5",
+    "services/task_scope.py": "9e5d5cb327705e6d5d93b1da3e98c08bc4caa51eec7afc4a0870e141b08f2038",
+    "services/sentence_selectors.py": "aa29ef173f2eb1865c83f3dc9985384e3c897bfa2b9c8d9b7ba0667638389c5e",
+    "services/material_citations.py": "24ac71a166bd8886bee40714f309af507158208fb9a8172010dd4da8a6ead680",
+    "services/project_persistence.py": "01aa31047c18793bfab7d42a42e80bedf204f073bb0997e594b337e989408a80",
+    "services/task_scope_review.py": "83b38d65cb77cc034f43dfb1a5a49ccd52771b3ebac4d0639bf4ae33e0c3c756",
+    "services/scope_planning.py": "7cd5c0e5fb8b884630158a570ce89b3519e1c265896dfecc3c97cb93a2094ef8",
+    "services/question_outline.py": "23b0cb75d6d7b9f9f593c96fb8444995dca123c231c016753ea0eff9d6d82c5e",
+    "services/fact_selectors.py": "8afae0b54b04080d5421597339de2b2c407b1f16b5e24c2f7e58d404af9c4484",
+    "services/source_claim_scope.py": "72be38519c4ebdf1da991223a0fea2d00e360734ba7c7130212aeb194f6bd306",
+    "agents/graph.py": "8ef7e2a9729e47e87f4db7e4b1b95112cacfa56ede8481ec063ea5165ac58168",
+    "agents/state.py": "c13068f322048048fcf5d280cfc36f89a402fad650fc2b87c6a440a9cbbc64a5",
+    "schema/algorithm_trace.py": "150cd39ef9267faf4b396c89ebbecc590c78674e909cbb0e57faf5c0924e83f4",
+    "tools/algorithm_simulator.py": "71f430d933db20338e3cdbe7c4fdb68e6217017677227816fa40ae257f8ef3c2",
+    "tools/algorithm_trace_compiler.py": "79ac8d003af63a9871947919070acfb02f977f0d5fedb8b52ea3951444957dea",
+    "evals/case_execution.py": "4c205a27113432060729337a7d67f901b86079c43d64ceefa79ffd6cdcd9b7fa",
+    "services/query_plan.py": "e1ffaef93f6023a5f217215b83c78cc0114d44fa8c5b26223e5f874b21a0da13",
+    "services/agentic_retrieval.py": "1de2f7ac3f7b44cebf3d3c472f4bf6d1f597d2bae507fd5e5e6fc960fbd6e1a2",
+    "services/local_reranker.py": "7ef04e0ad658086e52a28fe40aee0f95e90643d16c339f398f389208aedda575",
+    "services/web_retrieval.py": "680c70390f1e351547b9fde24bae4ce5a16a341dd08e8d9b0d553ebe3a3cf961",
+    "services/web_body.py": "7cec18e8cbf6a98a05ea9f810b9b8f5686b0931af0ed6cb265f36a0479e7bd8f",
+    "services/gap_retrieval.py": "7fa6ca9959dcc4f8245b7340afc5109f8b74421012ba51556ed929544cb8ceda",
+    "services/structured_material.py": "ddce5ca32e6e821d11eabbfb5fc92bdd50b3b3ee6cc1f99ae3be9043e2375fe2",
+    "services/fact_revision.py": "afdb13b5ffc9d73f9d1019311ac2b3005267fdf8a576a286af9862196daee51f",
+    "services/evidence_review.py": "c81c5e60aa60faf615cb2d13ad067e05e7654d27ab8815d1db38aa4b0d772cd5",
+    "services/visual_evidence.py": "d5fe53a274eae982b4b378945eb73911dc7a08b8f778274dcb194e980e844902",
+    "evals/cny_budget.py": "1b5ca3d10d54c4b516b2c91e5a07131595da2fdda2b030bcb3046703d4dcff72",
+    "evals/provider_budget.py": "c4eb12992814ca4db54b4bdca88480112a48a64e485d05c2325c49cdbf228945",
+    "scripts/run_public_teaching_bench.py": "a463073bbfefbde7fc5f64c473c14b1838641b922ee31bee30e7c0a8437f30a1"
+  },
+  "served_model": "deepseek-flash",
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "database_cleaned": true,
+  "reserved_upper_cny": 0.8401845,
+  "budget_stopped": false,
+  "estimated_cny": 0.8401845,
+  "authorization": {
+    "authorization_cny": 50,
+    "reserved_upper_cny": 29.4117715,
+    "original_reserved_upper_cny": 151.911773,
+    "confirmed_usage_settlement_count": 2870,
+    "stage_reserved_cny": {
+      "baseline": 7.556193,
+      "candidate": 15.936234,
+      "development": 5.862639,
+      "embedding": 0.0567055
+    },
+    "allocation_policy": "visual-evidence-export-development-20261030",
+    "stage_caps_cny": {
+      "baseline": 16.0,
+      "candidate": 20.0,
+      "development": 7.0,
+      "embedding": 3.0,
+      "reserve": 4.0
+    },
+    "stage_remaining_cny": {
+      "baseline": 8.443807,
+      "candidate": 4.063766,
+      "development": 1.137361,
+      "embedding": 2.9432945,
+      "reserve": 4.0
+    },
+    "provider_invoice_checked": false
+  }
+}

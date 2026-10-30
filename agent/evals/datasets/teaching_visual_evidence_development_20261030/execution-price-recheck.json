@@ -1,0 +1,12 @@
+{
+  "checked_at_utc": "2026-10-30T01:00:16.482539+00:00",
+  "generation_input_cny_per_million": "3",
+  "generation_output_cny_per_million": "12",
+  "embedding_input_cny_per_million": "0.5",
+  "rates_unchanged": true,
+  "sources": [
+    "https://api-docs.deepseek.com/quick_start/pricing/",
+    "https://help.aliyun.com/zh/model-studio/text-embedding-v4"
+  ],
+  "conservative_cny_per_usd": "10"
+}

@@ -1,0 +1,242 @@
+{
+  "revision": "957cfc88b71e1462c1fd6fa3d60f71c2655eb092",
+  "execution": {
+    "terminal": true,
+    "mode_exit_codes": {
+      "baseline": 2,
+      "candidate": 2
+    },
+    "accounting_after": {
+      "available": true,
+      "policy": "visual-evidence-export-development-20261030",
+      "invoice_verified": false,
+      "occupied_cny": 29.4117715,
+      "remaining_cny": {
+        "baseline": 8.443807,
+        "candidate": 4.063766,
+        "development": 1.137361,
+        "embedding": 2.9432945,
+        "reserve": 4.0
+      }
+    },
+    "conservative_cost_cny": "1.3023700",
+    "original_ledger_unchanged": true,
+    "automatic_reruns": 0,
+    "ended_at_utc": "2026-10-30T01:05:41.006317+00:00"
+  },
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "all_defaults_remain_disabled": true,
+  "temporary_database_remaining_count_verified": 0,
+  "provider_invoice_checked": false,
+  "modes": {
+    "baseline": {
+      "workflow_returned": 1,
+      "run_complete": false,
+      "budget_stopped": false,
+      "estimated_conservative_cny": 0.4621855,
+      "database_cleaned": true,
+      "request_count": 75,
+      "complete_usage_count": 75,
+      "operations": {
+        "embedding": 55,
+        "generation": 20
+      },
+      "results": {
+        "dev_bfs_parallel_boundary": {
+          "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "citation_audit": null,
+          "module_errors": {
+            "planning": "教学范围复核未通过，已停止生成"
+          },
+          "planning_failure": {
+            "code": "task_scope_review_rejected",
+            "repair_attempts": 1,
+            "review_attempts": 2
+          },
+          "execution_status": "planning_rejected"
+        },
+        "dev_bubble_recursive_scope": {
+          "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "citation_audit": null,
+          "module_errors": {
+            "planning": "教学范围复核未通过，已停止生成"
+          },
+          "planning_failure": {
+            "code": "task_scope_review_rejected",
+            "repair_attempts": 1,
+            "review_attempts": 2
+          },
+          "execution_status": "planning_rejected"
+        },
+        "dev_dijkstra_condition_scope": {
+          "artifact_sha256": "596cf0fb30692e72574c527438ad0713b7cf038d6e6bc05a45046927dbbe2905",
+          "citation_audit": {
+            "status": "unverified",
+            "issue_codes": [
+              "frame_0:missing_sentence_support",
+              "frame_0:sentence_0:missing_or_unknown_chunk",
+              "frame_1:missing_sentence_support",
+              "frame_1:sentence_0:missing_or_unknown_chunk",
+              "frame_2:missing_sentence_support",
+              "frame_2:sentence_0:missing_or_unknown_chunk",
+              "frame_3:missing_sentence_support",
+              "frame_3:sentence_0:missing_or_unknown_chunk",
+              "frame_4:missing_sentence_support",
+              "frame_4:sentence_0:missing_or_unknown_chunk",
+              "frame_5:missing_sentence_support",
+              "frame_5:sentence_0:missing_or_unknown_chunk",
+              "frame_6:missing_sentence_support",
+              "frame_6:sentence_0:missing_or_unknown_chunk",
+              "frame_7:missing_sentence_support",
+              "frame_7:sentence_0:missing_or_unknown_chunk",
+              "frame_8:missing_sentence_support",
+              "frame_8:sentence_0:missing_or_unknown_chunk",
+              "frame_9:missing_sentence_support",
+              "frame_9:sentence_0:missing_or_unknown_chunk"
+            ],
+            "catalog_binding": "3b8a3a6d6578017e4760e57b58e619403c2776b5491100ee1282f62a0c83ab3c",
+            "semantic_entailment_verified": false
+          },
+          "module_errors": {
+            "frames": "资料引用未通过核验，已保留错误代码，请补充证据或重新生成"
+          },
+          "execution_status": "workflow_returned_not_quality_verified"
+        }
+      }
+    },
+    "candidate": {
+      "workflow_returned": 2,
+      "run_complete": false,
+      "budget_stopped": false,
+      "estimated_conservative_cny": 0.8401845,
+      "database_cleaned": true,
+      "request_count": 96,
+      "complete_usage_count": 96,
+      "operations": {
+        "embedding": 73,
+        "generation": 23
+      },
+      "results": {
+        "dev_bfs_parallel_boundary": {
+          "artifact_sha256": "df1d1567b694a96b90e0d9bb410e6596d69eb575b198f4b3cf7268a261288eec",
+          "citation_audit": {
+            "status": "incomplete",
+            "rendered": true,
+            "rejected_frame_ids": [],
+            "missing_goal_ids": [
+              "g1",
+              "g2",
+              "g4"
+            ],
+            "semantic_entailment_verified": false,
+            "missing_component_ids": [
+              "g1.p1",
+              "g2.p1",
+              "g4.p1"
+            ],
+            "issue_codes": [
+              "generation_stopped_partial_facts_only"
+            ]
+          },
+          "module_errors": {
+            "frames": "画面尚未通过资料核验，已保留可核验事实；请补充证据或修订画面"
+          },
+          "execution_status": "workflow_returned_not_quality_verified"
+        },
+        "dev_bubble_recursive_scope": {
+          "artifact_sha256": "f38cc89cf60df01bba6b5d6414ff4d00474a0ca67ba41faeddf5b3788d74b2dc",
+          "citation_audit": {
+            "status": "incomplete",
+            "rendered": true,
+            "rejected_frame_ids": [],
+            "missing_goal_ids": [],
+            "semantic_entailment_verified": false,
+            "missing_component_ids": [],
+            "issue_codes": [
+              "generation_stopped_partial_facts_only"
+            ]
+          },
+          "module_errors": {
+            "frames": "画面尚未通过资料核验，已保留可核验事实；请补充证据或修订画面"
+          },
+          "execution_status": "workflow_returned_not_quality_verified"
+        },
+        "dev_dijkstra_condition_scope": {
+          "artifact_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "citation_audit": null,
+          "module_errors": {
+            "planning": "教学范围复核未通过，已停止生成"
+          },
+          "planning_failure": {
+            "code": "task_scope_review_rejected",
+            "repair_attempts": 1,
+            "review_attempts": 2
+          },
+          "execution_status": "planning_rejected"
+        }
+      }
+    }
+  },
+  "actual_visual_gate_outcomes": {
+    "dev_bfs_parallel_boundary": {
+      "status": "rejected",
+      "reviews": [
+        {
+          "frame_id": "f_001",
+          "verdict": "supported",
+          "reason": "表格与代码片段中 visited/visitedSet 的类体私有 final 实例成员声明与 R1 一致；queue 为 search 局部变量有 R6 支持；代码高亮行对应声明。"
+        },
+        {
+          "frame_id": "f_002",
+          "verdict": "supported",
+          "reason": "读写点表格与代码片段对应 R2 根值写入、R3 contains 读取、R4 当前值写入；实例成员复用同一记录由 F627 支持。"
+        },
+        {
+          "frame_id": "f_003",
+          "verdict": "supported",
+          "reason": "表格与代码片段展示实例成员无同步读写，可能交错访问同一记录，与 Fcf97、F645、F2d50 一致；已标注教学构造示意。"
+        },
+        {
+          "frame_id": "f_004",
+          "verdict": "unsupported",
+          "reason": "结论表与状态快照含图 A→B/C、dist、queue、visited 等 BFS 运行数据，但所引事实未提供这些具体状态，且未标注为构造示意，不能由事实核验。"
+        }
+      ],
+      "rejected_frames": [
+        "f_004"
+      ],
+      "rejected_visuals_suppressed": true,
+      "retained_fact_count": 18,
+      "generation_stop_reason": "visual_evidence_unverified",
+      "manual_entailment_or_pixel_acceptance_completed": false
+    },
+    "dev_bubble_recursive_scope": {
+      "status": "rejected",
+      "reviews": [
+        {
+          "frame_id": "f_001",
+          "verdict": "supported",
+          "reason": "代码块与R1一致显示n==1时return；表格与状态n=8/2/1为标注的教学构造示例，符合F1的n-1递减至1终止；高亮行对应终止分支。"
+        },
+        {
+          "frame_id": "f_002",
+          "verdict": "unsupported",
+          "reason": "循环条件与比较交换有R3支持，但数组单元含两个0且状态values仅6项，与n=8及cells长度不一致；该可见数据无法由事实核验。"
+        },
+        {
+          "frame_id": "f_003",
+          "verdict": "supported",
+          "reason": "代码与R2一致显示recursive_bubble_sort(nums,n-1)；表格n由8到7为标注教学构造示例，符合Fc22；nums同一指针及解引用修改有R1/R2支持。"
+        }
+      ],
+      "rejected_frames": [
+        "f_002"
+      ],
+      "rejected_visuals_suppressed": true,
+      "retained_fact_count": 7,
+      "generation_stop_reason": "visual_evidence_unverified",
+      "manual_entailment_or_pixel_acceptance_completed": false
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "before": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 28.1094015,
+    "remaining_cny": {
+      "baseline": 10.443807,
+      "candidate": 4.063766,
+      "development": 0.436844,
+      "embedding": 2.9461815,
+      "reserve": 4.0
+    }
+  },
+  "after": {
+    "authorization_cny": 50,
+    "reserved_upper_cny": 28.1094015,
+    "original_reserved_upper_cny": 145.046992,
+    "confirmed_usage_settlement_count": 2699,
+    "stage_reserved_cny": {
+      "baseline": 7.556193,
+      "candidate": 15.936234,
+      "development": 4.563156,
+      "embedding": 0.0538185
+    },
+    "allocation_policy": "visual-evidence-export-development-20261030",
+    "stage_caps_cny": {
+      "baseline": 16.0,
+      "candidate": 20.0,
+      "development": 7.0,
+      "embedding": 3.0,
+      "reserve": 4.0
+    },
+    "stage_remaining_cny": {
+      "baseline": 8.443807,
+      "candidate": 4.063766,
+      "development": 2.436844,
+      "embedding": 2.9461815,
+      "reserve": 4.0
+    },
+    "provider_invoice_checked": false
+  },
+  "ledger_sha256_after": "bffbbc30b7f302370b437518243cad81ff1f62720e78a1bc8e6cd86293e4e157",
+  "original_ledger_unchanged": true
+}

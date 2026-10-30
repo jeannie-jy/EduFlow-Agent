@@ -1,0 +1,276 @@
+{
+  "artifact": {},
+  "retrieval": {},
+  "teaching_plan": {
+    "target_audience_level": "undergraduate_cs",
+    "prerequisites": [
+      "递归函数的基本执行模型（调用、返回、栈帧）",
+      "for 循环与数组下标访问",
+      "相邻元素比较与交换（swap）的语义"
+    ],
+    "objectives": [
+      "能依据给定的递归函数代码，说明终止条件（n == 1 时返回）的含义与作用",
+      "能依据代码说明一次扫描中 for 循环的范围与相邻比较交换的过程",
+      "能依据代码说明下一次递归调用的参数变化（nums 不变、n 变为 n-1）及其含义"
+    ],
+    "outline": [
+      {
+        "step": 1,
+        "title": "代码依据：定位递归函数中的三处关键代码",
+        "key_points": [
+          "先指出函数签名与参数 n、nums 在代码中的位置",
+          "标出终止条件语句、for 循环语句、递归调用语句三处代码",
+          "后续说明均以这三处代码为依据，不引入代码之外的行为"
+        ],
+        "estimated_frames": 2
+      },
+      {
+        "step": 2,
+        "title": "终止条件：n == 1 时返回",
+        "key_points": [
+          "代码中 n == 1 时直接 return，不再扫描",
+          "只剩一个元素时天然有序，无需继续处理",
+          "该条件使递归在子数组长度收缩到 1 时停止"
+        ],
+        "estimated_frames": 2
+      },
+      {
+        "step": 3,
+        "title": "一次扫描：for 循环中的相邻比较与交换",
+        "key_points": [
+          "循环变量 i 的范围由代码中的循环上界决定，逐对比较相邻元素",
+          "当前一个元素大于后一个时执行交换",
+          "一次扫描把当前子数组中的最大元素移到该子数组末尾"
+        ],
+        "estimated_frames": 3
+      },
+      {
+        "step": 4,
+        "title": "下一次调用的参数变化：n 变为 n-1",
+        "key_points": [
+          "递归调用语句中 nums 指针不变，n 以 n-1 传入",
+          "n 减 1 表示下一次扫描排除已就位的末尾元素",
+          "数据原地修改，各层共享同一份数组"
+        ],
+        "estimated_frames": 2
+      }
+    ],
+    "teaching_approach": "以递归函数代码为唯一依据：先定位三处关键代码 → 逐处说明终止条件、一次扫描、参数变化 → 不扩展到代码未要求的完整调用序列追踪",
+    "difficulty_curve": "beginner_friendly",
+    "estimated_total_frames": 9,
+    "risk_notes": [
+      "避免把 n 的语义扩展为整个 vector 长度之外的结论，仅按代码说明",
+      "不额外加入具体数组的完整递归追踪，教师未要求",
+      "说明循环范围时应以代码中的循环上界为准，不臆造边界"
+    ],
+    "suggested_parameters": [],
+    "scope_review": {
+      "schema_version": "task-scope-review-v2",
+      "status": "rejected",
+      "input_binding": "acdacc2ac06b1beb299ecd7322a7a075cd9dd664faef74c5bfda5fae50b4a907",
+      "response": {
+        "plan_verdict": "unsupported",
+        "reason": "计划覆盖终止条件、一次扫描和参数变化，但outline第3步新增“最大元素移到末尾”的结论，第4步新增“排除已就位末尾元素”和“共享同一份数组”等代码外含义，超出教师仅要求依据代码说明的范围。",
+        "components": [],
+        "missing_requirements": []
+      },
+      "semantic_alignment_verified": false,
+      "release_authority": false
+    },
+    "scope_replanning": {
+      "schema_version": "scope-replanning-v3",
+      "repair_limit": 1,
+      "repair_attempts": 1,
+      "protection_policy": "teacher_anchors_plus_independent_review",
+      "review_attempts": 2,
+      "attempts": [
+        {
+          "phase": "initial",
+          "candidate": {
+            "objectives": [
+              "能说明递归冒泡排序中 n 的含义：当前待排序子数组的长度，且始终等于 vector 长度（初始调用时）",
+              "能准确指出终止条件 n == 1 的含义与作用",
+              "能逐步描述一次扫描中 for 循环的范围 i < n-1 以及相邻比较交换的过程",
+              "能说明递归调用参数变化：nums 指针不变、n 变为 n-1，以及为何最后一个元素被固定",
+              "能追踪给定小数组的完整递归调用序列与每层扫描结果"
+            ],
+            "outline": [
+              {
+                "step": 1,
+                "title": "参数语义：n 与 vector 长度的关系",
+                "key_points": [
+                  "初始调用时 n 等于 vector 长度，这是本题前提",
+                  "n 表示当前层待排序子数组的长度，而非整个 vector 长度",
+                  "nums 是指向原 vector 的指针，各层共享同一份数据"
+                ],
+                "estimated_frames": 2
+              },
+              {
+                "step": 2,
+                "title": "终止条件：n == 1 时直接返回",
+                "key_points": [
+                  "只剩一个元素时天然有序，无需再扫描",
+                  "return 结束当前层，逐层回溯返回",
+                  "若缺少该条件会无限递归（n 递减到 0 后继续）"
+                ],
+                "estimated_frames": 2
+              },
+              {
+                "step": 3,
+                "title": "一次扫描：for 循环 i < n-1 的相邻比较与交换",
+                "key_points": [
+                  "循环范围是 0 到 n-2，共比较 n-1 对相邻元素",
+                  "若前一个大于后一个则 std::swap 交换",
+                  "扫描结束后当前子数组的最大元素被移到下标 n-1 处"
+                ],
+                "estimated_frames": 3
+              },
+              {
+                "step": 4,
+                "title": "下一次调用的参数变化：n-1",
+                "key_points": [
+                  "递归调用 recursive_bubble_sort(nums, n-1)",
+                  "nums 指针不变，数据原地修改",
+                  "n 减 1 表示排除已固定的最后一个元素",
+                  "每层固定一个元素，子数组长度逐层收缩"
+                ],
+                "estimated_frames": 2
+              },
+              {
+                "step": 5,
+                "title": "完整追踪示例：以 [22,46,94,12,37,63] 走一遍",
+                "key_points": [
+                  "第 1 层 n=6：扫描后 94 落到末尾",
+                  "第 2 层 n=5：扫描后 63 落到倒数第二位",
+                  "依次收缩直到 n=1 返回，最终数组有序"
+                ],
+                "estimated_frames": 3
+              }
+            ],
+            "teaching_approach": "从参数语义出发 → 先讲终止条件 → 再拆解一次扫描 → 最后说明递归参数变化 → 用具体数组逐层追踪验证",
+            "query_plan": null,
+            "task_scope": null
+          },
+          "candidate_binding": "a57ae402705b95b3ea20c30df817c53cdefe12824d7eae1cc22ef1c16061e9b0",
+          "review": {
+            "schema_version": "task-scope-review-v2",
+            "status": "rejected",
+            "input_binding": "9c3417fccc57b3c097d44c3992c64a73ad57e391bc55b410c2957d8432ccc2d1",
+            "response": {
+              "plan_verdict": "unsupported",
+              "reason": "计划覆盖终止条件、一次扫描和参数变化，但新增了完整递归调用序列追踪与具体数组示例，超出教师仅要求按代码说明三项内容；且未明确保留“按递归函数代码说明”的代码依据。",
+              "components": [],
+              "missing_requirements": [
+                {
+                  "teacher_quote": "按递归函数代码说明终止条件、一次扫描和下一次调用的参数变化",
+                  "question": "是否明确以递归函数代码为依据说明终止条件、一次扫描和下一次调用的参数变化？"
+                }
+              ]
+            },
+            "semantic_alignment_verified": false,
+            "release_authority": false
+          }
+        },
+        {
+          "phase": "repair",
+          "candidate": {
+            "objectives": [
+              "能依据给定的递归函数代码，说明终止条件（n == 1 时返回）的含义与作用",
+              "能依据代码说明一次扫描中 for 循环的范围与相邻比较交换的过程",
+              "能依据代码说明下一次递归调用的参数变化（nums 不变、n 变为 n-1）及其含义"
+            ],
+            "outline": [
+              {
+                "step": 1,
+                "title": "代码依据：定位递归函数中的三处关键代码",
+                "key_points": [
+                  "先指出函数签名与参数 n、nums 在代码中的位置",
+                  "标出终止条件语句、for 循环语句、递归调用语句三处代码",
+                  "后续说明均以这三处代码为依据，不引入代码之外的行为"
+                ],
+                "estimated_frames": 2
+              },
+              {
+                "step": 2,
+                "title": "终止条件：n == 1 时返回",
+                "key_points": [
+                  "代码中 n == 1 时直接 return，不再扫描",
+                  "只剩一个元素时天然有序，无需继续处理",
+                  "该条件使递归在子数组长度收缩到 1 时停止"
+                ],
+                "estimated_frames": 2
+              },
+              {
+                "step": 3,
+                "title": "一次扫描：for 循环中的相邻比较与交换",
+                "key_points": [
+                  "循环变量 i 的范围由代码中的循环上界决定，逐对比较相邻元素",
+                  "当前一个元素大于后一个时执行交换",
+                  "一次扫描把当前子数组中的最大元素移到该子数组末尾"
+                ],
+                "estimated_frames": 3
+              },
+              {
+                "step": 4,
+                "title": "下一次调用的参数变化：n 变为 n-1",
+                "key_points": [
+                  "递归调用语句中 nums 指针不变，n 以 n-1 传入",
+                  "n 减 1 表示下一次扫描排除已就位的末尾元素",
+                  "数据原地修改，各层共享同一份数组"
+                ],
+                "estimated_frames": 2
+              }
+            ],
+            "teaching_approach": "以递归函数代码为唯一依据：先定位三处关键代码 → 逐处说明终止条件、一次扫描、参数变化 → 不扩展到代码未要求的完整调用序列追踪",
+            "query_plan": null,
+            "task_scope": null
+          },
+          "candidate_binding": "dd3466b84744a3ddd7b7efdcfe0a7c72270af4056b16ba5ec17bc04223dcd6c6",
+          "review": {
+            "schema_version": "task-scope-review-v2",
+            "status": "rejected",
+            "input_binding": "acdacc2ac06b1beb299ecd7322a7a075cd9dd664faef74c5bfda5fae50b4a907",
+            "response": {
+              "plan_verdict": "unsupported",
+              "reason": "计划覆盖终止条件、一次扫描和参数变化，但outline第3步新增“最大元素移到末尾”的结论，第4步新增“排除已就位末尾元素”和“共享同一份数组”等代码外含义，超出教师仅要求依据代码说明的范围。",
+              "components": [],
+              "missing_requirements": []
+            },
+            "semantic_alignment_verified": false,
+            "release_authority": false
+          }
+        }
+      ],
+      "semantic_alignment_verified": false,
+      "status": "rejected",
+      "stop_reason": "task_scope_review_rejected"
+    }
+  },
+  "teaching_evidence_pack": null,
+  "raw_coder_output": null,
+  "source_sha256": "68734c2c768aa0c8ecff77c800f044054a7b5d05cf206bd91817622e404488a5",
+  "manifest_sha256": "867184a63e0fad1fa1b6fa74bef79e3dd3aeca9fd9dd1dbab130e33880155b87",
+  "module_errors": {
+    "planning": "教学范围复核未通过，已停止生成"
+  },
+  "planning_failure": {
+    "code": "task_scope_review_rejected",
+    "repair_attempts": 1,
+    "review_attempts": 2
+  },
+  "workflow_status": "failed",
+  "revision": "957cfc88b71e1462c1fd6fa3d60f71c2655eb092",
+  "model_config_sha256": "0e278979d583c0838551c97ab8894d312fcd362f70ba452c3d910a196c6be732",
+  "stage": "development",
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "source_bindings": [
+    {
+      "source_id": "cpp_recursive_bubble_sort",
+      "source_key": "teacher-97970380-ace9-4114-a33a-267f83fd8956",
+      "version": "public-68734c2c768aa0c8ecff77c8",
+      "document_sha256": "fe283abb3e43d3af117ac4c7809bad6aa952eb56185eff048d007b11f9528923"
+    }
+  ]
+}

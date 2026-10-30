@@ -1,0 +1,30 @@
+{
+  "schema_version": "reviewed-additional-budget-reallocation-v1",
+  "policy": "visual-evidence-export-development-20261030",
+  "ledger_relative_path": "tmp\\rag-teaching-additional-20261029\\authorization-additional-50cny.sqlite3",
+  "ledger_sha256_before": "7337a16c6252ed0d4ec4c0432420b122351ac2b5aaf128ace1fd2bbd448b735c",
+  "occupied_cny": "28.1094015",
+  "move_cny": "2.00",
+  "from_stage": "baseline",
+  "to_stage": "development",
+  "remaining_allowances_after_cny": {
+    "baseline": "8.443807",
+    "candidate": "4.063766",
+    "development": "2.436844",
+    "embedding": "2.9461815",
+    "reserve": "4.0"
+  },
+  "stage_caps_after_cny": {
+    "baseline": "16.00",
+    "candidate": "20",
+    "development": "7.00",
+    "embedding": "3",
+    "reserve": "4"
+  },
+  "total_authorization_cny": "50",
+  "additional_authorization_cny": "0",
+  "original_ledger_unchanged": true,
+  "allocation_applied": false,
+  "requires_explicit_approval": true,
+  "provider_calls": 0
+}

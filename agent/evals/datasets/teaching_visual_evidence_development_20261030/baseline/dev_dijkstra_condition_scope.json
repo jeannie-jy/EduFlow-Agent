@@ -1,0 +1,2052 @@
+{
+  "artifact": {
+    "schema_version": "1.0",
+    "project_id": "5d1c200f-9404-4667-abf7-b7827345bd51",
+    "topic": "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+    "audience": "undergraduate_cs",
+    "difficulty": "intermediate",
+    "teaching_strategy": {
+      "objectives": [
+        "说明 Java 邻接矩阵中元素 0 的语义：它表示“无边”而非“权重为 0 的边”",
+        "在松弛复合条件中定位 processed[v] 的位置并说明其作用",
+        "在松弛复合条件中定位 graph[u][v]（边权）的位置并说明其作用",
+        "在松弛复合条件中定位源距离哨兵（distances[u] != Integer.MAX_VALUE）的位置并说明其作用",
+        "在松弛复合条件中定位新距离比较（distances[u] + graph[u][v] < distances[v]）的位置并说明其作用"
+      ],
+      "prerequisites": [
+        "Java 数组与二维数组的基本用法",
+        "图的邻接矩阵表示",
+        "单源最短路径（Dijkstra）算法的基本流程",
+        "整数类型与 Integer.MAX_VALUE 的含义"
+      ],
+      "approach": "从矩阵元素语义出发，先给出松弛复合条件的整体形态，再按从左到右的顺序逐个定位四个成分并说明各自作用，强调 0 的双重角色（无边标记 vs 源点距离初值）"
+    },
+    "knowledge_graph": {
+      "concepts": [],
+      "edges": [],
+      "sources": [],
+      "evidence_status": "citation_unverified"
+    },
+    "parameters": [],
+    "frames": [
+      {
+        "frame_id": "f_001",
+        "title": "资料引用待核验",
+        "learning_goal": "避免无依据的资料归因",
+        "narration": "生成内容的资料引用未通过核验，请补充证据或重新生成。",
+        "visual_objects": [],
+        "state_snapshot": {
+          "evidence_status": "citation_unverified"
+        },
+        "animations": [],
+        "interaction_hooks": [],
+        "checks": []
+      }
+    ],
+    "assets": [],
+    "export_targets": [
+      "web",
+      "manim_video"
+    ],
+    "constraints": {
+      "knowledge_scope": "selected_materials"
+    },
+    "citation_generation_audit": {
+      "status": "failed",
+      "batches": [
+        {
+          "batch_start": 1,
+          "batch_end": 2,
+          "error_class": "ValueError",
+          "reason_code": "Multiple clauses in one proof"
+        },
+        {
+          "batch_start": 3,
+          "batch_end": 4,
+          "error_class": "ValueError",
+          "reason_code": "stale_sentence_selector_request"
+        },
+        {
+          "batch_start": 5,
+          "batch_end": 6,
+          "error_class": "ValueError",
+          "reason_code": "stale_sentence_selector_request"
+        },
+        {
+          "batch_start": 7,
+          "batch_end": 8,
+          "error_class": "ValueError",
+          "reason_code": "stale_sentence_selector_request"
+        },
+        {
+          "batch_start": 9,
+          "batch_end": 10,
+          "error_class": "ValueError",
+          "reason_code": "invalid_sentence_selector_proofs"
+        },
+        {
+          "batch_start": 11,
+          "batch_end": 12,
+          "error_class": "ValueError",
+          "reason_code": "stale_sentence_selector_request"
+        }
+      ]
+    },
+    "finalization_report": {
+      "applied": false,
+      "mode": "canonical",
+      "initial_error_count": 0,
+      "repair_types": [],
+      "repair_count": 0,
+      "schema_valid": true
+    },
+    "citation_policy_version": "exact_quote_v1",
+    "citation_audit": {
+      "status": "unverified",
+      "issue_codes": [
+        "frame_0:missing_sentence_support",
+        "frame_0:sentence_0:missing_or_unknown_chunk",
+        "frame_1:missing_sentence_support",
+        "frame_1:sentence_0:missing_or_unknown_chunk",
+        "frame_2:missing_sentence_support",
+        "frame_2:sentence_0:missing_or_unknown_chunk",
+        "frame_3:missing_sentence_support",
+        "frame_3:sentence_0:missing_or_unknown_chunk",
+        "frame_4:missing_sentence_support",
+        "frame_4:sentence_0:missing_or_unknown_chunk",
+        "frame_5:missing_sentence_support",
+        "frame_5:sentence_0:missing_or_unknown_chunk",
+        "frame_6:missing_sentence_support",
+        "frame_6:sentence_0:missing_or_unknown_chunk",
+        "frame_7:missing_sentence_support",
+        "frame_7:sentence_0:missing_or_unknown_chunk",
+        "frame_8:missing_sentence_support",
+        "frame_8:sentence_0:missing_or_unknown_chunk",
+        "frame_9:missing_sentence_support",
+        "frame_9:sentence_0:missing_or_unknown_chunk"
+      ],
+      "catalog_binding": "3b8a3a6d6578017e4760e57b58e619403c2776b5491100ee1282f62a0c83ab3c",
+      "semantic_entailment_verified": false
+    },
+    "artifact_version": "63dd9f8528c0"
+  },
+  "retrieval": {
+    "status": "ok",
+    "query": "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+    "queries": [
+      "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+      "说明Java矩阵中0的语义",
+      "松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+      "说明 Java 邻接矩阵中元素 0 的语义：它表示“无边”而非“权重为 0 的边”"
+    ],
+    "candidate_count": 15,
+    "selected_count": 15,
+    "context_chars": 2137,
+    "context_policy": "whole_chunks_primary_and_user_facets",
+    "budget_excluded_count": 0,
+    "context_missing_named_evidence": false,
+    "facet_hit_coverage": {
+      "说明Java矩阵中0的语义": true,
+      "松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置": true
+    },
+    "truncated": false,
+    "sources": [
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "if (processed[u]) {\n                continue;\n            }\n            processed[u] = true;",
+        "similarity": 0.10958904027938843,
+        "rrf_score": 0.032787,
+        "matched_queries": [
+          "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+          "松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置"
+        ],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "71b10e66-5759-437b-add3-77f0105da62c",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:2234-2326",
+        "matched_by": [
+          "keyword"
+        ],
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "f5f9d9c01e589fa8ce40f1457acd70a02a54479d410126f69aabe16b8805e99a",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "import java.util.Arrays;\nimport java.util.PriorityQueue;",
+        "similarity": 0.03999999910593033,
+        "rrf_score": 0.032522,
+        "matched_queries": [
+          "说明Java矩阵中0的语义",
+          "说明 Java 邻接矩阵中元素 0 的语义：它表示“无边”而非“权重为 0 的边”"
+        ],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "9c58c347-561c-4d7a-9219-899f9260d12c",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:50-106",
+        "matched_by": [
+          "keyword"
+        ],
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "3f1d2d494cb88c21ded7eacb08072ec39e4925c274491081259af0a1a0b4da90",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "while (!unprocessed.isEmpty()) {\n            Node current = unprocessed.poll();\n            int u = current.id;",
+        "similarity": 0.08510638028383255,
+        "rrf_score": 0.032258,
+        "matched_queries": [
+          "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+          "松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置"
+        ],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "032a747b-d331-4664-b80c-26b3fb04a3ec",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:2109-2220",
+        "matched_by": [
+          "keyword"
+        ],
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "8897ac771d669be91ad6c518b446514f1744f214c5f8d708109c6add4e9375ed",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "int[] distances = new int[vertexCount];\n        boolean[] processed = new boolean[vertexCount];\n        PriorityQueue<Node> unprocessed = new PriorityQueue<>();",
+        "similarity": 0.07207207381725311,
+        "rrf_score": 0.031746,
+        "matched_queries": [
+          "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+          "松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置"
+        ],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "5ccb6765-dca3-4628-abb4-1bc7426b408e",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:1810-1970",
+        "matched_by": [
+          "keyword"
+        ],
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "39ea217dfde694e65752fa04c1f8933deec43eed000507c42857ad6f91ce0cf2",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "Arrays.fill(distances, Integer.MAX_VALUE);\n        distances[source] = 0;\n        unprocessed.add(new Node(source, 0));",
+        "similarity": 0.06896551698446274,
+        "rrf_score": 0.03125,
+        "matched_queries": [
+          "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+          "松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置"
+        ],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "641b6ec5-48b4-4e71-8039-7256075af999",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:1980-2099",
+        "matched_by": [
+          "keyword"
+        ],
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "6777474fe01016395af1b9070651ec638fda131154a2bd16efde3122d835899a",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "for (int v = 0; v < vertexCount; v++) {\n                if (!processed[v] && graph[u][v] != 0 && distances[u] != Integer.MAX_VALUE && distances[u] + graph[u][v] < distances[v]) {\n                    distances[v] = distances[u] + graph[u][v];\n                    unprocessed.add(new Node(v, distances[v]));\n                }\n            }\n        }",
+        "similarity": 0.06400000303983688,
+        "rrf_score": 0.030769,
+        "matched_queries": [
+          "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+          "松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置"
+        ],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "58c03835-894d-47a2-840e-ba224e6757b7",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:2340-2687",
+        "matched_by": [
+          "keyword"
+        ],
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "c36bd7149a11a218c2041ecd342f57aaeb68e1210f80aa641910e9cc8d4e3f31",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "printDistances(distances);\n        return distances;\n    }",
+        "similarity": 0.0,
+        "rrf_score": 0.0,
+        "matched_queries": [],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "d1ff0177-7bc8-4745-b47f-b33ea1534aeb",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:2697-2755",
+        "matched_by": [
+          "authorized_parent"
+        ],
+        "context_supplement": true,
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "f761202171c3cea5f511abb00f36f75ae290bd29d4f2cf8750c29cad11366aef",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "/**\n     * Prints the shortest distances from the source vertex to all other vertices.\n     *\n     * @param distances The array of shortest distances.\n     */\n    private void printDistances(int[] distances) {\n        System.out.println(\"Vertex \\t Distance\");\n        for (int i = 0; i < vertexCount; i++) {\n            System.out.println(i + \" \\t \" + distances[i]);\n        }\n    }\n}",
+        "similarity": 0.0,
+        "rrf_score": 0.0,
+        "matched_queries": [],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "0c2770fd-3e64-418d-862c-ae78d1fc6de9",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:2761-3145",
+        "matched_by": [
+          "authorized_parent"
+        ],
+        "context_supplement": true,
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "3e0927eb8151d325d31e3ce561b8a529d74da9bb991bee64e4ebb0a7a459fd9c",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "@Override\n        public int compareTo(Node other) {\n            return Integer.compare(this.distance, other.distance);\n        }\n    }",
+        "similarity": 0.0,
+        "rrf_score": 0.0,
+        "matched_queries": [],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "a3caf8aa-e0f6-4025-b447-b2b7e805bae6",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:773-908",
+        "matched_by": [
+          "authorized_parent"
+        ],
+        "context_supplement": true,
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "484338c7472c8dc24793ac45b7e0a784577719a3b2cf51b9d60a53cc6ff06c1a",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "package com.thealgorithms.datastructures.graphs;",
+        "similarity": 0.0,
+        "rrf_score": 0.0,
+        "matched_queries": [],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "daa96de2-b5d0-4298-a56e-706d0c6009c0",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:0-48",
+        "matched_by": [
+          "authorized_parent"
+        ],
+        "context_supplement": true,
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "aa33c55d5a62adf3f39230a355cfd6fbd6d69aaf1a87782c1ba2ba205575cb45",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "/**\n * Dijkstra's algorithm for finding the shortest path from a single source vertex to all other vertices in a graph.\n */\npublic class DijkstraAlgorithm {",
+        "similarity": 0.0,
+        "rrf_score": 0.0,
+        "matched_queries": [],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "7407df80-fd91-4ae3-ae64-28bfbc3310fc",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:108-264",
+        "matched_by": [
+          "authorized_parent"
+        ],
+        "context_supplement": true,
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "bad083ed550ee32105ab1c11430ec369bf344efb54092f44453d73f79dfe41e1",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "private final int vertexCount;",
+        "similarity": 0.0,
+        "rrf_score": 0.0,
+        "matched_queries": [],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "acec0e9e-8215-4345-963e-030b5479f7bc",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:270-300",
+        "matched_by": [
+          "authorized_parent"
+        ],
+        "context_supplement": true,
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "c21f3fc28c249f1a62956663639eecbc3ea6c2cf81a00e6e6bc3d6dbf80171a0",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "/**\n     * Constructs a Dijkstra object with the given number of vertices.\n     *\n     * @param vertexCount The number of vertices in the graph.\n     */\n    public DijkstraAlgorithm(int vertexCount) {\n        this.vertexCount = vertexCount;\n    }",
+        "similarity": 0.0,
+        "rrf_score": 0.0,
+        "matched_queries": [],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "5e09f178-64ec-4582-84d8-2331b1be6d72",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:306-552",
+        "matched_by": [
+          "authorized_parent"
+        ],
+        "context_supplement": true,
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "8cfd77bb46a4ed5d2f7ed2fac8c32ec5c49d1777c5d1ba8efb0e6b67858ff19b",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "private static class Node implements Comparable<Node> {\n        int id;\n        int distance;",
+        "similarity": 0.0,
+        "rrf_score": 0.0,
+        "matched_queries": [],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "7583124d-55ab-4d9c-bdcc-72cf36349534",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:558-651",
+        "matched_by": [
+          "authorized_parent"
+        ],
+        "context_supplement": true,
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "fd260a312ccf4663e5549ae2e0b7ea60c99f0bf8af1d2f9c94407c34f89521d3",
+        "heading_path": []
+      },
+      {
+        "source_id": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "title": "DijkstraAlgorithm.java",
+        "content": "Node(int id, int distance) {\n            this.id = id;\n            this.distance = distance;\n        }",
+        "similarity": 0.0,
+        "rrf_score": 0.0,
+        "matched_queries": [],
+        "trust": "retrieved_untrusted",
+        "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+        "chunk_id": "0ab7dd59-ebbe-405b-9335-a5fa325dbf34",
+        "scope": "teacher",
+        "version": "public-5162609a392cb3cfb17b54aa",
+        "section": "正文",
+        "locator": "section:1;char:661-763",
+        "matched_by": [
+          "authorized_parent"
+        ],
+        "context_supplement": true,
+        "content_kind": "paragraph",
+        "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+        "block_id": "176b6f525253458a1e37a74059375bf02044d14ea0a48bcd037d28af514eebdb",
+        "heading_path": []
+      }
+    ],
+    "evidence_policy": "selected_materials_only",
+    "mode": "keyword",
+    "search_diagnostics": [
+      {
+        "query": "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+        "successful_channels": [
+          "keyword",
+          "semantic"
+        ],
+        "degradation_reason": null,
+        "channel_candidate_counts": {
+          "keyword": 6,
+          "semantic": 0
+        },
+        "contributing_channels": [
+          "keyword"
+        ],
+        "candidate_chunks": [
+          {
+            "chunk_id": "71b10e66-5759-437b-add3-77f0105da62c",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:2234-2326",
+            "content": "if (processed[u]) {\n                continue;\n            }\n            processed[u] = true;",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.01639344262295082,
+            "local_score": 0.017393,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "f5f9d9c01e589fa8ce40f1457acd70a02a54479d410126f69aabe16b8805e99a",
+            "rerank_score": null,
+            "rerank_window": null
+          },
+          {
+            "chunk_id": "032a747b-d331-4664-b80c-26b3fb04a3ec",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:2109-2220",
+            "content": "while (!unprocessed.isEmpty()) {\n            Node current = unprocessed.poll();\n            int u = current.id;",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.016129032258064516,
+            "local_score": 0.017129,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "8897ac771d669be91ad6c518b446514f1744f214c5f8d708109c6add4e9375ed",
+            "rerank_score": null,
+            "rerank_window": null
+          },
+          {
+            "chunk_id": "5ccb6765-dca3-4628-abb4-1bc7426b408e",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:1810-1970",
+            "content": "int[] distances = new int[vertexCount];\n        boolean[] processed = new boolean[vertexCount];\n        PriorityQueue<Node> unprocessed = new PriorityQueue<>();",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.015873015873015872,
+            "local_score": 0.016873,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "39ea217dfde694e65752fa04c1f8933deec43eed000507c42857ad6f91ce0cf2",
+            "rerank_score": null,
+            "rerank_window": null
+          },
+          {
+            "chunk_id": "641b6ec5-48b4-4e71-8039-7256075af999",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:1980-2099",
+            "content": "Arrays.fill(distances, Integer.MAX_VALUE);\n        distances[source] = 0;\n        unprocessed.add(new Node(source, 0));",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.015625,
+            "local_score": 0.016625,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "6777474fe01016395af1b9070651ec638fda131154a2bd16efde3122d835899a",
+            "rerank_score": null,
+            "rerank_window": null
+          },
+          {
+            "chunk_id": "58c03835-894d-47a2-840e-ba224e6757b7",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:2340-2687",
+            "content": "for (int v = 0; v < vertexCount; v++) {\n                if (!processed[v] && graph[u][v] != 0 && distances[u] != Integer.MAX_VALUE && distances[u] + graph[u][v] < distances[v]) {\n                    distances[v] = distances[u] + graph[u][v];\n                    unprocessed.add(new Node(v, distances[v]));\n                }\n            }\n        }",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.015384615384615385,
+            "local_score": 0.016385,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "c36bd7149a11a218c2041ecd342f57aaeb68e1210f80aa641910e9cc8d4e3f31",
+            "rerank_score": null,
+            "rerank_window": null
+          }
+        ],
+        "returned_count": 5,
+        "elapsed_ms": 293.891,
+        "candidate_policy": {
+          "profile": "legacy",
+          "per_channel_limit": 20,
+          "semantic_threshold": 0.7,
+          "ranking": "legacy_local_heuristic"
+        }
+      },
+      {
+        "query": "说明Java矩阵中0的语义",
+        "successful_channels": [
+          "keyword",
+          "semantic"
+        ],
+        "degradation_reason": null,
+        "channel_candidate_counts": {
+          "keyword": 1,
+          "semantic": 0
+        },
+        "contributing_channels": [
+          "keyword"
+        ],
+        "candidate_chunks": [
+          {
+            "chunk_id": "9c58c347-561c-4d7a-9219-899f9260d12c",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:50-106",
+            "content": "import java.util.Arrays;\nimport java.util.PriorityQueue;",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.01639344262295082,
+            "local_score": 0.017393,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "3f1d2d494cb88c21ded7eacb08072ec39e4925c274491081259af0a1a0b4da90",
+            "rerank_score": null,
+            "rerank_window": null
+          }
+        ],
+        "returned_count": 1,
+        "elapsed_ms": 283.291,
+        "candidate_policy": {
+          "profile": "legacy",
+          "per_channel_limit": 20,
+          "semantic_threshold": 0.7,
+          "ranking": "legacy_local_heuristic"
+        }
+      },
+      {
+        "query": "松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+        "successful_channels": [
+          "keyword",
+          "semantic"
+        ],
+        "degradation_reason": null,
+        "channel_candidate_counts": {
+          "keyword": 5,
+          "semantic": 0
+        },
+        "contributing_channels": [
+          "keyword"
+        ],
+        "candidate_chunks": [
+          {
+            "chunk_id": "71b10e66-5759-437b-add3-77f0105da62c",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:2234-2326",
+            "content": "if (processed[u]) {\n                continue;\n            }\n            processed[u] = true;",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.01639344262295082,
+            "local_score": 0.017393,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "f5f9d9c01e589fa8ce40f1457acd70a02a54479d410126f69aabe16b8805e99a",
+            "rerank_score": null,
+            "rerank_window": null
+          },
+          {
+            "chunk_id": "032a747b-d331-4664-b80c-26b3fb04a3ec",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:2109-2220",
+            "content": "while (!unprocessed.isEmpty()) {\n            Node current = unprocessed.poll();\n            int u = current.id;",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.016129032258064516,
+            "local_score": 0.017129,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "8897ac771d669be91ad6c518b446514f1744f214c5f8d708109c6add4e9375ed",
+            "rerank_score": null,
+            "rerank_window": null
+          },
+          {
+            "chunk_id": "5ccb6765-dca3-4628-abb4-1bc7426b408e",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:1810-1970",
+            "content": "int[] distances = new int[vertexCount];\n        boolean[] processed = new boolean[vertexCount];\n        PriorityQueue<Node> unprocessed = new PriorityQueue<>();",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.015873015873015872,
+            "local_score": 0.016873,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "39ea217dfde694e65752fa04c1f8933deec43eed000507c42857ad6f91ce0cf2",
+            "rerank_score": null,
+            "rerank_window": null
+          },
+          {
+            "chunk_id": "641b6ec5-48b4-4e71-8039-7256075af999",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:1980-2099",
+            "content": "Arrays.fill(distances, Integer.MAX_VALUE);\n        distances[source] = 0;\n        unprocessed.add(new Node(source, 0));",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.015625,
+            "local_score": 0.016625,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "6777474fe01016395af1b9070651ec638fda131154a2bd16efde3122d835899a",
+            "rerank_score": null,
+            "rerank_window": null
+          },
+          {
+            "chunk_id": "58c03835-894d-47a2-840e-ba224e6757b7",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:2340-2687",
+            "content": "for (int v = 0; v < vertexCount; v++) {\n                if (!processed[v] && graph[u][v] != 0 && distances[u] != Integer.MAX_VALUE && distances[u] + graph[u][v] < distances[v]) {\n                    distances[v] = distances[u] + graph[u][v];\n                    unprocessed.add(new Node(v, distances[v]));\n                }\n            }\n        }",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.015384615384615385,
+            "local_score": 0.016385,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "c36bd7149a11a218c2041ecd342f57aaeb68e1210f80aa641910e9cc8d4e3f31",
+            "rerank_score": null,
+            "rerank_window": null
+          }
+        ],
+        "returned_count": 5,
+        "elapsed_ms": 361.576,
+        "candidate_policy": {
+          "profile": "legacy",
+          "per_channel_limit": 20,
+          "semantic_threshold": 0.7,
+          "ranking": "legacy_local_heuristic"
+        }
+      },
+      {
+        "query": "说明 Java 邻接矩阵中元素 0 的语义：它表示“无边”而非“权重为 0 的边”",
+        "successful_channels": [
+          "keyword",
+          "semantic"
+        ],
+        "degradation_reason": null,
+        "channel_candidate_counts": {
+          "keyword": 2,
+          "semantic": 0
+        },
+        "contributing_channels": [
+          "keyword"
+        ],
+        "candidate_chunks": [
+          {
+            "chunk_id": "a9884b45-ce71-4ad8-9b36-33336262f484",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:914-1800",
+            "content": "/**\n     * Executes Dijkstra's algorithm on the provided graph to find the shortest paths from the source vertex to all other vertices.\n     *\n     * The graph is represented as an adjacency matrix where {@code graph[i][j]} represents the weight of the edge from vertex {@code i}\n     * to vertex {@code j}. A value of 0 indicates no edge exists between the vertices.\n     *\n     * @param graph The graph represented as an adjacency matrix.\n     * @param source The source vertex.\n     * @return An array where the value at each index {@code i} represents the shortest distance from the source vertex to vertex {@code i}.\n     * @throws IllegalArgumentException if the source vertex is out of range.\n     */\n    public int[] run(int[][] graph, int source) {\n        if (source < 0 || source >= vertexCount) {\n            throw new IllegalArgumentException(\"Incorrect source\");\n        }",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.01639344262295082,
+            "local_score": 0.023393,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "b8637024860ebe585f66e410258f738acbce7c2d6a751373da2a00beb0b1a6fc",
+            "rerank_score": null,
+            "rerank_window": null
+          },
+          {
+            "chunk_id": "9c58c347-561c-4d7a-9219-899f9260d12c",
+            "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+            "version": "public-5162609a392cb3cfb17b54aa",
+            "locator": "section:1;char:50-106",
+            "content": "import java.util.Arrays;\nimport java.util.PriorityQueue;",
+            "matched_by": [
+              "keyword"
+            ],
+            "rrf_score": 0.016129032258064516,
+            "local_score": 0.017129,
+            "content_kind": "paragraph",
+            "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+            "heading_path": [],
+            "block_id": "3f1d2d494cb88c21ded7eacb08072ec39e4925c274491081259af0a1a0b4da90",
+            "rerank_score": null,
+            "rerank_window": null
+          }
+        ],
+        "returned_count": 2,
+        "elapsed_ms": 268.254,
+        "candidate_policy": {
+          "profile": "legacy",
+          "per_channel_limit": 20,
+          "semantic_threshold": 0.7,
+          "ranking": "legacy_local_heuristic"
+        }
+      }
+    ],
+    "trace": {
+      "schema_version": "retrieval-trace-v1",
+      "status": "ok",
+      "elapsed_ms": 1224.07,
+      "searches": [
+        {
+          "query": "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。",
+          "successful_channels": [
+            "keyword",
+            "semantic"
+          ],
+          "degradation_reason": null,
+          "channel_candidate_counts": {
+            "keyword": 6,
+            "semantic": 0
+          },
+          "contributing_channels": [
+            "keyword"
+          ],
+          "candidate_chunks": [
+            {
+              "chunk_id": "71b10e66-5759-437b-add3-77f0105da62c",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:2234-2326",
+              "content": "if (processed[u]) {\n                continue;\n            }\n            processed[u] = true;",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.01639344262295082,
+              "local_score": 0.017393,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "f5f9d9c01e589fa8ce40f1457acd70a02a54479d410126f69aabe16b8805e99a",
+              "rerank_score": null,
+              "rerank_window": null
+            },
+            {
+              "chunk_id": "032a747b-d331-4664-b80c-26b3fb04a3ec",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:2109-2220",
+              "content": "while (!unprocessed.isEmpty()) {\n            Node current = unprocessed.poll();\n            int u = current.id;",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.016129032258064516,
+              "local_score": 0.017129,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "8897ac771d669be91ad6c518b446514f1744f214c5f8d708109c6add4e9375ed",
+              "rerank_score": null,
+              "rerank_window": null
+            },
+            {
+              "chunk_id": "5ccb6765-dca3-4628-abb4-1bc7426b408e",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:1810-1970",
+              "content": "int[] distances = new int[vertexCount];\n        boolean[] processed = new boolean[vertexCount];\n        PriorityQueue<Node> unprocessed = new PriorityQueue<>();",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.015873015873015872,
+              "local_score": 0.016873,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "39ea217dfde694e65752fa04c1f8933deec43eed000507c42857ad6f91ce0cf2",
+              "rerank_score": null,
+              "rerank_window": null
+            },
+            {
+              "chunk_id": "641b6ec5-48b4-4e71-8039-7256075af999",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:1980-2099",
+              "content": "Arrays.fill(distances, Integer.MAX_VALUE);\n        distances[source] = 0;\n        unprocessed.add(new Node(source, 0));",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.015625,
+              "local_score": 0.016625,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "6777474fe01016395af1b9070651ec638fda131154a2bd16efde3122d835899a",
+              "rerank_score": null,
+              "rerank_window": null
+            },
+            {
+              "chunk_id": "58c03835-894d-47a2-840e-ba224e6757b7",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:2340-2687",
+              "content": "for (int v = 0; v < vertexCount; v++) {\n                if (!processed[v] && graph[u][v] != 0 && distances[u] != Integer.MAX_VALUE && distances[u] + graph[u][v] < distances[v]) {\n                    distances[v] = distances[u] + graph[u][v];\n                    unprocessed.add(new Node(v, distances[v]));\n                }\n            }\n        }",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.015384615384615385,
+              "local_score": 0.016385,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "c36bd7149a11a218c2041ecd342f57aaeb68e1210f80aa641910e9cc8d4e3f31",
+              "rerank_score": null,
+              "rerank_window": null
+            }
+          ],
+          "returned_count": 5,
+          "elapsed_ms": 293.891,
+          "candidate_policy": {
+            "profile": "legacy",
+            "per_channel_limit": 20,
+            "semantic_threshold": 0.7,
+            "ranking": "legacy_local_heuristic"
+          }
+        },
+        {
+          "query": "说明Java矩阵中0的语义",
+          "successful_channels": [
+            "keyword",
+            "semantic"
+          ],
+          "degradation_reason": null,
+          "channel_candidate_counts": {
+            "keyword": 1,
+            "semantic": 0
+          },
+          "contributing_channels": [
+            "keyword"
+          ],
+          "candidate_chunks": [
+            {
+              "chunk_id": "9c58c347-561c-4d7a-9219-899f9260d12c",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:50-106",
+              "content": "import java.util.Arrays;\nimport java.util.PriorityQueue;",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.01639344262295082,
+              "local_score": 0.017393,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "3f1d2d494cb88c21ded7eacb08072ec39e4925c274491081259af0a1a0b4da90",
+              "rerank_score": null,
+              "rerank_window": null
+            }
+          ],
+          "returned_count": 1,
+          "elapsed_ms": 283.291,
+          "candidate_policy": {
+            "profile": "legacy",
+            "per_channel_limit": 20,
+            "semantic_threshold": 0.7,
+            "ranking": "legacy_local_heuristic"
+          }
+        },
+        {
+          "query": "松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+          "successful_channels": [
+            "keyword",
+            "semantic"
+          ],
+          "degradation_reason": null,
+          "channel_candidate_counts": {
+            "keyword": 5,
+            "semantic": 0
+          },
+          "contributing_channels": [
+            "keyword"
+          ],
+          "candidate_chunks": [
+            {
+              "chunk_id": "71b10e66-5759-437b-add3-77f0105da62c",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:2234-2326",
+              "content": "if (processed[u]) {\n                continue;\n            }\n            processed[u] = true;",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.01639344262295082,
+              "local_score": 0.017393,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "f5f9d9c01e589fa8ce40f1457acd70a02a54479d410126f69aabe16b8805e99a",
+              "rerank_score": null,
+              "rerank_window": null
+            },
+            {
+              "chunk_id": "032a747b-d331-4664-b80c-26b3fb04a3ec",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:2109-2220",
+              "content": "while (!unprocessed.isEmpty()) {\n            Node current = unprocessed.poll();\n            int u = current.id;",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.016129032258064516,
+              "local_score": 0.017129,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "8897ac771d669be91ad6c518b446514f1744f214c5f8d708109c6add4e9375ed",
+              "rerank_score": null,
+              "rerank_window": null
+            },
+            {
+              "chunk_id": "5ccb6765-dca3-4628-abb4-1bc7426b408e",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:1810-1970",
+              "content": "int[] distances = new int[vertexCount];\n        boolean[] processed = new boolean[vertexCount];\n        PriorityQueue<Node> unprocessed = new PriorityQueue<>();",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.015873015873015872,
+              "local_score": 0.016873,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "39ea217dfde694e65752fa04c1f8933deec43eed000507c42857ad6f91ce0cf2",
+              "rerank_score": null,
+              "rerank_window": null
+            },
+            {
+              "chunk_id": "641b6ec5-48b4-4e71-8039-7256075af999",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:1980-2099",
+              "content": "Arrays.fill(distances, Integer.MAX_VALUE);\n        distances[source] = 0;\n        unprocessed.add(new Node(source, 0));",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.015625,
+              "local_score": 0.016625,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "6777474fe01016395af1b9070651ec638fda131154a2bd16efde3122d835899a",
+              "rerank_score": null,
+              "rerank_window": null
+            },
+            {
+              "chunk_id": "58c03835-894d-47a2-840e-ba224e6757b7",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:2340-2687",
+              "content": "for (int v = 0; v < vertexCount; v++) {\n                if (!processed[v] && graph[u][v] != 0 && distances[u] != Integer.MAX_VALUE && distances[u] + graph[u][v] < distances[v]) {\n                    distances[v] = distances[u] + graph[u][v];\n                    unprocessed.add(new Node(v, distances[v]));\n                }\n            }\n        }",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.015384615384615385,
+              "local_score": 0.016385,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "c36bd7149a11a218c2041ecd342f57aaeb68e1210f80aa641910e9cc8d4e3f31",
+              "rerank_score": null,
+              "rerank_window": null
+            }
+          ],
+          "returned_count": 5,
+          "elapsed_ms": 361.576,
+          "candidate_policy": {
+            "profile": "legacy",
+            "per_channel_limit": 20,
+            "semantic_threshold": 0.7,
+            "ranking": "legacy_local_heuristic"
+          }
+        },
+        {
+          "query": "说明 Java 邻接矩阵中元素 0 的语义：它表示“无边”而非“权重为 0 的边”",
+          "successful_channels": [
+            "keyword",
+            "semantic"
+          ],
+          "degradation_reason": null,
+          "channel_candidate_counts": {
+            "keyword": 2,
+            "semantic": 0
+          },
+          "contributing_channels": [
+            "keyword"
+          ],
+          "candidate_chunks": [
+            {
+              "chunk_id": "a9884b45-ce71-4ad8-9b36-33336262f484",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:914-1800",
+              "content": "/**\n     * Executes Dijkstra's algorithm on the provided graph to find the shortest paths from the source vertex to all other vertices.\n     *\n     * The graph is represented as an adjacency matrix where {@code graph[i][j]} represents the weight of the edge from vertex {@code i}\n     * to vertex {@code j}. A value of 0 indicates no edge exists between the vertices.\n     *\n     * @param graph The graph represented as an adjacency matrix.\n     * @param source The source vertex.\n     * @return An array where the value at each index {@code i} represents the shortest distance from the source vertex to vertex {@code i}.\n     * @throws IllegalArgumentException if the source vertex is out of range.\n     */\n    public int[] run(int[][] graph, int source) {\n        if (source < 0 || source >= vertexCount) {\n            throw new IllegalArgumentException(\"Incorrect source\");\n        }",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.01639344262295082,
+              "local_score": 0.023393,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "b8637024860ebe585f66e410258f738acbce7c2d6a751373da2a00beb0b1a6fc",
+              "rerank_score": null,
+              "rerank_window": null
+            },
+            {
+              "chunk_id": "9c58c347-561c-4d7a-9219-899f9260d12c",
+              "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+              "version": "public-5162609a392cb3cfb17b54aa",
+              "locator": "section:1;char:50-106",
+              "content": "import java.util.Arrays;\nimport java.util.PriorityQueue;",
+              "matched_by": [
+                "keyword"
+              ],
+              "rrf_score": 0.016129032258064516,
+              "local_score": 0.017129,
+              "content_kind": "paragraph",
+              "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+              "heading_path": [],
+              "block_id": "3f1d2d494cb88c21ded7eacb08072ec39e4925c274491081259af0a1a0b4da90",
+              "rerank_score": null,
+              "rerank_window": null
+            }
+          ],
+          "returned_count": 2,
+          "elapsed_ms": 268.254,
+          "candidate_policy": {
+            "profile": "legacy",
+            "per_channel_limit": 20,
+            "semantic_threshold": 0.7,
+            "ranking": "legacy_local_heuristic"
+          }
+        }
+      ],
+      "candidate_chunks": [
+        {
+          "chunk_id": "71b10e66-5759-437b-add3-77f0105da62c",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:2234-2326",
+          "content": "if (processed[u]) {\n                continue;\n            }\n            processed[u] = true;",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.01639344262295082,
+          "local_score": 0.017393,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "f5f9d9c01e589fa8ce40f1457acd70a02a54479d410126f69aabe16b8805e99a",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "032a747b-d331-4664-b80c-26b3fb04a3ec",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:2109-2220",
+          "content": "while (!unprocessed.isEmpty()) {\n            Node current = unprocessed.poll();\n            int u = current.id;",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.016129032258064516,
+          "local_score": 0.017129,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "8897ac771d669be91ad6c518b446514f1744f214c5f8d708109c6add4e9375ed",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "5ccb6765-dca3-4628-abb4-1bc7426b408e",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:1810-1970",
+          "content": "int[] distances = new int[vertexCount];\n        boolean[] processed = new boolean[vertexCount];\n        PriorityQueue<Node> unprocessed = new PriorityQueue<>();",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.015873015873015872,
+          "local_score": 0.016873,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "39ea217dfde694e65752fa04c1f8933deec43eed000507c42857ad6f91ce0cf2",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "641b6ec5-48b4-4e71-8039-7256075af999",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:1980-2099",
+          "content": "Arrays.fill(distances, Integer.MAX_VALUE);\n        distances[source] = 0;\n        unprocessed.add(new Node(source, 0));",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.015625,
+          "local_score": 0.016625,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "6777474fe01016395af1b9070651ec638fda131154a2bd16efde3122d835899a",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "58c03835-894d-47a2-840e-ba224e6757b7",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:2340-2687",
+          "content": "for (int v = 0; v < vertexCount; v++) {\n                if (!processed[v] && graph[u][v] != 0 && distances[u] != Integer.MAX_VALUE && distances[u] + graph[u][v] < distances[v]) {\n                    distances[v] = distances[u] + graph[u][v];\n                    unprocessed.add(new Node(v, distances[v]));\n                }\n            }\n        }",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.015384615384615385,
+          "local_score": 0.016385,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "c36bd7149a11a218c2041ecd342f57aaeb68e1210f80aa641910e9cc8d4e3f31",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "9c58c347-561c-4d7a-9219-899f9260d12c",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:50-106",
+          "content": "import java.util.Arrays;\nimport java.util.PriorityQueue;",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.016129032258064516,
+          "local_score": 0.017129,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "3f1d2d494cb88c21ded7eacb08072ec39e4925c274491081259af0a1a0b4da90",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "a9884b45-ce71-4ad8-9b36-33336262f484",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:914-1800",
+          "content": "/**\n     * Executes Dijkstra's algorithm on the provided graph to find the shortest paths from the source vertex to all other vertices.\n     *\n     * The graph is represented as an adjacency matrix where {@code graph[i][j]} represents the weight of the edge from vertex {@code i}\n     * to vertex {@code j}. A value of 0 indicates no edge exists between the vertices.\n     *\n     * @param graph The graph represented as an adjacency matrix.\n     * @param source The source vertex.\n     * @return An array where the value at each index {@code i} represents the shortest distance from the source vertex to vertex {@code i}.\n     * @throws IllegalArgumentException if the source vertex is out of range.\n     */\n    public int[] run(int[][] graph, int source) {\n        if (source < 0 || source >= vertexCount) {\n            throw new IllegalArgumentException(\"Incorrect source\");\n        }",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.01639344262295082,
+          "local_score": 0.023393,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "b8637024860ebe585f66e410258f738acbce7c2d6a751373da2a00beb0b1a6fc",
+          "rerank_score": null,
+          "rerank_window": null
+        }
+      ],
+      "ranked_chunks": [
+        {
+          "chunk_id": "71b10e66-5759-437b-add3-77f0105da62c",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:2234-2326",
+          "content": "if (processed[u]) {\n                continue;\n            }\n            processed[u] = true;",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.03278688524590164,
+          "local_score": 0.017393,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "f5f9d9c01e589fa8ce40f1457acd70a02a54479d410126f69aabe16b8805e99a",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "9c58c347-561c-4d7a-9219-899f9260d12c",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:50-106",
+          "content": "import java.util.Arrays;\nimport java.util.PriorityQueue;",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.03252247488101534,
+          "local_score": 0.017393,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "3f1d2d494cb88c21ded7eacb08072ec39e4925c274491081259af0a1a0b4da90",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "032a747b-d331-4664-b80c-26b3fb04a3ec",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:2109-2220",
+          "content": "while (!unprocessed.isEmpty()) {\n            Node current = unprocessed.poll();\n            int u = current.id;",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.03225806451612903,
+          "local_score": 0.017129,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "8897ac771d669be91ad6c518b446514f1744f214c5f8d708109c6add4e9375ed",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "5ccb6765-dca3-4628-abb4-1bc7426b408e",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:1810-1970",
+          "content": "int[] distances = new int[vertexCount];\n        boolean[] processed = new boolean[vertexCount];\n        PriorityQueue<Node> unprocessed = new PriorityQueue<>();",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.031746031746031744,
+          "local_score": 0.016873,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "39ea217dfde694e65752fa04c1f8933deec43eed000507c42857ad6f91ce0cf2",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "641b6ec5-48b4-4e71-8039-7256075af999",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:1980-2099",
+          "content": "Arrays.fill(distances, Integer.MAX_VALUE);\n        distances[source] = 0;\n        unprocessed.add(new Node(source, 0));",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.03125,
+          "local_score": 0.016625,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "6777474fe01016395af1b9070651ec638fda131154a2bd16efde3122d835899a",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "58c03835-894d-47a2-840e-ba224e6757b7",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:2340-2687",
+          "content": "for (int v = 0; v < vertexCount; v++) {\n                if (!processed[v] && graph[u][v] != 0 && distances[u] != Integer.MAX_VALUE && distances[u] + graph[u][v] < distances[v]) {\n                    distances[v] = distances[u] + graph[u][v];\n                    unprocessed.add(new Node(v, distances[v]));\n                }\n            }\n        }",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.03076923076923077,
+          "local_score": 0.016385,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "c36bd7149a11a218c2041ecd342f57aaeb68e1210f80aa641910e9cc8d4e3f31",
+          "rerank_score": null,
+          "rerank_window": null
+        }
+      ],
+      "expanded_context": [
+        {
+          "chunk_id": "71b10e66-5759-437b-add3-77f0105da62c",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:2234-2326",
+          "content": "if (processed[u]) {\n                continue;\n            }\n            processed[u] = true;",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.03278688524590164,
+          "local_score": 0.017393,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "f5f9d9c01e589fa8ce40f1457acd70a02a54479d410126f69aabe16b8805e99a",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "9c58c347-561c-4d7a-9219-899f9260d12c",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:50-106",
+          "content": "import java.util.Arrays;\nimport java.util.PriorityQueue;",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.03252247488101534,
+          "local_score": 0.017393,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "3f1d2d494cb88c21ded7eacb08072ec39e4925c274491081259af0a1a0b4da90",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "032a747b-d331-4664-b80c-26b3fb04a3ec",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:2109-2220",
+          "content": "while (!unprocessed.isEmpty()) {\n            Node current = unprocessed.poll();\n            int u = current.id;",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.03225806451612903,
+          "local_score": 0.017129,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "8897ac771d669be91ad6c518b446514f1744f214c5f8d708109c6add4e9375ed",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "5ccb6765-dca3-4628-abb4-1bc7426b408e",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:1810-1970",
+          "content": "int[] distances = new int[vertexCount];\n        boolean[] processed = new boolean[vertexCount];\n        PriorityQueue<Node> unprocessed = new PriorityQueue<>();",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.031746031746031744,
+          "local_score": 0.016873,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "39ea217dfde694e65752fa04c1f8933deec43eed000507c42857ad6f91ce0cf2",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "641b6ec5-48b4-4e71-8039-7256075af999",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:1980-2099",
+          "content": "Arrays.fill(distances, Integer.MAX_VALUE);\n        distances[source] = 0;\n        unprocessed.add(new Node(source, 0));",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.03125,
+          "local_score": 0.016625,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "6777474fe01016395af1b9070651ec638fda131154a2bd16efde3122d835899a",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "58c03835-894d-47a2-840e-ba224e6757b7",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:2340-2687",
+          "content": "for (int v = 0; v < vertexCount; v++) {\n                if (!processed[v] && graph[u][v] != 0 && distances[u] != Integer.MAX_VALUE && distances[u] + graph[u][v] < distances[v]) {\n                    distances[v] = distances[u] + graph[u][v];\n                    unprocessed.add(new Node(v, distances[v]));\n                }\n            }\n        }",
+          "matched_by": [
+            "keyword"
+          ],
+          "rrf_score": 0.03076923076923077,
+          "local_score": 0.016385,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "c36bd7149a11a218c2041ecd342f57aaeb68e1210f80aa641910e9cc8d4e3f31",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "d1ff0177-7bc8-4745-b47f-b33ea1534aeb",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:2697-2755",
+          "content": "printDistances(distances);\n        return distances;\n    }",
+          "matched_by": [
+            "authorized_parent"
+          ],
+          "rrf_score": 0.0,
+          "local_score": null,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "f761202171c3cea5f511abb00f36f75ae290bd29d4f2cf8750c29cad11366aef",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "0c2770fd-3e64-418d-862c-ae78d1fc6de9",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:2761-3145",
+          "content": "/**\n     * Prints the shortest distances from the source vertex to all other vertices.\n     *\n     * @param distances The array of shortest distances.\n     */\n    private void printDistances(int[] distances) {\n        System.out.println(\"Vertex \\t Distance\");\n        for (int i = 0; i < vertexCount; i++) {\n            System.out.println(i + \" \\t \" + distances[i]);\n        }\n    }\n}",
+          "matched_by": [
+            "authorized_parent"
+          ],
+          "rrf_score": 0.0,
+          "local_score": null,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "3e0927eb8151d325d31e3ce561b8a529d74da9bb991bee64e4ebb0a7a459fd9c",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "a3caf8aa-e0f6-4025-b447-b2b7e805bae6",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:773-908",
+          "content": "@Override\n        public int compareTo(Node other) {\n            return Integer.compare(this.distance, other.distance);\n        }\n    }",
+          "matched_by": [
+            "authorized_parent"
+          ],
+          "rrf_score": 0.0,
+          "local_score": null,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "484338c7472c8dc24793ac45b7e0a784577719a3b2cf51b9d60a53cc6ff06c1a",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "daa96de2-b5d0-4298-a56e-706d0c6009c0",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:0-48",
+          "content": "package com.thealgorithms.datastructures.graphs;",
+          "matched_by": [
+            "authorized_parent"
+          ],
+          "rrf_score": 0.0,
+          "local_score": null,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "aa33c55d5a62adf3f39230a355cfd6fbd6d69aaf1a87782c1ba2ba205575cb45",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "7407df80-fd91-4ae3-ae64-28bfbc3310fc",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:108-264",
+          "content": "/**\n * Dijkstra's algorithm for finding the shortest path from a single source vertex to all other vertices in a graph.\n */\npublic class DijkstraAlgorithm {",
+          "matched_by": [
+            "authorized_parent"
+          ],
+          "rrf_score": 0.0,
+          "local_score": null,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "bad083ed550ee32105ab1c11430ec369bf344efb54092f44453d73f79dfe41e1",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "acec0e9e-8215-4345-963e-030b5479f7bc",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:270-300",
+          "content": "private final int vertexCount;",
+          "matched_by": [
+            "authorized_parent"
+          ],
+          "rrf_score": 0.0,
+          "local_score": null,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "c21f3fc28c249f1a62956663639eecbc3ea6c2cf81a00e6e6bc3d6dbf80171a0",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "5e09f178-64ec-4582-84d8-2331b1be6d72",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:306-552",
+          "content": "/**\n     * Constructs a Dijkstra object with the given number of vertices.\n     *\n     * @param vertexCount The number of vertices in the graph.\n     */\n    public DijkstraAlgorithm(int vertexCount) {\n        this.vertexCount = vertexCount;\n    }",
+          "matched_by": [
+            "authorized_parent"
+          ],
+          "rrf_score": 0.0,
+          "local_score": null,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "8cfd77bb46a4ed5d2f7ed2fac8c32ec5c49d1777c5d1ba8efb0e6b67858ff19b",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "7583124d-55ab-4d9c-bdcc-72cf36349534",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:558-651",
+          "content": "private static class Node implements Comparable<Node> {\n        int id;\n        int distance;",
+          "matched_by": [
+            "authorized_parent"
+          ],
+          "rrf_score": 0.0,
+          "local_score": null,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "fd260a312ccf4663e5549ae2e0b7ea60c99f0bf8af1d2f9c94407c34f89521d3",
+          "rerank_score": null,
+          "rerank_window": null
+        },
+        {
+          "chunk_id": "0ab7dd59-ebbe-405b-9335-a5fa325dbf34",
+          "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+          "version": "public-5162609a392cb3cfb17b54aa",
+          "locator": "section:1;char:661-763",
+          "content": "Node(int id, int distance) {\n            this.id = id;\n            this.distance = distance;\n        }",
+          "matched_by": [
+            "authorized_parent"
+          ],
+          "rrf_score": 0.0,
+          "local_score": null,
+          "content_kind": "paragraph",
+          "parent_key": "39efca573619df53aa2acdf8c5c5c186b98ad892600bdfd7f98533b52067e332",
+          "heading_path": [],
+          "block_id": "176b6f525253458a1e37a74059375bf02044d14ea0a48bcd037d28af514eebdb",
+          "rerank_score": null,
+          "rerank_window": null
+        }
+      ],
+      "budget_excluded_chunk_ids": [],
+      "candidate_contributing_channels": [
+        "keyword"
+      ],
+      "selected_channel_counts": {
+        "keyword": 6,
+        "semantic": 0,
+        "authorized_neighbor": 0,
+        "authorized_parent": 9
+      }
+    },
+    "successful_channels": [
+      "keyword",
+      "semantic"
+    ],
+    "degradation_reasons": []
+  },
+  "teaching_plan": {
+    "target_audience_level": "undergraduate_cs",
+    "prerequisites": [
+      "Java 数组与二维数组的基本用法",
+      "图的邻接矩阵表示",
+      "单源最短路径（Dijkstra）算法的基本流程",
+      "整数类型与 Integer.MAX_VALUE 的含义"
+    ],
+    "objectives": [
+      "说明 Java 邻接矩阵中元素 0 的语义：它表示“无边”而非“权重为 0 的边”",
+      "在松弛复合条件中定位 processed[v] 的位置并说明其作用",
+      "在松弛复合条件中定位 graph[u][v]（边权）的位置并说明其作用",
+      "在松弛复合条件中定位源距离哨兵（distances[u] != Integer.MAX_VALUE）的位置并说明其作用",
+      "在松弛复合条件中定位新距离比较（distances[u] + graph[u][v] < distances[v]）的位置并说明其作用"
+    ],
+    "outline": [
+      {
+        "step": 1,
+        "title": "矩阵元素 0 的语义：无边标记",
+        "key_points": [
+          "graph[i][j] 存放 i→j 的边权，0 表示 i 与 j 之间不存在边",
+          "因此该实现无法表示权重为 0 的边",
+          "graph[u][v] != 0 是“存在边”的判定，不是“权重大于零”的数值比较"
+        ],
+        "estimated_frames": 3
+      },
+      {
+        "step": 2,
+        "title": "松弛复合条件整体形态与四个成分的位置",
+        "key_points": [
+          "典型形式：if (!processed[v] && graph[u][v] != 0 && distances[u] != Integer.MAX_VALUE && distances[u] + graph[u][v] < distances[v])",
+          "四个成分按从左到右的顺序依次判定，任一为假即短路",
+          "每个成分对应一个独立问题：v 是否已定、边是否存在、u 是否可达、新路径是否更短"
+        ],
+        "estimated_frames": 3
+      },
+      {
+        "step": 3,
+        "title": "processed[v] 的位置与作用",
+        "key_points": [
+          "位于条件最左侧，表示 v 尚未被确定最短距离",
+          "已定顶点不再参与松弛，避免重复更新"
+        ],
+        "estimated_frames": 2
+      },
+      {
+        "step": 4,
+        "title": "graph[u][v] 作为边权的位置与作用",
+        "key_points": [
+          "位于 processed[v] 之后，既充当“存在边”的判定，又在最后一项中作为边权参与加法",
+          "0 值在此处使条件短路，不产生松弛"
+        ],
+        "estimated_frames": 2
+      },
+      {
+        "step": 5,
+        "title": "源距离哨兵与不可达哨兵的位置与作用",
+        "key_points": [
+          "distances[source]=0 是源点初始化，表示源点到自身距离为零",
+          "其余顶点初始化为 Integer.MAX_VALUE，表示暂不可达",
+          "distances[u] != Integer.MAX_VALUE 位于加法之前，防止对不可达顶点做加法溢出"
+        ],
+        "estimated_frames": 3
+      },
+      {
+        "step": 6,
+        "title": "新距离比较的位置与作用",
+        "key_points": [
+          "位于条件最右侧，形式为 distances[u] + graph[u][v] < distances[v]",
+          "只有新路径严格更短才更新 distances[v]，保证松弛的正确性"
+        ],
+        "estimated_frames": 2
+      }
+    ],
+    "teaching_approach": "从矩阵元素语义出发，先给出松弛复合条件的整体形态，再按从左到右的顺序逐个定位四个成分并说明各自作用，强调 0 的双重角色（无边标记 vs 源点距离初值）",
+    "difficulty_curve": "beginner_friendly",
+    "estimated_total_frames": 12,
+    "risk_notes": [
+      "0 既表示无边又作为源点距离初值，容易混淆，需明确区分两个语境",
+      "distances[u] != Integer.MAX_VALUE 的防溢出作用容易被忽略",
+      "graph[u][v] != 0 是存在性判定而非数值大小比较，需强调"
+    ],
+    "suggested_parameters": [
+      {
+        "key": "process_count",
+        "label": "进程数量",
+        "param_type": "number",
+        "default_value": 4,
+        "constraints": {
+          "min": 2,
+          "max": 10,
+          "step": 1
+        },
+        "visibility": "student",
+        "recompute_scope": "all_frames"
+      },
+      {
+        "key": "time_quantum",
+        "label": "时间片大小",
+        "param_type": "number",
+        "default_value": 3,
+        "constraints": {
+          "min": 1,
+          "max": 10,
+          "step": 1
+        },
+        "visibility": "student",
+        "recompute_scope": "all_frames"
+      },
+      {
+        "key": "scheduling_algorithm",
+        "label": "调度算法",
+        "param_type": "enum",
+        "default_value": "round_robin",
+        "constraints": {
+          "options": [
+            "fcfs",
+            "sjf",
+            "round_robin",
+            "priority",
+            "mlfq"
+          ]
+        },
+        "visibility": "teacher",
+        "recompute_scope": "all_frames"
+      }
+    ],
+    "scope_review": {
+      "schema_version": "task-scope-review-v2",
+      "status": "advisory_accepted",
+      "input_binding": "38c3d07db460ca17907253a1f111cb362490185e0505fa48806cd5fb9cdb8757",
+      "response": {
+        "plan_verdict": "supported",
+        "reason": "目标与提纲完整覆盖教师要求的矩阵0语义及松弛条件中processed、边权、源距离哨兵、新距离比较的位置与作用；未新增独立必答问题，仅作必要定位与说明。",
+        "components": [],
+        "missing_requirements": []
+      },
+      "semantic_alignment_verified": false,
+      "release_authority": false
+    },
+    "scope_replanning": {
+      "schema_version": "scope-replanning-v3",
+      "repair_limit": 1,
+      "repair_attempts": 1,
+      "protection_policy": "teacher_anchors_plus_independent_review",
+      "review_attempts": 2,
+      "attempts": [
+        {
+          "phase": "initial",
+          "candidate": {
+            "objectives": [
+              "解释邻接矩阵中 0 表示“无边”而非“零权边”的语义，并说明该约定对算法正确性的影响",
+              "在松弛条件中定位 processed[v]、graph[u][v]、distances[u] 哨兵检查和新距离比较四个成分，并说明各自作用",
+              "说明源点距离哨兵 distances[source]=0 与不可达哨兵 Integer.MAX_VALUE 的区别与配合",
+              "判断给定矩阵元素在松弛条件中会被当作边权还是无边处理"
+            ],
+            "outline": [
+              {
+                "step": 1,
+                "title": "矩阵中 0 的语义：无边标记而非零权边",
+                "key_points": [
+                  "graph[i][j] 表示 i→j 的边权，0 表示不存在边",
+                  "因此该实现无法表示权重为 0 的边",
+                  "graph[u][v] != 0 是“存在边”的判定，不是“权重大于零”的数值比较"
+                ],
+                "estimated_frames": 3
+              },
+              {
+                "step": 2,
+                "title": "两种哨兵：源点距离 0 与不可达 MAX_VALUE",
+                "key_points": [
+                  "distances[source]=0 表示源点到自身距离为零，是起点初始化",
+                  "Arrays.fill(distances, Integer.MAX_VALUE) 表示其余顶点暂不可达",
+                  "distances[u] != Integer.MAX_VALUE 防止对不可达顶点做加法溢出"
+                ],
+                "estimated_frames": 3
+              },
+              {
+                "step": 3,
+                "title": "松弛复合条件的四个成分及其位置",
+                "key_points": [
+                  "!processed[v]：v 尚未确定最短距离，避免重复松弛已定顶点",
+                  "graph[u][v] != 0：u 到 v 存在边",
+                  "distances[u] != Integer.MAX_VALUE：u 本身可达，避免溢出",
+                  "distances[u] + graph[u][v] < distances[v]：新路径严格更短才更新"
+                ],
+                "estimated_frames": 4
+              },
+              {
+                "step": 4,
+                "title": "用具体矩阵走一遍条件判定",
+                "key_points": [
+                  "给出含 0 元素与正权元素的矩阵，逐项判断条件真假",
+                  "展示 0 元素使条件短路、不产生松弛",
+                  "展示不可达顶点因哨兵检查被跳过"
+                ],
+                "estimated_frames": 3
+              }
+            ],
+            "teaching_approach": "从矩阵元素语义出发，先定位每个条件成分，再用小例子逐项验证条件真假，强调 0 的双重角色（无边标记 vs 源点距离初值）",
+            "query_plan": null,
+            "task_scope": null
+          },
+          "candidate_binding": "1dbed74256466fa27998e7b304957dd2d370e62c43f63e49a5a5bef4d4c43fa3",
+          "review": {
+            "schema_version": "task-scope-review-v2",
+            "status": "rejected",
+            "input_binding": "eb90354dea7aac047e02e06b951edb07b04eab3172856ed0bd074695e6b22e26",
+            "response": {
+              "plan_verdict": "unsupported",
+              "reason": "计划覆盖了0的语义与松弛条件四成分定位，但新增了教师未要求的矩阵元素判定、具体矩阵推演及算法正确性影响等必答内容，构成扩题。",
+              "components": [],
+              "missing_requirements": []
+            },
+            "semantic_alignment_verified": false,
+            "release_authority": false
+          }
+        },
+        {
+          "phase": "repair",
+          "candidate": {
+            "objectives": [
+              "说明 Java 邻接矩阵中元素 0 的语义：它表示“无边”而非“权重为 0 的边”",
+              "在松弛复合条件中定位 processed[v] 的位置并说明其作用",
+              "在松弛复合条件中定位 graph[u][v]（边权）的位置并说明其作用",
+              "在松弛复合条件中定位源距离哨兵（distances[u] != Integer.MAX_VALUE）的位置并说明其作用",
+              "在松弛复合条件中定位新距离比较（distances[u] + graph[u][v] < distances[v]）的位置并说明其作用"
+            ],
+            "outline": [
+              {
+                "step": 1,
+                "title": "矩阵元素 0 的语义：无边标记",
+                "key_points": [
+                  "graph[i][j] 存放 i→j 的边权，0 表示 i 与 j 之间不存在边",
+                  "因此该实现无法表示权重为 0 的边",
+                  "graph[u][v] != 0 是“存在边”的判定，不是“权重大于零”的数值比较"
+                ],
+                "estimated_frames": 3
+              },
+              {
+                "step": 2,
+                "title": "松弛复合条件整体形态与四个成分的位置",
+                "key_points": [
+                  "典型形式：if (!processed[v] && graph[u][v] != 0 && distances[u] != Integer.MAX_VALUE && distances[u] + graph[u][v] < distances[v])",
+                  "四个成分按从左到右的顺序依次判定，任一为假即短路",
+                  "每个成分对应一个独立问题：v 是否已定、边是否存在、u 是否可达、新路径是否更短"
+                ],
+                "estimated_frames": 3
+              },
+              {
+                "step": 3,
+                "title": "processed[v] 的位置与作用",
+                "key_points": [
+                  "位于条件最左侧，表示 v 尚未被确定最短距离",
+                  "已定顶点不再参与松弛，避免重复更新"
+                ],
+                "estimated_frames": 2
+              },
+              {
+                "step": 4,
+                "title": "graph[u][v] 作为边权的位置与作用",
+                "key_points": [
+                  "位于 processed[v] 之后，既充当“存在边”的判定，又在最后一项中作为边权参与加法",
+                  "0 值在此处使条件短路，不产生松弛"
+                ],
+                "estimated_frames": 2
+              },
+              {
+                "step": 5,
+                "title": "源距离哨兵与不可达哨兵的位置与作用",
+                "key_points": [
+                  "distances[source]=0 是源点初始化，表示源点到自身距离为零",
+                  "其余顶点初始化为 Integer.MAX_VALUE，表示暂不可达",
+                  "distances[u] != Integer.MAX_VALUE 位于加法之前，防止对不可达顶点做加法溢出"
+                ],
+                "estimated_frames": 3
+              },
+              {
+                "step": 6,
+                "title": "新距离比较的位置与作用",
+                "key_points": [
+                  "位于条件最右侧，形式为 distances[u] + graph[u][v] < distances[v]",
+                  "只有新路径严格更短才更新 distances[v]，保证松弛的正确性"
+                ],
+                "estimated_frames": 2
+              }
+            ],
+            "teaching_approach": "从矩阵元素语义出发，先给出松弛复合条件的整体形态，再按从左到右的顺序逐个定位四个成分并说明各自作用，强调 0 的双重角色（无边标记 vs 源点距离初值）",
+            "query_plan": null,
+            "task_scope": null
+          },
+          "candidate_binding": "f461db121adf9e4aff23ab606dd769eb5eb85e95cf1eb64994d8f044bd7d35b6",
+          "review": {
+            "schema_version": "task-scope-review-v2",
+            "status": "advisory_accepted",
+            "input_binding": "38c3d07db460ca17907253a1f111cb362490185e0505fa48806cd5fb9cdb8757",
+            "response": {
+              "plan_verdict": "supported",
+              "reason": "目标与提纲完整覆盖教师要求的矩阵0语义及松弛条件中processed、边权、源距离哨兵、新距离比较的位置与作用；未新增独立必答问题，仅作必要定位与说明。",
+              "components": [],
+              "missing_requirements": []
+            },
+            "semantic_alignment_verified": false,
+            "release_authority": false
+          }
+        }
+      ],
+      "semantic_alignment_verified": false,
+      "status": "advisory_accepted",
+      "stop_reason": "scope_accepted_after_repair"
+    }
+  },
+  "teaching_evidence_pack": null,
+  "raw_coder_output": null,
+  "source_sha256": "5162609a392cb3cfb17b54aa41af77c26a595d5be437dd0e22182d4d335a78f0",
+  "manifest_sha256": "867184a63e0fad1fa1b6fa74bef79e3dd3aeca9fd9dd1dbab130e33880155b87",
+  "module_errors": {
+    "frames": "资料引用未通过核验，已保留错误代码，请补充证据或重新生成"
+  },
+  "planning_failure": null,
+  "workflow_status": "citation_unverified",
+  "revision": "957cfc88b71e1462c1fd6fa3d60f71c2655eb092",
+  "model_config_sha256": "0e278979d583c0838551c97ab8894d312fcd362f70ba452c3d910a196c6be732",
+  "stage": "development",
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "source_bindings": [
+    {
+      "source_id": "java_DijkstraAlgorithm",
+      "source_key": "teacher-a8e83356-5865-4d97-84c9-80469f004da8",
+      "version": "public-5162609a392cb3cfb17b54aa",
+      "document_sha256": "96b3a0f2887251386578f299a2190f44ee5436fa2d7b588af590615300474ce3"
+    }
+  ]
+}
