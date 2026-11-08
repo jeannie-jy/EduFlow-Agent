@@ -585,7 +585,8 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
             )
 
         teaching_plan, planning_failure = await resolve_scope(
-            user_input, teaching_plan, normalize=normalize_scope, review=review_scope, replan=repair_scope)
+            user_input, teaching_plan, normalize=normalize_scope, review=review_scope, replan=repair_scope,
+            project_controls=getattr(get_settings(), "unified_evidence_enabled", False))
         if planning_failure:
             return {"teaching_plan": teaching_plan, "planning_failure": planning_failure,
                     "plan_rejected": False, "pending_approval": None, "status": "failed",
@@ -1757,6 +1758,7 @@ def _compact_coder_context(
         "objectives": [str(value)[:160] for value in teaching_plan.get("objectives", [])[:8]],
         "outline": compact_outline,
         "approach": str(teaching_plan.get("teaching_approach", ""))[:300],
+        "delivery_controls": teaching_plan.get("delivery_controls", []),
         "concepts": concepts,
         "required_concepts": required_concepts,
         "constraints": {

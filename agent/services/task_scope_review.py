@@ -65,9 +65,12 @@ def scope_review_schema(*, component_plan: bool = True):
 
 
 def scope_review_input(topic, plan):
-    return {"teacher_request": topic,
-            "teaching_plan": {key: plan.get(key) for key in (
-                "objectives", "outline", "teaching_approach", "query_plan", "task_scope")}}
+    payload = {"teacher_request": topic,
+               "teaching_plan": {key: plan.get(key) for key in (
+                   "objectives", "outline", "teaching_approach", "query_plan", "task_scope")}}
+    if "delivery_controls" in plan:
+        payload["teaching_plan"]["delivery_controls"] = plan["delivery_controls"]
+    return payload
 
 
 def apply_scope_review(topic, plan, response):

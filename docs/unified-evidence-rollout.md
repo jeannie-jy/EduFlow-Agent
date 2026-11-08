@@ -47,6 +47,32 @@ During fact repair, existing protected-fact evidence merge rules remain in force
 
 ## Verification and release gates
 
+Post-repair targeted run at `5bef1c3` (`tmp/ue25/visualrepair1`) returned two of
+three workflows: the former BFS-document-example and matrix-Dijkstra visual
+failures passed structural citation/visual review; the Ruby CLI task was rejected
+at scope review. Neither successful case exercised the source-view repair.
+This exposed-source diagnostic is not full or independent quality acceptance.
+Its conservative cost was 0.586231 CNY, cumulative **23.6501605 CNY**, leaving
+**1.3498395 CNY** of the authorized 25 CNY. The isolated database was deleted.
+Receipt: `tmp/ue25/visual-repair-terminal-audit.json`.
+
+The Ruby final review supported all teaching components but explicitly typed a
+remaining component as delivery_control. Unified execution now has a final
+typed projection after the existing one replan/two review bound. It preserves
+that teacher instruction in delivery_controls and removes it only from the
+material evidence query contract. The projection retains an explicit old/new
+component mapping, original review, and both input bindings. It is marked as a
+derived existing review, not a new independent model judgment. Content vetoes,
+missing questions, applicability premises, orphaned dependencies and stale
+review receipts cannot be projected away. No model or retrieval call is added.
+Legacy execution does not enable this projection. Compact generation receives
+the retained delivery instructions. Full offline verification: **2279 passed,
+15 skipped, 9 deselected**, `tmp/unified-offline-control-projection-final.log`.
+The old Ruby failure remains unchanged; actual-model validation is pending.
+
+The automatic approval-service quota recovered before the second independent
+attempt; the earlier quota failure below is historical, not a current blocker.
+
 Second independent attempt (`tmp/ue25next/manifest.json`, 115 gold facts,
 balanced 30 positive/10 boundary tasks, revision `9aa268b`): **not accepted**.
 Baseline stopped at its 4.95 CNY request-reservation cap after processing 22

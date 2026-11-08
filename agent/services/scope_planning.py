@@ -50,7 +50,7 @@ CONTRACT_ERRORS = {"invalid_scoped_goals", "invalid_task_scope_topic", "explicit
     "query_plan_list_budget", "duplicate_query_plan_component", "duplicate_query_goal"}
 
 
-async def resolve_scope(topic, initial, *, normalize, review, replan):
+async def resolve_scope(topic, initial, *, normalize, review, replan, project_controls=False):
     trace = {"schema_version": "scope-replanning-v3", "repair_limit": 1, "repair_attempts": 0,
              "protection_policy": "teacher_anchors_plus_independent_review",
              "review_attempts": 0, "attempts": [], "semantic_alignment_verified": False}
@@ -90,6 +90,14 @@ async def resolve_scope(topic, initial, *, normalize, review, replan):
             event["review"] = receipt
             if receipt["status"] == "advisory_accepted":
                 return finish("scope_accepted_after_repair" if attempt else "scope_accepted", accepted=True)
+            if attempt == 1 and project_controls:
+                from services.scope_projection import project_reviewed_delivery_controls
+
+                projected = project_reviewed_delivery_controls(topic, candidate, receipt)
+                if projected is not None:
+                    event["control_projection"] = deepcopy(projected["scope_projection"])
+                    candidate = projected
+                    return finish("scope_accepted_after_control_projection", accepted=True)
             feedback = receipt
             protected = protected_requirements(candidate, receipt)
         if attempt == 1:
