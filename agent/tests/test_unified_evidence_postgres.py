@@ -72,9 +72,12 @@ async def test_unified_real_library_scope_routing_and_ownership():
             assert basic["status"] == "ok" and basic["strategy"] == "basic"
             assert basic["sources"][0]["content"] == body
             assert basic["sources"][0]["version"] == "unified-acceptance-v1"
+            assert basic["trace"]["case_ranking_protocol"] == "case_round_robin_top5_before_expansion_v1"
+            assert basic["trace"]["case_ranked_chunks"][0]["content"] == body
             enhanced = await request(project, owner, components=2).retrieve(topic)
             assert enhanced["status"] == "ok" and enhanced["strategy"] == "agentic"
             assert enhanced["sources"][0]["chunk_id"] == basic["sources"][0]["chunk_id"]
+            assert enhanced["trace"]["case_ranked_chunks"][0]["chunk_id"] == basic["sources"][0]["chunk_id"]
             for pid, actor in ((unlinked, owner), (foreign, other), (project, other)):
                 result = await request(pid, actor).retrieve(topic)
                 assert result["status"] == "no_evidence", result

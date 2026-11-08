@@ -47,6 +47,31 @@ During fact repair, existing protected-fact evidence merge rules remain in force
 
 ## Verification and release gates
 
+Pre-independent-run correction (2026-11-08): initial rankings now accumulate
+the first observed ranking for each material goal across tool calls, using the
+existing case round-robin protocol. A repeated query, upgrade or fact-repair
+round cannot replace an earlier goal ranking. Initial empty rankings remain
+empty even when the upgrade finds evidence. Full final-context rows are recorded
+separately. This fixes a trace omission found before new-suite provider exposure,
+not a change tuned from independent answers.
+
+Post-correction verification: **2252 passed, 15 skipped, 9 deselected** in
+`tmp/unified-offline-rank-final.log`; isolated PostgreSQL **10 passed, 1 skipped**
+with receipt `tmp/urpg/receipt.json`, no provider calls and database cleanup true.
+The earlier real cached-reranker receipt remains `tmp/ue2/receipt.json`.
+
+The new draft annotation has 105 distinct source-qualified fact identities over
+30 positive and 10 boundary tasks, each bound to exact canonical source ranges.
+Repeated facts within cases and generic equivalent facts across languages share
+identities. This source review is explicit self-source review, not an external
+human audit. Source/bundle preflight alone is not a measured quality result.
+`tmp/ueprep/manifest.json` is the first freeze attempt; it is superseded before
+any new-suite provider call because the ranking-trace correction changes the
+code revision. The next manifest version preserves the same case/source content
+and records this reason. Paid formal execution uses the explicit hard-cap-trial
+policy, never claims full cost-envelope coverage, and an incomplete run fails
+acceptance regardless of completed subset quality.
+
 Latest goal-mode evidence (2026-11-08): the first **real unified development
 retest completed 3/3** (bubble sort, BFS, Dijkstra), using revision
 `8c8a5f3cfd43dcb7a7cb980ad2889f3ccdfe6750`. Actual model-selected

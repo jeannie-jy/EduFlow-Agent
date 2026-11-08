@@ -95,6 +95,35 @@ async def test_multiple_calls_merge_full_evidence():
     assert {r["chunk_id"] for r in result["sources"]} == {"1", "2"}
 
 
+@pytest.mark.asyncio
+async def test_initial_case_ranking_accumulates_goals_but_never_upgrades_old_ranks():
+    s = session(count=2)
+    results = [{"status": "ok", "sources": [source(n)],
+                "trace": {"ranked_chunks": [source(n)], "candidate_chunks": [source(n)]}}
+               for n in (1, 2, 3)]
+    with patch.object(s, "_basic", AsyncMock(side_effect=results)), \
+         patch("services.gap_retrieval.assess_evidence", AsyncMock(return_value={
+             "missing_component_ids": [], "conflicting_component_ids": []})):
+        await s.retrieve("first", ["g1"])
+        await s.retrieve("second", ["g2"])
+        result = await s.retrieve("another phrasing", ["g1"])
+    assert [r["chunk_id"] for r in result["trace"]["case_ranked_chunks"]] == ["1", "2"]
+    assert {r["chunk_id"] for r in result["sources"]} == {"1", "2", "3"}
+    assert result["trace"]["case_ranking_protocol"] == "case_round_robin_top5_before_expansion_v1"
+
+
+@pytest.mark.asyncio
+async def test_upgrade_does_not_replace_empty_initial_ranking():
+    s = session()
+    with patch.object(s, "_basic", AsyncMock(return_value={"status": "no_evidence", "sources": [],
+              "trace": {"ranked_chunks": [], "candidate_chunks": []}})), \
+         patch.object(s, "_enhanced", AsyncMock(return_value={"status": "ok", "sources": [source(1)],
+              "trace": {"ranked_chunks": [source(1)]}})):
+        result = await s.retrieve("Dijkstra")
+    assert result["sources"]
+    assert result["trace"]["case_ranked_chunks"] == []
+
+
 def test_model_cannot_supply_authority_or_strategy():
     for key in ("owner_id", "project_id", "strategy", "allow_web_search", "budget"):
         with pytest.raises(ValidationError):

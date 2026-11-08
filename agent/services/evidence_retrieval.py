@@ -26,6 +26,8 @@ class EvidenceRetrievalSession:
         self.lock = asyncio.Lock()
         self.cache = {}
         self.sources = {}
+        self.initial_rankings = {}
+        self.initial_candidates = {}
         self.events = []
         self.tool_records = []
         self.upgraded = False
@@ -69,6 +71,7 @@ class EvidenceRetrievalSession:
 
     def _merge(self, result):
         from services.retrieval import select_context_rows
+        from services.retrieval_diagnostics import trace_chunk
 
         for row in result.get("sources", []):
             key = source_identity(row)
@@ -78,11 +81,40 @@ class EvidenceRetrievalSession:
         selected = select_context_rows(list(self.sources.values()),
             max_chars=get_settings().retrieval_context_max_chars,
             primary_query=self.topic, facets=[])
+        rankings = [self.initial_rankings[gid] for gid in self.goal_ids() if gid in self.initial_rankings]
+        case_ranked = None
+        if rankings and all(isinstance(rows, list) for rows in rankings):
+            unique = {}
+            for rank in range(max((len(rows) for rows in rankings), default=0)):
+                for rows in rankings:
+                    if rank < len(rows):
+                        row = rows[rank]
+                        unique.setdefault(source_identity(row), row)
+            case_ranked = list(unique.values())
+        context = [trace_chunk(row) for row in selected]
         self.result = {**result, "sources": selected,
             "context_chars": sum(len(row["content"]) for row in selected),
             "semantic_coverage_verified": False,
-            "trace": {**result.get("trace", {}), "routing_events": deepcopy(self.events)}}
+            "trace": {**result.get("trace", {}), "routing_events": deepcopy(self.events),
+                "case_ranking_protocol": "case_round_robin_top5_before_expansion_v1",
+                "case_ranked_chunks": deepcopy(case_ranked),
+                "initial_goal_rankings": deepcopy(self.initial_rankings),
+                "candidate_chunks": list(deepcopy(self.initial_candidates).values()),
+                "initial_expanded_context": context, "expanded_context": context}}
         return deepcopy(self.result)
+
+    def _capture_initial_ranking(self, result, focus):
+        """First ranking per requested goal, before upgrades or fact repair.
+
+        Later model calls for new goals may add their first rankings; repeated
+        calls cannot improve a goal's recorded initial ranking retrospectively.
+        """
+        trace = result.get("trace", {})
+        per_goal = {row["goal_id"]: row.get("ranked_chunks") for row in trace.get("goal_traces", [])}
+        for gid in focus:
+            self.initial_rankings.setdefault(gid, deepcopy(per_goal.get(gid, trace.get("ranked_chunks"))))
+        for row in trace.get("candidate_chunks") or []:
+            self.initial_candidates.setdefault(source_identity(row), deepcopy(row))
 
     async def retrieve(self, query, goal_ids=None):
         async with self.lock:
@@ -123,6 +155,7 @@ class EvidenceRetrievalSession:
             self.direct_enhanced = True
         reason = "multiple_components" if len(components) > 1 else "single_component"
         result = await self._enhanced(self.plan, focus) if enhanced else await self._basic(query, goals)
+        self._capture_initial_ranking(result, focus)
         result = {**result, "initial_strategy": initial, "strategy": initial,
                   "strategy_reason": "session_already_upgraded" if self.upgraded else reason}
         if not enhanced and result.get("status") in {"ok", "no_evidence"}:
