@@ -47,6 +47,39 @@ During fact repair, existing protected-fact evidence merge rules remain in force
 
 ## Verification and release gates
 
+Latest actual-model diagnostic at `cbe6a66`, `tmp/ue25/scopekind1`: **not
+accepted**. BFS passed structural citation checks, but bubble-sort retained a
+missing source-completeness premise; Dijkstra also retained that premise and
+stopped generation at the 0.9 CNY run's next-request reservation gate. The
+reviewer labeled source completeness as applicability despite the new prompt.
+It also still admitted conditional gap discovery as teaching content. Thus the
+new classification contract is an additional guard, **not a proven resolution
+of the planning defect**. No quality improvement or gray readiness is claimed.
+The run conservatively occupied 0.763282 CNY; the isolated database was deleted.
+Cumulative occupancy is **11.0306855 CNY**, leaving **13.9693145 CNY** under the
+authorized 25 CNY ceiling. Provider invoices have not been independently checked.
+See `tmp/ue25/scope-kind-terminal-audit.json` for cumulative accounting and raw
+diagnostics. Prior reports are not rewritten.
+
+Further new-source acquisition encountered an automatic approval-service usage
+limit. The rejected action was a read-only Ruby repository directory request;
+it did not execute and was not judged unsafe. No alternative route was used to
+bypass that approval failure, and no new paid run was launched afterwards.
+
+Zero-cost diagnosis of the three diagnostic outputs is bound to the raw files
+in `tmp/ue25/planning-vs-retrieval-diagnosis.json`. Final contexts contain all
+four gold source ranges for each task; bubble-sort also has all four in initial
+top five. Its four requested content components have accepted fact bindings;
+only the added source-completeness premise remains missing. Dijkstra initial
+top five covers three of four, while restored final context covers four. This
+isolates a planning failure without claiming full-suite recall or entailment.
+The shared scope instruction is further clarified with a counterfactual:
+assuming the entire supplied document is readable, a domain applicability
+condition must still affect the taught conclusion's validity. Evidence access
+or source completeness alone is not such a condition. Explicit user requests
+to audit source coverage remain teaching questions. This latest prompt change
+is **not online validated** and must not be attributed to earlier runs.
+
 Current decision: **do not enable gray rollout**. Engineering regressions and
 isolated PostgreSQL checks have passed; complete online source-support,
 required-answer coverage, delivery, boundary, model tool-selection, latency and
