@@ -7,7 +7,11 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from services.model_budget import ModelBudgetExceeded
-from services.scope_planning import protected_requirements, resolve_scope
+from services.scope_planning import (
+    protected_requirements,
+    resolve_scope,
+    retains_protected_requirements,
+)
 from services.task_scope import build_scoped_plan
 
 
@@ -25,6 +29,21 @@ def test_shared_teacher_clause_retains_every_supported_question_in_repair_feedba
     assert {item["task_quote"] for item in protected} == {quote}
     receipt["response"]["components"][1]["verdict"] = "unsupported"
     assert [item["prior_planner_question"] for item in protected_requirements(plan, receipt)] == [descriptions[0], descriptions[2]]
+
+
+def test_expanding_teacher_quote_preserves_question_but_not_deleted_sibling():
+    plan = {"query_plan": {"goals": [{"kind": "material", "components": [
+        {"component_id": f"g1.c{i}", "description": q, "role": "required_fact"}
+        for i, q in enumerate(["比较什么", "何时更新"], 1)]}]},
+        "task_scope": {"requirement_anchors": [
+            {"component_id": f"g1.c{i}", "task_quote": "请说明比较对象和更新条件。"} for i in (1, 2)]}}
+    protected = [{"task_quote": "说明比较对象和更新条件", "prior_kind": "material",
+                  "prior_planner_question": q} for q in ["比较什么", "何时更新"]]
+    assert retains_protected_requirements(plan, protected)
+    plan["query_plan"]["goals"][0]["components"].pop()
+    assert not retains_protected_requirements(plan, protected)
+    plan["query_plan"]["goals"][0]["kind"] = "model"
+    assert not retains_protected_requirements(plan, protected[:1])
 
 
 def saved_failure():

@@ -23,6 +23,22 @@ def protected_requirements(plan, receipt):
     return list(protected.values())
 
 
+def retains_protected_requirements(plan, protected):
+    anchors = {a["component_id"]: a["task_quote"]
+               for a in plan.get("task_scope", {}).get("requirement_anchors", [])}
+    actual = [(anchors.get(c["component_id"], ""), g["kind"], c["description"])
+              for g in plan.get("query_plan", {}).get("goals", [])
+              for c in g["components"] if c["role"] == "required_fact"]
+    # A valid source quote may expand to its surrounding teacher sentence.
+    # Existing exact-quote repairs may narrow question wording and still need
+    # independent semantic review. Expanded quotes require the reviewed question
+    # and kind to remain unchanged before that review can be attempted.
+    return all(any(p["task_quote"] == quote or
+                   (p["task_quote"] in quote and p["prior_kind"] == kind
+                    and p["prior_planner_question"] == question)
+                   for quote, kind, question in actual) for p in protected)
+
+
 CONTRACT_ERRORS = {"invalid_scoped_goals", "invalid_task_scope_topic", "explicit_task_scope_required",
     "invalid_task_scope", "invalid_scoped_requirements", "invalid_scoped_premises",
     "requirement_task_anchor_required", "invalid_task_scope_text", "task_anchor_not_in_user_request",
@@ -62,8 +78,7 @@ async def resolve_scope(topic, initial, *, normalize, review, replan):
         else:
             event["candidate"] = scope_review_input(topic, candidate)["teaching_plan"]
             event["candidate_binding"] = digest(event["candidate"])
-            actual = {a["task_quote"] for a in candidate.get("task_scope", {}).get("requirement_anchors", [])}
-            if not {p["task_quote"] for p in protected} <= actual:
+            if not retains_protected_requirements(candidate, protected):
                 return finish("scope_repair_dropped_required_question")
             try:
                 trace["review_attempts"] += 1

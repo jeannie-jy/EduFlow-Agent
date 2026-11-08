@@ -47,6 +47,22 @@ During fact repair, existing protected-fact evidence merge rules remain in force
 
 ## Verification and release gates
 
+After-top-up diagnostic (2026-11-08, `tmp/ue10/recovery1`): provider
+requests recovered with no inference errors, but the three-case exposed-source
+development run did not pass acceptance. BFS passed structural citation checks;
+bubble-sort generation returned malformed JSON twice and retained a partial
+artifact; Dijkstra scope repair was incorrectly rejected after expanding a
+teacher quote, although its four protected questions were unchanged. The latter
+generic guard defect is fixed: expanded anchors require unchanged question text
+and goal kind, followed by the existing independent review. Exact-anchor wording
+repairs retain their existing review contract. This does not retroactively turn
+the failed run into a pass. Full offline verification after the fix: **2257
+passed, 15 skipped, 9 deselected**, `tmp/unified-offline-scope-final.log`.
+The diagnostic cost was conservatively 0.6249455 CNY, cumulative 5.7145715 CNY,
+leaving **4.2854285 CNY** of the original 10 CNY authorization. The isolated DB
+was deleted. `tmp/ue10/recovery-receipt.json` records the outcome. No full-suite
+online semantic acceptance or gray activation has occurred.
+
 Current outcome of the frozen 40-case attempt (2026-11-08): **not accepted**.
 Baseline processed 19 cases, returned 16 workflows, and stopped at its run cap.
 Candidate processed all 40 but returned only 5 workflows; 35 had
