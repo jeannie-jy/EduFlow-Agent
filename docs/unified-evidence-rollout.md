@@ -47,6 +47,16 @@ During fact repair, existing protected-fact evidence merge rules remain in force
 
 ## Verification and release gates
 
+Latest bounded diagnostic, `tmp/ue10/recovery2` at `ee8336a`: bubble-sort
+passed structural citation checks. Dijkstra passed planning but its generation
+hit the 0.85 CNY run's next-request reservation gate; BFS also retained a partial
+artifact. The run is incomplete, not accepted, and its DB was deleted.
+Conservative actual occupancy was 0.662568 CNY (a next request can exceed the
+ceiling before this sum reaches 0.85). Cumulative occupancy is **6.3771395 CNY**,
+leaving **3.6228605 CNY** of the original authorization. The additional-budget
+question is pending; no additional authorization is assumed. Gray remains off.
+See `tmp/ue10/recovery2-receipt.json`; no automatic paid replay is scheduled.
+
 After-top-up diagnostic (2026-11-08, `tmp/ue10/recovery1`): provider
 requests recovered with no inference errors, but the three-case exposed-source
 development run did not pass acceptance. BFS passed structural citation checks;
