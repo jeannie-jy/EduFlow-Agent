@@ -30,6 +30,7 @@ async def test_fatal_provider_error_stops_without_more_calls_or_secret_logging(t
         await b.call("generation", call, kwargs)
     call.assert_awaited_once()
     assert b.provider_stop["http_status"] == status
+    assert b.stopped and not b.budget_stopped
     assert b.requests[0]["provider_failure"]["http_status"] == status
     assert b.authorization.snapshot()["reserved_upper_cny"] == reserved > 0
     assert "PRIVATE" not in json.dumps(b.requests)
@@ -100,6 +101,7 @@ async def test_refused_large_request_latches_stop_even_if_next_request_would_fit
     with pytest.raises(ModelBudgetExceeded):
         await b.call("generation", provider, {"model": "deepseek-flash", "messages": ["x" * 400000]})
     assert b.stopped and b.requests == []
+    assert b.budget_stopped
     with pytest.raises(ModelBudgetExceeded):
         await b.call("embedding", provider, {"model": "text-embedding-v4", "input": "tiny"})
     provider.assert_not_awaited()

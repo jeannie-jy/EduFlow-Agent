@@ -17,6 +17,11 @@ class AuthorizedProviderBudget(ReservedBudget):
         self.stopped = False
         self.provider_stop = None
 
+    @property
+    def budget_stopped(self):
+        """Provider unavailability stops execution without exhausting budget."""
+        return self.stopped and self.provider_stop is None
+
     def raise_if_stopped(self):
         if self.provider_stop is not None:
             from services.llm_gateway import ProviderUnavailableError

@@ -47,6 +47,18 @@ During fact repair, existing protected-fact evidence merge rules remain in force
 
 ## Verification and release gates
 
+Current decision: **do not enable gray rollout**. Engineering regressions and
+isolated PostgreSQL checks have passed; complete online source-support,
+required-answer coverage, delivery, boundary, model tool-selection, latency and
+cost comparisons have not. No diagnostic success overrides those missing gates.
+The paid authorization remains 10 CNY until the user explicitly changes it.
+
+The acceptance runner now reports provider-stopped execution separately from
+budget-stopped execution. Authentication, balance and access failures preserve
+their sanitized provider status and conservative charge reservation, rather than
+being reported as budget exhaustion. This reporting correction applies to future
+runs; it does not rewrite the historical reports below.
+
 Latest bounded diagnostic, `tmp/ue10/recovery2` at `ee8336a`: bubble-sort
 passed structural citation checks. Dijkstra passed planning but its generation
 hit the 0.85 CNY run's next-request reservation gate; BFS also retained a partial
@@ -123,7 +135,7 @@ and records this reason. Paid formal execution uses the explicit hard-cap-trial
 policy, never claims full cost-envelope coverage, and an incomplete run fails
 acceptance regardless of completed subset quality.
 
-Latest goal-mode evidence (2026-11-08): the first **real unified development
+Initial development checkpoint (2026-11-08): the first **real unified development
 retest completed 3/3** (bubble sort, BFS, Dijkstra), using revision
 `8c8a5f3cfd43dcb7a7cb980ad2889f3ccdfe6750`. Actual model-selected
 `retrieve_evidence` calls exercised basic and enhanced retrieval; some tool
@@ -136,7 +148,7 @@ instances against their actual quotations; this is not a semantic-deduplicated
 The unique current authorization is `tmp/ue10/authorization.sqlite3`, with an
 immutable **10 CNY** total, not the old class's default 50 CNY. The first run's
 limit was 1.5 CNY including embeddings; conservative settled occupancy is
-**0.753101 CNY**, leaving **9.246899 CNY** overall. Neither historical ledger
+**0.753101 CNY**, leaving **9.246899 CNY** at that checkpoint. Neither historical ledger
 was changed. The source review, proposal and raw artifacts are under
 `tmp/ue10/`; the report confirms the temporary database was deleted.
 
@@ -153,18 +165,18 @@ bound to their original revision and are not relabeled as a rerun of this fix.
 Six new source files from fixed TheAlgorithms Rust/Go commits and their MIT
 licenses are retained in `tmp/ueprep`. Hash audit found no overlap with 33
 recorded historical source hashes. Canonical extraction used no provider calls;
-these sources have not entered project LLM/embedding/reranking. Annotation,
-dependency-scope review and a new frozen independent suite are still pending.
+at that preparation checkpoint these sources had not entered project LLM/embedding/reranking. Annotation,
+dependency-scope review and a new frozen independent suite were still pending.
 `tmp/ueprep/question-draft.json` contains 30 positive and 10 distinct boundary
-questions; it is explicitly unfrozen and lacks completed gold annotations. No
-project model has seen these draft questions or sources.
-The gray switch remains false pending those full acceptance gates.
+questions; that draft was unfrozen and lacked completed gold annotations.
+The later manifest-v2 freeze, source exposure and failed formal attempt are
+recorded above. These inputs are no longer unseen. Gray remains false.
 
 Goal-mode follow-up on 2026-11-08: the user set a **new total paid acceptance
 ceiling of 10 CNY, including generation and embeddings**. This is not permission
 to reuse completed historical single-run authorizations or reset old ledgers.
-No paid request has been made in this follow-up yet; the execution envelope,
-frozen inputs and source review must be ready before a run.
+At that authorization checkpoint no paid request had been made. The later
+execution envelopes, runs and remaining balance are recorded above.
 
 The SQLite-only metadata adapter now preserves JSON literal defaults without
 PostgreSQL casts and omits PostgreSQL regex DDL from SQLite. Production metadata
@@ -187,10 +199,9 @@ Implementation check on 2026-11-08: related offline regression **467 passed,
 failed during existing SQLite schema setup (`'[]'::jsonb`), before tool execution.
 The new sanitized Trace summary check uses an isolated session double and passes;
 it does not replace database integration acceptance. Ruff and diff whitespace
-checks pass. Docker engine is not running on this host, so isolated PostgreSQL
-acceptance was not executed. No provider model calls or online quality acceptance
-were performed for this change. The gray switch remains false and final legacy
-deletion remains gated.
+checks passed. Docker was unavailable at this initial checkpoint; the subsequent
+isolated PostgreSQL checks and online attempts below/above supersede that
+limitation. Gray remains false and final legacy deletion remains gated.
 
 PostgreSQL follow-up on 2026-11-08, after Docker was started: **11 passed,
 1 skipped**, including the new unified-entry real-library scope/routing check
@@ -208,9 +219,9 @@ Re-running with the shorter `tmp/ue2` output directory resolved the failure
 without modifying parser/storage code or weakening assertions. Prefer a short
 output directory for this Windows integration runner.
 
-The PostgreSQL gate above is now exercised; the unrelated SQLite Trace fixture
-limitation and authorized online semantic acceptance remain outstanding. The
-rollout switch therefore remains false and old orchestration is not yet deleted.
+The PostgreSQL gate above is exercised and the SQLite Trace fixture limitation
+is resolved. Complete online semantic acceptance remains outstanding. The
+rollout switch remains false and old orchestration is not yet deleted.
 
 Offline coverage: routing, zero material goals, upgrade/cache concurrency,
 scope propagation, assessment failures, deadlines, tool argument isolation,
@@ -220,16 +231,15 @@ successful model tool selection; old knowledge_search traces remain readable.
 
 Run the related tests using the project's Python 3.12 environment. Real
 PostgreSQL tenant filtering and frozen online semantic acceptance must also pass
-before promotion. Existing SQLite fixture initialization currently rejects the
-Material extraction_history PostgreSQL `::jsonb` default; this is not a green
-Trace integration result and must remain visible in acceptance reporting.
+before promotion. SQLite Trace integration now passes using the test-only
+metadata adapter described above; its early setup failure is retained as history.
 
 The existing `scripts.run_public_teaching_bench` accepts `--unified-evidence`
 for current-code development/candidate runs. It enables actual model tool calls,
 records the setting and implementation digests, and retains its existing
 explicit execution, credential, pricing and ledger checks. Do not create a new
-ledger to bypass prior spending. No online run has been performed as part of
-this implementation.
+ledger to bypass prior spending. Online attempts and their failed/incomplete
+outcomes are recorded above; no quality improvement is claimed.
 
 Compare identical frozen cases for source support, required-component coverage,
 complete delivery, model selection versus server backstop, failures, latency
@@ -258,5 +268,6 @@ a claim that the final deletion stage has already been accepted or completed.
 账号、资料权限和网络授权。服务端根据资料目标及组件数量选择普通或增强检索。
 普通检索没有取得证据，或组件级诊断发现缺口时，最多升级一次，并继承原有范围
 和预算。模型漏调用时由服务端补齐并单独记录，不计为模型选工具成功。正式事实
-生成使用服务端保留的原文目录，不依赖可能截断的工具消息。当前仍处于灰度阶段，
+生成使用服务端保留的原文目录，不依赖可能截断的工具消息。目前新流程已实现，
+但默认关闭，尚未通过完整在线质量验收，不能说已上线或已经提升教学质量。
 工程回归与真实教学质量验收分别报告。

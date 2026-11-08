@@ -344,7 +344,8 @@ async def run(args):
                     from evals.case_execution import record_case_execution
 
                     stop = record_case_execution(report, case["case_id"], state,
-                                                 budget_stopped=getattr(budget, "stopped", False)) or stop
+                                                 budget_stopped=getattr(budget, "budget_stopped",
+                                                                        getattr(budget, "stopped", False))) or stop
                 except Exception as exc:
                     report["results"][case["case_id"]] = {"error_type": type(exc).__name__}
                     raise
@@ -359,7 +360,8 @@ async def run(args):
         if created:
             psql(f"DROP DATABASE {database}")
         report.update({"database_cleaned": created, "reserved_upper_cny": budget.reserved,
-                       "budget_stopped": bool(getattr(budget, "stopped", False) or report.get("budget_stopped")),
+                       "budget_stopped": bool(getattr(budget, "budget_stopped", getattr(budget, "stopped", False))
+                                              or report.get("budget_stopped")),
                        "estimated_cny": sum(row.get("estimated_cny", 0) for row in budget.requests),
                        "authorization": authorization.snapshot()})
         (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
