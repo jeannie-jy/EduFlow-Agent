@@ -19,6 +19,7 @@ from copy import deepcopy
 from typing import Any
 
 from config import get_settings
+from services.fact_presentation import FACT_PRESENTATION_RULE
 from services.material_citations import (
     SUPPORT_POLICY,
     SUPPORT_RULE,
@@ -1381,7 +1382,8 @@ async def _review_material_visuals(dsl: dict[str, Any], state: AgentState) -> di
         return dsl
     from services.visual_evidence import review_visuals_once
 
-    return await review_visuals_once(dsl, pack, (state.get("retrieval") or {}).get("sources", []))
+    return await review_visuals_once(dsl, pack, (state.get("retrieval") or {}).get("sources", []),
+        allow_source_repair=getattr(get_settings(), "unified_evidence_enabled", False))
 
 
 async def _repair_material_citations_once(dsl: dict[str, Any], state: AgentState) -> dict[str, Any]:
@@ -1778,7 +1780,7 @@ def _compact_coder_context(
             compact["citation_rule"] = (
                 "每帧返回 fact_ids，只选事实包中的 fact_id。旁白由服务端固定事实组装；"
                 "覆盖全部有证据的目标。视觉只表示这些事实或明确的教学构造例子。"
-            )
+            ) + FACT_PRESENTATION_RULE
     return compact
 
 
@@ -2421,7 +2423,7 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
             user_message += (
                 "\n事实包模式优先：每帧返回 fact_ids，引用共享事实，旁白将由服务端组装。"
                 "必须覆盖全部有证据的目标，不能改写或新增事实。\n"
-                + _prompt_json(knowledge_graph["teaching_evidence_pack"])
+                + FACT_PRESENTATION_RULE + "\n" + _prompt_json(knowledge_graph["teaching_evidence_pack"])
             )
 
     try:

@@ -41,11 +41,124 @@ async def test_exact_supported_review_is_bound_and_survives_citation_rendering()
     assert model.await_count == 1 and model.await_args.kwargs["max_attempts"] == 1
     payload = json.loads(model.await_args.kwargs["user_message"])
     assert payload["quoted_spans"][0]["quote"] == sources[0]["content"]
+    assert payload["quoted_spans"][0]["source_tag"] == "E1"
+    assert {key: payload["quoted_spans"][0][key] for key in ("source_id", "chunk_id", "version")} == {
+        key: sources[0][key] for key in ("source_id", "chunk_id", "version")}
     assert payload["facts"][0]["fact_id"] == pack["facts"][0]["fact_id"]
     assert checked["visual_evidence_audit"]["status"] == "advisory_supported"
     assert checked["visual_evidence_audit"]["semantic_entailment_verified"] is False
     ensure_exportable(checked)
     ensure_exportable(apply_pack(checked, pack, sources, render=True))
+
+
+@pytest.mark.asyncio
+async def test_source_alias_keeps_multiple_bound_spans_without_merging_their_authority():
+    from services.query_plan import build_query_plan
+
+    artifact, _, sources, plan = fixture()
+    plan["query_plan"] = build_query_plan([{"description": "Explain append", "kind": "material",
+        "requirements": ["Which operation?", "What object?"], "premises": [], "queries": ["Queue append"]}], "Explain append")
+    pack = build_pack([{"statement": text, "premises": [], "goal_ids": ["g1"], "component_ids": [f"g1.c{index}"],
+                       "evidence_refs": [{"tag": "E1", "quote": quote, "quote_start": start, "quote_end": end}]}
+                      for index, (text, quote, start, end) in enumerate(
+                          [("队列追加", "Queue appends", 0, 13), ("追加项", "appends items.", 6, 20)], 1)], sources, plan)
+    assert not pack["issues"] and len(pack["facts"]) == 2
+    artifact["frames"][0]["fact_ids"] = [fact["fact_id"] for fact in pack["facts"]]
+    artifact = apply_pack(artifact, pack, sources)
+    model = AsyncMock(side_effect=lambda **kwargs: response(kwargs))
+    await review_visuals_once(artifact, pack, sources, llm_call=model)
+    payload = json.loads(model.await_args.kwargs["user_message"])
+    assert [span["source_tag"] for span in payload["quoted_spans"]] == ["E1", "E1"]
+    assert [span["ref_id"] for span in payload["quoted_spans"]] == ["R1", "R2"]
+    assert [fact["evidence_ref_ids"] for fact in payload["facts"]] == [["R1"], ["R2"]]
+
+
+@pytest.mark.asyncio
+async def test_changed_source_alias_cannot_reach_visual_reviewer():
+    artifact, pack, sources, _ = fixture()
+    pack["facts"][0]["evidence_refs"][0]["tag"] = "E2"
+    model = AsyncMock()
+    with pytest.raises(ValueError):
+        await review_visuals_once(artifact, pack, sources, llm_call=model)
+    model.assert_not_awaited()
+
+
+def source_repair_fixture(*, missing=False, simulation=False):
+    from services.query_plan import build_query_plan
+
+    artifact, _, sources, plan = fixture()
+    goals = [{"description": "Explain append", "kind": "material", "requirements": ["What operation?"],
+              "premises": [], "queries": ["Queue append"]}]
+    if missing:
+        goals[0]["requirements"].append("What additional condition?")
+    if simulation:
+        goals.append({"description": "Run append", "kind": "simulation", "requirements": ["Show execution"],
+                      "premises": [], "queries": ["append execution"]})
+    plan["query_plan"] = build_query_plan(goals, "Explain append")
+    pack = build_pack([{"statement": "队列追加元素", "premises": [], "goal_ids": ["g1"],
+        "component_ids": ["g1.c1"], "evidence_refs": [{"tag": "E1", "quote": sources[0]["content"]}]}], sources, plan)
+    assert not pack["issues"]
+    artifact["frames"][0]["fact_ids"] = [pack["facts"][0]["fact_id"]]
+    return apply_pack(artifact, pack, sources), pack, sources
+
+
+@pytest.mark.asyncio
+async def test_one_source_view_repair_requires_fresh_bound_review_before_export():
+    artifact, pack, sources = source_repair_fixture()
+    original = deepcopy(artifact)
+    inputs = []
+    def model_call(**kwargs):
+        inputs.append(json.loads(kwargs["user_message"]))
+        return response(kwargs, "unsupported" if len(inputs) == 1 else "supported")
+    model = AsyncMock(side_effect=model_call)
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=model, allow_source_repair=True)
+    assert model.await_count == 2 and artifact == original
+    assert all(call.kwargs["max_attempts"] == 1 for call in model.await_args_list)
+    assert checked["visual_evidence_audit"]["status"] == "advisory_supported"
+    repair = checked["visual_evidence_audit"]["repair"]
+    assert repair["attempts"] == 1 and repair["initial_review"]["status"] == "rejected"
+    frame = checked["frames"][0]
+    assert frame["fact_ids"] == original["frames"][0]["fact_ids"]
+    assert frame["narration"] == original["frames"][0]["narration"]
+    assert frame["visual_objects"][0]["code"] == sources[0]["content"]
+    assert "X \\Rightarrow Y" not in str(frame)
+    assert inputs[0]["review_scope"] != inputs[1]["review_scope"]
+    ensure_exportable(checked)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("final", ["unsupported", "budget_exceeded"])
+async def test_failed_source_view_repair_never_retries_again_or_exports(final):
+    artifact, pack, sources = source_repair_fixture()
+    calls = []
+    def model_call(**kwargs):
+        calls.append(kwargs)
+        if len(calls) == 2 and final == "budget_exceeded":
+            raise ModelBudgetExceeded("no remaining model budget")
+        return response(kwargs, "unsupported")
+    model = AsyncMock(side_effect=model_call)
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=model, allow_source_repair=True)
+    assert model.await_count == 2
+    assert checked["visual_evidence_audit"]["repair"]["attempts"] == 1
+    with pytest.raises(ValueError):
+        ensure_exportable(checked)
+    if final == "budget_exceeded":
+        assert checked["visual_evidence_audit"]["reason_code"] == "budget_exceeded"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("scope", ["missing", "simulation", "interaction", "graph"])
+async def test_source_view_repair_cannot_replace_missing_facts_or_requested_dynamic_content(scope):
+    artifact, pack, sources = source_repair_fixture(missing=scope == "missing", simulation=scope == "simulation")
+    if scope == "interaction":
+        artifact["frames"][0]["interaction_hooks"] = [{"type": "button", "param": "run"}]
+    if scope == "graph":
+        artifact["frames"][0]["visual_objects"] = [{"id": "graph", "type": "graph", "nodes": []}]
+    model = AsyncMock(side_effect=lambda **kwargs: response(kwargs, "unsupported"))
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=model, allow_source_repair=True)
+    assert model.await_count == 1 and "repair" not in checked["visual_evidence_audit"]
+    with pytest.raises(ValueError):
+        ensure_exportable(checked)
 
 
 @pytest.mark.asyncio

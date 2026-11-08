@@ -13,26 +13,13 @@ import logging
 from copy import deepcopy
 from typing import Any
 
+from services.fact_presentation import FACT_PRESENTATION_RULE
 from tools.finalize_dsl import finalize_dsl
 
 from .base import BaseGenerator
 from .registry import register_generator
 
 logger = logging.getLogger(__name__)
-
-FACT_PRESENTATION_RULE = (
-    "事实包逐帧对齐约束：先选本帧fact_ids，再确定标题、代码高亮、图形和状态；"
-    "这些内容必须解释同一个操作时刻。不要用算法结束状态展示首次发现、条件判断或入队顺序。"
-    "状态编译器只能保证计算一致，不能替你判断教学步骤。"
-    "若事实讲的是操作先后，优先用对应代码行和操作步骤示意；"
-    "若使用执行状态，应明确标出该状态位于操作之前、之后或一次邻接扫描之后，"
-    "不能让单一结束快照冒充中间变化。"
-    "严格按已复核目标组织内容，不因主题是算法就增加完整执行示例、完成总结或额外必教问题。"
-    "确需的构造例子必须明确标记，不能冒充资料原例，也不能替代原题所问步骤。"
-    "表格、公式、图形和状态也必须受本帧事实与引用支持；不能让旁白保留缺口而公式擅自给出保证。"
-    "原文或教师未给出的具体数字与状态须在画面中显式标为教学构造，不混淆原容器长度与递归处理范围。"
-)
-
 
 # ============================================================================
 # 直接复用 agents/prompts.py 的 CODER_SYSTEM_PROMPT

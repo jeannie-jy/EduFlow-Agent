@@ -47,6 +47,38 @@ During fact repair, existing protected-fact evidence merge rules remain in force
 
 ## Verification and release gates
 
+Second independent attempt (`tmp/ue25next/manifest.json`, 115 gold facts,
+balanced 30 positive/10 boundary tasks, revision `9aa268b`): **not accepted**.
+Baseline stopped at its 4.95 CNY request-reservation cap after processing 22
+cases (20 returned workflows). Candidate processed 29 (28 returned workflows)
+before the futility funding stop took effect. Five positive artifacts already
+had incomplete deliveries; the 90% delivery gate was impossible. Both isolated
+databases were deleted. Receipts: `tmp/ue25/second-futility-stop.json` and
+`second-terminal-audit.json`. Cumulative conservative occupancy is **23.0639295
+CNY**, leaving **1.9360705 CNY** under the 25 CNY ceiling. Local run ledgers can
+include denied pre-I/O reservations absent from the global ledger; do not sum
+local run reservations as if they were supplier charges.
+
+The next generic corrections preserve validated E source aliases and stable
+identities when projecting evidence into R-numbered visual-review excerpts,
+and share the same fact presentation rule across full and compact/batched
+generation. No new source text or permission is added by the alias mapping.
+The shared rule also keeps internal reference IDs out of visible teaching
+tables and delivery-control statements out of mathematical formulas.
+
+Unified execution may repair one rejected source-only view when its component
+plan contains only material goals, all facts are covered, no assets/parameters/
+interaction hooks are present, and the rejected objects are static source
+presentation types. The repair uses the same fact IDs, narration and exact
+quoted evidence to make source excerpt/code/table views. It does not retrieve
+again, replace simulations/graphs or reset retrieval budgets. A fresh bound
+visual review is mandatory; rejection, uncertainty or budget failure remains
+unexportable. The initial rejected review is retained in repair history.
+Legacy execution retains the single-review behavior during the gray stage.
+Offline verification: **2269 passed, 15 skipped, 9 deselected**,
+`tmp/unified-offline-visual-repair-final.log`. These changes have not yet passed
+full online acceptance and are not retroactively attributed to either run.
+
 Latest actual-model diagnostic at `cbe6a66`, `tmp/ue25/scopekind1`: **not
 accepted**. BFS passed structural citation checks, but bubble-sort retained a
 missing source-completeness premise; Dijkstra also retained that premise and
