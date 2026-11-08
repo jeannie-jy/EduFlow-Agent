@@ -45,6 +45,17 @@ Any additional paid package requires a new explicit cumulative budget approval.
 Even with more budget, diagnostic and complete independent quality gates must
 pass before activation; engineering checks alone do not authorize gray rollout.
 
+Free preparation while budget approval is pending is preserved under
+`tmp/ue-next-freeze`. Six C++ candidates were excluded because their exact hashes
+occurred in historical artifacts. Six replacement sources from three MIT
+collections were downloaded at fixed commits and parsed without provider calls.
+No match was found in 179 accessible historical manifests/acquisition/suite
+records. However, 18 historical directories remain unreadable even with the
+approved read attempt, so the exposure audit is explicitly incomplete. The
+replacement bundle is **candidate preparation, not a formal independent freeze**;
+it has no completed 40-case gold annotation or online result. Its receipt is
+`candidate-source-preparation.json`. It cannot satisfy an acceptance gate.
+
 ## Execution contract
 
 Planner emits the existing bounded, topic-bound query plan. Older plans missing
