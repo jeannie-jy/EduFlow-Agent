@@ -75,6 +75,34 @@ def test_new_model_contract_requires_grounded_missing_diagnostics():
     assert "missing_requirements" in scope_review_schema()["required"]
 
 
+@pytest.mark.parametrize("scope_kind", ["delivery_control", "retrieval_preparation"])
+def test_supported_verdict_cannot_promote_delivery_rules_into_teaching_facts(scope_kind):
+    from services.scope_planning import protected_requirements
+
+    topic, plan, response = example()
+    response["components"][0]["scope_kind"] = scope_kind
+    response["components"][1]["scope_kind"] = "teaching_content"
+    receipt = apply_scope_review(topic, plan, response)
+    assert receipt["status"] == "rejected"
+    assert receipt["scope_issues"] == [{"component_id": "g1.c1", "code": "non_teaching_component", "scope_kind": scope_kind}]
+    assert [r["prior_planner_question"] for r in protected_requirements(plan, receipt)] == ["什么条件交换"]
+    assert response["components"][0]["verdict"] == "supported"  # Preserve model diagnostics.
+
+
+def test_new_kind_contract_is_bounded_but_historical_receipts_stay_readable():
+    from services.task_scope_review import scope_review_schema
+
+    item = scope_review_schema()["properties"]["components"]["items"]
+    assert "scope_kind" in item["required"]
+    topic, plan, response = example()
+    assert apply_scope_review(topic, plan, response)["status"] == "advisory_accepted"
+    response["components"][0]["scope_kind"] = "applicability"
+    assert apply_scope_review(topic, plan, response)["status"] == "advisory_accepted"
+    response["components"][0]["scope_kind"] = "anything"
+    with pytest.raises(ValueError, match="invalid_task_scope_review_kind"):
+        apply_scope_review(topic, plan, response)
+
+
 def test_saved_dijkstra_failure_cannot_claim_invented_teacher_words():
     path = Path(__file__).resolve().parents[1] / "evals/datasets/teaching_local_retest_20261029/selected-diagnostic.json"
     case = next(c for c in json.loads(path.read_text(encoding="utf-8"))["cases"]

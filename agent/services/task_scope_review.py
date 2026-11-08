@@ -31,7 +31,11 @@ SCOPE_REVIEW_PROMPT = (
     "不机械要求另设一个要由课件证明的material事实组件；若要求逐句证明执行链，"
     "仍必须检查执行链问题是否完整，不能以格式为由忽略教师真正提出的证明步骤。"
     "每个组件恰好复核一次：required_fact须是教师要求；premise须独立判断"
-    "不核查是否真的使所关联答案失效，不能采信planner的necessity自述。"
+    "不核查该条件是否真的使所关联答案失效就不能接受，不能采信planner的necessity自述。"
+    "逐个给出scope_kind：teaching_content是教师要学的内容，applicability是结论真实依赖的适用条件，"
+    "delivery_control是引用、诚实、缺证时说明不足等交付规则，retrieval_preparation是找资料或确认片段完整等准备工作。"
+    "后两类不能充当必答事实或适用前提，即使对交付有帮助，也必须拒绝该组件并在修订时保留交付规则。"
+    "仅要求缺证时提示不足不意味着必定有缺口；但明确询问资料缺失项、覆盖范围或证明保证是否成立，仍属于teaching_content。"
     "kind=simulation必须对应教师要求的执行/推演，按代码解释或定位代码不等同于要求推演。"
     "不因两个问题引用同一短语就机械拒绝，也不因引用合法就通过。"
     "判断缺题时必须回到完整teacher_request，不能把组件task_quote较短等同于计划遗漏。"
@@ -53,8 +57,10 @@ def scope_review_schema(*, component_plan: bool = True):
             "required": ["teacher_quote", "question"], "additionalProperties": False}},
         "components": {"type": "array", "maxItems": 56 if component_plan else 0, "items": {
             "type": "object", "properties": {
-                "component_id": {"type": "string"}, "verdict": verdict, "reason": reason},
-            "required": ["component_id", "verdict", "reason"], "additionalProperties": False}}},
+                "component_id": {"type": "string"}, "verdict": verdict, "reason": reason,
+                "scope_kind": {"type": "string", "enum": ["teaching_content", "applicability",
+                                                            "delivery_control", "retrieval_preparation"]}},
+            "required": ["component_id", "verdict", "reason", "scope_kind"], "additionalProperties": False}}},
         "required": ["plan_verdict", "reason", "components", "missing_requirements"], "additionalProperties": False}
 
 
@@ -88,16 +94,24 @@ def apply_scope_review(topic, plan, response):
     for row in [response, *rows]:
         is_plan = row is response
         fields = set(response) if is_plan else {"component_id", "verdict", "reason"}
+        if not is_plan and isinstance(row, dict) and "scope_kind" in row:
+            fields = fields | {"scope_kind"}
         if (not isinstance(row, dict) or set(row) != fields
                 or row.get("plan_verdict" if is_plan else "verdict") not in {"supported", "unsupported", "uncertain"}
                 or not isinstance(row.get("reason"), str) or not 1 <= len(row["reason"]) <= 240):
             raise ValueError("invalid_task_scope_review")
         if not is_plan:
+            if row.get("scope_kind", "teaching_content") not in {
+                    "teaching_content", "applicability", "delivery_control", "retrieval_preparation"}:
+                raise ValueError("invalid_task_scope_review_kind")
             cid = row["component_id"]
             if not isinstance(cid, str) or cid not in expected or cid in seen:
                 raise ValueError("invalid_task_scope_review_binding")
             seen.add(cid)
-    accepted = not missing and response["plan_verdict"] == "supported" and all(r["verdict"] == "supported" for r in rows)
+    scope_issues = [{"component_id": r["component_id"], "code": "non_teaching_component",
+                     "scope_kind": r["scope_kind"]} for r in rows
+                    if r.get("scope_kind") in {"delivery_control", "retrieval_preparation"}]
+    accepted = not missing and not scope_issues and response["plan_verdict"] == "supported" and all(r["verdict"] == "supported" for r in rows)
     return {"schema_version": "task-scope-review-v2", "status": "advisory_accepted" if accepted else "rejected",
-            "input_binding": digest(payload), "response": response,
+            "input_binding": digest(payload), "response": response, "scope_issues": scope_issues,
             "semantic_alignment_verified": False, "release_authority": False}

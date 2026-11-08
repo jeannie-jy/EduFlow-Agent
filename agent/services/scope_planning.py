@@ -8,7 +8,8 @@ from services.teaching_evidence import digest
 
 
 def protected_requirements(plan, receipt):
-    supported = {r["component_id"] for r in receipt["response"]["components"] if r["verdict"] == "supported"}
+    supported = {r["component_id"] for r in receipt["response"]["components"] if r["verdict"] == "supported"
+                 and r.get("scope_kind") not in {"delivery_control", "retrieval_preparation"}}
     anchors = {a["component_id"]: a for a in plan.get("task_scope", {}).get("requirement_anchors", [])}
     protected = {}
     for goal in plan.get("query_plan", {}).get("goals", []):

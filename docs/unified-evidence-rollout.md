@@ -51,7 +51,33 @@ Current decision: **do not enable gray rollout**. Engineering regressions and
 isolated PostgreSQL checks have passed; complete online source-support,
 required-answer coverage, delivery, boundary, model tool-selection, latency and
 cost comparisons have not. No diagnostic success overrides those missing gates.
-The paid authorization remains 10 CNY until the user explicitly changes it.
+The user subsequently authorized an additional 15 CNY, raising the cumulative
+ceiling to **25 CNY**. `tmp/ue25/authorization.sqlite3` carries forward the exact
+6.3771395 CNY earlier conservative occupancy; the old 10 CNY ledger's unused
+allowances were closed. The rollover receipt is `tmp/ue25/execution-proposal.json`.
+No old charges were released and the historical 50 CNY ledgers are not reused.
+
+The first new independent attempt used six previously unexposed JavaScript/C#
+files, 108 source-qualified gold facts and 40 frozen tasks, revision `88776d3`.
+Four candidate positive artifacts failed complete delivery in the first five
+positives, making the frozen 90% gate impossible (at most 26/30). Further stage
+allowances were withdrawn; already reserved requests settled before both runners
+terminated and deleted their isolated databases. Baseline processed 14 cases
+(10 returned workflows), candidate 7 (6 returned). This is an early failed
+attempt, not a complete quality score. Cumulative conservative occupancy after
+settlement is **10.2674035 CNY**, leaving **14.7325965 CNY** under the ceiling.
+Receipts: `tmp/ue25/futility-stop.json`, `first-attempt-terminal-audit.json`.
+
+Diagnosis found conditional delivery controls and source-reading preparation
+promoted into material requirements/premises. A generic fix reuses the existing
+scope-review call to classify each component as teaching_content, applicability,
+delivery_control or retrieval_preparation. The latter two veto the plan and are
+not protected as required teaching questions during the one bounded repair.
+Historical review receipts remain readable. The classification remains model
+advice, not proof of semantics. No extra classifier call was added. Full offline
+verification: **2260 passed, 15 skipped, 9 deselected** in
+`tmp/unified-offline-scope-kind-final.log`. Online verification of the fix is
+still required; earlier paid failures are not relabeled as corrected outputs.
 
 The acceptance runner now reports provider-stopped execution separately from
 budget-stopped execution. Authentication, balance and access failures preserve
