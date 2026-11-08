@@ -47,6 +47,43 @@ During fact repair, existing protected-fact evidence merge rules remain in force
 
 ## Verification and release gates
 
+Latest goal-mode evidence (2026-11-08): the first **real unified development
+retest completed 3/3** (bubble sort, BFS, Dijkstra), using revision
+`8c8a5f3cfd43dcb7a7cb980ad2889f3ccdfe6750`. Actual model-selected
+`retrieve_evidence` calls exercised basic and enhanced retrieval; some tool
+messages were truncated while the server evidence catalog remained usable.
+All three final artifacts had no missing components or rejected frames under
+the structural citation gate. A separate self-source review checked 17 fact
+instances against their actual quotations; this is not a semantic-deduplicated
+100-fact independent acceptance result.
+
+The unique current authorization is `tmp/ue10/authorization.sqlite3`, with an
+immutable **10 CNY** total, not the old class's default 50 CNY. The first run's
+limit was 1.5 CNY including embeddings; conservative settled occupancy is
+**0.753101 CNY**, leaving **9.246899 CNY** overall. Neither historical ledger
+was changed. The source review, proposal and raw artifacts are under
+`tmp/ue10/`; the report confirms the temporary database was deleted.
+
+Online review also prompted an unpaid budget-boundary correction: if basic
+retrieval diagnostics look sufficient but fact generation later exposes a gap,
+the focused retrieval consumes the same one upgrade, rather than receiving the
+two-retrieval allowance reserved for direct enhanced selection. Fact revision
+now receives the actual remaining retrieval limit, and traces record the change.
+Targeted post-fix regression: 50 passed. Full post-fix non-online/non-render
+regression: **2250 passed, 15 skipped, 9 deselected**
+(`tmp/unified-offline-after-online-review.log`). The three paid outputs above remain
+bound to their original revision and are not relabeled as a rerun of this fix.
+
+Six new source files from fixed TheAlgorithms Rust/Go commits and their MIT
+licenses are retained in `tmp/ueprep`. Hash audit found no overlap with 33
+recorded historical source hashes. Canonical extraction used no provider calls;
+these sources have not entered project LLM/embedding/reranking. Annotation,
+dependency-scope review and a new frozen independent suite are still pending.
+`tmp/ueprep/question-draft.json` contains 30 positive and 10 distinct boundary
+questions; it is explicitly unfrozen and lacks completed gold annotations. No
+project model has seen these draft questions or sources.
+The gray switch remains false pending those full acceptance gates.
+
 Goal-mode follow-up on 2026-11-08: the user set a **new total paid acceptance
 ceiling of 10 CNY, including generation and embeddings**. This is not permission
 to reuse completed historical single-run authorizations or reset old ledgers.

@@ -56,11 +56,13 @@ def _repair_feedback(draft, raw_facts, receipts, current):
 
 
 async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, repair, review, retrieve_gaps=None,
-                               preserve_failure_status=False):
+                               preserve_failure_status=False, retrieval_limit=2):
+    if type(retrieval_limit) is not int or not 0 <= retrieval_limit <= 2:
+        raise ValueError("invalid_fact_retrieval_limit")
     plan = deepcopy(plan)
     sources = list(retrieval["sources"])
     draft = build_pack(raw_facts, sources, plan)
-    trace = {"schema_version": "fact-revision-v1", "retrieval_limit": 2, "repair_limit": 1,
+    trace = {"schema_version": "fact-revision-v1", "retrieval_limit": retrieval_limit, "repair_limit": 1,
         "retrieval_attempts": 0, "repair_attempts": 0, "review_attempts": 0, "drafts": [],
         "retrievals": [], "reviews": [], "semantic_entailment_verified": False, "release_authority": False}
     trace["drafts"].append({"phase": "initial", "raw_facts": deepcopy(raw_facts), "pack": deepcopy(draft)})
@@ -106,7 +108,7 @@ async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, r
         return finish("material_components_present_not_independently_verified")
 
     seen = {source_identity(source) for source in sources}
-    for round_no in (1, 2):
+    for round_no in range(1, retrieval_limit + 1):
         focused_plan, focus = gap_query_plan(plan["query_plan"], topic, pack["missing_component_ids"], round_no=round_no)
         trace["retrieval_attempts"] += 1
         try:

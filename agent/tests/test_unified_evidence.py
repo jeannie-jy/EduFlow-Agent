@@ -175,6 +175,21 @@ async def test_deadline_stops_backend_before_execution():
 
 
 @pytest.mark.asyncio
+async def test_basic_fact_generation_gap_spends_the_only_upgrade():
+    s = session()
+    with patch.object(s, "_basic", AsyncMock(return_value={"status": "ok", "sources": [source(1)]})), \
+         patch("services.gap_retrieval.assess_evidence", AsyncMock(return_value={"missing_component_ids": [], "conflicting_component_ids": []})), \
+         patch.object(s, "_enhanced", AsyncMock(return_value={"status": "ok", "sources": [source(2)]})) as enhanced:
+        assert (await s.retrieve("Dijkstra"))["strategy"] == "basic"
+        await s.repair(s.plan, ["g1"])
+        stopped = await s.repair(s.plan, ["g1"])
+    enhanced.assert_awaited_once()
+    assert s.upgraded
+    assert stopped["stop_reason"] == "retrieval_limit"
+    assert s.result["upgrade_reason"] == "fact_generation_missing_components"
+
+
+@pytest.mark.asyncio
 async def test_authorization_failure_precedes_plan_or_tool_models():
     from services.evidence_workflow import run_evidence_workflow
 

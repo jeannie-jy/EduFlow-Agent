@@ -29,6 +29,7 @@ class EvidenceRetrievalSession:
         self.events = []
         self.tool_records = []
         self.upgraded = False
+        self.direct_enhanced = False
         self.repair_count = 0
         self.calls = 0
         self.deadline = perf_counter() + get_settings().agent_timeout_ms / 1000
@@ -118,6 +119,8 @@ class EvidenceRetrievalSession:
             return {"status": "not_required", "sources": [], "strategy": "none"}
         enhanced = self.upgraded or len(goals) > 1 or len(components) > 1
         initial = "agentic" if enhanced else "basic"
+        if enhanced and not self.upgraded:
+            self.direct_enhanced = True
         reason = "multiple_components" if len(components) > 1 else "single_component"
         result = await self._enhanced(self.plan, focus) if enhanced else await self._basic(query, goals)
         result = {**result, "initial_strategy": initial, "strategy": initial,
@@ -157,13 +160,21 @@ class EvidenceRetrievalSession:
                 return {"status": "ok", "sources": [], "stop_reason": "retrieval_limit"}
             if not set(focus) <= set(self.goal_ids()):
                 raise ValueError("unknown_retrieval_goal")
+            upgrade = not self.direct_enhanced
+            if upgrade:
+                # A post-generation component gap is also a basic->enhanced
+                # upgrade, not permission to start two more retrieval rounds.
+                self.upgraded = True
+                self.result.update(strategy="agentic", upgrade_reason="fact_generation_missing_components")
+                self.events.append({"initial_strategy": "basic", "strategy": "agentic",
+                                    "upgrade_reason": "fact_generation_missing_components"})
             self.repair_count += 1
             async def local(query_plan, targets):
                 return await self._enhanced(query_plan, targets)
             remaining = self.deadline - perf_counter()
             if remaining <= 0:
                 return {"status": "budget_exceeded", "sources": []}
-            if missing is not None and not self.selected_only:
+            if missing is not None and not self.selected_only and not upgrade:
                 from services.gap_retrieval import retrieve_gap_evidence
                 from services.web_retrieval import WebRetriever
 

@@ -1108,8 +1108,15 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
         else:
             pack, retrieval = await revise_facts_bounded(user_input, teaching_plan, retrieval, initial_facts,
                 retrieve=focused_retrieval, repair=repair_facts, review=review_facts,
-                **({"preserve_failure_status": True} if unified else {}),
+                **({"preserve_failure_status": True, "retrieval_limit": (
+                    0 if evidence_session.upgraded else 2 if evidence_session.direct_enhanced else 1
+                )} if unified else {}),
                 **({"retrieve_gaps": focused_gaps} if not selected_materials_only else {}))
+            if evidence_session is not None:
+                retrieval["strategy"] = evidence_session.result.get("strategy")
+                if evidence_session.upgraded:
+                    retrieval["upgrade_reason"] = evidence_session.result.get("upgrade_reason")
+                retrieval.setdefault("trace", {})["routing_events"] = list(evidence_session.events)
         knowledge_graph = {"concepts": [{"id": fact["fact_id"], "name": fact["statement"], "type": "definition"}
                                         for fact in pack["facts"]], "edges": [], "key_terms": [], "teaching_evidence_pack": pack}
         knowledge_graph["generation_stop_reason"] = retrieval["fact_revision"]["stop_reason"]
