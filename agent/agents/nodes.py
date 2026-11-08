@@ -486,7 +486,7 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
             routing_key="planner",
         )
     except Exception as exc:
-        logger.error("Planner 生成失败: %s", exc)
+        logger.error("Planner 生成失败: %s", type(exc).__name__)
         if getattr(exc, "code", None) == "budget_exceeded":
             return {"teaching_plan": {"scope_replanning": {"schema_version": "scope-replanning-v3",
                         "status": "rejected", "stop_reason": "budget_exceeded", "repair_limit": 1,
@@ -495,6 +495,14 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
                     "planning_failure": {"code": "budget_exceeded", "repair_attempts": 0, "review_attempts": 0},
                     "plan_rejected": False, "pending_approval": None, "status": "failed",
                     "module_outputs": {}, "module_errors": {"planning": "规划预算不足，已停止生成"}, "dsl": {}}
+        from services.llm_gateway import provider_failure_details
+
+        provider_failure = provider_failure_details(exc)
+        if provider_failure is not None and (agentic_plan or constraints.get("knowledge_scope") == "selected_materials"):
+            return {"teaching_plan": {}, "planning_failure": {
+                        **provider_failure, "repair_attempts": 0, "review_attempts": 0},
+                    "plan_rejected": False, "pending_approval": None, "status": "failed",
+                    "module_outputs": {}, "module_errors": {"planning": "模型供应商不可用，已停止生成"}, "dsl": {}}
         # 兜底：返回最小计划
         teaching_plan = {
             "objectives": [f"理解 {user_input[:50]}"],

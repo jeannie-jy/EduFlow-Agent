@@ -15,16 +15,35 @@ class AuthorizedProviderBudget(ReservedBudget):
         super().__init__(path, limit, max_output_tokens=max_output_tokens)
         self.authorization, self.stage, self.pricing_checked = authorization, stage, pricing_checked
         self.stopped = False
+        self.provider_stop = None
 
-    async def call(self, operation, call, kwargs):
+    def raise_if_stopped(self):
+        if self.provider_stop is not None:
+            from services.llm_gateway import ProviderUnavailableError
+
+            raise ProviderUnavailableError(self.provider_stop)
         if self.stopped:
             raise ModelBudgetExceeded("Paid run already stopped; no further provider calls permitted")
+
+    async def call(self, operation, call, kwargs):
+        self.raise_if_stopped()
         try:
             return await self._call(operation, call, kwargs)
         except (AcceptanceBudgetError, ModelBudgetExceeded) as error:
             self.stopped = True
             self.save()
             raise ModelBudgetExceeded("Paid run stopped at conservative request budget gate") from error
+        except Exception as error:
+            from services.llm_gateway import provider_failure_details
+
+            details = provider_failure_details(error)
+            # Authentication/balance/access failures cannot improve by silently
+            # spending on more cases. Unknown charges remain fully reserved.
+            if details is not None and details.get("http_status") in {401, 402, 403}:
+                self.provider_stop = details
+                self.stopped = True
+                self.save()
+            raise
 
     async def _call(self, operation, call, kwargs):
         request_id = uuid.uuid4().hex
@@ -38,7 +57,15 @@ class AuthorizedProviderBudget(ReservedBudget):
             self.save()
             self.authorization.reserve("embedding" if operation == "embedding" else self.stage,
                                        row["upper_cny"], request_id, allow_usage_settlement=True)
-            return await call(**bounded)
+            try:
+                return await call(**bounded)
+            except Exception as error:
+                from services.llm_gateway import provider_failure_details
+
+                details = provider_failure_details(error)
+                if details is not None:
+                    row["provider_failure"] = details
+                raise
 
         response = await super().call(operation, reserved_call, kwargs)
         if not row["usage_complete"]:

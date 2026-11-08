@@ -152,6 +152,8 @@ async def run(args):
     raw_chat, raw_embedding = llm_client._get_llm_client, llm_client._get_embedding_client
 
     async def paid(operation, call, kwargs):
+        if hasattr(budget, "raise_if_stopped"):
+            budget.raise_if_stopped()
         if getattr(budget, "stopped", False):
             from services.model_budget import ModelBudgetExceeded
 
@@ -277,6 +279,7 @@ async def run(args):
                     await session.commit()
                 print(f"START {case['case_id']} reserved={budget.reserved:.3f}", flush=True)
                 case_started = time.perf_counter()
+                stop = False
                 try:
                     # The user-written task is visible; gold answers remain outside the prompt.
                     state = await get_graph().ainvoke({"workflow_entry": "planner" if args.agentic_v3 or independent or unified else "knowledge", "project_id": str(pid),
@@ -316,6 +319,15 @@ async def run(args):
                               "module_errors": state.get("module_errors", {}),
                               "planning_failure": state.get("planning_failure"),
                               "workflow_status": state.get("status")}
+                    if getattr(budget, "provider_stop", None) is not None:
+                        report["provider_stopped"] = True
+                        report["provider_failure"] = dict(budget.provider_stop)
+                        stop = True
+                    failure = state.get("planning_failure") or {}
+                    if str(failure.get("code", "")).startswith("provider_"):
+                        report["provider_stopped"] = True
+                        report["provider_failure"] = failure
+                        stop = True
                     if independent:
                         trace = result["retrieval"].get("trace", {})
                         if args.stage == "baseline" and isinstance(trace.get("ranked_chunks"), list):
@@ -332,7 +344,7 @@ async def run(args):
                     from evals.case_execution import record_case_execution
 
                     stop = record_case_execution(report, case["case_id"], state,
-                                                 budget_stopped=getattr(budget, "stopped", False))
+                                                 budget_stopped=getattr(budget, "stopped", False)) or stop
                 except Exception as exc:
                     report["results"][case["case_id"]] = {"error_type": type(exc).__name__}
                     raise

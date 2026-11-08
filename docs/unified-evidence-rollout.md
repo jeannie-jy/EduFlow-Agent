@@ -47,6 +47,31 @@ During fact repair, existing protected-fact evidence merge rules remain in force
 
 ## Verification and release gates
 
+Current outcome of the frozen 40-case attempt (2026-11-08): **not accepted**.
+Baseline processed 19 cases, returned 16 workflows, and stopped at its run cap.
+Candidate processed all 40 but returned only 5 workflows; 35 had
+scope_repair_failed after generic planner fallback. Both temporary databases
+were deleted. No complete-run score or source-support/recall success is claimed.
+The complete failure audit is `tmp/ue10/formal-failure-audit.json`.
+
+The unique 10 CNY ledger conservatively occupies **5.089626 CNY**, leaving
+**4.910374 CNY**. Failed requests' full reservations remain charged; historical
+ledgers and original failed reports were not changed. The supplier account's
+official balance endpoint returned unavailable after the run. After the user
+reported topping up, a second read-only check returned available. These checks
+made no inference calls. Earlier APIStatusError records omitted HTTP status, so
+the later balance result is not used to retroactively label every error 402.
+
+Unpaid follow-up changes classify provider failures separately from malformed
+plans, omit provider bodies/keys from error receipts, and stop authorized paid
+runs on authentication/balance/access failures. Strict/unified planning no longer
+creates generic fallback plans and scope-repair attempts when the model provider
+is unavailable. The new code is not retroactively attributed to the frozen run.
+The current source set is now exposed; a future attempt must disclose this and
+cannot claim that the same sources are new, unseen independent inputs.
+The gray switch remains false. Provider recharge did not increase the user's
+evaluation authorization above 10 CNY.
+
 Pre-independent-run correction (2026-11-08): initial rankings now accumulate
 the first observed ranking for each material goal across tool calls, using the
 existing case round-robin protocol. A repeated query, upgrade or fact-repair

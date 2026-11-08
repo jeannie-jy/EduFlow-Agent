@@ -2,11 +2,37 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
+import httpx
 import pytest
+from openai import APIStatusError
 
 from evals.cny_budget import CNYAuthorization
 from evals.provider_budget import AuthorizedProviderBudget
 from services.model_budget import ModelBudgetExceeded
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [401, 402, 403])
+async def test_fatal_provider_error_stops_without_more_calls_or_secret_logging(tmp_path, status):
+    import json
+
+    from services.llm_gateway import ProviderUnavailableError
+
+    b = budget(tmp_path)
+    response = httpx.Response(status, request=httpx.Request("POST", "https://api.deepseek.com/v1/chat/completions"))
+    error = APIStatusError("PRIVATE PROVIDER BODY", response=response, body={"error": "PRIVATE PROVIDER BODY"})
+    call = AsyncMock(side_effect=error)
+    kwargs = {"model": "deepseek-flash", "messages": [], "max_tokens": 100}
+    with pytest.raises(APIStatusError):
+        await b.call("generation", call, kwargs)
+    reserved = b.authorization.snapshot()["reserved_upper_cny"]
+    with pytest.raises(ProviderUnavailableError):
+        await b.call("generation", call, kwargs)
+    call.assert_awaited_once()
+    assert b.provider_stop["http_status"] == status
+    assert b.requests[0]["provider_failure"]["http_status"] == status
+    assert b.authorization.snapshot()["reserved_upper_cny"] == reserved > 0
+    assert "PRIVATE" not in json.dumps(b.requests)
 
 
 def budget(tmp_path):

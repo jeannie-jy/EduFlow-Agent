@@ -296,3 +296,24 @@ async def test_trace_records_origin_and_strategy_without_query_or_content():
     assert row.result_summary["invocation_origin"] == "server_required"
     assert row.result_summary["strategy"] == "agentic"
     assert "PRIVATE" not in str(row.result_summary) + str(row.arguments_summary)
+
+
+@pytest.mark.asyncio
+async def test_provider_unavailable_is_not_repaired_as_invalid_planning(monkeypatch):
+    import httpx
+    from openai import APIStatusError
+
+    from agents.nodes import planner_node
+    from config import get_settings
+
+    monkeypatch.setattr(get_settings(), "unified_evidence_enabled", True)
+    response = httpx.Response(402, request=httpx.Request("POST", "https://api.deepseek.com/v1/chat/completions"))
+    error = APIStatusError("PRIVATE BODY", response=response, body={"error": "PRIVATE BODY"})
+    with patch("agents.nodes.call_llm_structured", AsyncMock(side_effect=error)) as model:
+        result = await planner_node({"user_input": "解释BFS", "constraints": {"knowledge_scope": "selected_materials"}})
+    model.assert_awaited_once()
+    assert result["planning_failure"]["code"] == "provider_balance_unavailable"
+    assert result["planning_failure"]["repair_attempts"] == 0
+    assert result["teaching_plan"] == {}
+    assert result["dsl"] == {}
+    assert "PRIVATE" not in str(result)
