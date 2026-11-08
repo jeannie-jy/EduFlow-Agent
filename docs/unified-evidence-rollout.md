@@ -12,6 +12,39 @@ the legacy entry or switch the default until the acceptance gates below pass.
 Rollback during gray rollout means disabling the switch and restarting; after
 legacy removal rollback means deploying the previous release.
 
+## Latest acceptance decision (2026-11-09, Asia/Shanghai)
+
+**Not ready for gray rollout.** The restored approval quota and PostgreSQL
+allowed the bounded diagnostic to finish; neither remains the current blocker.
+The cumulative 25 CNY authorization conservatively occupies **24.489489 CNY**,
+leaving **0.510511 CNY**. This is reservation/confirmed-usage accounting, not a
+supplier-invoice reconciliation. No further paid calls were started afterwards.
+
+The exposed three-case development replay at `3e359e7` is preserved in
+`tmp/ue25/controlprojection2`. All three workflows returned, but only the matrix
+task structurally completed. Ruby exercised the reviewed delivery-control
+projection, then failed per-frame visual support: the sequence view used an
+input-reading step without selecting that step's fact. Its original draft had
+interaction hooks, so the static source-view replacement was correctly blocked.
+BFS introduced an unrequested source/document consistency question, retained
+missing component `g3.c1`, and failed visual review. Neither failure is waived.
+The isolated database was cleaned. The report and artifacts are hash-bound in
+`tmp/ue25/control-projection-terminal-audit.json`; no old report was rewritten.
+
+Subsequent changes add an explicit static-repair skip reason and clarify shared
+generation/planning instructions: every displayed step needs a selected fact,
+conditional gap reporting does not require inventing missing evidence, and
+explaining source and documented examples does not automatically request a
+consistency proof. These changes have **offline verification only**, not actual
+model confirmation. Full offline regression: **2279 passed, 15 skipped,
+9 deselected**, `tmp/unified-offline-final-diagnostics.log`; targeted scope and
+visual regression is recorded separately in `tmp/unified-offline-final-targeted.log`.
+
+The remaining balance cannot fund a complete frozen baseline/candidate replay.
+Any additional paid package requires a new explicit cumulative budget approval.
+Even with more budget, diagnostic and complete independent quality gates must
+pass before activation; engineering checks alone do not authorize gray rollout.
+
 ## Execution contract
 
 Planner emits the existing bounded, topic-bound query plan. Older plans missing

@@ -174,16 +174,24 @@ async def _review_visuals_once(dsl: dict, pack: dict, sources: list[dict], *, ll
     return result
 
 
-def _can_repair_source_view(dsl, pack, rejected):
+def _source_view_repair_blocker(dsl, pack, rejected):
     goals = (pack.get("query_plan") or {}).get("goals", [])
-    return (bool(goals) and all(goal.get("kind") == "material" for goal in goals)
-            and not pack.get("missing_goal_ids") and not pack.get("missing_component_ids")
-            and not dsl.get("generation_stop_reason") and not dsl.get("parameters") and not dsl.get("assets")
-            and all(not frame.get("interaction_hooks") and not frame.get("depends_on_parameters")
-                    for frame in dsl.get("frames", []))
-            and all(obj.get("type") in {"code_block", "table", "formula", "text"}
-                    for frame in dsl.get("frames", []) if frame["frame_id"] in rejected
-                    for obj in frame.get("visual_objects", [])))
+    if not goals or any(goal.get("kind") != "material" for goal in goals):
+        return "non_material_or_missing_plan"
+    if pack.get("missing_goal_ids") or pack.get("missing_component_ids"):
+        return "missing_evidence"
+    if dsl.get("generation_stop_reason"):
+        return "generation_already_stopped"
+    if dsl.get("parameters") or dsl.get("assets"):
+        return "parameters_or_assets"
+    if any(frame.get("interaction_hooks") or frame.get("depends_on_parameters")
+           for frame in dsl.get("frames", [])):
+        return "interactive_content"
+    if any(obj.get("type") not in {"code_block", "table", "formula", "text"}
+           for frame in dsl.get("frames", []) if frame["frame_id"] in rejected
+           for obj in frame.get("visual_objects", [])):
+        return "unsupported_visual_type"
+    return None
 
 
 def _source_view_repair(dsl, pack, rejected):
@@ -221,10 +229,15 @@ async def review_visuals_once(dsl: dict, pack: dict, sources: list[dict], *, llm
     """
     checked = await _review_visuals_once(dsl, pack, sources, llm_call=llm_call)
     audit = checked.get("visual_evidence_audit") or {}
-    if not (allow_source_repair and audit.get("status") == "rejected"):
+    if audit.get("status") != "rejected":
+        return checked
+    if not allow_source_repair:
+        audit["repair_skip_reason"] = "source_repair_disabled"
         return checked
     rejected = {row["frame_id"] for row in audit["reviews"] if row["verdict"] != "supported"}
-    if not _can_repair_source_view(dsl, pack, rejected):
+    blocker = _source_view_repair_blocker(dsl, pack, rejected)
+    if blocker:
+        audit["repair_skip_reason"] = blocker
         return checked
     repaired = _source_view_repair(dsl, pack, rejected)
     result = await _review_visuals_once(repaired, pack, sources, llm_call=llm_call)
