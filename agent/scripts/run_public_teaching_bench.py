@@ -11,6 +11,7 @@ import logging
 import os
 import subprocess
 import sys
+import time
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
@@ -28,6 +29,10 @@ async def run(args):
     import config
 
     settings = config.Settings(_env_file=str(getattr(args, "environment_file", root / ".env")))
+    unified = getattr(args, "unified_evidence", False)
+    if unified and (implementation != root or args.stage == "baseline"):
+        raise ValueError("Unified evidence requires current implementation and candidate/development stage")
+    settings.unified_evidence_enabled = unified
     independent = getattr(args, "independent_v2", False)
     production_retest = getattr(args, "production_retest", False)
     if independent:
@@ -140,6 +145,10 @@ async def run(args):
                       "services/visual_evidence.py",
                       "evals/cny_budget.py", "evals/provider_budget.py", "scripts/run_public_teaching_bench.py"])
     report["implementation_sha256"] = {file: hashlib.sha256((implementation / "agent" / file).read_bytes()).hexdigest() for file in files}
+    report["runtime_flags"]["unified_evidence_enabled"] = unified
+    if unified:
+        for file in ("services/evidence_retrieval.py", "services/evidence_workflow.py", "services/tool_runtime.py"):
+            report["implementation_sha256"][file] = hashlib.sha256((implementation / "agent" / file).read_bytes()).hexdigest()
     raw_chat, raw_embedding = llm_client._get_llm_client, llm_client._get_embedding_client
 
     async def paid(operation, call, kwargs):
@@ -267,10 +276,12 @@ async def run(args):
                         await attach_material_to_project(session, project_id=pid, material_id=material_ids[sid], owner_id=owner)
                     await session.commit()
                 print(f"START {case['case_id']} reserved={budget.reserved:.3f}", flush=True)
+                case_started = time.perf_counter()
                 try:
                     # The user-written task is visible; gold answers remain outside the prompt.
-                    state = await get_graph().ainvoke({"workflow_entry": "planner" if args.agentic_v3 or independent else "knowledge", "project_id": str(pid),
+                    state = await get_graph().ainvoke({"workflow_entry": "planner" if args.agentic_v3 or independent or unified else "knowledge", "project_id": str(pid),
                         "actor_id": str(owner), "user_input": case["question"], "enable_retrieval": True,
+                        "enable_tools": unified,
                         "selected_modules": ["frames"] if independent else ["frames", "video"], "approval_mode": False, "coder_batch_mode": True,
                         "materials": [{"content_text": preview_from_document(documents[sid])["raw_text"]} for sid in selected_sources]
                                       if args.agentic_v3 or independent else [],
@@ -297,6 +308,8 @@ async def run(args):
                         raise
                     source = next(source for source in manifest["sources"] if source["source_id"] == selected_sources[0])
                     result = {"artifact": artifact, "retrieval": state.get("retrieval", {}),
+                              "tool_calls": state.get("tool_calls", []),
+                              "duration_ms": round((time.perf_counter() - case_started) * 1000, 3),
                               "teaching_plan": state.get("teaching_plan"), "teaching_evidence_pack": state.get("teaching_evidence_pack"),
                               "raw_coder_output": state.get("raw_coder_output"),
                               "source_sha256": source["sha256"], "manifest_sha256": digest(manifest),
@@ -351,6 +364,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--stage", choices=["baseline", "candidate", "development"], required=True)
     parser.add_argument("--agentic-v3", action="store_true", help="Current-code development diagnostic, with actual Planner and local reranking")
+    parser.add_argument("--unified-evidence", action="store_true", help="Exercise unified tool routing; keeps existing execution and cost authorization checks")
     parser.add_argument("--budget-cny", type=float, required=True)
     parser.add_argument("--pricing-checked", required=True)
     parser.add_argument("--execute", action="store_true")

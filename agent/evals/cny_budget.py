@@ -24,11 +24,27 @@ def _units(amount: float, *, zero: bool = False) -> int:
 
 
 class CNYAuthorization:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, total_cny: float | None = None,
+                 initial_caps: dict[str, float] | None = None):
         self.path = path
+        if (total_cny is None) != (initial_caps is None):
+            raise ValueError("Explicit total and initial allocation must be supplied together")
+        if initial_caps is not None and set(initial_caps) != set(CAPS):
+            raise ValueError("All stages required")
+        requested_total = _units(total_cny) if total_cny is not None else TOTAL
+        requested_caps = {k: _units(v, zero=True) for k, v in (initial_caps or CAPS).items()}
+        if sum(requested_caps.values()) > requested_total:
+            raise ValueError("Initial allocation exceeds authorization")
         path.parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(path) as connection:
             connection.execute("BEGIN IMMEDIATE")
+            connection.execute("CREATE TABLE IF NOT EXISTS authorization_limit (id INTEGER PRIMARY KEY CHECK(id=1), total_nano INTEGER NOT NULL)")
+            existing_limit = connection.execute("SELECT total_nano FROM authorization_limit WHERE id=1").fetchone()
+            if existing_limit is not None and total_cny is not None and existing_limit[0] != requested_total:
+                raise ValueError("Existing authorization ceiling cannot be changed")
+            if existing_limit is None:
+                connection.execute("INSERT INTO authorization_limit VALUES (1,?)", (requested_total,))
+            self.total_nano = existing_limit[0] if existing_limit else requested_total
             connection.execute("CREATE TABLE IF NOT EXISTS reservations (stage TEXT NOT NULL, amount REAL NOT NULL, request_id TEXT UNIQUE NOT NULL)")
             columns = {row[1] for row in connection.execute("PRAGMA table_info(reservations)")}
             if "upper_nano" not in columns:
@@ -47,7 +63,8 @@ class CNYAuthorization:
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
             if not connection.execute("SELECT 1 FROM budget_policies LIMIT 1").fetchone():
                 connection.execute("INSERT INTO budget_policies(name,caps_json,allowances_json) VALUES (?,?,?)",
-                                   ("original-50cny", json.dumps({k: _units(v) for k, v in CAPS.items()}), "{}"))
+                                   ("original-50cny" if total_cny is None else "explicit-capped-authorization",
+                                    json.dumps(requested_caps), "{}"))
 
     def reallocate_remaining(self, allowances: dict[str, float], *, policy: str) -> dict:
         """Append an authorized allocation; never release historical reservations."""
@@ -66,8 +83,8 @@ class CNYAuthorization:
                 spent = dict(connection.execute("""SELECT r.stage,SUM(COALESCE(u.upper_nano,r.upper_nano))
                     FROM reservations r LEFT JOIN usage_settlements u USING(request_id) GROUP BY r.stage"""))
                 caps = {stage: spent.get(stage, 0) + amount for stage, amount in allocated.items()}
-                if sum(caps.values()) > TOTAL:
-                    raise ValueError("Allocation exceeds remaining 50 CNY authorization")
+                if sum(caps.values()) > self.total_nano:
+                    raise ValueError("Allocation exceeds remaining authorization")
                 connection.execute("INSERT INTO budget_policies(name,caps_json,allowances_json,previous_id) VALUES (?,?,?,?)",
                                    (policy, json.dumps(caps, sort_keys=True), encoded, current[0]))
         return self.snapshot()
@@ -83,8 +100,8 @@ class CNYAuthorization:
                 FROM reservations r LEFT JOIN usage_settlements u USING(request_id)""").fetchone()[0]
             subtotal = connection.execute("""SELECT COALESCE(SUM(COALESCE(u.upper_nano,r.upper_nano)),0)
                 FROM reservations r LEFT JOIN usage_settlements u USING(request_id) WHERE r.stage=?""", (stage,)).fetchone()[0]
-            if total + upper > TOTAL or subtotal + upper > caps[stage]:
-                raise ModelBudgetExceeded("New 50 CNY authorization or stage ceiling exceeded")
+            if total + upper > self.total_nano or subtotal + upper > caps[stage]:
+                raise ModelBudgetExceeded("Authorization or stage ceiling exceeded")
             connection.execute("""INSERT INTO reservations(stage,amount,request_id,upper_nano,usage_settlement_allowed)
                 VALUES (?,?,?,?,?)""", (stage, amount, request_id, upper, int(allow_usage_settlement)))
 
@@ -139,7 +156,7 @@ class CNYAuthorization:
             settled = connection.execute("SELECT COUNT(*) FROM usage_settlements").fetchone()[0]
             policy, encoded = connection.execute("SELECT name,caps_json FROM budget_policies ORDER BY id DESC LIMIT 1").fetchone()
         reserved, caps = dict(rows), json.loads(encoded)
-        return {"authorization_cny": 50, "reserved_upper_cny": sum(reserved.values()) / NANO_CNY,
+        return {"authorization_cny": self.total_nano / NANO_CNY, "reserved_upper_cny": sum(reserved.values()) / NANO_CNY,
                 "original_reserved_upper_cny": original / NANO_CNY, "confirmed_usage_settlement_count": settled,
                 "stage_reserved_cny": {k: v / NANO_CNY for k, v in reserved.items()},
                 "allocation_policy": policy, "stage_caps_cny": {k: v / NANO_CNY for k, v in caps.items()},

@@ -186,6 +186,7 @@ async def retrieve_knowledge_context(
     project_id: str | None = None, owner_id: str | None = None,
     subject: str | None = None, difficulty: int | None = None,
     selected_materials_only: bool = False,
+    use_library: bool = False,
 ) -> dict[str, Any]:
     settings = get_settings()
     search_queries = queries or [query]
@@ -212,7 +213,7 @@ async def retrieve_knowledge_context(
         fused: dict[str, dict[str, Any]] = {}
         async with async_session_factory() as session:
             for search_query in search_queries:
-                if selected_materials_only or getattr(settings, "knowledge_v2_enabled", False):
+                if use_library or selected_materials_only or getattr(settings, "knowledge_v2_enabled", False):
                     rows = await search_library(
                         session, search_query, top_k=settings.knowledge_search_top_k,
                         project_id=uuid.UUID(project_id) if project_id else None,

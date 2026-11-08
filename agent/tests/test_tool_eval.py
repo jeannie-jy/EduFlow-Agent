@@ -18,3 +18,15 @@ def test_tool_grader_checks_selection_status_and_forbidden_tools():
     failed = grade_tool_calls(case, {"tool_calls": []})
     assert passed["passed"] is True
     assert failed["passed"] is False
+
+
+def test_server_backstop_is_not_model_tool_selection():
+    path = Path(__file__).parents[1] / "evals" / "datasets" / "tool_cases.jsonl"
+    case = load_cases(path)[0]
+    result = grade_tool_calls(case, {"tool_calls": [{"tool": "retrieve_evidence", "status": "ok",
+                                                    "invocation_origin": "server_required"}]})
+    assert result["metrics"]["tool_selection_pass"] is False
+    assert result["metrics"]["server_required_call_count"] == 1
+    result = grade_tool_calls(case, {"tool_calls": [{"tool": "retrieve_evidence", "status": "ok",
+                                                    "invocation_origin": "model"}]})
+    assert result["metrics"]["tool_selection_pass"] is True

@@ -314,6 +314,11 @@ async def record_tool_call_trace(
         "selected_count": data.get("selected_count"),
         "found_count": data.get("found_count"),
         "truncated": result.get("truncated", False),
+        "invocation_origin": result.get("invocation_origin", "model"),
+        "strategy": data.get("strategy"),
+        "initial_strategy": data.get("initial_strategy"),
+        "upgrade_reason": data.get("upgrade_reason"),
+        "retrieval_status": data.get("status"),
     }
     async with async_session_factory() as session:
         session.add(ToolCallTrace(

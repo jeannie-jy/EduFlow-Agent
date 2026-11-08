@@ -7,6 +7,30 @@ import pytest
 from evals.cny_budget import CNYAuthorization
 
 
+def test_explicit_ten_yuan_authorization_survives_reopen_and_cannot_expand(tmp_path):
+    path = tmp_path / "ten.sqlite3"
+    caps = {"embedding": 1, "development": 1.5, "baseline": 2, "candidate": 5.5, "reserve": 0}
+    budget = CNYAuthorization(path, total_cny=10, initial_caps=caps)
+    assert budget.snapshot()["authorization_cny"] == 10
+    budget.reserve("candidate", 5.5, "candidate-1")
+    reopened = CNYAuthorization(path)
+    assert reopened.snapshot()["authorization_cny"] == 10
+    with pytest.raises(ValueError):
+        reopened.reserve("candidate", .01, "over-stage")
+    with pytest.raises(ValueError, match="cannot be changed"):
+        CNYAuthorization(path, total_cny=20, initial_caps={**caps, "candidate": 15.5})
+    with pytest.raises(ValueError, match="exceeds"):
+        reopened.reallocate_remaining({**caps, "candidate": 6}, policy="unauthorized-expansion")
+    assert reopened.snapshot()["authorization_cny"] == 10
+
+
+def test_invalid_explicit_allocation_does_not_create_ledger(tmp_path):
+    path = tmp_path / "invalid.sqlite3"
+    with pytest.raises(ValueError):
+        CNYAuthorization(path, total_cny=10, initial_caps={"candidate": 10})
+    assert not path.exists()
+
+
 def test_failed_or_ambiguous_requests_keep_reservations_and_stage_cap(tmp_path):
     ledger = CNYAuthorization(tmp_path / "new-authorization.sqlite3")
     ledger.reserve("development", 8, "request1")

@@ -140,6 +140,7 @@ class Settings(BaseSettings):
     embedding_dimension: int = Field(default=1024, ge=1, le=8192)
     # Every persisted vector in the shared knowledge index uses this model.
     knowledge_embedding_model: str = "text-embedding-v4"
+    unified_evidence_enabled: bool = False  # Gray rollout; remove legacy routing after quality acceptance.
     knowledge_v2_enabled: bool = False
     teaching_evidence_enabled: bool = False  # Candidate rollout; semantic/coverage acceptance required before enabling.
     structured_material_enabled: bool = False  # Versioned v3 candidate; keep old parser readable during rollout.

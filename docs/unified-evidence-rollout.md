@@ -1,0 +1,149 @@
+# Unified evidence retrieval rollout
+
+## State and activation
+
+The new workflow is opt-in with `UNIFIED_EVIDENCE_ENABLED=true`. The default is
+false. API and task-worker Compose services receive the setting. Restart the
+corresponding processes after changing configuration. No schema migration is
+needed. Old and new orchestration do not run simultaneously for a request.
+
+This is the gray-rollout stage, not a semantic quality release. Do not delete
+the legacy entry or switch the default until the acceptance gates below pass.
+Rollback during gray rollout means disabling the switch and restarting; after
+legacy removal rollback means deploying the previous release.
+
+## Execution contract
+
+Planner emits the existing bounded, topic-bound query plan. Older plans missing
+the field get one bounded compatibility model call; malformed or stale plans are
+rejected rather than replaced. Project ownership is checked before this call.
+
+Knowledge offers `retrieve_evidence(query, goal_ids?)` plus permitted read-only
+auxiliary tools. Identity, source policy, material consent and execution budgets
+are server-owned. Strict selected-material requests cannot use material_lookup
+to read additional owner materials. Model calls are distinguished from the
+required server backstop using `invocation_origin`.
+
+Routing counts material goals and their required/premise components:
+
+- No material goal: not_required, without searching.
+- One goal/one component: basic library retrieval, not the unversioned seed table.
+- Multiple goals or components: existing goal-scoped agentic retrieval.
+- Empty basic results, or diagnostic missing/conflicting components: one upgrade
+  focused on affected goals. Assessment failure or infrastructure failure is not
+  evidence absence. An assessment is not a semantic correctness certificate.
+
+The session lock, cache, deadline and upgrade state are shared by concurrent
+tool requests. Upgraded sessions cannot start the fact-revision retrieval loop;
+sessions initially using enhanced retrieval retain the existing two focused
+repair slots. Explicit later tool requests stay within tool-call limits and do
+not reset either counter. Web supplementation remains permission-gated and
+retains the existing provider budget checks.
+
+Full evidence lives in a request-scoped session. Tool-message truncation never
+replaces the server catalog. Repeated results are identity-deduplicated and
+packed within the context budget before facts are bound to the final catalog.
+During fact repair, existing protected-fact evidence merge rules remain in force.
+
+## Verification and release gates
+
+Goal-mode follow-up on 2026-11-08: the user set a **new total paid acceptance
+ceiling of 10 CNY, including generation and embeddings**. This is not permission
+to reuse completed historical single-run authorizations or reset old ledgers.
+No paid request has been made in this follow-up yet; the execution envelope,
+frozen inputs and source review must be ready before a run.
+
+The SQLite-only metadata adapter now preserves JSON literal defaults without
+PostgreSQL casts and omits PostgreSQL regex DDL from SQLite. Production metadata
+and migrations are unchanged. Two stale tests were changed to verify actual
+behavior: empty frames never invoke LLM quality scoring, and unknown-fact
+frames remain rejected while canonical evidence-gap notices are allowed.
+Full non-online/non-render regression: **2247 passed, 15 skipped, 9 deselected**
+(`tmp/unified-offline-full-final.log`), including the previously blocked Trace
+integration tests. The earlier SQLite limitation recorded below is resolved.
+
+The frozen online wrapper now accepts `--unified-evidence` for candidate runs,
+preserving existing preflight, clean-revision, authorization and pricing checks.
+Per-case online artifacts retain tool-call origin and elapsed time. A hash-only
+exposure audit confirmed all eight sources in `teaching_independent_fresh_20261028`
+were used by `teaching_independent_execution_20261029`; do not relabel that set
+as newly independent. No gold answers were used to tune the implementation.
+
+Implementation check on 2026-11-08: related offline regression **467 passed,
+3 deselected**. The three excluded Trace integration cases were first run and
+failed during existing SQLite schema setup (`'[]'::jsonb`), before tool execution.
+The new sanitized Trace summary check uses an isolated session double and passes;
+it does not replace database integration acceptance. Ruff and diff whitespace
+checks pass. Docker engine is not running on this host, so isolated PostgreSQL
+acceptance was not executed. No provider model calls or online quality acceptance
+were performed for this change. The gray switch remains false and final legacy
+deletion remains gated.
+
+PostgreSQL follow-up on 2026-11-08, after Docker was started: **11 passed,
+1 skipped**, including the new unified-entry real-library scope/routing check
+and the cached real local reranker integration. The skipped case requires an
+explicit candidate-exchange artifact (`EDUFLOW_TEST_CANDIDATE_EXCHANGE`) that was
+not supplied. Provider model calls: **0**. All migrations were applied only to
+the randomly named disposable database; the database was deleted afterwards and
+the business schema was not modified. Receipt: `tmp/ue2/receipt.json`; full log:
+`tmp/ue2/tests.log`.
+
+The first attempt (`tmp/unified-postgres-acceptance-20261108-1`) produced 9 passed,
+1 skipped and 1 failure: the existing retention test directly opened a path
+beyond the Windows path limit. Its prior read through ArtifactStore succeeded.
+Re-running with the shorter `tmp/ue2` output directory resolved the failure
+without modifying parser/storage code or weakening assertions. Prefer a short
+output directory for this Windows integration runner.
+
+The PostgreSQL gate above is now exercised; the unrelated SQLite Trace fixture
+limitation and authorized online semantic acceptance remain outstanding. The
+rollout switch therefore remains false and old orchestration is not yet deleted.
+
+Offline coverage: routing, zero material goals, upgrade/cache concurrency,
+scope propagation, assessment failures, deadlines, tool argument isolation,
+backstop calls, model tool results, truncation, merged catalogs and Knowledge's
+component-aware fact revision. Grading never counts server_required calls as
+successful model tool selection; old knowledge_search traces remain readable.
+
+Run the related tests using the project's Python 3.12 environment. Real
+PostgreSQL tenant filtering and frozen online semantic acceptance must also pass
+before promotion. Existing SQLite fixture initialization currently rejects the
+Material extraction_history PostgreSQL `::jsonb` default; this is not a green
+Trace integration result and must remain visible in acceptance reporting.
+
+The existing `scripts.run_public_teaching_bench` accepts `--unified-evidence`
+for current-code development/candidate runs. It enables actual model tool calls,
+records the setting and implementation digests, and retains its existing
+explicit execution, credential, pricing and ledger checks. Do not create a new
+ledger to bypass prior spending. No online run has been performed as part of
+this implementation.
+
+Compare identical frozen cases for source support, required-component coverage,
+complete delivery, model selection versus server backstop, failures, latency
+and charged usage. Tool envelopes carry duration/origin; routing_events carry
+strategy decisions and upgrade reasons. Persistent tool trace summaries retain
+origin and strategy without recording private queries or source bodies.
+
+## Final legacy removal gate
+
+Only after offline, isolated PostgreSQL and authorized online acceptance:
+
+1. Make unified execution the default and verify the release.
+2. Delete the gray switch, old Knowledge routing branch, knowledge_search
+   registry/handler, duplicate retrieval repair entry and old orchestration flags.
+3. Update preflight/benchmark scripts and their tests that still reference the
+   old flags. Retain independent network, resource and authorization limits.
+4. Retain basic/agentic retrieval algorithms behind the unified service, historic
+   citation readers, persisted traces and material parser compatibility.
+
+This ordering deliberately leaves the old code during gray rollout; it is not
+a claim that the final deletion stage has already been accepted or completed.
+
+## 面试逐字稿（仅描述开启新流程时）
+
+证据获取统一通过受控工具入口。模型可以提出查询或选择教学目标，但不能指定
+账号、资料权限和网络授权。服务端根据资料目标及组件数量选择普通或增强检索。
+普通检索没有取得证据，或组件级诊断发现缺口时，最多升级一次，并继承原有范围
+和预算。模型漏调用时由服务端补齐并单独记录，不计为模型选工具成功。正式事实
+生成使用服务端保留的原文目录，不依赖可能截断的工具消息。当前仍处于灰度阶段，
+工程回归与真实教学质量验收分别报告。

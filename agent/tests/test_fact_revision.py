@@ -275,7 +275,20 @@ async def test_context_limit_preserves_accepted_fact_and_reports_remaining_targe
 
 
 @pytest.mark.asyncio
-async def test_main_node_uses_components_and_bounded_review_repair_without_legacy_fallback(fixture, monkeypatch):
+@pytest.mark.parametrize("status", ["unavailable", "budget_exceeded"])
+async def test_unified_repair_keeps_failure_status_with_existing_sources(fixture, status):
+    topic, plan, sources, initial = fixture
+    pack, result = await revise_facts_bounded(topic, plan,
+        {"status": "ok", "sources": sources[:1]}, initial,
+        retrieve=AsyncMock(return_value={"status": status, "sources": []}),
+        repair=AsyncMock(return_value=[]), review=supported, preserve_failure_status=True)
+    assert result["status"] == status
+    assert pack["facts"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("unified", [False, True])
+async def test_main_node_uses_components_and_bounded_review_repair_without_legacy_fallback(fixture, monkeypatch, unified):
     import json
 
     from agents.nodes import knowledge_node
@@ -283,7 +296,8 @@ async def test_main_node_uses_components_and_bounded_review_repair_without_legac
 
     topic, plan, sources, initial = fixture
     sources[0]["metadata"] = {"diagnostic": "RANKING_METADATA_SENTINEL" * 300}
-    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
+    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", not unified)
+    monkeypatch.setattr(get_settings(), "unified_evidence_enabled", unified)
     monkeypatch.setattr(get_settings(), "teaching_evidence_enabled", False)
     retrieve = AsyncMock(side_effect=[{"status": "ok", "sources": sources[:1]},
                                      {"status": "ok", "sources": sources[1:]}])
@@ -311,9 +325,12 @@ async def test_main_node_uses_components_and_bounded_review_repair_without_legac
         patch("services.agentic_retrieval.retrieve_agentic_context", retrieve),
         patch("services.retrieval.retrieve_knowledge_context", new=AsyncMock(side_effect=AssertionError("legacy bypass"))),
         patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=model)),
+        patch("services.evidence_workflow.resolve_project_owner", new=AsyncMock(return_value="00000000-0000-0000-0000-000000000002")),
     ):
         result = await knowledge_node({"user_input": topic, "teaching_plan": plan,
-            "constraints": {"knowledge_scope": "selected_materials"}, "actor_id": "owner", "project_id": "project"})
+            "constraints": {"knowledge_scope": "selected_materials"},
+            "actor_id": "00000000-0000-0000-0000-000000000002" if unified else "owner",
+            "project_id": "00000000-0000-0000-0000-000000000001" if unified else "project"})
     assert len(calls) == 4 and retrieve.await_count == 3
     first = calls[0]
     assert "RANKING_METADATA_SENTINEL" not in first["user_message"]

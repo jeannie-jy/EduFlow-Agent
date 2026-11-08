@@ -44,7 +44,12 @@ def test_visual_fallback_retains_untrusted_ids_but_never_authorizes_unknown_fact
     assert not dsl["frames"][0]["visual_objects"]
     pack = build_pack(data["raw_facts"], data["sources"], data["plan"])
     checked = apply_pack(dsl, pack, data["sources"])
-    assert not checked["frames"] and checked["citation_audit"]["rejected_frame_ids"] == [frame["frame_id"]]
+    assert checked["citation_audit"]["rejected_frame_ids"] == [frame["frame_id"]]
+    assert checked["frames"]  # Explicit evidence-gap notices remain deliverable.
+    assert all((item.get("state_snapshot") or {}).get("evidence_status") == "missing_evidence"
+               and not item.get("fact_ids") and not item.get("visual_objects")
+               for item in checked["frames"])
+    assert frame["frame_id"] not in {item["frame_id"] for item in checked["frames"]}
     again = apply_pack(checked, pack, data["sources"])
     assert again["citation_audit"]["rejected_frame_ids"] == [frame["frame_id"]]
     with pytest.raises(ValueError):

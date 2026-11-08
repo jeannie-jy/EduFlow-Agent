@@ -55,7 +55,8 @@ def _repair_feedback(draft, raw_facts, receipts, current):
             "use": "diagnostics_only_not_accepted_facts"}
 
 
-async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, repair, review, retrieve_gaps=None):
+async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, repair, review, retrieve_gaps=None,
+                               preserve_failure_status=False):
     plan = deepcopy(plan)
     sources = list(retrieval["sources"])
     draft = build_pack(raw_facts, sources, plan)
@@ -82,7 +83,7 @@ async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, r
         trace["retained_fact_ids"] = [fact["fact_id"] for fact in pack["facts"]]
         result = {**retrieval, "sources": sources, "context_chars": sum(len(source["content"]) for source in sources),
                   "fact_revision": trace, "semantic_coverage_verified": False}
-        if sources:
+        if sources and (not preserve_failure_status or retrieval.get("status") in {"ok", "no_evidence"}):
             result["initial_status"] = retrieval.get("status")
             result["status"] = "ok"
         result["trace"] = {**retrieval.get("trace", {}), "initial_expanded_context": retrieval.get("trace", {}).get("expanded_context"),
@@ -90,7 +91,10 @@ async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, r
         return pack, result
 
     def failure(error, stage):
+        nonlocal retrieval
         reason = "budget_exceeded" if getattr(error, "code", None) == "budget_exceeded" else f"{stage}_error"
+        if preserve_failure_status:
+            retrieval = {**retrieval, "status": "budget_exceeded" if reason == "budget_exceeded" else "unavailable"}
         trace["error_type"] = type(error).__name__
         return finish(reason)
 
@@ -117,8 +121,12 @@ async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, r
                 event[key] = additional[key]
         trace["retrievals"].append(event)
         if additional.get("status") == "budget_exceeded":
+            if preserve_failure_status:
+                retrieval = {**retrieval, "status": "budget_exceeded"}
             return finish("budget_exceeded")
         if additional.get("status") == "unavailable":
+            if preserve_failure_status:
+                retrieval = {**retrieval, "status": "unavailable"}
             trace["retrieval_error_type"] = additional.get("error_type")
             return finish("retrieval_unavailable")
         try:
