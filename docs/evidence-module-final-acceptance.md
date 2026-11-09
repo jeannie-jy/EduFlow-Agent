@@ -87,3 +87,21 @@ Verification: 25 targeted tests passed; full offline regression **2318 passed,
 15 skipped, 9 deselected**; lint and CLI help checks passed. File/log hashes are
 retained in `tmp/evidence-module-score/receipt.json`. These synthetic protocol
 tests are not live model-selection or semantic-quality measurements.
+
+## Provisional case preparation
+
+The tracked `agent/evals/datasets/evidence_module_candidates_20261110` annotations
+currently cover ten Julia BFS questions with **30 distinct source-qualified facts**.
+The preparation command verifies the downloaded source hash and every quote's exact
+canonical span. Generated draft: `tmp/evidence-candidates-draft/bfs.json`; source
+preparation: `tmp/ue-next-freeze`. Each question includes the six-document candidate
+pool as authorized sources, rather than giving retrieval only the answer file.
+Questions distinguish source code, documentation assertions and example expectations;
+they never assert that examples were actually executed.
+
+This is a partial draft, not a formal frozen manifest. Bubble-sort/Dijkstra and
+boundary annotations remain incomplete. The 18 historical directories remained
+unreadable even with Windows extended paths; ACL inspection was also denied for
+the current account. Access results: `tmp/evidence-exposure-recheck/directory-access.json`.
+Read-access restoration was requested; until audit evidence is complete, no candidate
+may be labeled independently qualified. No provider exposure has occurred.
