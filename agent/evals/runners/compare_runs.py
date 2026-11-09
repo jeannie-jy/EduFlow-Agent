@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,8 @@ def _metric(report: dict[str, Any], name: str) -> float | None:
     summary = report.get("summary", {})
     value = summary.get(name, summary.get("metric_means", {}).get(name))
     if isinstance(value, (int, float)) and not isinstance(value, bool):
-        return float(value)
+        number = float(value)
+        return number if math.isfinite(number) else None
     return None
 
 
@@ -30,14 +32,15 @@ def compare_reports(
     candidate: dict[str, Any],
     gates: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Return machine-readable deltas; missing metrics are explicitly skipped."""
+    """Compare finite metrics; absent required evidence cannot pass a gate."""
 
     comparisons = []
     for name, gate in (gates or DEFAULT_GATES).items():
         old = _metric(baseline, name)
         new = _metric(candidate, name)
         if old is None or new is None:
-            comparisons.append({"metric": name, "status": "skipped", "reason": "metric_missing"})
+            comparisons.append({"metric": name, "status": "failed" if gate["severity"] == "error" else "skipped",
+                                "severity": gate["severity"], "reason": "metric_missing_or_invalid"})
             continue
 
         if gate["direction"] == "higher":
@@ -66,6 +69,7 @@ def compare_reports(
         "baseline_run": baseline.get("run", {}),
         "candidate_run": candidate.get("run", {}),
         "passed": not failures,
+        "comparison_complete": all(c["status"] != "skipped" and not c.get("reason") for c in comparisons),
         "failure_count": len(failures),
         "warning_count": len(warnings),
         "comparisons": comparisons,

@@ -405,7 +405,33 @@ def test_compare_runs_blocks_quality_regression_and_warns_on_latency():
     candidate = {"summary": {"pass_rate": 0.95, "p95_latency_ms": 130}}
     comparison = compare_reports(baseline, candidate)
     assert comparison["passed"] is False
+    assert comparison["failure_count"] == 4  # Three required metrics are also missing.
+    assert comparison["warning_count"] == 1
+
+
+@pytest.mark.parametrize("value", [None, True, "1.0", float("nan"), float("inf"), -float("inf")])
+def test_comparison_cannot_pass_missing_or_invalid_required_evidence(value):
+    gates = {"pass_rate": {"direction": "higher", "max_regression": 0.02, "severity": "error"}}
+    comparison = compare_reports({"summary": {"pass_rate": 1.0}},
+                                 {"summary": {"pass_rate": value}}, gates)
+    assert comparison["passed"] is False
+    assert comparison["comparison_complete"] is False
     assert comparison["failure_count"] == 1
+
+
+def test_empty_reports_fail_required_comparison_instead_of_vacuous_success():
+    comparison = compare_reports({}, {})
+    assert comparison["passed"] is False
+    assert comparison["comparison_complete"] is False
+    assert comparison["failure_count"] == 4
+
+
+def test_complete_comparison_preserves_thresholds_and_optional_warning_behavior():
+    summary = {"pass_rate": 1.0, "dsl_schema_pass": 1.0, "forbidden_claim_pass": 1.0,
+               "oracle_pass": 1.0, "p95_latency_ms": 100, "mean_cost_usd": 0.1}
+    comparison = compare_reports({"summary": summary}, {"summary": {**summary, "p95_latency_ms": 130}})
+    assert comparison["passed"] is True
+    assert comparison["comparison_complete"] is True
     assert comparison["warning_count"] == 1
 
 

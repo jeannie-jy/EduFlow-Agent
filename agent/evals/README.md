@@ -38,6 +38,9 @@ python -m evals.runners.compare_runs \
 Quality regressions return a non-zero exit code. Latency and cost increases over
 20% are reported as warnings. Reports carry the git revision plus workflow,
 prompt, and model metadata so comparisons remain auditable.
+Missing or non-finite required quality metrics also fail comparison; optional
+missing metrics are skipped and `comparison_complete` is false. A passing
+comparison alone is not a complete teaching-quality or gray-rollout acceptance.
 
 The online runner accepts an async `module:function` generator, records latency,
 token usage and cost, and enforces bounded concurrency. It refuses to start

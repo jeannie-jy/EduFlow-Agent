@@ -26,6 +26,21 @@ new paid acceptance run will start. The existing ledger and historical proposal
 are unchanged; the decision receipt is `tmp/ue25/next-package-declined.json`.
 The goal remains blocked, not complete, and gray rollout remains disabled.
 
+After the goal was resumed without additional paid authorization, a free audit
+found that the generic EduFlowBench comparator could report success for empty
+reports by skipping every required metric. Required missing/non-finite metrics
+now fail comparison; optional missing metrics remain skipped and an explicit
+`comparison_complete` records whether all comparisons were measurable. Existing
+regression thresholds are unchanged. An actual CLI check rejected two empty
+reports with exit 1 and four required failures (`tmp/compare-guard-acceptance`).
+This closes a comparison-evidence gap; it does not supply any missing online
+teaching acceptance or authorize activation. No provider calls were made.
+Related offline regression: **41 passed** (`tests/test_eduflowbench.py`), including
+nine comparator checks. Sandboxed async runs were stopped after a traceback
+located a block in Windows `socket._fallback_socketpair` during event-loop
+creation, before the async test body. The same test file passed with local socket
+access; no application or evaluator behavior was bypassed to obtain the result.
+
 The exposed three-case development replay at `3e359e7` is preserved in
 `tmp/ue25/controlprojection2`. All three workflows returned, but only the matrix
 task structurally completed. Ruby exercised the reviewed delivery-control
