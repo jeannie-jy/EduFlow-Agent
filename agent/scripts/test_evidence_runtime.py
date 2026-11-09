@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import uuid
@@ -11,6 +12,25 @@ from pathlib import Path
 FILES = ["agents/nodes.py", "services/evidence_retrieval.py", "services/evidence_workflow.py",
          "services/tool_runtime.py", "services/task_scope_review.py", "services/visual_evidence.py",
          "services/teaching_evidence.py", "services/task_worker.py", "config.py", "requirements.lock.txt"]
+WINDOWS = os.name == "nt"
+
+
+def run_logged(command, filename, *, cwd, timeout):
+    with filename.open("x", encoding="utf-8") as stream, subprocess.Popen(
+            command, cwd=cwd, stdout=stream, stderr=subprocess.STDOUT) as process:
+        try:
+            code = process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            if process.poll() is None:
+                if WINDOWS:
+                    subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, timeout=15, check=False)
+                else:
+                    process.kill()
+            process.wait(timeout=15)
+            raise
+        if code:
+            raise subprocess.CalledProcessError(code, command)
 
 
 def main():
@@ -34,18 +54,21 @@ def main():
     base = ["docker", "compose", "--env-file", str(envfile), "-p", project,
             "-f", str(root / "docker-compose.evidence-acceptance.yml")]
     receipt = {"revision": revision, "project": project, "provider_calls": 0,
-               "deployment_scope": "disposable_test_project", "passed": False, "cleaned": False}
+               "deployment_scope": "disposable_test_project", "passed": False, "cleaned": False,
+               "build_timeout_seconds": 3600}
 
     def capture(command, timeout=30):
         return subprocess.check_output(command, cwd=root, text=True, timeout=timeout).strip()
 
     def logged(command, filename, timeout):
-        with (output / filename).open("x", encoding="utf-8") as stream:
-            subprocess.run(command, cwd=root, stdout=stream, stderr=subprocess.STDOUT, check=True, timeout=timeout)
+        run_logged(command, output / filename, cwd=root, timeout=timeout)
 
     try:
-        logged([*base, "build", "api"], "build.log", 1200)
+        receipt["stage"] = "build"
+        logged([*base, "build", "api"], "build.log", receipt["build_timeout_seconds"])
+        receipt["stage"] = "startup"
         logged([*base, "up", "-d", "--wait", "--wait-timeout", "120"], "startup.log", 180)
+        receipt["stage"] = "verification"
         network = json.loads(capture(["docker", "network", "inspect", project + "_default"]))[0]
         assert network["Internal"] is True
         receipt["internal_network"] = True
@@ -69,6 +92,7 @@ def main():
         assert receipt["http"]["health"]["status"] == "ok"
         assert receipt["http"]["ready"]["status"] == "ready"
         receipt["passed"] = True
+        receipt["stage"] = "verified"
     except Exception as error:
         receipt["error_type"] = type(error).__name__
     finally:

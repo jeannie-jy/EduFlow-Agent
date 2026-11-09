@@ -80,6 +80,12 @@ showed Docker's export child continued after its parent timeout and eventually
 created the image for `b3b91db`. The original failed receipt is retained. Image
 existence alone is not runtime acceptance; API/worker startup, hashes and readiness
 still need validation. No business service was restarted.
+The runtime controller now terminates its own timed-out process tree on Windows
+and records the failing stage. Four no-Docker lifecycle tests pass. The cold-build
+limit is increased to 3600 seconds based on the observed download/export duration;
+this changes only the controller time allowance, not application/quality gates.
+Disk checks showed ample host free space. A subsequent build may reuse the
+completed dependency cache; no unrelated images, volumes or caches are pruned.
 
 ## Final quality scorer
 
