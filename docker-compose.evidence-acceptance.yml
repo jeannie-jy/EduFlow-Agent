@@ -1,0 +1,73 @@
+# Standalone disposable project. Never combine with the business Compose file.
+x-app: &app
+  image: eduflow-evidence-acceptance:${EVIDENCE_ACCEPTANCE_REVISION:?revision required}
+  build:
+    context: ./agent
+    labels:
+      org.opencontainers.image.revision: ${EVIDENCE_ACCEPTANCE_REVISION}
+  environment:
+    ENVIRONMENT: test
+    AUTH_REQUIRED: "false"
+    BYOK_REQUIRED: "true"
+    RUN_MAINTENANCE: "false"
+    DATABASE_URL: postgresql+asyncpg://fixture:isolated-fixture-only@postgres:5432/evidence_fixture
+    REDIS_URL: redis://redis:6379
+    ARTIFACT_STORE_BACKEND: local
+    LLM_ENDPOINT: http://127.0.0.1:9/v1
+    EMBEDDING_ENDPOINT: http://127.0.0.1:9/v1
+    LLM_API_KEY: ""
+    EMBEDDING_API_KEY: ""
+    TAVILY_API_KEY: ""
+    AUTO_DOWNLOAD_NLTK: "false"
+  restart: "no"
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.6-pg16
+    environment:
+      POSTGRES_USER: fixture
+      POSTGRES_PASSWORD: isolated-fixture-only
+      POSTGRES_DB: evidence_fixture
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U fixture -d evidence_fixture"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7.4.10-alpine
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *app
+    command: [alembic, upgrade, head]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    <<: *app
+    ports: ["127.0.0.1::8000"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  worker:
+    <<: *app
+    command: [python, -m, services.task_worker]
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  default:
+    internal: true
