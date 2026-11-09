@@ -148,6 +148,8 @@ async def test_baseline_scope_failure_stops_before_knowledge_or_coder():
     review = {"plan_verdict": "unsupported", "reason": "额外复杂度证明",
         "components": [{"component_id": "g1.c1", "verdict": "supported", "reason": "教师要求",
                         "scope_kind": "teaching_content"}], "missing_requirements": []}
+    for row in review["components"]:
+        row.update(task_relation="explicit", teacher_quote="说明比较哪些元素", necessity="")
     with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=[output, review, output, review])) as model:
         result = await planner_node({"user_input": "说明比较哪些元素", "constraints": {"knowledge_scope": "selected_materials"}})
     assert model.await_count == 4
@@ -156,3 +158,44 @@ async def test_baseline_scope_failure_stops_before_knowledge_or_coder():
     assert result["planning_failure"]["code"] == "task_scope_review_rejected"
     assert result["status"] == "failed" and result["dsl"] == {}
     assert result["teaching_plan"]["scope_replanning"]["repair_attempts"] == 1
+
+
+def relation_response():
+    topic, plan, response = example()
+    for row in response["components"]:
+        row.update(scope_kind="teaching_content", task_relation="explicit", teacher_quote=topic, necessity="")
+    return topic, plan, response
+
+
+@pytest.mark.parametrize("relation", ["extra", "uncertain"])
+def test_extra_consistency_obligation_cannot_pass_even_with_supported_verdict(relation):
+    topic, plan, response = relation_response()
+    response["components"][0]["task_relation"] = relation
+    result = apply_scope_review(topic, plan, response, require_relations=True)
+    assert result["status"] == "rejected"
+    assert result["schema_version"] == "task-scope-review-v3"
+    from services.scope_planning import protected_requirements
+    assert len(protected_requirements(plan, result)) == 1
+
+
+@pytest.mark.parametrize("change", ["missing", "unbound", "necessity"])
+def test_new_scope_contract_requires_grounded_relationships(change):
+    topic, plan, response = relation_response()
+    row = response["components"][0]
+    if change == "missing":
+        del row["task_relation"]
+    elif change == "unbound":
+        row["teacher_quote"] = "未要求的一致性证明"
+    else:
+        row["task_relation"] = "necessary_decomposition"
+    with pytest.raises(ValueError):
+        apply_scope_review(topic, plan, response, require_relations=True)
+
+
+def test_explicit_questions_and_necessary_applicability_remain_advisory_only():
+    topic, plan, response = relation_response()
+    response["components"][1].update(scope_kind="applicability", task_relation="necessary_decomposition",
+                                      necessity="此条件决定所问交换操作是否发生")
+    receipt = apply_scope_review(topic, plan, response, require_relations=True)
+    assert receipt["status"] == "advisory_accepted"
+    assert receipt["semantic_alignment_verified"] is False

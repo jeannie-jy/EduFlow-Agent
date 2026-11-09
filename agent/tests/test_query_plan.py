@@ -72,12 +72,15 @@ async def test_agentic_task_plan_does_not_read_source_answers_before_retrieval(m
              "materials": [{"content_text": "SOURCE_ANSWER_SENTINEL 错误的教材答案"}]}
     review = {"plan_verdict": "supported", "reason": "within request", "components": [
         {"component_id": "g1.c1", "verdict": "supported", "reason": "requested"}]}
+    for row in review["components"]:
+        row.update(scope_kind="teaching_content", task_relation="explicit", teacher_quote=topic, necessity="")
     with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=[response, review])) as model:
         result = await planner_node(state)
     request = model.await_args.kwargs["user_message"]
     assert topic in request
     assert "SOURCE_ANSWER_SENTINEL" not in request and "user_materials" not in request
     assert state["materials"][0]["content_text"].startswith("SOURCE_ANSWER_SENTINEL")
+    assert not result.get("planning_failure")
     assert validate_query_plan(result["teaching_plan"]["query_plan"], topic)
     requirements_schema = model.await_args_list[0].kwargs["output_schema"]["properties"]["query_goals"]["items"]["properties"]["requirements"]["items"]
     assert "task_quote_id" in requirements_schema["required"]
@@ -102,6 +105,8 @@ async def test_quote_id_repair_still_requires_independent_review_and_stops_after
     rejected = {"plan_verdict": "unsupported", "reason": "Synthetic semantic refusal despite valid anchor",
                 "components": [{"component_id": "g1.c1", "verdict": "unsupported", "reason": "Synthetic review"}],
                 "missing_requirements": []}
+    for row in rejected["components"]:
+        row.update(scope_kind="teaching_content", task_relation="explicit", teacher_quote=topic, necessity="")
     with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=[invalid, valid, rejected])) as model:
         result = await planner_node({"user_input": topic, "constraints": {"knowledge_scope": "selected_materials"}})
     assert model.await_count == 3

@@ -42,6 +42,9 @@ SCOPE_REVIEW_PROMPT = (
     "教师原话、planner转述和算法常识必须分开：只有原话明确要求的遗漏才列入missing_requirements，"
     "每项给出逐字teacher_quote和缺失问题；不能因算法通常还要执行某操作就声称教师明确提出该操作。"
     "相关条件不等于独立新问题，按代码解释也不要求逐行覆盖全部实现。"
+    "逐组件给出task_relation：explicit、necessary_decomposition、extra或uncertain；teacher_quote必须逐字来自原始需求。"
+    "necessary_decomposition必须填写necessity，解释不核查此步骤为何不能回答原问题；其余关系necessity为空字符串。"
+    "原文锚点仅证明定位，不证明额外问题已被要求；明确说明两项内容不自动意味着证明两者一致。"
     "可选扩展不能混入objectives或outline成为必教内容。"
     "只给supported/unsupported/uncertain；有扩题、缺题或无法判断时不通过。"
 )
@@ -58,9 +61,11 @@ def scope_review_schema(*, component_plan: bool = True):
         "components": {"type": "array", "maxItems": 56 if component_plan else 0, "items": {
             "type": "object", "properties": {
                 "component_id": {"type": "string"}, "verdict": verdict, "reason": reason,
+                "task_relation": {"type": "string", "enum": ["explicit", "necessary_decomposition", "extra", "uncertain"]},
+                "teacher_quote": reason, "necessity": {"type": "string", "maxLength": 240},
                 "scope_kind": {"type": "string", "enum": ["teaching_content", "applicability",
                                                             "delivery_control", "retrieval_preparation"]}},
-            "required": ["component_id", "verdict", "reason", "scope_kind"], "additionalProperties": False}}},
+            "required": ["component_id", "verdict", "reason", "scope_kind", "task_relation", "teacher_quote", "necessity"], "additionalProperties": False}}},
         "required": ["plan_verdict", "reason", "components", "missing_requirements"], "additionalProperties": False}
 
 
@@ -73,7 +78,7 @@ def scope_review_input(topic, plan):
     return payload
 
 
-def apply_scope_review(topic, plan, response):
+def apply_scope_review(topic, plan, response, *, require_relations=False):
     payload = scope_review_input(topic, plan)
     expected = {c["component_id"] for g in plan.get("query_plan", {}).get("goals", [])
                 for c in g["components"]}
@@ -93,12 +98,15 @@ def apply_scope_review(topic, plan, response):
     rows = response["components"]
     if not isinstance(rows, list) or len(rows) != len(expected):
         raise ValueError("incomplete_task_scope_review")
+    modern = require_relations or any(isinstance(r, dict) and "task_relation" in r for r in rows)
     seen = set()
     for row in [response, *rows]:
         is_plan = row is response
         fields = set(response) if is_plan else {"component_id", "verdict", "reason"}
         if not is_plan and isinstance(row, dict) and "scope_kind" in row:
             fields = fields | {"scope_kind"}
+        if not is_plan and modern:
+            fields |= {"scope_kind", "task_relation", "teacher_quote", "necessity"}
         if (not isinstance(row, dict) or set(row) != fields
                 or row.get("plan_verdict" if is_plan else "verdict") not in {"supported", "unsupported", "uncertain"}
                 or not isinstance(row.get("reason"), str) or not 1 <= len(row["reason"]) <= 240):
@@ -107,6 +115,14 @@ def apply_scope_review(topic, plan, response):
             if row.get("scope_kind", "teaching_content") not in {
                     "teaching_content", "applicability", "delivery_control", "retrieval_preparation"}:
                 raise ValueError("invalid_task_scope_review_kind")
+            if modern:
+                relation, quote, necessity = (row.get(k) for k in ("task_relation", "teacher_quote", "necessity"))
+                if (relation not in {"explicit", "necessary_decomposition", "extra", "uncertain"}
+                        or not isinstance(quote, str) or not quote.strip() or len(quote) > 240 or quote not in topic
+                        or not isinstance(necessity, str) or len(necessity) > 240
+                        or (relation == "necessary_decomposition" and not necessity.strip())
+                        or (relation != "necessary_decomposition" and necessity != "")):
+                    raise ValueError("invalid_task_relation")
             cid = row["component_id"]
             if not isinstance(cid, str) or cid not in expected or cid in seen:
                 raise ValueError("invalid_task_scope_review_binding")
@@ -114,7 +130,10 @@ def apply_scope_review(topic, plan, response):
     scope_issues = [{"component_id": r["component_id"], "code": "non_teaching_component",
                      "scope_kind": r["scope_kind"]} for r in rows
                     if r.get("scope_kind") in {"delivery_control", "retrieval_preparation"}]
+    scope_issues.extend({"component_id": r["component_id"], "code": "unrequested_or_uncertain_component",
+                         "task_relation": r["task_relation"]} for r in rows
+                        if r.get("task_relation") in {"extra", "uncertain"})
     accepted = not missing and not scope_issues and response["plan_verdict"] == "supported" and all(r["verdict"] == "supported" for r in rows)
-    return {"schema_version": "task-scope-review-v2", "status": "advisory_accepted" if accepted else "rejected",
+    return {"schema_version": "task-scope-review-v3" if modern else "task-scope-review-v2", "status": "advisory_accepted" if accepted else "rejected",
             "input_binding": digest(payload), "response": response, "scope_issues": scope_issues,
             "semantic_alignment_verified": False, "release_authority": False}

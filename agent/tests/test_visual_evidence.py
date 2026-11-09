@@ -512,3 +512,100 @@ async def test_real_supported_visual_but_missing_component_reports_fact_gap():
     assert output["visual_evidence_audit"] == artifact["visual_evidence_audit"]
     with pytest.raises(ValueError):
         ensure_exportable(output)
+
+
+def binding_repair_fixture():
+    # Minimal reproduction of the Ruby input/call/print binding failure;
+    # model verdicts below are controlled transport tests, not entailment scores.
+    artifact, _, sources, _ = fixture()
+    sources[0]["content"] = "list = gets\nbubble_sort(list)\nprint list"
+    sources[0]["locator"] = f"section:1;char:0-{len(sources[0]['content'])}"
+    artifact["topic"] = "按源码说明输入读取、调用与打印顺序"
+    artifact["knowledge_graph"]["sources"] = deepcopy(sources)
+    pack = build_pack([{"statement": text, "premises": [], "goal_ids": ["g1"],
+                       "evidence_refs": [{"tag": "E1", "quote": quote}]}
+                      for text, quote in [("源码先调用 bubble_sort(list)，再 print list", "bubble_sort(list)\nprint list"),
+                                          ("源码用 gets 读取输入并赋给 list", "list = gets")]], sources,
+                      {"objectives": [artifact["topic"]]})
+    artifact["frames"][0]["fact_ids"] = [pack["facts"][0]["fact_id"]]
+    artifact["frames"][0]["visual_objects"] = [{"id": "steps", "type": "table", "headers": ["语句"],
+                                                "rows": [["list = gets"], ["bubble_sort(list)"], ["print list"]]}]
+    artifact["frames"][0]["interaction_hooks"] = [{"type": "button", "param": "reveal", "label": "显示原文"}]
+    return apply_pack(artifact, pack, sources), pack, sources
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("final", ["supported", "unsupported", "budget_exceeded"])
+async def test_existing_fact_binding_repair_preserves_interaction_and_requires_fresh_review(final):
+    artifact, pack, sources = binding_repair_fixture()
+    original = deepcopy(artifact)
+    inputs = []
+    def model_call(**kwargs):
+        inputs.append(json.loads(kwargs["user_message"]))
+        if len(inputs) == 2 and final == "budget_exceeded":
+            raise ModelBudgetExceeded("synthetic budget stop")
+        value = response(kwargs, "unsupported" if len(inputs) == 1 else final)
+        if len(inputs) == 1:
+            value["reviews"][0]["suggested_fact_ids"] = [pack["facts"][1]["fact_id"]]
+        return value
+    model = AsyncMock(side_effect=model_call)
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=model, allow_source_repair=True)
+    assert artifact == original and model.await_count == 2
+    assert checked["visual_evidence_audit"]["repair"]["strategy"] == "fact_binding"
+    assert inputs[1]["frames"][0]["fact_ids"] == [f["fact_id"] for f in pack["facts"]]
+    for key in ("visual_objects", "state_snapshot", "interaction_hooks", "animations"):
+        assert inputs[0]["frames"][0][key] == inputs[1]["frames"][0][key]
+    if final == "supported":
+        assert checked["frames"][0]["interaction_hooks"] == original["frames"][0]["interaction_hooks"]
+        ensure_exportable(checked)
+    else:
+        with pytest.raises(ValueError):
+            ensure_exportable(checked)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("suggestions", [["foreign_fact"], [123], ["duplicate", "duplicate"]])
+async def test_invalid_binding_suggestions_never_receive_a_second_review(suggestions):
+    artifact, pack, sources = binding_repair_fixture()
+    def model_call(**kwargs):
+        value = response(kwargs, "unsupported")
+        value["reviews"][0]["suggested_fact_ids"] = suggestions
+        return value
+    model = AsyncMock(side_effect=model_call)
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=model, allow_source_repair=True)
+    assert model.await_count == 1
+    assert checked["visual_evidence_audit"]["status"] == "unavailable"
+    with pytest.raises(ValueError):
+        ensure_exportable(checked)
+
+
+@pytest.mark.asyncio
+async def test_redundant_suggestion_does_not_open_static_repair_or_reset_budget():
+    artifact, pack, sources = source_repair_fixture()
+    def call(**kwargs):
+        result = response(kwargs, "unsupported")
+        result["reviews"][0]["suggested_fact_ids"] = artifact["frames"][0]["fact_ids"]
+        return result
+    model = AsyncMock(side_effect=call)
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=model, allow_source_repair=True)
+    assert model.await_count == 1
+    assert checked["visual_evidence_audit"]["repair_skip_reason"] == "no_new_fact_binding"
+    with pytest.raises(ValueError):
+        ensure_exportable(checked)
+
+
+@pytest.mark.asyncio
+async def test_fact_binding_cannot_exceed_eight_selected_facts():
+    artifact, _, sources, plan = fixture()
+    pack = build_pack([{"statement": f"Synthetic fact {chr(97 + i)}", "premises": [], "goal_ids": ["g1"],
+        "evidence_refs": [{"tag": "E1", "quote": sources[0]["content"]}]} for i in range(9)], sources, plan)
+    artifact["frames"][0]["fact_ids"] = [f["fact_id"] for f in pack["facts"][:8]]
+    artifact = apply_pack(artifact, pack, sources)
+    def call(**kwargs):
+        result = response(kwargs, "unsupported")
+        result["reviews"][0]["suggested_fact_ids"] = [pack["facts"][8]["fact_id"]]
+        return result
+    model = AsyncMock(side_effect=call)
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=model, allow_source_repair=True)
+    assert model.await_count == 1
+    assert checked["visual_evidence_audit"]["repair_skip_reason"] == "fact_selection_limit"

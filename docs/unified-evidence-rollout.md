@@ -26,7 +26,40 @@ The updated interview script describes the unified code path. No paid model
 calls or deployment/service restarts were performed for this cutover. Existing
 API/task-worker processes must reload this revision to use the new code.
 
-## Latest acceptance decision (2026-11-09, Asia/Shanghai)
+## Scope and frame binding repair (2026-11-09)
+
+The sole unified entry is retained. New scope reviews use explicit teacher-task
+relations and exact teacher quotes; necessary decomposition also requires a
+necessity explanation. Extra/uncertain relations veto acceptance even when the
+reviewer's verdict says supported, and do not become protected requirements in
+the existing single replan. The production model boundary requires these fields;
+historical v2 receipts remain readable, while new relation receipts use v3.
+Quotes and model judgments remain diagnostics, not proof of semantic alignment.
+
+Visual review can suggest existing fact IDs for rejected frames. A binding-only
+repair retains the original IDs, view, state, animations and interaction, and
+reassembles narration/citations through the existing source-bound citation gate.
+It requires another full visual review. Unknown/duplicate IDs, more than eight
+selected facts, changed views or failed citation checks cannot produce a complete
+delivery. Binding repair and the existing restricted static excerpt repair share
+one attempt (at most two visual reviews); no retrieval, new facts, or budget reset
+is introduced. A failed binding repair cannot fall through to static repair.
+
+Offline transport/contract tests include a minimal reproduction of the historical
+Ruby input/call/print binding mismatch. These controlled verdicts are not actual
+model accuracy measurements. Targeted regression: **100 passed** (`tmp/rb4-tests.log`).
+Full regression: **2301 passed, 15 skipped, 9 deselected** (`tmp/rbfull2.log`).
+Earlier failed test attempts are retained, not overwritten. Receipts and source
+hashes are saved under `tmp/scope-binding-fix`.
+
+Read-only Compose inspection succeeded: task-worker was exited, with no running
+API observed. A loaded application revision was therefore not verified. No
+service was deployed/restarted and no provider/embedding call was made. The user
+selected free verification only; the cumulative ceiling remains 25 CNY. Online
+validation of these changes is outstanding and requires separate paid approval.
+The earlier proposal to increase the ceiling to 27 CNY was not approved.
+
+## Historical acceptance decision (2026-11-09, Asia/Shanghai)
 
 **Not ready for gray rollout.** The restored approval quota and PostgreSQL
 allowed the bounded diagnostic to finish; neither remains the current blocker.

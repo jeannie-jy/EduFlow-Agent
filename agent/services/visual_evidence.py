@@ -6,7 +6,13 @@ import json
 import uuid
 from copy import deepcopy
 
-from services.teaching_evidence import _canonical_gap_frame, digest, partial_pack_dsl, validate_pack
+from services.teaching_evidence import (
+    _canonical_gap_frame,
+    apply_pack,
+    digest,
+    partial_pack_dsl,
+    validate_pack,
+)
 
 POLICY = "source-visual-evidence-v1"
 FRAME_KEYS = ("frame_id", "title", "learning_goal", "fact_ids", "visual_objects", "state_snapshot",
@@ -31,6 +37,8 @@ REVIEW_PROMPT = (
     "原文视图修订仍须满足教师明确提出的教学表达要求，不能因摘录真实就忽略指定图示、推演或交互；无法判断则uncertain。"
     "每个frame_id恰好返回一次supported/unsupported/uncertain及理由；"
     "任一可见或状态断言不受支持则整帧不能supported。不修写画面、不使用外部知识补证。"
+    "拒绝帧若仅缺少事实绑定，可以在suggested_fact_ids中建议facts目录已有的身份；不得据此判supported。"
+    "无法通过补充已有事实解决时返回空数组；supported帧必须返回空数组。不新增事实或来源。"
     "该结果仅为来源复核建议，不能声称语义认证、独立验收或发布通过。"
 )
 
@@ -48,8 +56,9 @@ def _schema(scope):
         "reviews": {"type": "array", "maxItems": MAX_FRAMES, "items": {"type": "object", "properties": {
             "frame_id": {"type": "string"},
             "verdict": {"type": "string", "enum": ["supported", "unsupported", "uncertain"]},
+            "suggested_fact_ids": {"type": "array", "maxItems": 8, "uniqueItems": True, "items": {"type": "string"}},
             "reason": {"type": "string", "minLength": 1, "maxLength": 240}},
-            "required": ["frame_id", "verdict", "reason"], "additionalProperties": False}}},
+            "required": ["frame_id", "verdict", "reason", "suggested_fact_ids"], "additionalProperties": False}}},
         "required": ["review_scope", "reviews"], "additionalProperties": False}
 
 
@@ -93,7 +102,7 @@ def _payload(dsl, pack, scope):
     return payload
 
 
-def _response(response, scope, expected):
+def _response(response, scope, expected, known=None):
     if (not isinstance(response, dict) or set(response) != {"review_scope", "reviews"}
             or response.get("review_scope") != scope or not isinstance(response.get("reviews"), list)):
         raise ValueError("invalid_visual_review")
@@ -101,11 +110,17 @@ def _response(response, scope, expected):
     if len(rows) != len(expected):
         raise ValueError("incomplete_visual_review")
     for row in rows:
-        if (not isinstance(row, dict) or set(row) != {"frame_id", "verdict", "reason"}
+        if (not isinstance(row, dict) or set(row) not in ({"frame_id", "verdict", "reason"}, {"frame_id", "verdict", "reason", "suggested_fact_ids"})
                 or not isinstance(row.get("frame_id"), str) or row["frame_id"] not in expected
                 or row["frame_id"] in seen or row.get("verdict") not in {"supported", "unsupported", "uncertain"}
                 or not isinstance(row.get("reason"), str) or not 1 <= len(row["reason"].strip()) <= 240):
             raise ValueError("invalid_visual_review_binding")
+        suggestions = row.get("suggested_fact_ids", [])
+        if (not isinstance(suggestions, list) or len(suggestions) > 8
+                or any(not isinstance(fid, str) or (known is not None and fid not in known) for fid in suggestions)
+                or len(set(suggestions)) != len(suggestions)
+                or (row["verdict"] == "supported" and suggestions)):
+            raise ValueError("invalid_visual_fact_suggestion")
         seen.add(row["frame_id"])
     return rows
 
@@ -146,7 +161,8 @@ async def _review_visuals_once(dsl: dict, pack: dict, sources: list[dict], *, ll
     try:
         response = await llm_call(system_prompt=REVIEW_PROMPT, user_message=json.dumps(payload, ensure_ascii=False),
             output_schema=_schema(scope), temperature=0, max_tokens=4096, routing_key="knowledge", max_attempts=1)
-        rows = _response(response, scope, {frame["frame_id"] for frame in payload["frames"]})
+        rows = _response(response, scope, {frame["frame_id"] for frame in payload["frames"]},
+                         {fact["fact_id"] for fact in pack["facts"]})
         # A changing artifact/catalog cannot borrow an earlier review receipt.
         validate_pack(pack, sources)
         if binding(dsl, pack) != reviewed_binding:
@@ -221,10 +237,11 @@ def _source_view_repair(dsl, pack, rejected):
 
 async def review_visuals_once(dsl: dict, pack: dict, sources: list[dict], *, llm_call=None,
                               allow_source_repair=False) -> dict:
-    """Review once; unified source-only tasks may get one bound view repair.
+    """Review once, with at most one binding or eligible static-view repair.
 
-    Repair preserves fact IDs, narration, scope and citations. It performs no
-    retrieval and cannot repair missing facts, simulations or interactive tasks.
+    Binding repair may add existing fact IDs and recomposes narration/citations,
+    preserving the teaching view including interaction. Static repair retains
+    its source-only restrictions. Neither branch retrieves or creates facts.
     A fresh review of the changed artifact is required before export.
     """
     checked = await _review_visuals_once(dsl, pack, sources, llm_call=llm_call)
@@ -235,14 +252,49 @@ async def review_visuals_once(dsl: dict, pack: dict, sources: list[dict], *, llm
         audit["repair_skip_reason"] = "source_repair_disabled"
         return checked
     rejected = {row["frame_id"] for row in audit["reviews"] if row["verdict"] != "supported"}
-    blocker = _source_view_repair_blocker(dsl, pack, rejected)
-    if blocker:
-        audit["repair_skip_reason"] = blocker
-        return checked
-    repaired = _source_view_repair(dsl, pack, rejected)
+    repaired = deepcopy(dsl)
+    suggestions = {row["frame_id"]: row.get("suggested_fact_ids", []) for row in audit["reviews"]
+                   if row["frame_id"] in rejected and row.get("suggested_fact_ids")}
+    strategy = "fact_binding"
+    changed = []
+    for frame in repaired.get("frames", []):
+        if frame["frame_id"] not in suggestions:
+            continue
+        selected = list(dict.fromkeys([*frame["fact_ids"], *suggestions[frame["frame_id"]]]))
+        if len(selected) > 8:
+            audit["repair_skip_reason"] = "fact_selection_limit"
+            return checked
+        if selected != frame["fact_ids"]:
+            frame["fact_ids"] = selected
+            changed.append(frame["frame_id"])
+    if changed:
+        repaired = apply_pack(repaired, pack, sources,
+                              render=bool((dsl.get("citation_audit") or {}).get("rendered")))
+        if (repaired.get("citation_audit") or {}).get("status") != "structure_checked":
+            audit["repair_skip_reason"] = "citation_recheck_failed"
+            return checked
+        # Citation assembly must never rewrite or remove a teaching view.
+        immutable = ("title", "learning_goal", "visual_objects", "state_snapshot", "animations",
+                     "interaction_hooks", "checks", "depends_on_parameters")
+        old_frames = {frame["frame_id"]: frame for frame in dsl.get("frames", [])}
+        if (len(repaired.get("frames", [])) != len(old_frames)
+                or any(frame["frame_id"] not in old_frames or any(frame.get(key) != old_frames[frame["frame_id"]].get(key)
+                           for key in immutable) for frame in repaired.get("frames", []))):
+            audit["repair_skip_reason"] = "citation_recheck_changed_view"
+            return checked
+    else:
+        if suggestions:
+            audit["repair_skip_reason"] = "no_new_fact_binding"
+            return checked
+        blocker = _source_view_repair_blocker(dsl, pack, rejected)
+        if blocker:
+            audit["repair_skip_reason"] = blocker
+            return checked
+        strategy = "bound_source_excerpt_view"
+        repaired = _source_view_repair(dsl, pack, rejected)
     result = await _review_visuals_once(repaired, pack, sources, llm_call=llm_call)
-    result["visual_evidence_audit"]["repair"] = {"strategy": "bound_source_excerpt_view", "attempts": 1,
-        "frame_ids": sorted(rejected), "initial_review": deepcopy(audit),
+    result["visual_evidence_audit"]["repair"] = {"strategy": strategy, "attempts": 1,
+        "frame_ids": sorted(changed if changed else rejected), "initial_review": deepcopy(audit),
         "fact_catalog_unchanged": True}
     return result
 

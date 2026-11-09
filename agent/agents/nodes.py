@@ -532,12 +532,17 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
         review_mode = ("逐项复核已有组件。" if component_plan else
                        "本计划没有query_plan组件。只复核objectives和outline的整份范围，"
                        "components必须为空数组，不创建组件编号；仍须报告扩题、缺题及不确定性。")
-        return await call_llm_structured(
+        response = await call_llm_structured(
             system_prompt=SCOPE_REVIEW_PROMPT,
             user_message=review_mode + "\n" + _prompt_json(scope_review_input(user_input, candidate)),
             output_schema=scope_review_schema(component_plan=component_plan), temperature=0,
             max_tokens=4096, routing_key="planner",
         )
+
+        from services.task_scope_review import apply_scope_review
+
+        apply_scope_review(user_input, candidate, response, require_relations=True)
+        return response
 
     async def repair_scope(candidate, feedback, protected):
         return await call_llm_structured(
