@@ -40,6 +40,14 @@ nine comparator checks. Sandboxed async runs were stopped after a traceback
 located a block in Windows `socket._fallback_socketpair` during event-loop
 creation, before the async test body. The same test file passed with local socket
 access; no application or evaluator behavior was bypassed to obtain the result.
+Full current-revision offline verification at `0450b3c`: **2287 passed,
+15 skipped, 9 deselected**, `tmp/unified-offline-comparison-final.log` (98.66s).
+The log hash is retained in `tmp/compare-guard-acceptance/full-regression-receipt.json`.
+The current Docker daemon was unavailable during a read-only service check, so
+this is not a fresh PostgreSQL or live-container switch verification. Source and
+Compose defaults remain false; no activation was performed. Eight earlier
+acceptance/accounting receipts are hash-bound in `readiness-evidence-index.json`
+in that same directory. Online quality and paid-authorization limitations persist.
 
 The exposed three-case development replay at `3e359e7` is preserved in
 `tmp/ue25/controlprojection2`. All three workflows returned, but only the matrix
