@@ -20,6 +20,12 @@ The cumulative 25 CNY authorization conservatively occupies **24.489489 CNY**,
 leaving **0.510511 CNY**. This is reservation/confirmed-usage accounting, not a
 supplier-invoice reconciliation. No further paid calls were started afterwards.
 
+The user explicitly declined the proposed additional 25 CNY package on
+2026-11-09 (Asia/Shanghai): the cumulative ceiling remains **25 CNY** and no
+new paid acceptance run will start. The existing ledger and historical proposal
+are unchanged; the decision receipt is `tmp/ue25/next-package-declined.json`.
+The goal remains blocked, not complete, and gray rollout remains disabled.
+
 The exposed three-case development replay at `3e359e7` is preserved in
 `tmp/ue25/controlprojection2`. All three workflows returned, but only the matrix
 task structurally completed. Ruby exercised the reviewed delivery-control
