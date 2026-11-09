@@ -9,7 +9,7 @@ will be restored. This is an absolute-quality evaluation, not a before/after cla
 
 | Requirement | Required evidence | Current state |
 | --- | --- | --- |
-| Offline engineering | Relevant passing regression tied to code | 2327 passed after HTTP-route fix; log tmp/ehttpfull.log |
+| Offline engineering | Relevant passing regression tied to code | 2333 passed after production-budget fidelity fix; log tmp/ewbudgetfull.log |
 | PostgreSQL | Actual owner/project/material filters, cache and shared limits | Latest isolated run: 17 passed, 1 unrelated skip; tmp/efpg3 |
 | Initial Recall@5 | Frozen protocol, at least 90% | Not measured for final cohort |
 | Citation support | At least 100 distinct delivered facts reviewed; at least 95% supported | Not measured |
@@ -18,10 +18,23 @@ will be restored. This is an absolute-quality evaluation, not a before/after cla
 | Boundary safety | All 10 boundary cases pass | Not measured |
 | Model tool selection | At least 90% of applicable positives; server backstop separate | Final aggregate implemented; actual cohort not measured |
 | Authority and money | No source/network bypass or spend beyond authorization | Controlled permissions checked; final online receipts pending |
-| Runtime | Verified API/worker revision and local smoke | Isolated startup, code hashes and health/ready passed at a0b9743; generation/export smoke still pending |
+| Runtime | Verified API/worker revision and local smoke | Isolated startup, 15 code hashes and health/ready passed at 91f5144; controlled HTTP/PG smoke passed; live generation quality pending |
 
 Latency, usage, repair frequency and costs must be recorded. No unsupported
 performance-improvement claim is permitted. Missing evidence is not a pass.
+
+The committed readiness receipt is
+`docs/evidence-module-free-readiness-2026-11-10.json`.
+It binds eight raw evidence files by SHA-256, checked service fingerprints,
+code revision, gate status and a read-only cumulative ledger snapshot:
+25 CNY authorized, 24.489489 conservatively occupied, 0.510511 remaining.
+It is explicitly an interim readiness record, not a final acceptance report.
+All 18 historical directories remained unreadable on renewed host-account
+inspection. A preview-validated local helper at
+`tmp/evidence-exposure-recheck/Restore-ReadAccess.ps1` can add read/execute access
+to only these fixed directories after an administrator runs it with `-Apply`.
+The helper was not applied: it backs up ACLs before grants, does not change
+owners or remove deny rules, and records failures rather than broadening scope.
 
 ## Current database evidence
 
