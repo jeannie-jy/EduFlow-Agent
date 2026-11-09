@@ -13,6 +13,9 @@ from evals.datasets.evidence_module_candidates_20261110.boundary_annotations imp
 from evals.datasets.evidence_module_candidates_20261110.dijkstra_annotations import (
     CASES as DIJKSTRA,
 )
+from evals.datasets.evidence_module_candidates_20261110.semantic_inventory import (
+    bind_semantic_inventory,
+)
 from evals.datasets.evidence_module_candidates_20261110.sort_annotations import CASES as SORTS
 from evals.graders.evidence_spans import validate_gold
 
@@ -58,6 +61,11 @@ def main():
               "cases": cases, "positive_cases": len(groups), "boundary_cases": len(BOUNDARIES),
               "distinct_gold_facts": len({f["gold_fact_id"] for c in cases for f in c.get("required_facts", [])}),
               "missing": ["historical exposure audit", "final source review and freeze"]}
+    result["semantic_inventory"] = bind_semantic_inventory(cases)
+    result["annotation_review"] = {"reviewer_type": "self_source_review", "premises_checked": True,
+        "identity_dedup_checked": True, "actual_delivery_reviewed": False,
+        "basis": "Implementation-qualified propositions; documentation claims are distinct from code behavior. "
+                 "Repeated identical propositions reuse gold IDs. Actual delivered facts require their own review."}
     assert result["distinct_gold_facts"] >= 100
     assert len(documents) >= 5 and len({s["collection_id"] for s in sources}) >= 2
     args.output.parent.mkdir(parents=True, exist_ok=True)

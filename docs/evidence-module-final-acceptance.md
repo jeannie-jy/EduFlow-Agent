@@ -130,7 +130,15 @@ Questions distinguish source code, documentation assertions and example expectat
 they never assert that examples were actually executed.
 
 This is a complete case draft, not a formal frozen manifest or a measured
-quality result. Semantic identity review and final source review remain pending.
+quality result. Self source review now includes an explicit 113-proposition
+semantic inventory (`semantic_inventory.py`), checked against the distinct source
+statements. Repeated queue initialization reuses the same gold identity. Document
+assertions and code statements are separately qualified, rather than claiming the
+document is an execution report. Draft v2 is `tmp/evidence-candidates-draft/all-v2.json`.
+This is author self-review, not an independent external review. Actual delivered
+claims still need their own semantic deduplication; matching multiple gold IDs
+does not count as multiple distinct delivered facts. Final exposure review and
+freeze remain pending.
 The 18 historical directories remained
 unreadable even with Windows extended paths; ACL inspection was also denied for
 the current account. Access results: `tmp/evidence-exposure-recheck/directory-access.json`.
