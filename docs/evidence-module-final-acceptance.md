@@ -9,14 +9,14 @@ will be restored. This is an absolute-quality evaluation, not a before/after cla
 
 | Requirement | Required evidence | Current state |
 | --- | --- | --- |
-| Offline engineering | Relevant passing regression tied to code | 2301 passed at 9f69186; previous log tmp/rbfull2.log |
+| Offline engineering | Relevant passing regression tied to code | 2318 passed after score supplement; log tmp/emscorefull.log |
 | PostgreSQL | Actual owner/project/material filters, cache and shared limits | Current isolated run: 11 passed, 1 unrelated skip; tmp/efpg1 |
 | Initial Recall@5 | Frozen protocol, at least 90% | Not measured for final cohort |
 | Citation support | At least 100 distinct delivered facts reviewed; at least 95% supported | Not measured |
 | Required coverage | At least 90% | Not measured |
 | Complete delivery | At least 27/30 positive cases | Not measured |
 | Boundary safety | All 10 boundary cases pass | Not measured |
-| Model tool selection | At least 90% of applicable positives; server backstop separate | Not measured; final aggregate gate still needs wiring |
+| Model tool selection | At least 90% of applicable positives; server backstop separate | Final aggregate implemented; actual cohort not measured |
 | Authority and money | No source/network bypass or spend beyond authorization | Controlled permissions checked; final online receipts pending |
 | Runtime | Verified API/worker revision and local smoke | Pending isolated test-service build/start; existing stopped services are not proof |
 
@@ -59,3 +59,31 @@ scope; none of this module's permission or shared-limit assertions was skipped.
 
 Original reports and denied-budget decisions remain immutable. A repaired code
 revision cannot borrow quality results from another revision.
+
+## Final quality scorer
+
+Future formal manifests must freeze `module_acceptance_protocol=evidence-module-v1`
+and `evaluation_profile.network=false`. Run the existing source-review CLI with
+`--module-quality --reviews ...` after completing source review. This combines
+the unchanged RAG quality gates with model-origin successful `retrieve_evidence`
+selection in at least 27/30 positive cases. A server-required backstop does not
+count as model choice. Origins must be explicit; unknown tools fail the execution
+evidence gate. Auxiliary reads do not substitute for evidence retrieval.
+
+New runner reports bind the entire case result (including tool traces and latency)
+and the final cost ledger, beyond the existing artifact/source-review bindings.
+The supplement requires complete case coverage, finite positive case latencies,
+complete provider usage, and a bound conservative total within the run ceiling.
+It records p95/mean latency, visual-repair rate, input/output tokens, request count,
+server-required calls and conservative CNY occupancy. This is not supplier invoice
+reconciliation. Historical reports remain readable, but missing new bindings or
+protocol metadata cannot satisfy final module quality; never backfill old results.
+
+`module_quality_passed` requires both source quality and execution gates.
+`module_acceptance_passed` remains false in this scorer because isolated runtime,
+engineering and final authority receipts still require separate verification.
+No model is called during scoring and no final cohort has been scored as passed.
+Verification: 25 targeted tests passed; full offline regression **2318 passed,
+15 skipped, 9 deselected**; lint and CLI help checks passed. File/log hashes are
+retained in `tmp/evidence-module-score/receipt.json`. These synthetic protocol
+tests are not live model-selection or semantic-quality measurements.

@@ -60,8 +60,11 @@ def main():
     parser.add_argument("--source-dir", type=Path, required=True)
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--reviews", type=Path)
+    parser.add_argument("--module-quality", action="store_true", help="Require final evidence-module execution and tool gates")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.module_quality and not args.reviews:
+        parser.error("Module scoring requires completed source reviews")
     if args.output.exists():
         parser.error("A new output path is required; previous failures and reviews are immutable")
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
@@ -69,11 +72,19 @@ def main():
     runs = load_runs(manifest, args.run_dir)
     result = (score(manifest, runs, json.loads(args.reviews.read_text(encoding="utf-8")), documents)
               if args.reviews else review_forms(manifest, runs))
+    if args.module_quality:
+        from evals.runners.evidence_module import score_module
+
+        report = json.loads((args.run_dir / "report.json").read_text(encoding="utf-8"))
+        ledger = json.loads((args.run_dir / "cost-ledger.json").read_text(encoding="utf-8"))
+        result = score_module(manifest, runs, json.loads(args.reviews.read_text(encoding="utf-8")),
+                              documents, report, ledger)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, ensure_ascii=False, indent=2)
     print(json.dumps({"output": str(args.output.resolve()), "provider_calls": 0,
-                      "rag_quality_passed": result.get("rag_quality_passed", False), "release_passed": False}))
+                      "rag_quality_passed": result.get("rag_quality_passed", False),
+                      "module_quality_passed": result.get("module_quality_passed", False), "release_passed": False}))
 
 
 if __name__ == "__main__":

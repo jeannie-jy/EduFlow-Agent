@@ -333,7 +333,7 @@ async def run(args):
                             stage=args.stage, served_models=list(report.get("served_models", [])),
                             source_bindings=[source_bindings[sid] for sid in selected_sources])
                     (output / f"{case['case_id']}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-                    report["results"][case["case_id"]] = {"artifact_sha256": digest(artifact),
+                    report["results"][case["case_id"]] = {"case_result_sha256": digest(result), "artifact_sha256": digest(artifact),
                         "citation_audit": artifact.get("citation_audit"), "module_errors": state.get("module_errors", {})}
                     from evals.case_execution import record_case_execution
 
@@ -358,6 +358,8 @@ async def run(args):
                                               or report.get("budget_stopped")),
                        "estimated_cny": sum(row.get("estimated_cny", 0) for row in budget.requests),
                        "authorization": authorization.snapshot()})
+        ledger_path = output / "cost-ledger.json"
+        report["cost_ledger_sha256"] = digest(json.loads(ledger_path.read_text(encoding="utf-8"))) if ledger_path.is_file() else None
         (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps({key: report[key] for key in ("database_cleaned", "reserved_upper_cny", "estimated_cny", "authorization")}, indent=2))
     return report
