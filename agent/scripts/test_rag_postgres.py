@@ -59,7 +59,8 @@ def main() -> int:
             receipt["migration_completed"] = True
             tests = ["tests/test_structured_parent_postgres.py", "tests/test_teacher_library_postgres.py",
                      "tests/test_material_index_postgres.py", "tests/test_material_embedding_postgres.py",
-                     "tests/test_web_evidence_postgres.py", "tests/test_unified_evidence_postgres.py"]
+                     "tests/test_web_evidence_postgres.py", "tests/test_unified_evidence_postgres.py",
+                     "tests/test_evidence_http_postgres.py"]
             if args.include_reranker:
                 tests.append("tests/test_agentic_retrieval_postgres.py")
             result = subprocess.run([sys.executable, "-m", "pytest", *tests, "-q", "-p", "no:cacheprovider",

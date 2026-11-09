@@ -9,8 +9,8 @@ will be restored. This is an absolute-quality evaluation, not a before/after cla
 
 | Requirement | Required evidence | Current state |
 | --- | --- | --- |
-| Offline engineering | Relevant passing regression tied to code | 2318 passed after score supplement; log tmp/emscorefull.log |
-| PostgreSQL | Actual owner/project/material filters, cache and shared limits | Current isolated run: 11 passed, 1 unrelated skip; tmp/efpg1 |
+| Offline engineering | Relevant passing regression tied to code | 2327 passed after HTTP-route fix; log tmp/ehttpfull.log |
+| PostgreSQL | Actual owner/project/material filters, cache and shared limits | Latest isolated run: 17 passed, 1 unrelated skip; tmp/efpg3 |
 | Initial Recall@5 | Frozen protocol, at least 90% | Not measured for final cohort |
 | Citation support | At least 100 distinct delivered facts reviewed; at least 95% supported | Not measured |
 | Required coverage | At least 90% | Not measured |
@@ -125,6 +125,32 @@ Verification: 25 targeted tests passed; full offline regression **2318 passed,
 15 skipped, 9 deselected**; lint and CLI help checks passed. File/log hashes are
 retained in `tmp/evidence-module-score/receipt.json`. These synthetic protocol
 tests are not live model-selection or semantic-quality measurements.
+
+## HTTP/PG smoke and generation-admission correction
+
+New ASGI HTTP tests with real isolated PostgreSQL found a real authenticated
+generation-start failure without an Idempotency-Key: an import inside the optional
+idempotency branch shadowed module-level SQLAlchemy `select`. The normal admission
+path raised UnboundLocalError. Removing that redundant local import fixes the
+existing endpoint without API/schema or authorization changes.
+
+Six HTTP/PG cases now pass: ordinary requests with/without an idempotency key;
+strict selection refusing missing consent before credential resolution; strict
+selection accepting stored consent and preserving normalized no-web constraints;
+persisted fact/citation/interaction roundtrip; and incomplete-evidence export
+returning HTTP 409 before creating an export job. The actor and provider-credential
+boundaries are controlled; SSE is not opened, no real workflow/render is started,
+and rate limiting does not touch business Redis. This proves HTTP contracts, not
+real-model output quality or authentication-login behavior.
+
+`tmp/efpg2` retains the original failures and confirms cleanup. After the fix,
+`tmp/efpg3` records **17 passed, 1 skipped**, real local reranking and database
+cleanup with zero provider calls. The skip is the same out-of-scope parser
+candidate exchange described above. Full offline regression: **2327 passed,
+21 skipped, 9 deselected**, `tmp/ehttpfull.log`; six of these skips are precisely
+the HTTP/PG tests separately executed above. Lint passed. Container fingerprints
+now include generation/export routes, persistence, main and DB model code;
+the changed generation route requires a new runtime-version check.
 
 ## Provisional case preparation
 

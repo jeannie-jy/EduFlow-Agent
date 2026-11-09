@@ -696,8 +696,6 @@ async def start_generation(
         # Return the original stream for a client retry instead of re-running
         # admission checks or consuming another unit.  The stream keeps the
         # credential version captured by the first request.
-        from sqlalchemy import select
-
         from db.models import UsageLedger
         existing = await session.scalar(select(UsageLedger).where(
             UsageLedger.user_id == current_user.id,
