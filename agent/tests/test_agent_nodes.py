@@ -20,6 +20,7 @@ from tests.conftest import (
 # ============================================================================
 
 
+@pytest.mark.usefixtures("isolated_planner_scope")
 class TestPlannerNode:
     """Planner Agent 节点测试。"""
 
@@ -66,7 +67,7 @@ class TestPlannerNode:
 
     @pytest.mark.asyncio
     async def test_planning_with_materials(self):
-        """带材料输入时应将材料内容包含在上下文中。"""
+        """资料正文不参与定义教师要求；证据由后续统一检索取得。"""
         from agents.nodes import planner_node
 
         plan_output = {
@@ -88,8 +89,8 @@ class TestPlannerNode:
         # 验证 user_message 包含材料文本
         call_args = mock_llm.call_args
         user_msg = call_args[1]["user_message"]
-        assert "图论基础" in user_msg
-        assert "user_materials" in user_msg
+        assert "图论基础" not in user_msg
+        assert "user_materials" not in user_msg
 
     @pytest.mark.asyncio
     async def test_planning_with_constraints(self):
@@ -150,6 +151,7 @@ class TestPlannerNode:
             "outline",
             "teaching_approach",
             "estimated_total_frames",
+            "query_goals",
         }
 
     @pytest.mark.asyncio
@@ -262,6 +264,7 @@ class TestPlannerNode:
 # ============================================================================
 
 
+@pytest.mark.usefixtures("isolated_optional_evidence")
 class TestKnowledgeNode:
     """Knowledge Agent 节点测试。"""
 
@@ -373,25 +376,26 @@ class TestKnowledgeNode:
 
 
 @pytest.mark.asyncio
-async def test_knowledge_selected_materials_no_evidence_never_calls_llm_or_tools():
+async def test_knowledge_selected_materials_no_evidence_never_generates_facts():
+    from types import SimpleNamespace
     from agents.nodes import knowledge_node
+    from services.query_plan import build_query_plan
 
     state = AgentStateFactory.with_plan()
     state["constraints"] = {"knowledge_scope": "selected_materials"}
-    state["enable_tools"] = True
-    state["enable_retrieval"] = False
-    state["project_id"] = "00000000-0000-0000-0000-000000000001"
-    state["actor_id"] = "00000000-0000-0000-0000-000000000002"
+    state["teaching_plan"]["query_plan"] = build_query_plan([{"description": "资料定义", "kind": "material",
+        "requirements": ["资料如何定义主题"], "premises": [], "queries": ["定义"]}], state["user_input"])
     evidence = {"status": "no_evidence", "sources": []}
-    with (
-        patch("services.retrieval.retrieve_knowledge_context", new=AsyncMock(return_value=evidence)) as retrieve,
-        patch("services.tool_runtime.run_tool_calling_loop", new_callable=AsyncMock) as tools,
-        patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm,
-    ):
+    session = SimpleNamespace(result=evidence, upgraded=True, direct_enhanced=False, events=[])
+    with (patch("services.evidence_workflow.run_evidence_workflow", new=AsyncMock(
+              return_value=(state["teaching_plan"], session, evidence, []))) as workflow,
+          patch("services.retrieval.retrieve_knowledge_context", new=AsyncMock()) as legacy,
+          patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm):
         result = await knowledge_node(state)
-    assert retrieve.await_args.kwargs["selected_materials_only"] is True
+    workflow.assert_awaited_once()
     assert result["knowledge_graph"]["concepts"] == []
-    tools.assert_not_awaited()
+    assert result["retrieval"]["status"] == "no_evidence"
+    legacy.assert_not_awaited()
     llm.assert_not_awaited()
 
 

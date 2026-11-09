@@ -304,9 +304,7 @@ async def test_provider_unavailable_is_not_repaired_as_invalid_planning(monkeypa
     from openai import APIStatusError
 
     from agents.nodes import planner_node
-    from config import get_settings
 
-    monkeypatch.setattr(get_settings(), "unified_evidence_enabled", True)
     response = httpx.Response(402, request=httpx.Request("POST", "https://api.deepseek.com/v1/chat/completions"))
     error = APIStatusError("PRIVATE BODY", response=response, body={"error": "PRIVATE BODY"})
     with patch("agents.nodes.call_llm_structured", AsyncMock(side_effect=error)) as model:

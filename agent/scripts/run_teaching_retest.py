@@ -86,13 +86,9 @@ def main():
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--pricing-checked")
     parser.add_argument("--execute", action="store_true")
-    parser.add_argument("--unified-evidence", action="store_true",
-                        help="Exercise unified evidence tool routing in candidate development mode")
     parser.add_argument("--authorization-ledger", type=Path,
                         help="Existing separately approved ledger inside shared workspace tmp; never creates one")
     args = parser.parse_args()
-    if args.unified_evidence and args.mode != "candidate":
-        parser.error("Unified evidence is candidate-only")
     root = Path(__file__).resolve().parents[2]
     workspace = shared_workspace(root)
     suite = json.loads(args.suite.read_text(encoding="utf-8"))

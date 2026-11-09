@@ -735,7 +735,8 @@ class TestHITLInterruptResume:
 
         with patch("db.database.async_session_factory") as mock_factory:
             mock_factory.return_value = mock_db_session
-            with patch("agents.nodes.knowledge_node", side_effect=mock_knowledge):
+            with (patch("agents.nodes.knowledge_node", side_effect=mock_knowledge),
+                      patch("agents.nodes.planner_node", new=AsyncMock(return_value={"teaching_plan": {"objectives": ["理解算法"]}, "pending_approval": None}))):
                 with patch("agents.nodes.coder_node", side_effect=mock_coder):
                     with patch("agents.nodes.quality_node", side_effect=mock_quality):
                         events = []

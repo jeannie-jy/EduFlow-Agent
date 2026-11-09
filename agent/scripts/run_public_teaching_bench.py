@@ -29,10 +29,7 @@ async def run(args):
     import config
 
     settings = config.Settings(_env_file=str(getattr(args, "environment_file", root / ".env")))
-    unified = getattr(args, "unified_evidence", False)
-    if unified and (implementation != root or args.stage == "baseline"):
-        raise ValueError("Unified evidence requires current implementation and candidate/development stage")
-    settings.unified_evidence_enabled = unified
+    unified = implementation == root
     independent = getattr(args, "independent_v2", False)
     production_retest = getattr(args, "production_retest", False)
     if independent:
@@ -40,15 +37,12 @@ async def run(args):
 
         manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
         _canonical_documents, frozen_parsed = load_bundle(manifest, args.source_dir)
-        settings.agentic_rag_enabled = args.stage == "candidate"
-        settings.agentic_open_rag_enabled = False
         settings.web_search_enabled = False
         settings.teaching_evidence_enabled = args.stage == "candidate"
     if args.agentic_v3:
         if implementation != root or (args.stage != "development" and not independent):
             raise ValueError("Agentic V3 is currently a development diagnostic only")
         settings.structured_material_enabled = True
-        settings.agentic_rag_enabled = True
         settings.teaching_evidence_enabled = True
     if hasattr(settings, "teaching_evidence_enabled") and args.stage == "candidate":
         settings.teaching_evidence_enabled = True
@@ -124,7 +118,7 @@ async def run(args):
                   pricing_checked=args.pricing_checked,
                   base_revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=implementation, text=True).strip())
     report["runtime_flags"] = {name: getattr(settings, name) for name in (
-        "agentic_rag_enabled", "agentic_open_rag_enabled", "web_search_enabled", "teaching_evidence_enabled")}
+        "web_search_enabled", "teaching_evidence_enabled")}
     files = ["agents/nodes.py", "services/knowledge_library.py", "services/retrieval.py", "services/module_dispatcher.py",
              "generators/frames_generator.py", "generators/video_generator.py"]
     if (implementation / "agent/services/teaching_evidence.py").exists():
@@ -145,7 +139,7 @@ async def run(args):
                       "services/visual_evidence.py",
                       "evals/cny_budget.py", "evals/provider_budget.py", "scripts/run_public_teaching_bench.py"])
     report["implementation_sha256"] = {file: hashlib.sha256((implementation / "agent" / file).read_bytes()).hexdigest() for file in files}
-    report["runtime_flags"]["unified_evidence_enabled"] = unified
+    report["evidence_orchestration"] = "unified" if unified else "external_checkout"
     if unified:
         for file in ("services/evidence_retrieval.py", "services/evidence_workflow.py", "services/tool_runtime.py"):
             report["implementation_sha256"][file] = hashlib.sha256((implementation / "agent" / file).read_bytes()).hexdigest()
@@ -378,7 +372,6 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--stage", choices=["baseline", "candidate", "development"], required=True)
     parser.add_argument("--agentic-v3", action="store_true", help="Current-code development diagnostic, with actual Planner and local reranking")
-    parser.add_argument("--unified-evidence", action="store_true", help="Exercise unified tool routing; keeps existing execution and cost authorization checks")
     parser.add_argument("--budget-cny", type=float, required=True)
     parser.add_argument("--pricing-checked", required=True)
     parser.add_argument("--execute", action="store_true")

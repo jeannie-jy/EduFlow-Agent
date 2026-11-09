@@ -28,13 +28,9 @@ def main():
                         help="Explicit separately approved trial ceiling, at most 15 CNY; default remains 6.5")
     parser.add_argument("--pricing-checked")
     parser.add_argument("--execute", action="store_true")
-    parser.add_argument("--unified-evidence", action="store_true",
-                        help="Use unified evidence tool routing for the frozen candidate run")
     parser.add_argument("--authorization-ledger", type=Path,
                         help="Existing separately approved ledger inside shared workspace tmp; never creates one")
     args = parser.parse_args()
-    if args.unified_evidence and args.stage != "candidate":
-        parser.error("Unified evidence is a candidate configuration; baseline must remain unchanged")
     root = Path(__file__).resolve().parents[2]
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))

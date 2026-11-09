@@ -72,8 +72,6 @@ def main():
     settings = get_settings()
     result["provider_readiness"] = {"web_search_enabled": settings.web_search_enabled,
         "tavily_credential_configured": bool(settings.tavily_api_key),
-        "agentic_rag_enabled": settings.agentic_rag_enabled,
-        "agentic_open_rag_enabled": settings.agentic_open_rag_enabled,
         "reranker_cache_present": settings.reranker_model_dir.is_dir()}
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

@@ -287,7 +287,7 @@ async def test_unified_repair_keeps_failure_status_with_existing_sources(fixture
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("unified", [False, True])
+@pytest.mark.parametrize("unified", [True])
 async def test_main_node_uses_components_and_bounded_review_repair_without_legacy_fallback(fixture, monkeypatch, unified):
     import json
 
@@ -296,8 +296,6 @@ async def test_main_node_uses_components_and_bounded_review_repair_without_legac
 
     topic, plan, sources, initial = fixture
     sources[0]["metadata"] = {"diagnostic": "RANKING_METADATA_SENTINEL" * 300}
-    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", not unified)
-    monkeypatch.setattr(get_settings(), "unified_evidence_enabled", unified)
     monkeypatch.setattr(get_settings(), "teaching_evidence_enabled", False)
     retrieve = AsyncMock(side_effect=[{"status": "ok", "sources": sources[:1]},
                                      {"status": "ok", "sources": sources[1:]}])

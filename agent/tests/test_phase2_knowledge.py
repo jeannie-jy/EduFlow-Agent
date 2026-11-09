@@ -60,6 +60,7 @@ class TestKnowledgeNodeOutputSchema:
         assert '"relation"' in source
 
 
+@pytest.mark.usefixtures("isolated_optional_evidence")
 class TestKnowledgeNodeFallback:
     """Knowledge Agent 异常回退测试。"""
 

@@ -1,16 +1,30 @@
 # Unified evidence retrieval rollout
 
-## State and activation
+## Current orchestration
 
-The new workflow is opt-in with `UNIFIED_EVIDENCE_ENABLED=true`. The default is
-false. API and task-worker Compose services receive the setting. Restart the
-corresponding processes after changing configuration. No schema migration is
-needed. Old and new orchestration do not run simultaneously for a request.
+At the user's explicit request, unified evidence orchestration is now the only
+Knowledge entry. There is no rollout/Agentic entry-selection switch. Restart API
+and task-worker processes to load this code; this change does not deploy or
+restart services automatically. No upload/parser/index-schema change is involved.
+Ordinary and enhanced algorithms remain behind the same evidence session.
+The old knowledge_search handler and registration are removed; historical traces
+and citations remain readable. Network permission, resource limits and tool
+execution controls remain independent.
 
-This is the gray-rollout stage, not a semantic quality release. Do not delete
-the legacy entry or switch the default until the acceptance gates below pass.
-Rollback during gray rollout means disabling the switch and restarting; after
-legacy removal rollback means deploying the previous release.
+This is a user-requested architectural cutover, **not online quality acceptance**.
+Earlier failed/incomplete online reports below are preserved as historical
+records. Their references to disabled gray switches describe that historical
+revision, not the current code. Remaining generation-quality defects are not
+claimed fixed. There is no new paid acceptance authorization.
+
+Cutover verification: **2287 passed, 15 skipped, 9 deselected** in the full
+offline/non-render regression (`tmp/unified-cleanup-done.log`, 85.08s). The three
+acceptance/retest CLI help checks pass without the removed entry switch. The
+registry rejects execution of historical `knowledge_search` as
+`denied / TOOL_NOT_ALLOWED`; historical trace grading remains supported.
+The updated interview script describes the unified code path. No paid model
+calls or deployment/service restarts were performed for this cutover. Existing
+API/task-worker processes must reload this revision to use the new code.
 
 ## Latest acceptance decision (2026-11-09, Asia/Shanghai)
 
@@ -437,27 +451,18 @@ and charged usage. Tool envelopes carry duration/origin; routing_events carry
 strategy decisions and upgrade reasons. Persistent tool trace summaries retain
 origin and strategy without recording private queries or source bodies.
 
-## Final legacy removal gate
+## Legacy cleanup
 
-Only after offline, isolated PostgreSQL and authorized online acceptance:
+The user explicitly requested removal before completion of the earlier online
+rollout gate. The former three-entry Knowledge branch, direct repair fallback,
+knowledge_search execution capability and entry-selection flags are removed.
+Bottom-level retrieval algorithms and historical data readers remain. Historical
+comparison must identify an actual frozen baseline revision, not pretend that a
+current-code flag still selects the old orchestration.
 
-1. Make unified execution the default and verify the release.
-2. Delete the gray switch, old Knowledge routing branch, knowledge_search
-   registry/handler, duplicate retrieval repair entry and old orchestration flags.
-3. Update preflight/benchmark scripts and their tests that still reference the
-   old flags. Retain independent network, resource and authorization limits.
-4. Retain basic/agentic retrieval algorithms behind the unified service, historic
-   citation readers, persisted traces and material parser compatibility.
+## 面试逐字稿
 
-This ordering deliberately leaves the old code during gray rollout; it is not
-a claim that the final deletion stage has already been accepted or completed.
-
-## 面试逐字稿（仅描述开启新流程时）
-
-证据获取统一通过受控工具入口。模型可以提出查询或选择教学目标，但不能指定
-账号、资料权限和网络授权。服务端根据资料目标及组件数量选择普通或增强检索。
-普通检索没有取得证据，或组件级诊断发现缺口时，最多升级一次，并继承原有范围
-和预算。模型漏调用时由服务端补齐并单独记录，不计为模型选工具成功。正式事实
-生成使用服务端保留的原文目录，不依赖可能截断的工具消息。目前新流程已实现，
-但默认关闭，尚未通过完整在线质量验收，不能说已上线或已经提升教学质量。
-工程回归与真实教学质量验收分别报告。
+以 `interview-notes/RAG检索链路面试逐字稿.md` 为当前完整讲稿。当前链路为 Planner
+生成查询计划，Knowledge 创建统一会话，受控 retrieve_evidence 工具进入服务端普通／
+增强策略，最终统一事实和引用核验。模型不选择策略、账号、来源权限或预算。
+代码已经采用该架构，不代表已有生产上线或完整在线质量提升的证据。

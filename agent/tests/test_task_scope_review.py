@@ -142,11 +142,16 @@ async def test_baseline_scope_failure_stops_before_knowledge_or_coder():
     output = {"objectives": ["比较元素", "证明复杂度"], "outline": [],
               "estimated_total_frames": 3, "teaching_approach": "解释",
               "suggested_parameters": [{"key": "size"}]}
-    review = {"plan_verdict": "unsupported", "reason": "额外复杂度证明", "components": []}
+    output["query_goals"] = [{"description": "元素比较", "kind": "material", "scope": "requested",
+        "requirements": [{"question": "比较哪些元素", "task_quote": "说明比较哪些元素"}],
+        "premises": [], "queries": ["比较元素"]}]
+    review = {"plan_verdict": "unsupported", "reason": "额外复杂度证明",
+        "components": [{"component_id": "g1.c1", "verdict": "supported", "reason": "教师要求",
+                        "scope_kind": "teaching_content"}], "missing_requirements": []}
     with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=[output, review, output, review])) as model:
         result = await planner_node({"user_input": "说明比较哪些元素", "constraints": {"knowledge_scope": "selected_materials"}})
     assert model.await_count == 4
-    assert model.call_args_list[1].kwargs["output_schema"]["properties"]["components"]["maxItems"] == 0
+    assert model.call_args_list[1].kwargs["output_schema"]["properties"]["components"]["maxItems"] == 56
     assert "说明比较哪些元素" in model.call_args_list[1].kwargs["user_message"]
     assert result["planning_failure"]["code"] == "task_scope_review_rejected"
     assert result["status"] == "failed" and result["dsl"] == {}

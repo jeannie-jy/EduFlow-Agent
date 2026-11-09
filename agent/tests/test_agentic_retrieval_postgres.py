@@ -81,9 +81,7 @@ async def test_actual_goal_retrieval_rank_restore_and_owner_project_scope(monkey
             # Real SQL/local ranking and main-node wiring, with synthetic model
             # fixtures. This checks the protocol, never semantic acceptance.
             from agents.nodes import knowledge_node
-            from config import get_settings
 
-            monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
             async def model(**kwargs):
                 assert kwargs["max_attempts"] == 1
                 if "reviews" in kwargs["output_schema"]["properties"]:

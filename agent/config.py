@@ -140,15 +140,12 @@ class Settings(BaseSettings):
     embedding_dimension: int = Field(default=1024, ge=1, le=8192)
     # Every persisted vector in the shared knowledge index uses this model.
     knowledge_embedding_model: str = "text-embedding-v4"
-    unified_evidence_enabled: bool = False  # Gray rollout; remove legacy routing after quality acceptance.
     knowledge_v2_enabled: bool = False
     teaching_evidence_enabled: bool = False  # Candidate rollout; semantic/coverage acceptance required before enabling.
     structured_material_enabled: bool = False  # Versioned v3 candidate; keep old parser readable during rollout.
-    agentic_rag_enabled: bool = False  # Goal-level retrieval/repair candidate; acceptance required.
     reranker_model_dir: Path = Path(__file__).resolve().parent / ".cache/models/bge-reranker-v2-m3"
     reranker_device: Literal["auto", "cpu", "cuda"] = "auto"
     web_search_enabled: bool = False  # Enable only after provider and evidence acceptance.
-    agentic_open_rag_enabled: bool = False  # Candidate open-scope evidence loop; requires agentic_rag_enabled.
     tavily_api_key: str = Field(default="", repr=False)
     web_search_daily_credits: int = Field(default=30, ge=0, le=10000)
     web_search_monthly_credits: int = Field(default=300, ge=0, le=100000)

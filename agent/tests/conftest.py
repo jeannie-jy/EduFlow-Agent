@@ -377,3 +377,22 @@ def mock_embedding_client():
         mock_client.embeddings.create = AsyncMock()
         mock_get.return_value = mock_client
         yield mock_client
+
+
+@pytest.fixture
+def isolated_planner_scope():
+    """Unit prompt/schema tests isolate scope review, covered by its own suites."""
+    async def accept(topic, plan, **kwargs):
+        from agents.nodes import _bounded_teaching_plan
+        return _bounded_teaching_plan(plan), None
+    with patch("services.scope_planning.resolve_scope", new=AsyncMock(side_effect=accept)):
+        yield
+
+
+@pytest.fixture
+def isolated_optional_evidence():
+    """Graph-generation unit tests isolate the separately tested evidence workflow."""
+    async def optional(state, plan):
+        return plan, None, {"status": "not_requested", "sources": []}, []
+    with patch("services.evidence_workflow.run_evidence_workflow", new=AsyncMock(side_effect=optional)):
+        yield

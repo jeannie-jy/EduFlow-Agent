@@ -296,11 +296,9 @@ async def test_payload_change_during_review_cannot_borrow_old_receipt():
 
 @pytest.mark.asyncio
 async def test_production_frames_generator_runs_visual_veto_after_fact_citation_gate(monkeypatch):
-    from config import get_settings
     from generators.frames_generator import FramesGenerator
 
     artifact, pack, sources, plan = fixture()
-    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
     model = AsyncMock(side_effect=lambda **kwargs: response(kwargs, "unsupported"))
     with (patch("agents.nodes._generate_coder_batches", new=AsyncMock(return_value={"frames": artifact["frames"]})),
           patch("agents.llm_client.call_llm_structured", new=model)):
@@ -314,24 +312,20 @@ async def test_production_frames_generator_runs_visual_veto_after_fact_citation_
 
 
 @pytest.mark.asyncio
-async def test_legacy_disabled_path_does_not_add_a_provider_request(monkeypatch):
+async def test_missing_fact_pack_does_not_add_a_provider_request():
     from agents.nodes import _review_material_visuals
-    from config import get_settings
 
-    artifact, _, sources, _ = fixture()
-    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", False)
+    artifact = {"frames": []}
     with patch("services.visual_evidence.review_visuals_once", new=AsyncMock()) as review:
-        assert await _review_material_visuals(artifact, {"retrieval": {"sources": sources}}) is artifact
+        assert await _review_material_visuals(artifact, {}) is artifact
     review.assert_not_awaited()
 
 
 @pytest.mark.asyncio
 async def test_production_coder_path_runs_the_same_bound_visual_veto(monkeypatch):
     from agents.nodes import coder_node
-    from config import get_settings
 
     artifact, pack, sources, plan = fixture()
-    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
     model = AsyncMock(side_effect=lambda **kwargs: response(kwargs, "uncertain"))
     with (patch("agents.nodes._generate_coder_batches", new=AsyncMock(return_value={"frames": artifact["frames"]})),
           patch("agents.llm_client.call_llm_structured", new=model)):

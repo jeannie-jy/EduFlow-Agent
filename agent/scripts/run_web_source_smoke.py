@@ -134,7 +134,7 @@ async def run(args, bound):
     root = Path(__file__).resolve().parents[2]
     workspace = shared_workspace(root)
     settings = config.Settings(_env_file=str(workspace / ".env"))
-    settings.agentic_rag_enabled = settings.agentic_open_rag_enabled = settings.web_search_enabled = True
+    settings.web_search_enabled = True
     settings.reranker_model_dir = workspace / "agent/.cache/models/bge-reranker-v2-m3"
     settings = install_benchmark_settings(settings)
 

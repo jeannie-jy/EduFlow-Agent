@@ -65,7 +65,8 @@ async def test_frames_module_replays_real_coder_output_without_losing_required_f
 
     data = fixture()
     pack = build_pack(data["raw_facts"], data["sources"], data["plan"])
-    with patch("agents.nodes._generate_coder_batches", new=AsyncMock(return_value={"frames": data["raw_frames"], "parameters": []})):
+    with (patch("agents.nodes._generate_coder_batches", new=AsyncMock(return_value={"frames": data["raw_frames"], "parameters": []})),
+          patch("agents.nodes._review_material_visuals", new=AsyncMock(side_effect=lambda dsl, state: dsl))):
         result = await FramesGenerator().generate(teaching_plan=data["plan"],
             knowledge_graph={"sources": data["sources"], "teaching_evidence_pack": pack},
             user_input=data["topic"], constraints={"knowledge_scope": "selected_materials"}, project_id="replay")

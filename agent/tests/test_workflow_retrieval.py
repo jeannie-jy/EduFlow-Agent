@@ -34,8 +34,8 @@ async def test_knowledge_node_injects_citable_untrusted_evidence():
     }
     with (
         patch(
-            "services.retrieval.retrieve_knowledge_context",
-            new=AsyncMock(return_value=retrieval),
+            "services.evidence_workflow.run_evidence_workflow",
+            new=AsyncMock(side_effect=lambda state, plan: (plan, None, {**retrieval, "status": "not_required"}, [])),
         ),
         patch("agents.nodes.call_llm_structured", new=AsyncMock(return_value=llm_output)) as llm,
     ):
@@ -45,7 +45,7 @@ async def test_knowledge_node_injects_citable_untrusted_evidence():
     assert "trust=\"untrusted\"" in prompt
     assert "algo-dijkstra-constraints" in prompt
     assert result["knowledge_graph"]["sources"][0]["source_id"] == "algo-dijkstra-constraints"
-    assert result["retrieval"]["status"] == "ok"
+    assert result["retrieval"]["status"] == "not_required"
 
 
 @pytest.mark.asyncio

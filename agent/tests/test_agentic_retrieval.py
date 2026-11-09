@@ -84,9 +84,7 @@ async def test_retrieval_outage_is_not_classified_as_missing_course_content():
 @pytest.mark.asyncio
 async def test_planner_adds_atomic_goals_and_independent_scope_veto(monkeypatch):
     from agents.nodes import planner_node
-    from config import get_settings
 
-    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
     raw_goal = goal("解释机制", ["mechanism", "mechanism equivalent"])
     raw_goal["scope"] = "requested"
     raw_goal["requirements"] = [{"question": "解释机制", "task_quote": "解释机制"}]

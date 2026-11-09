@@ -61,9 +61,7 @@ async def test_agentic_task_plan_does_not_read_source_answers_before_retrieval(m
     from unittest.mock import AsyncMock, patch
 
     from agents.nodes import planner_node
-    from config import get_settings
 
-    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
     topic = "解释队列访问机制"
     response = {"objectives": [topic], "outline": [{"step": 1, "title": "机制", "key_points": [topic],
         "estimated_frames": 2}], "teaching_approach": "问题驱动", "estimated_total_frames": 2,
@@ -93,9 +91,7 @@ async def test_quote_id_repair_still_requires_independent_review_and_stops_after
     from unittest.mock import AsyncMock, patch
 
     from agents.nodes import planner_node
-    from config import get_settings
 
-    monkeypatch.setattr(get_settings(), "agentic_rag_enabled", True)
     topic = "解释队列访问机制"
     valid = {"objectives": [topic], "outline": [], "teaching_approach": "解释",
              "estimated_total_frames": 2, "query_goals": [{"description": topic, "kind": "material", "scope": "requested",
