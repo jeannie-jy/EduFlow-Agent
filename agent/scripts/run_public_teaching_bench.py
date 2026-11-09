@@ -335,11 +335,18 @@ async def run(args):
                     (output / f"{case['case_id']}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
                     report["results"][case["case_id"]] = {"case_result_sha256": digest(result), "artifact_sha256": digest(artifact),
                         "citation_audit": artifact.get("citation_audit"), "module_errors": state.get("module_errors", {})}
-                    from evals.case_execution import record_case_execution
+                    from evals.case_execution import (
+                        record_case_execution,
+                        stop_for_known_quality_failure,
+                    )
 
                     stop = record_case_execution(report, case["case_id"], state,
                                                  budget_stopped=getattr(budget, "budget_stopped",
                                                                         getattr(budget, "stopped", False))) or stop
+                    quality_mode = ("diagnostic" if production_retest else "formal"
+                                    if manifest.get("module_acceptance_protocol") == "evidence-module-v1" else None)
+                    stop = stop_for_known_quality_failure(report, case, result, mode=quality_mode,
+                        positive_total=sum(c["kind"] == "positive" for c in manifest["cases"])) or stop
                 except Exception as exc:
                     report["results"][case["case_id"]] = {"error_type": type(exc).__name__}
                     raise

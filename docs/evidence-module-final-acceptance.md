@@ -60,6 +60,27 @@ scope; none of this module's permission or shared-limit assertions was skipped.
 Original reports and denied-budget decisions remain immutable. A repaired code
 revision cannot borrow quality results from another revision.
 
+## Execution stop protection
+
+New diagnostics stop at the first known structural delivery failure. Formal runs
+with the frozen module protocol stop after the fourth positive delivery failure
+or fourth missing successful model-origin retrieval (27/30 is then impossible).
+Planning rejection, module errors, failed citation checks or rejected/unavailable
+visuals establish necessary-condition failures, not a semantic quality score.
+Boundary refusal is not counted as positive delivery failure. Semantic source
+review remains required; structural success never certifies it. Quality stops are
+recorded separately from budget stops and cannot pass final execution scoring.
+Historical runs without the final protocol retain their previous execution rules.
+Verification: 27 targeted tests and **2323 full offline tests passed**, 15 skipped,
+9 deselected (`tmp/efstopfull.log`). No paid requests were made.
+
+The first isolated runtime attempt (`tmp/ert1`) failed at the harness's 1200-second
+build timeout before service startup; its project was cleaned. Further observation
+showed Docker's export child continued after its parent timeout and eventually
+created the image for `b3b91db`. The original failed receipt is retained. Image
+existence alone is not runtime acceptance; API/worker startup, hashes and readiness
+still need validation. No business service was restarted.
+
 ## Final quality scorer
 
 Future formal manifests must freeze `module_acceptance_protocol=evidence-module-v1`

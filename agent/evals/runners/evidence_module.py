@@ -42,6 +42,7 @@ def execution_summary(manifest, runs, report, ledger):
     if (set(runs) != expected or set(report.get("results", {})) != expected
             or report.get("manifest_sha256") != digest(manifest)
             or report.get("run_complete") is not True or report.get("budget_stopped") is not False
+            or report.get("quality_stopped") is True
             or report.get("independent_acceptance") is not True):
         issues.append("complete_bound_independent_run_required")
     for cid, run in runs.items():
