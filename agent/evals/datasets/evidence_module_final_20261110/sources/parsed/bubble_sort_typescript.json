@@ -1,0 +1,33 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "ee48a80714bd246ca1241704e3785f5f78116460cef46136e754e5ee94efddd0",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "/**\n * @function bubbleSort\n * @description Bubble sort algorithm is simple and easy. In bubble sort every pair of adjacent value is compared and swap if the first value is greater than the second one. By this with every iteration the greatest value goes to the right side making it ascending order.This algorithm is not suitable for large data sets as its average and worst-case time complexity is quite high.\n * @Complexity_Analysis\n * Space complexity - O(1)\n * Time complexity\n *      Best case   -   O(n^2)\n *                      The best case occurs when an array is already sorted.\n *      Worst case  -   O(n^2)\n *                      The worst case occurs when an array is reverse sorted.\n *      Average case -  O(n^2)\n *                      The average case occurs when an array is reverse sorted.\n *\n * @param {number[]} arr - The input array\n * @return {number[]} - The sorted array.\n * @see [Bubble Sort](https://www.freecodecamp.org/news/bubble-sort)\n * @example bubbleSort([8, 3, 5, 1, 4, 2]) = [1, 2, 3, 4, 5, 8]\n */\n\nexport const bubbleSort = (arr: number[]): number[] => {\n  for (let i = 0; i < arr.length; i++) {\n    for (let j = 0; j < arr.length - 1; j++) {\n      //iterating till the 2nd last element of array\n      if (arr[j] > arr[j + 1]) {\n        //current indexed number > next indexed number\n        const temp: number = arr[j] //swapping two numbers\n        arr[j] = arr[j + 1]\n        arr[j + 1] = temp\n      }\n    }\n  }\n  return arr\n}\n",
+      "blocks": [
+        {
+          "block_id": "18e045ccf32694c0b56deef1d913f41a8662ceb55f4367557cdc2fde71eebad2",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1036,
+          "heading_path": [],
+          "parent_key": "6a0b57f3a5320d23a83fa7d371145f07052f9d186db0b64a8114ca705552d22d",
+          "indexable": true
+        },
+        {
+          "block_id": "935e7a9bce475246c3f45762e2c84bf487493f52093293c8bb9d3b7c58c45bfe",
+          "kind": "paragraph",
+          "start": 1038,
+          "end": 1469,
+          "heading_path": [],
+          "parent_key": "6a0b57f3a5320d23a83fa7d371145f07052f9d186db0b64a8114ca705552d22d",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 1470
+}

@@ -1,0 +1,168 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "92f75263f2e6481fe50575871e403eb4fe71da248463109471b185bf1b82bacc",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "\n\"\"\"\n    dijkstra(graph::Vector{Vector{Tuple{Int,Int}}}, source::Int)\n\nGiven a directed graph with weights on the arcs and a source vertex, the dijkstra algorithm\ncalculates the distance from the source to all other vertices, and the solution tree associated\nwith those distances. The solution tree is given by a vector `prev` which stores the source of the\narc that arrives at each vertex. By definition: distance[source] = prev[source] = 0. If a vertex v\nis not reachable from the source, then distance[v] = prev[v] = -1.\n\n# Arguments:\n- `graph`: a directed graph with weights on the arcs\n- `source`: the source vertex from which the distances will be calculated\n\n# Example\n```jldoctest\ngraph = [\n    [(2, 8), (3, 6), (4, 4)],\n    [(3, 1), (5, 5)],\n    [(5, 4)],\n    [(2, 3), (5, 9)],\n    [(1, 2), (3, 2), (4, 5)],\n    [(1, 1), (4, 3)],\n]\ndistances, prev = dijkstra(graph, 1)\n\nprintln(\"v | dist | path\")\nfor v in eachindex(graph)\n    distance = distances[v] == -1 ? \"  NR\" : lpad(distances[v], 4) # NR: Non Reachable\n    path = join(get_dijkstra_path(prev, v), \" -> \")\n    println(\"\\$v | \\$distance | \\$path\")\nend\n\n# output\n\nv | dist | path\n1 |    0 | 1\n2 |    7 | 1 -> 4 -> 2\n3 |    6 | 1 -> 3\n4 |    4 | 1 -> 4\n5 |   10 | 1 -> 3 -> 5\n6 |   NR | \n```\n\nContributed By: [Gabriel Soares](https://github.com/gosoares)\n\"\"\"\nfunction dijkstra(graph::Vector{Vector{Tuple{Int,Int}}}, source::Int)\n    # V = {1, 2, ..., length(graph)}: set of vertices\n    # A = {(i, j): i and j are adjacents; i,j in V}: set of arcs\n    # graph[i] = {(j, distance[i to j]): (i, j) in A}: adjacency list\n\n    # distance[j] min distance from source to j\n    distance::Vector{Int} = fill(typemax(Int), length(graph))\n    prev::Vector{Int} = fill(-1, length(graph))\n    visited::Vector{Bool} = falses(length(graph))\n    pq = MinHeap{Tuple{Int,Int}}() # (distance, vertex) | priority queue\n\n    distance[source] = 0\n    prev[source] = 0 # to mark the source\n    push!(pq, (0, source))\n\n    while !isempty(pq)\n        # get the vertex that was not yet visited and the distance from the source is minimal\n        dv, v = pop!(pq)\n        visited[v] && continue\n        visited[v] = true\n\n        for (u, dvu) in graph[v] # dvu: distance from v to u\n            # check if u can be reached through v with a smaller distance than the current\n            if !visited[u] && dv + dvu < distance[u]\n                distance[u] = dv + dvu\n                prev[u] = v\n                push!(pq, (distance[u], u))\n            end\n        end\n    end\n\n    replace!(distance, typemax(Int) => -1) # distance[v] = -1 means that v is not reachable from source\n    return distance, prev\nend\n\n\"\"\"\n    get_dijkstra_path(tree::Vector{Int}, dest::Int)\n\nGiven a solution `tree` from the [`dijkstra`](@ref) algorithm, extract the path from the source to\n`dest`, including them.\n\n# Arguments:\n- `tree`: solution tree from the [`dijkstra`](@ref) algorithm\n- `dest`: path's destionation vertex\n\"\"\"\nfunction get_dijkstra_path(tree::Vector{Int}, dest::Int)\n    path = Int[]\n    tree[dest] == -1 && return path # not reachable\n\n    while dest != 0\n        push!(path, dest)\n        dest = tree[dest]\n    end\n    return reverse!(path)\nend\n",
+      "blocks": [
+        {
+          "block_id": "bff56f903b94c649d855bd1b5dd10acef776f627659a2fb729a2be07b7139a45",
+          "kind": "paragraph",
+          "start": 1,
+          "end": 69,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "24ba45a44c7f9843c88c001cb51612392f7644458d3b92b045fbb82062e9abe2",
+          "kind": "paragraph",
+          "start": 71,
+          "end": 523,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "292e7aa87913c48feaa44cd791a5b2cdf82cf5d565612dca4db2b854d768c8c9",
+          "kind": "paragraph",
+          "start": 525,
+          "end": 664,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "b669087d1198d14efe2d8c14051d8dd637e113a8b5b8e80ef3e1906171199a69",
+          "kind": "paragraph",
+          "start": 666,
+          "end": 877,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "925dc8160b5a9cff0bd75e44ceb31745bc2bb58674969481b39a60cf8b024e03",
+          "kind": "paragraph",
+          "start": 879,
+          "end": 1115,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "8d073a972d60230a0a30624d521cc8fc678b9a6959aad1398b2249ec1db89081",
+          "kind": "paragraph",
+          "start": 1117,
+          "end": 1125,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "d33fc705b68f1913a2b7f8c29e1fde21194be0fbebac476eefc86fb7f3b144ba",
+          "kind": "paragraph",
+          "start": 1127,
+          "end": 1253,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "f51306484e237952e4a9bc9f5b62be3544bae45b86208414c427e7c38133bf01",
+          "kind": "paragraph",
+          "start": 1255,
+          "end": 1579,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "a8c691066e38a9c5e04103598e802a46392f73a58b878f54119bd735b1926711",
+          "kind": "paragraph",
+          "start": 1581,
+          "end": 1861,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "c9b7df8bb654ec30e7a4981967d72c1f3ce34869f197aa99443b3939b44c85e7",
+          "kind": "paragraph",
+          "start": 1863,
+          "end": 1956,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "16789dcebb044b28608fff57eb18a03a83268b2f3052c52014048f30ac870085",
+          "kind": "paragraph",
+          "start": 1958,
+          "end": 2156,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "70ed43ae83db62d4e29a33524ffbc6e4dab634164d95d0cd672c91362d0e4d6a",
+          "kind": "paragraph",
+          "start": 2158,
+          "end": 2509,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "5b85c59bc70347535d6d7995027bb8544700c6d464a210b45f28793ed238c6a8",
+          "kind": "paragraph",
+          "start": 2511,
+          "end": 2644,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "02ba928184749ff488cedaed81ae74bcea5396b557cde0f57111a0c0f4a3571e",
+          "kind": "paragraph",
+          "start": 2646,
+          "end": 2701,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "fdb7a788b924c867070f81bdb7b408d38d330d4f8c5c8fee6cd09e0ef9fd7097",
+          "kind": "paragraph",
+          "start": 2703,
+          "end": 2825,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "354e4c8609a8255d333075f13bfb0360e101693f083bf9c22d185bb5f3cb2c6b",
+          "kind": "paragraph",
+          "start": 2827,
+          "end": 3068,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        },
+        {
+          "block_id": "354e916dd1b22841e463441492f2e22f45540f4cc72b6c0318e8496900f9f5d5",
+          "kind": "paragraph",
+          "start": 3070,
+          "end": 3179,
+          "heading_path": [],
+          "parent_key": "14d4d50ece4ba982461d9bff677bda76b859de041ca6481cc0a9ee85ff6b62cb",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 3180
+}

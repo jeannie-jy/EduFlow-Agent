@@ -1,0 +1,60 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "95fb620184528e23c2a651e7e76f71173a3ab86c5bb458e52db39f0cb23e7936",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "package sort\n\n/**\n * This method implements the Generic Bubble Sort\n *\n * @param array The array to be sorted\n * Sorts the array in increasing order\n *\n * Worst-case performance\tO(n^2)\n * Best-case performance\tO(n)\n * Average performance\tO(n^2)\n * Worst-case space complexity\tO(1)\n **/\nfun <T : Comparable<T>> bubbleSort(array: Array<T>) {\n    val length = array.size - 1\n\n    for (i in 0..length) {\n        var isSwapped = false\n        for (j in 1..length) {\n            if (array[j] < array[j - 1]) {\n                isSwapped = true\n                swapElements(array, j, j - 1)\n            }\n        }\n\n        if (!isSwapped) break\n    }\n}\n\n/**\n * This method swaps the element at two indexes\n *\n * @param array The array containing the elements\n * @param idx1 Index of first element\n * @param idx2 Index of second element\n * Swaps the element at two indexes\n **/\nfun <T : Comparable<T>> swapElements(array: Array<T>, idx1: Int, idx2: Int) {\n    array[idx1] = array[idx2].also {\n        array[idx2] = array[idx1]\n    }\n}\n",
+      "blocks": [
+        {
+          "block_id": "f8c9703a2338435f58192f3743bf16d0c98c006e0a143ee3beedfa41083c6309",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 12,
+          "heading_path": [],
+          "parent_key": "12f70211f182ff0180643ccccb4383a9bd577d7d7a523e45abd66d25a8a38670",
+          "indexable": true
+        },
+        {
+          "block_id": "f1a1e1dadcc7127bc2f0cd6ae25ee12ba6be993fc5c5febf9e2115e9f3a86488",
+          "kind": "paragraph",
+          "start": 14,
+          "end": 371,
+          "heading_path": [],
+          "parent_key": "12f70211f182ff0180643ccccb4383a9bd577d7d7a523e45abd66d25a8a38670",
+          "indexable": true
+        },
+        {
+          "block_id": "ec6ade2c384f30d248d19ccaa667e30ba7f2dac24735ea284376c78bb67d7cd4",
+          "kind": "paragraph",
+          "start": 373,
+          "end": 606,
+          "heading_path": [],
+          "parent_key": "12f70211f182ff0180643ccccb4383a9bd577d7d7a523e45abd66d25a8a38670",
+          "indexable": true
+        },
+        {
+          "block_id": "49a0ba81aac79947018353269a59f7396c3f09eab12b7362546744f19aeccf5c",
+          "kind": "paragraph",
+          "start": 608,
+          "end": 645,
+          "heading_path": [],
+          "parent_key": "12f70211f182ff0180643ccccb4383a9bd577d7d7a523e45abd66d25a8a38670",
+          "indexable": true
+        },
+        {
+          "block_id": "29d6479eb0f86ed26f2d0abac9a04d1986e7d55d76e637ca44b15df607fde1f2",
+          "kind": "paragraph",
+          "start": 647,
+          "end": 1026,
+          "heading_path": [],
+          "parent_key": "12f70211f182ff0180643ccccb4383a9bd577d7d7a523e45abd66d25a8a38670",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 1027
+}

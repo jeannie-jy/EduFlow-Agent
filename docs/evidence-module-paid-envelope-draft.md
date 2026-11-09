@@ -1,7 +1,8 @@
 # Evidence module paid execution envelope — unapproved draft
 
-Status: **not authorized and not ready to execute**. Historical-source audit and
-formal case/code/model freeze must finish first. The current cumulative authority
+Status: **ready for authorization review, not authorized to execute**. Historical
+source audit and formal case/code/model freeze are complete, as bound in
+`docs/evidence-module-final-freeze-2026-11-10.json`. The current cumulative authority
 remains **25 CNY**, with **24.489489 CNY** conservatively occupied and
 **0.510511 CNY** remaining. This document does not change the ledger, reclaim
 historical charges or permit an online call.
@@ -30,11 +31,11 @@ Historical three-case development run `tmp/ue25/controlprojection2` used
 was 0.429432 CNY. It failed quality checks and is exposed development material;
 neither its outputs nor its cost guarantee future quality or spending.
 
-## Proposed package to review after readiness
+## Proposed package
 
 Proposed new cumulative ceiling: **42 CNY**, requiring **up to 17 CNY additional
-authorization**. This is a proposal only; do not ask again until free readiness
-and independence checks are resolved.
+authorization**. This is a proposal only. No ledger increase or reallocation
+has occurred. Candidate code is fixed at `45abd8835018a6b0c0444c8b78c1c8a6c3d54441`.
 
 | Stage | Hard allowance from remaining funds | Scope |
 | --- | --- | --- |
@@ -91,13 +92,17 @@ diagnostic failure or a mathematically unreachable formal gate. Preserve partial
 results as incomplete. Do not automatically spend the unallocated balance,
 retry a whole case, weaken quality gates or request another package on failure.
 
-## Required before an authorization request
+## Readiness for authorization review
 
-1. Resolve every historical exposure-audit gap and validate independent sources.
-2. Freeze case/source/gold digests, exact candidate revision, production workflow
-   caps, model configuration, no-network profile and scoring protocol.
-3. Rebind the three exposed diagnostics to that revision without modifying their
-   original failures; source-review the repair/interaction acceptance checks.
-4. Recheck prices and ledger balance, and present the final exact staged package
-   for explicit authorization. Current documents and goal instructions alone do
-   not authorize paid execution.
+1. Local historical exposure audit completed with no candidate matches and no
+   unreadable paths; scope limits and raw evidence digests are retained.
+2. Forty cases, six documents from three collections and 113 source-qualified
+   gold identities are frozen to candidate `45abd88`, production workflow caps,
+   model configuration, no-network profile and existing scoring protocols.
+3. The same three exposed diagnostic questions are rebound to that revision,
+   retaining original failures. Their review rubric is frozen separately.
+4. Formal zero-fee preflight passed; diagnostic preflight refused solely because
+   the original development-stage allowance is insufficient. Prices and ledger
+   were checked. Current documents and goal instructions alone do not authorize
+   paid execution. Supplier balance/availability and actual model quality remain
+   unverified. Recheck date-sensitive inputs immediately before any approved run.

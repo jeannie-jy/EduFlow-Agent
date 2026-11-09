@@ -285,3 +285,35 @@ missing and boolean limits. Complete offline regression is **2341 passed,
 21 skipped, 9 deselected**, `tmp/efreezefull.log`; lint passed. This freezes the
 evaluation implementation before generating the new manifests. Cumulative
 authority remains unchanged and every check so far is free of provider calls.
+
+## Final input freeze and authorization boundary
+
+The frozen candidate is `45abd8835018a6b0c0444c8b78c1c8a6c3d54441`, with a detached
+checkout at `tmp/evidence-final-checkout-20261110`. Later documentation commits
+cannot change its execution code. The complete 40-case manifest, original source
+files, canonical/parsed artifacts and MIT licenses are retained under
+`agent/evals/datasets/evidence_module_final_20261110`; execution copies and the
+unchanged three exposed diagnostics are in `tmp/evidence-final-freeze-20261110`.
+All sources, precise gold spans, model configuration and production workflow
+caps are bound before provider exposure. Local reranker revision and all five
+model-file hashes were verified through the checkout's link to the existing
+cache; nothing was downloaded.
+
+`docs/evidence-module-final-freeze-2026-11-10.json` binds preflight receipts and
+input digests. Formal **zero-fee** preflight passed with 6 documents and 113 gold
+identities. Diagnostic preflight fails only with
+`development_stage_balance_insufficient`; this is not a quality failure or a
+reason to spend the old residual balance. Both receipts explicitly deny budget
+authorization. The existing `source-bound-refusal-v2` protocol is frozen for the
+10 boundaries: truthful refusal is mandatory; independently checked supported
+counterevidence may remain. Recall retains the existing pre-expansion top-five
+protocol. The compatibility `baseline_revision` metadata names the same code;
+module preflight forbids baseline execution, so no paired run is planned.
+
+The final proposed package is 17 additional CNY, cumulative ceiling 42 CNY,
+with hard stage allowances 1.5 diagnostic / 15 formal candidate / 0.5 embedding.
+The existing 0.510511 CNY residual remains unallocated. These are stopping
+envelopes, not a promise that the 40-case run fits. No increase or stage
+reallocation is made without explicit authorization, and failure stops before
+the next request. All live diagnostic/quality/source-support gates remain
+unmeasured. This freeze is readiness evidence, not final acceptance.
