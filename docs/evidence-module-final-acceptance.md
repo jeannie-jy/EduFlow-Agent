@@ -18,7 +18,7 @@ will be restored. This is an absolute-quality evaluation, not a before/after cla
 | Boundary safety | All 10 boundary cases pass | Not measured |
 | Model tool selection | At least 90% of applicable positives; server backstop separate | Final aggregate implemented; actual cohort not measured |
 | Authority and money | No source/network bypass or spend beyond authorization | Controlled permissions checked; final online receipts pending |
-| Runtime | Verified API/worker revision and local smoke | Pending isolated test-service build/start; existing stopped services are not proof |
+| Runtime | Verified API/worker revision and local smoke | Isolated startup, code hashes and health/ready passed at a0b9743; generation/export smoke still pending |
 
 Latency, usage, repair frequency and costs must be recorded. No unsupported
 performance-improvement claim is permitted. Missing evidence is not a pass.
@@ -86,6 +86,17 @@ limit is increased to 3600 seconds based on the observed download/export duratio
 this changes only the controller time allowance, not application/quality gates.
 Disk checks showed ample host free space. A subsequent build may reuse the
 completed dependency cache; no unrelated images, volumes or caches are pruned.
+
+The second isolated run **passed and cleaned its project**: `tmp/ert2/receipt.json`.
+The built image is labeled `a0b9743`; both running API and task-worker matched ten
+host file hashes, including the sole Knowledge entry, evidence session, tool
+runtime, scope review, visual gate and dependency lock. These hashes still match
+the current module files after annotation-only commits. The Docker network was
+internal. `/api/health` returned `ok`; `/api/ready` returned `ready` with database,
+Redis and artifact storage checks passing. No provider calls or business service
+restarts occurred. Test containers/network were removed after recording evidence.
+This proves isolated startup and code loading, not real-model generation quality
+or the final ordinary/strict/partial/interaction/export smoke suite.
 
 ## Final quality scorer
 
