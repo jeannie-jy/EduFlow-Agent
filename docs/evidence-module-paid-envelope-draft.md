@@ -32,22 +32,22 @@ neither its outputs nor its cost guarantee future quality or spending.
 
 ## Proposed package to review after readiness
 
-Proposed new cumulative ceiling: **45 CNY**, requiring **up to 20 CNY additional
+Proposed new cumulative ceiling: **42 CNY**, requiring **up to 17 CNY additional
 authorization**. This is a proposal only; do not ask again until free readiness
 and independence checks are resolved.
 
 | Stage | Hard allowance from remaining funds | Scope |
 | --- | --- | --- |
-| Development diagnostics | 2 CNY | Three fixed historical cases, one workflow per case; stop at first failure |
-| Formal candidate generation | 16 CNY | One frozen 40-case run, only after all three diagnostics pass |
+| Development diagnostics | 1.5 CNY | Three fixed historical cases, one workflow per case; stop at first failure |
+| Formal candidate generation | 15 CNY | One frozen 40-case run, only after all three diagnostics pass |
 | Embedding | 0.5 CNY | Indexing and retrieval embeddings across both stages, no silent rebuilds |
-| Unallocated balance | 2.010511 CNY | Not spendable without an explicit reviewed stage allocation |
+| Unallocated balance | 0.510511 CNY | Not spendable without an explicit reviewed stage allocation |
 
-These amounts sum to 20.510511 CNY, the available amount **if** the cumulative
-ceiling were increased to 45 CNY. Baseline allowance is zero. Never create another
+These amounts sum to 17.510511 CNY, the available amount **if** the cumulative
+ceiling were increased to 42 CNY. Baseline allowance is zero. Never create another
 authorization ledger; any approved increase/allocation must use the existing
 `tmp/ue25/authorization.sqlite3` and preserve all prior reservations and receipts.
-The proposed 16 CNY formal allowance is a hard stopping envelope, not a claim
+The proposed 15 CNY formal allowance is a hard stopping envelope, not a claim
 that all 40 cases will fit. Straight-line extrapolation from the exposed
 three-case run is about 11.19 CNY for 40 workflows; different sources, repairs
 and production limits make this an uncertain planning reference only.
@@ -59,6 +59,10 @@ There are at most 3 diagnostic and 40 formal workflow executions, without an
 automatic full-workflow rerun. The model's internal call count is not known
 before execution; retain production limits rather than lowering them to fit an
 estimate. Every actual request and workflow budget receipt is recorded.
+
+The diagnostic 1.5 CNY and formal 15 CNY ceilings match the existing runner's
+reviewed maximums. This revises the earlier draft package, which exceeded those
+runner limits. No limit has been raised in code and no ledger was changed.
 
 ## Worst-request reservation and stop rules
 

@@ -105,7 +105,18 @@ def bundle_preflight(manifest: dict, source_dir: Path, *, stage: str, revision: 
     issues = list(result["issues"])
     if stage not in {"baseline", "candidate"} or revision != manifest.get(f"{stage}_revision"):
         issues.append("execution_revision_not_frozen")
-    if manifest.get("evaluation_profile") != {"modules": ["frames"], "generation": "production_defaults", "network": False}:
+    profile = manifest.get("evaluation_profile")
+    if manifest.get("module_acceptance_protocol") == "evidence-module-v1":
+        from evals.production_workflow import frozen_workflow_limits
+
+        if stage != "candidate":
+            issues.append("module_acceptance_candidate_only")
+        try:
+            frozen_workflow_limits(profile)
+        except ValueError:
+            issues.append("frozen_workflow_limits_required")
+        profile = {k: v for k, v in profile.items() if k != "workflow_budget"} if isinstance(profile, dict) else None
+    if profile != {"modules": ["frames"], "generation": "production_defaults", "network": False}:
         issues.append("explicit_production_frames_profile_required")
     for case in manifest.get("cases", []):
         try:

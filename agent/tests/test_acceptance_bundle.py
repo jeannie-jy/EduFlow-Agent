@@ -71,6 +71,36 @@ def test_hard_cap_trial_only_relaxes_full_envelope_and_keeps_frozen_gates(tmp_pa
     assert "execution_revision_not_frozen" in wrong_revision["issues"]
 
 
+@pytest.mark.parametrize("limits,passed", [({"max_tokens": 200000, "max_cost_usd": 10}, True),
+                                         (None, False), ({"max_tokens": True, "max_cost_usd": 1}, False),
+                                         ({"max_tokens": 100, "max_cost_usd": float("inf")}, False)])
+def test_module_bundle_accepts_only_valid_frozen_workflow_profile(tmp_path, limits, passed):
+    manifest, _, _ = bundle(tmp_path)
+    manifest["module_acceptance_protocol"] = "evidence-module-v1"
+    manifest["evaluation_profile"]["workflow_budget"] = limits
+    # Nonfinite values cannot be digested in a manifest either; test validation
+    # directly rather than constructing an invalid manifest digest.
+    if limits and limits.get("max_cost_usd") == float("inf"):
+        from evals.production_workflow import frozen_workflow_limits
+
+        with pytest.raises(ValueError):
+            frozen_workflow_limits(manifest["evaluation_profile"])
+        return
+    result = bundle_preflight(manifest, tmp_path, stage="candidate", revision="b" * 40,
+                             budget_policy="hard-cap-trial")
+    assert result["passed"] is passed, result["issues"]
+    assert result["budget_authorized"] is False
+
+
+def test_new_module_protocol_cannot_start_a_baseline_pair(tmp_path):
+    manifest, _, _ = bundle(tmp_path)
+    manifest["module_acceptance_protocol"] = "evidence-module-v1"
+    manifest["evaluation_profile"]["workflow_budget"] = {"max_tokens": 200000, "max_cost_usd": 10}
+    result = bundle_preflight(manifest, tmp_path, stage="baseline", revision=manifest["baseline_revision"],
+                             budget_policy="hard-cap-trial")
+    assert "module_acceptance_candidate_only" in result["issues"]
+
+
 @pytest.mark.parametrize("change", ["raw", "parsed", "canonical"])
 def test_any_source_or_extraction_change_is_rejected(tmp_path, change):
     manifest, _, _ = bundle(tmp_path)

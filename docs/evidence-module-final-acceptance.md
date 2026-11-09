@@ -9,7 +9,7 @@ will be restored. This is an absolute-quality evaluation, not a before/after cla
 
 | Requirement | Required evidence | Current state |
 | --- | --- | --- |
-| Offline engineering | Relevant passing regression tied to code | 2333 passed after production-budget fidelity fix; log tmp/ewbudgetfull.log |
+| Offline engineering | Relevant passing regression tied to code | 2338 passed after bundle budget-profile correction; log tmp/ebundlebudgetfull.log |
 | PostgreSQL | Actual owner/project/material filters, cache and shared limits | Latest isolated run: 17 passed, 1 unrelated skip; tmp/efpg3 |
 | Initial Recall@5 | Frozen protocol, at least 90% | Not measured for final cohort |
 | Citation support | At least 100 distinct delivered facts reviewed; at least 95% supported | Not measured |
@@ -247,3 +247,32 @@ historical request counts, exact pre-request reservation formulas and stopping
 rules. Its proposed ceiling is not authorization. Complete independence review
 and formal freeze before presenting a final paid package; current authority
 remains 25 CNY, and no model/embedding request was made.
+
+## Completed local historical-source audit
+
+All eighteen originally inaccessible directories are now readable. The additional
+eleven-directory audit read **8160 files**, with zero errors or candidate matches.
+Together the restored-directory audit covers **10829 descendant files**. A fresh
+workspace-history JSON audit covers **24172 files**, checking whole-file hashes,
+embedded source hash references and complete source text within decoded JSON
+strings. It found zero candidate matches and zero unreadable paths. Forty-three
+invalid JSON fixtures still had their bytes/hashes scanned; they are not reported
+as successfully decoded manifests. All 179 previously audited manifest records
+remain unchanged. Seventy-two historical source hashes do not overlap the six
+candidate source hashes. The declared exclusions are this run's source
+preparation, annotation drafts and audit outputs, not historical runs.
+
+`docs/evidence-module-source-audit-2026-11-10.json` binds these evidence inventories,
+the six candidate source identities and retained MIT license files. Independence
+is verified within the local execution-history scope; it does not claim supplier
+training-data independence or independent external human review. Original failed
+reports and incomplete audit receipts remain intact. Formal freeze is next.
+
+The final bundle preflight now accepts the required frozen production workflow
+budget fields and rejects missing/invalid limits. This fixes a contradiction
+between the runner and the older exact-profile check; it does not weaken source,
+revision, no-network or quality gates. The new module protocol accepts candidate
+execution only, preventing a baseline/candidate pair for this formal run.
+Full offline regression: **2338 passed, 21 skipped, 9 deselected**;
+`tmp/ebundlebudgetfull.log`, lint passed. Backend service fingerprints remain
+unchanged; the fixes affect evaluation code only.

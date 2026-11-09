@@ -10,7 +10,7 @@ def test_frozen_limits_checked_before_execution():
     settings = SimpleNamespace(llm_request_max_tokens=10, llm_request_max_cost_usd=1)
     validate_frozen_limits(settings, {"workflow_budget": {"max_tokens": 10, "max_cost_usd": 1}})
     for profile in (None, {}, {"workflow_budget": {"max_tokens": 20, "max_cost_usd": 1}}):
-        with pytest.raises(ValueError, match="Frozen workflow limits"):
+        with pytest.raises(ValueError, match="[Ff]rozen.*[Ll]imits|frozen production workflow limits"):
             validate_frozen_limits(settings, profile)
 
 
