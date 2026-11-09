@@ -91,16 +91,20 @@ tests are not live model-selection or semantic-quality measurements.
 ## Provisional case preparation
 
 The tracked `agent/evals/datasets/evidence_module_candidates_20261110` annotations
-currently cover ten Julia BFS questions with **30 distinct source-qualified facts**.
+now cover **30 positive questions, 10 boundaries and 113 source-qualified fact
+identities**, across Julia, Kotlin and TypeScript. Positive topics are balanced
+at ten each for bubble sort, BFS and Dijkstra.
 The preparation command verifies the downloaded source hash and every quote's exact
-canonical span. Generated draft: `tmp/evidence-candidates-draft/bfs.json`; source
+canonical span using the existing bundle/span validators. Generated full draft:
+`tmp/evidence-candidates-draft/all-v1.json` (the earlier BFS-only draft is retained); source
 preparation: `tmp/ue-next-freeze`. Each question includes the six-document candidate
 pool as authorized sources, rather than giving retrieval only the answer file.
 Questions distinguish source code, documentation assertions and example expectations;
 they never assert that examples were actually executed.
 
-This is a partial draft, not a formal frozen manifest. Bubble-sort/Dijkstra and
-boundary annotations remain incomplete. The 18 historical directories remained
+This is a complete case draft, not a formal frozen manifest or a measured
+quality result. Semantic identity review and final source review remain pending.
+The 18 historical directories remained
 unreadable even with Windows extended paths; ACL inspection was also denied for
 the current account. Access results: `tmp/evidence-exposure-recheck/directory-access.json`.
 Read-access restoration was requested; until audit evidence is complete, no candidate
