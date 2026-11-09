@@ -222,3 +222,28 @@ unreadable even with Windows extended paths; ACL inspection was also denied for
 the current account. Access results: `tmp/evidence-exposure-recheck/directory-access.json`.
 Read-access restoration was requested; until audit evidence is complete, no candidate
 may be labeled independently qualified. No provider exposure has occurred.
+
+## Partial access restoration and remaining audit
+
+After the user ran the administrator helper, the first seven `goal95-*`
+directories became readable. Its original recursive ACL backup then encountered
+a synthetic long-path storage fixture under `utall9`; Windows PowerShell's
+native-stderr handling terminated the helper before granting that directory.
+The follow-up helper now targets only the remaining eleven directories, uses
+Windows extended paths, captures native failures into logs and checks explicit
+exit codes. ACL backup still precedes every grant. The long-path backup command
+was verified on a newly created synthetic directory; the updated helper was
+previewed under Windows PowerShell without applying ACL changes.
+
+`tmp/evidence-exposure-recheck/restored-seven-audit.json` records an all-file
+read/hash/content-reference audit of the restored seven directories: **2669 files,
+zero errors, zero candidate-source matches**. The remaining eleven directories
+are not treated as audited. Earlier readiness receipts retain their original
+point-in-time status rather than being overwritten.
+
+An unapproved staged fee proposal is saved in
+`docs/evidence-module-paid-envelope-draft.md`, including verified official prices,
+historical request counts, exact pre-request reservation formulas and stopping
+rules. Its proposed ceiling is not authorization. Complete independence review
+and formal freeze before presenting a final paid package; current authority
+remains 25 CNY, and no model/embedding request was made.
