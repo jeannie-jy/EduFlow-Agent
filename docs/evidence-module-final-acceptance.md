@@ -9,7 +9,7 @@ will be restored. This is an absolute-quality evaluation, not a before/after cla
 
 | Requirement | Required evidence | Current state |
 | --- | --- | --- |
-| Offline engineering | Relevant passing regression tied to code | 2338 passed after bundle budget-profile correction; log tmp/ebundlebudgetfull.log |
+| Offline engineering | Relevant passing regression tied to code | 2341 passed after shared diagnostic/final budget freeze; log tmp/efreezefull.log |
 | PostgreSQL | Actual owner/project/material filters, cache and shared limits | Latest isolated run: 17 passed, 1 unrelated skip; tmp/efpg3 |
 | Initial Recall@5 | Frozen protocol, at least 90% | Not measured for final cohort |
 | Citation support | At least 100 distinct delivered facts reviewed; at least 95% supported | Not measured |
@@ -276,3 +276,12 @@ execution only, preventing a baseline/candidate pair for this formal run.
 Full offline regression: **2338 passed, 21 skipped, 9 deselected**;
 `tmp/ebundlebudgetfull.log`, lint passed. Backend service fingerprints remain
 unchanged; the fixes affect evaluation code only.
+
+New three-case diagnostic suites may also freeze workflow budget fields, with
+the same strict validation and pre-I/O comparison to production settings. Old
+exposed suites remain readable. They cannot silently alter production limits in
+a newly frozen diagnostic. Three additional controlled tests cover valid,
+missing and boolean limits. Complete offline regression is **2341 passed,
+21 skipped, 9 deselected**, `tmp/efreezefull.log`; lint passed. This freezes the
+evaluation implementation before generating the new manifests. Cumulative
+authority remains unchanged and every check so far is free of provider calls.

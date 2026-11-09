@@ -73,7 +73,8 @@ async def run(args):
     authorization_module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(authorization_module)
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-    if manifest.get("module_acceptance_protocol") == "evidence-module-v1":
+    if (manifest.get("module_acceptance_protocol") == "evidence-module-v1"
+            or "workflow_budget" in (manifest.get("evaluation_profile") or {})):
         from evals.production_workflow import validate_frozen_limits
 
         validate_frozen_limits(settings, manifest.get("evaluation_profile"))

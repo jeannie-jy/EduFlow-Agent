@@ -38,7 +38,16 @@ def retest_preflight(suite: dict, source_dir: Path, *, revision: str, exposed_ha
         issues.append("development_retest_suite_required")
     if suite.get("revision") != revision:
         issues.append("execution_revision_not_frozen")
-    if suite.get("evaluation_profile") != {"modules": ["frames"], "generation": "production_defaults", "network": False}:
+    profile = suite.get("evaluation_profile")
+    if isinstance(profile, dict) and "workflow_budget" in profile:
+        from evals.production_workflow import frozen_workflow_limits
+
+        try:
+            frozen_workflow_limits(profile)
+        except ValueError:
+            issues.append("frozen_workflow_limits_required")
+        profile = {k: v for k, v in profile.items() if k != "workflow_budget"}
+    if profile != {"modules": ["frames"], "generation": "production_defaults", "network": False}:
         issues.append("production_frames_profile_required")
     cases, sources = suite.get("cases", []), suite.get("sources", [])
     sids = {source["source_id"] for source in sources}

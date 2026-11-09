@@ -34,6 +34,16 @@ def test_development_retest_never_claims_independence_or_authorizes_provider_cal
     assert "development_stage_balance_insufficient" in check(suite, tmp_path, exposed, balance=.139611)["issues"]
 
 
+@pytest.mark.parametrize("limits,passed", [({"max_tokens": 200000, "max_cost_usd": 10}, True),
+                                         (None, False), ({"max_tokens": True, "max_cost_usd": 10}, False)])
+def test_frozen_production_budget_is_validated_for_new_diagnostics(tmp_path, limits, passed):
+    suite, exposed = suite_fixture(tmp_path)
+    suite["evaluation_profile"]["workflow_budget"] = limits
+    result = check(suite, tmp_path, exposed)
+    assert result["passed"] is passed, result["issues"]
+    assert result["budget_authorized"] is False
+
+
 @pytest.mark.parametrize("change,error", [
     ("unseen", "retest_requires_already_exposed_sources"),
     ("gold", "unscored_development_case_required"),
