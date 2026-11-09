@@ -152,6 +152,34 @@ the HTTP/PG tests separately executed above. Lint passed. Container fingerprints
 now include generation/export routes, persistence, main and DB model code;
 the changed generation route requires a new runtime-version check.
 
+That version check is now complete: `tmp/ert3/receipt.json` binds revision
+`91f5144d4435d9234b4a56acdaeee46b97bfc854`, both API and worker image identities,
+and 15 matching code fingerprints including the corrected generation endpoint.
+Health and readiness (PostgreSQL, Redis, artifact store) passed in an internal,
+disposable Docker project. Cleanup succeeded; provider calls were zero. This
+verifies the isolated test services, not an upgrade of business services or
+real-model generation quality.
+
+## Production budget fidelity in the evaluation runner
+
+The benchmark previously invoked the graph directly without production's
+per-workflow LLM budget scope. It now uses the same `_workflow_llm_budget`
+context as generation services and records its caps, token/cost usage and
+exhaustion flag with each case. The cumulative CNY authorization remains a
+separate, unchanged pre-request spending control; the production workflow scope
+does not authorize spending and its telemetry is not a supplier invoice.
+
+Formal module runs must freeze workflow limits matching production settings
+before execution. Missing or changed limits, missing case budget receipts or
+exhaustion cannot pass the execution scorer. Historical reports are not
+backfilled. Controlled tests cover inheritance, exhaustion, pre-execution
+configuration mismatch and malformed receipts: **23 passed**, lint passed.
+Full offline regression: **2333 passed, 21 skipped, 9 deselected**,
+`tmp/ewbudgetfull.log`. Skip classification remains as described above; no
+previously unexecuted integration check is silently counted as passing.
+No model or embedding request was made. Runtime fingerprints above remain
+applicable to service code; these later changes affect evaluation code only.
+
 ## Provisional case preparation
 
 The tracked `agent/evals/datasets/evidence_module_candidates_20261110` annotations

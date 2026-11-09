@@ -39,6 +39,11 @@ def execution_summary(manifest, runs, report, ledger):
         issues.append("frozen_module_protocol_required")
     if (manifest.get("evaluation_profile") or {}).get("network") is not False:
         issues.append("frozen_network_disabled_profile_required")
+    limits = (manifest.get("evaluation_profile") or {}).get("workflow_budget")
+    if (not isinstance(limits, dict) or type(limits.get("max_tokens")) is not int or limits["max_tokens"] <= 0
+            or not _number(limits.get("max_cost_usd")) or limits["max_cost_usd"] == 0):
+        issues.append("frozen_workflow_limits_required")
+        limits = None
     if (set(runs) != expected or set(report.get("results", {})) != expected
             or report.get("manifest_sha256") != digest(manifest)
             or report.get("run_complete") is not True or report.get("budget_stopped") is not False
@@ -46,6 +51,14 @@ def execution_summary(manifest, runs, report, ledger):
             or report.get("independent_acceptance") is not True):
         issues.append("complete_bound_independent_run_required")
     for cid, run in runs.items():
+        workflow = run.get("workflow_budget") or {}
+        if not isinstance(workflow, dict):
+            workflow = {}
+        if (limits is None or any(workflow.get(k) != limits[k] for k in ("max_tokens", "max_cost_usd"))
+                or workflow.get("exceeded") is not False
+                or type(workflow.get("used_tokens")) is not int or workflow["used_tokens"] < 0
+                or workflow["used_tokens"] > limits["max_tokens"]):
+            issues.append(f"missing_or_changed_workflow_budget:{cid}")
         if not _bound(report.get("results", {}).get(cid, {}).get("case_result_sha256"), run):
             issues.append(f"unbound_execution:{cid}")
         duration = run.get("duration_ms")

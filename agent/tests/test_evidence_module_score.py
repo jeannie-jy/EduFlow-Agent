@@ -9,9 +9,9 @@ from services.teaching_evidence import digest
 
 
 def fixture():
-    manifest = {"module_acceptance_protocol": "evidence-module-v1", "evaluation_profile": {"network": False},
+    manifest = {"module_acceptance_protocol": "evidence-module-v1", "evaluation_profile": {"network": False, "workflow_budget": {"max_tokens": 1000, "max_cost_usd": 1}},
                 "cases": [{"case_id": f"c{i}", "kind": "positive" if i < 30 else "boundary"} for i in range(40)]}
-    runs = {c["case_id"]: {"duration_ms": 100 + i, "tool_calls": [
+    runs = {c["case_id"]: {"duration_ms": 100 + i, "workflow_budget": {"max_tokens": 1000, "max_cost_usd": 1, "used_tokens": 100, "exceeded": False}, "tool_calls": [
         {"tool": "retrieve_evidence", "status": "ok", "invocation_origin": "model"}], "artifact": {}}
         for i, c in enumerate(manifest["cases"])}
     ledger = {"limit_cny": 2, "reserved_upper_cny": 1, "requests": [
@@ -63,6 +63,15 @@ def test_tool_metadata_tampering_is_bound_even_when_artifact_is_unchanged():
     assert "unbound_execution:c0" in result["issues"]
 
 
+@pytest.mark.parametrize("budget", [None, "invalid", {"max_tokens": 2000, "max_cost_usd": 1,
+                                                       "used_tokens": 100, "exceeded": False}])
+def test_missing_or_changed_production_limits_fail_closed(budget):
+    manifest, runs, report, ledger = fixture()
+    runs["c0"]["workflow_budget"] = budget
+    bind(report, runs, ledger)
+    assert "missing_or_changed_workflow_budget:c0" in execution_summary(manifest, runs, report, ledger)["issues"]
+
+
 @pytest.mark.parametrize("change", ["unknown_usage", "over_budget", "ledger_changed", "unknown_origin", "extra_tool", "old_protocol", "incomplete"])
 def test_incomplete_or_invalid_receipts_cannot_pass(change):
     manifest, runs, report, ledger = fixture()
@@ -90,11 +99,12 @@ def test_source_quality_and_execution_must_both_pass():
     from tests.test_teaching_rag_v2 import fixture as rag_fixture
 
     manifest, documents, runs, reviews = rag_fixture()
-    manifest.update(module_acceptance_protocol="evidence-module-v1", evaluation_profile={"network": False})
+    manifest.update(module_acceptance_protocol="evidence-module-v1", evaluation_profile={"network": False, "workflow_budget": {"max_tokens": 1000, "max_cost_usd": 1}})
     _, _, report, ledger = fixture()
     report["manifest_sha256"] = digest(manifest)
     for i, run in enumerate(runs.values()):
-        run.update(manifest_sha256=digest(manifest), duration_ms=i + 1, tool_calls=[
+        run.update(manifest_sha256=digest(manifest), duration_ms=i + 1,
+                   workflow_budget={"max_tokens": 1000, "max_cost_usd": 1, "used_tokens": 100, "exceeded": False}, tool_calls=[
             {"tool": "retrieve_evidence", "status": "ok", "invocation_origin": "model"}])
     bind(report, runs, ledger)
     passed = score_module(manifest, runs, reviews, documents, report, ledger)

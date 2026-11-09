@@ -73,6 +73,10 @@ async def run(args):
     authorization_module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(authorization_module)
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    if manifest.get("module_acceptance_protocol") == "evidence-module-v1":
+        from evals.production_workflow import validate_frozen_limits
+
+        validate_frozen_limits(settings, manifest.get("evaluation_profile"))
     output = args.output_dir.resolve()
     if output.exists() or not output.is_relative_to(root):
         raise ValueError("New benchmark output directory required")
@@ -276,7 +280,9 @@ async def run(args):
                 stop = False
                 try:
                     # The user-written task is visible; gold answers remain outside the prompt.
-                    state = await get_graph().ainvoke({"workflow_entry": "planner" if args.agentic_v3 or independent or unified else "knowledge", "project_id": str(pid),
+                    from evals.production_workflow import invoke_with_production_budget
+
+                    state, workflow_budget = await invoke_with_production_budget(get_graph(), {"workflow_entry": "planner" if args.agentic_v3 or independent or unified else "knowledge", "project_id": str(pid),
                         "actor_id": str(owner), "user_input": case["question"], "enable_retrieval": True,
                         "enable_tools": unified,
                         "selected_modules": ["frames"] if independent else ["frames", "video"], "approval_mode": False, "coder_batch_mode": True,
@@ -304,7 +310,7 @@ async def run(args):
                             logging.exception("Citation failure snapshot could not be saved")
                         raise
                     source = next(source for source in manifest["sources"] if source["source_id"] == selected_sources[0])
-                    result = {"artifact": artifact, "retrieval": state.get("retrieval", {}),
+                    result = {"artifact": artifact, "retrieval": state.get("retrieval", {}), "workflow_budget": workflow_budget,
                               "tool_calls": state.get("tool_calls", []),
                               "duration_ms": round((time.perf_counter() - case_started) * 1000, 3),
                               "teaching_plan": state.get("teaching_plan"), "teaching_evidence_pack": state.get("teaching_evidence_pack"),
@@ -341,7 +347,7 @@ async def run(args):
                     )
 
                     stop = record_case_execution(report, case["case_id"], state,
-                                                 budget_stopped=getattr(budget, "budget_stopped",
+                                                 budget_stopped=workflow_budget["exceeded"] or getattr(budget, "budget_stopped",
                                                                         getattr(budget, "stopped", False))) or stop
                     quality_mode = ("diagnostic" if production_retest else "formal"
                                     if manifest.get("module_acceptance_protocol") == "evidence-module-v1" else None)
