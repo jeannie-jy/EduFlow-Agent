@@ -1,5 +1,6 @@
 """Unified routing against a disposable PostgreSQL; no provider model calls."""
 
+import asyncio
 import os
 import uuid
 from unittest.mock import AsyncMock, patch
@@ -78,6 +79,34 @@ async def test_unified_real_library_scope_routing_and_ownership():
             assert enhanced["status"] == "ok" and enhanced["strategy"] == "agentic"
             assert enhanced["sources"][0]["chunk_id"] == basic["sources"][0]["chunk_id"]
             assert enhanced["trace"]["case_ranked_chunks"][0]["chunk_id"] == basic["sources"][0]["chunk_id"]
+            # Real PG retrieval must also obey the request-wide cache and upgrade
+            # lifecycle. Only evidence assessment/ranking are controlled here.
+            cached = request(project, owner)
+            with patch.object(cached, "_basic", AsyncMock(wraps=cached._basic)) as backend:
+                left, right = await asyncio.gather(cached.retrieve(topic), cached.retrieve(topic))
+                assert left["sources"] == right["sources"] and left["sources"]
+                assert backend.await_count == 1 and cached.calls == 1
+
+            upgraded = request(project, owner)
+            with patch("services.gap_retrieval.assess_evidence", AsyncMock(return_value={
+                    "missing_component_ids": ["g1.c1"], "conflicting_component_ids": []})), patch.object(
+                    upgraded, "_basic", AsyncMock(wraps=upgraded._basic)) as basic_backend:
+                first = await upgraded.retrieve(topic)
+                assert first["sources"] and first["strategy"] == "agentic" and upgraded.upgraded
+                await upgraded.retrieve(topic + " priority queue")
+                assert basic_backend.await_count == 1
+                stopped = await upgraded.repair(upgraded.plan, ["g1"])
+                assert stopped["stop_reason"] == "retrieval_limit" and not stopped["sources"]
+                assert upgraded.repair_count == 0
+
+            direct = request(project, owner, components=2)
+            assert (await direct.retrieve(topic))["sources"]
+            for _ in range(2):
+                assert (await direct.repair(direct.plan, ["g1"]))["sources"]
+            exhausted = await direct.repair(direct.plan, ["g1"])
+            assert exhausted["stop_reason"] == "retrieval_limit" and not exhausted["sources"]
+            assert direct.repair_count == 2 and not direct.upgraded
+
             for pid, actor in ((unlinked, owner), (foreign, other), (project, other)):
                 result = await request(pid, actor).retrieve(topic)
                 assert result["status"] == "no_evidence", result
