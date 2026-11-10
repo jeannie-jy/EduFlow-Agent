@@ -19,6 +19,7 @@ from evals.acceptance_bundle import (
     case_constraints,
     case_sources,
     load_bundle,
+    local_file,
     resolve_authorization_ledger,
     shared_workspace,
 )
@@ -31,10 +32,12 @@ def resolve_retest_ledger(workspace: Path, override: Path | None) -> Path:
 
 
 def retest_preflight(suite: dict, source_dir: Path, *, revision: str, exposed_hashes: set[str],
-                     ledger: dict, budget_cny: Decimal) -> dict:
+                     ledger: dict, budget_cny: Decimal, failure_report: dict | None = None,
+                     exposure: dict | None = None) -> dict:
     load_bundle(suite, source_dir)
     issues = []
-    if suite.get("schema_version") != "teaching-rag-development-retest-v1":
+    failure_replay = suite.get("schema_version") == "teaching-rag-failure-retest-v1"
+    if not failure_replay and suite.get("schema_version") != "teaching-rag-development-retest-v1":
         issues.append("development_retest_suite_required")
     if suite.get("revision") != revision:
         issues.append("execution_revision_not_frozen")
@@ -51,9 +54,26 @@ def retest_preflight(suite: dict, source_dir: Path, *, revision: str, exposed_ha
         issues.append("production_frames_profile_required")
     cases, sources = suite.get("cases", []), suite.get("sources", [])
     sids = {source["source_id"] for source in sources}
-    if (len(cases) != 3 or {case.get("topic") for case in cases} != {"bubble_sort", "bfs", "dijkstra"}
+    topics = {case.get("topic") for case in cases}
+    if (len(cases) != 3 or (not failure_replay and topics != {"bubble_sort", "bfs", "dijkstra"})
+            or not topics <= {"bubble_sort", "bfs", "dijkstra"}
             or len({case.get("case_id") for case in cases}) != 3):
         issues.append("three_distinct_development_tasks_required")
+    if failure_replay:
+        if (not isinstance(failure_report, dict) or not isinstance(exposure, dict)
+                or digest(failure_report) != suite.get("failure_report_sha256")
+                or failure_report.get("manifest_sha256") != digest(exposure)
+                or failure_report.get("quality_acceptance_passed") is not False):
+            issues.append("bound_failed_run_required")
+        else:
+            original = {case["case_id"]: case for case in exposure.get("cases", [])}
+            for case in cases:
+                prior = original.get(case.get("case_id"), {})
+                result = failure_report.get("results", {}).get(case.get("case_id"), {})
+                if (result.get("known_delivery_failure") is not True
+                        or any(case.get(key) != prior.get(key)
+                               for key in ("question", "topic", "source_ids", "constraints"))):
+                    issues.append("unchanged_recorded_failure_required")
     if (not sources or any(source.get("prior_development_use") is not True
                            or source["sha256"] not in exposed_hashes for source in sources)):
         issues.append("retest_requires_already_exposed_sources")
@@ -110,10 +130,14 @@ def main():
     exposure = json.loads(exposure_path.read_text(encoding="utf-8"))
     if digest(exposure) != suite["source_exposure_manifest_sha256"]:
         parser.error("Source exposure manifest changed")
+    failure_report = None
+    if suite.get("schema_version") == "teaching-rag-failure-retest-v1":
+        failure_report = json.loads(local_file(root, suite["failure_report"]).read_text(encoding="utf-8"))
     ledger = resolve_retest_ledger(workspace, args.authorization_ledger)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     readiness = retest_preflight(suite, source_dir, revision=revision,
-        exposed_hashes={source["sha256"] for source in exposure["sources"]}, ledger=audit_ledger(ledger), budget_cny=args.budget_cny)
+        exposed_hashes={source["sha256"] for source in exposure["sources"]}, ledger=audit_ledger(ledger),
+        budget_cny=args.budget_cny, failure_report=failure_report, exposure=exposure)
     print(json.dumps(readiness, ensure_ascii=False, indent=2))
     if not args.execute:
         return 0 if readiness["passed"] else 1

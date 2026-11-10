@@ -85,3 +85,47 @@ def test_development_retest_report_is_rejected_by_the_formal_reviewer(tmp_path):
         "independent_acceptance": False, "development_retest": True, "run_complete": True}), encoding="utf-8")
     with pytest.raises(ValueError, match="not_a_bound_independent_run"):
         load_runs(suite, tmp_path)
+
+
+def failure_suite(tmp_path):
+    suite, exposed = suite_fixture(tmp_path)
+    suite["schema_version"] = "teaching-rag-failure-retest-v1"
+    for case in suite["cases"]:
+        case["topic"] = "bfs"
+    exposure = {"sources": deepcopy(suite["sources"]), "cases": deepcopy(suite["cases"])}
+    report = {"manifest_sha256": digest(exposure), "quality_acceptance_passed": False,
+              "results": {case["case_id"]: {"known_delivery_failure": True} for case in suite["cases"]}}
+    suite["failure_report_sha256"] = digest(report)
+    return suite, exposed, exposure, report
+
+
+def check_failures(suite, path, exposed, exposure, report):
+    return retest_preflight(suite, path, revision="b" * 40, exposed_hashes=exposed,
+        ledger={"available": True, "remaining_cny": {"development": 2}}, budget_cny=Decimal("1.1"),
+        failure_report=report, exposure=exposure)
+
+
+def test_three_same_topic_recorded_failures_are_development_only(tmp_path):
+    suite, exposed, exposure, report = failure_suite(tmp_path)
+    result = check_failures(suite, tmp_path, exposed, exposure, report)
+    assert result["passed"] and not result["independent_acceptance"] and not result["budget_authorized"]
+    assert not result["quality_acceptance_passed"] and result["provider_calls"] == 0
+    suite["schema_version"] = "teaching-rag-development-retest-v1"
+    assert not check(suite, tmp_path, exposed)["passed"]  # Original three-topic contract stays intact.
+
+
+@pytest.mark.parametrize("change", ["missing", "unbound", "passing", "question", "source", "constraints"])
+def test_failure_replays_require_bound_failed_results_and_unchanged_requests(tmp_path, change):
+    suite, exposed, exposure, report = failure_suite(tmp_path)
+    if change == "missing":
+        report = None
+    elif change == "unbound":
+        report["manifest_sha256"] = "0" * 64
+        suite["failure_report_sha256"] = digest(report)
+    elif change == "passing":
+        next(iter(report["results"].values()))["known_delivery_failure"] = False
+        suite["failure_report_sha256"] = digest(report)
+    else:
+        key = {"question": "question", "source": "source_ids", "constraints": "constraints"}[change]
+        suite["cases"][0][key] = "changed" if change == "question" else [] if change == "source" else {"max_frames": 2}
+    assert not check_failures(suite, tmp_path, exposed, exposure, report)["passed"]

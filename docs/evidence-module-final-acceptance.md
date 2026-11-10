@@ -581,3 +581,19 @@ The shared 43.5 CNY ledger still conservatively occupies 28.577883 CNY, leaving
 14.922117 CNY. This balance does not authorize automatic retries after the failed
 formal run. Further live diagnostics need a concrete reviewed retry arrangement;
 a fresh independent formal cohort needs new eligible sources and a new freeze.
+
+## Recorded-failure-only development replay preflight
+
+A separate `teaching-rag-failure-retest-v1` preflight can select three recorded
+failures from one topic. It requires a bound previous failed report and manifest,
+unchanged questions, topics, source selections and constraints, and explicit
+`known_delivery_failure` records. The original three-topic diagnostic contract
+is unchanged. Already-exposed sources, production budgets, stage balances,
+no-network constraints and the 1.5 CNY maximum remain enforced. Preflight never
+authorizes payment or turns development replays into independent formal runs.
+
+This permits a focused proposal for ev_bfs_02, ev_bfs_03 and ev_bfs_07 rather than
+paying to repeat three unrelated previously passing tasks. Case 08 shares the
+saved JSON-parser failure and remains covered by free replay. New harness tests:
+23 passed; full offline regression: **2379 passed, 21 skipped, 9 deselected**,
+`tmp/efailurepreflightfull.log`; lint passed. Paid replay consent is still pending.
