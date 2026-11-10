@@ -616,3 +616,15 @@ been acquired at pinned upstream commits and locally parsed. They are not yet
 an independent formal cohort: full historical audit, new annotations and freeze
 are incomplete. Go/Rust and historical main C-Sharp candidates matched exclusion
 hashes and were rejected. No new corpus has been sent to a model or embedding API.
+
+## Focused retry authorization and automatic approval stop
+
+The user approved the focused 1.1 CNY retry within the existing 43.5 CNY ceiling.
+The paid command was then rejected by automatic approval before execution because
+the consent did not explicitly name the DeepSeek and Dashscope data destinations.
+No execution log or paid output directory was created. No indirect execution or
+workaround was attempted. Destination-specific consent has been requested for
+only the six public MIT source files and three frozen questions. The run remains
+unstarted; no additional fee was incurred. The local reranker cache junction is
+prepared without downloading or provider access. See the private local receipt
+`tmp/evidence-failed-three-retest-20261110/approval-rejection.json`.
