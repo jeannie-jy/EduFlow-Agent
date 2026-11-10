@@ -486,3 +486,30 @@ exposure is retained separately for future independent-source eligibility; the
 original frozen manifests and gold remain unchanged. They cannot later be
 presented as never-used sources for a new independent cohort. No automatic
 rerun or additional paid execution follows this failed formal attempt.
+
+## Free replay diagnosis: valid JSON mistaken for a fenced wrapper
+
+Saved responses 137/138 (case 07) and 160/161 (case 08) are valid complete JSON
+objects and contain valid current-pack fact identities. The old parser searched
+for Markdown fences before parsing the complete object, so fences *inside JSON
+string values* were mistaken for the provider's outer wrapper. All four raw
+responses reproduced rejection without supplier access. The Coder then exhausted
+its existing retry and used fallback frames; this was not proof that the model
+selected invalid fact identities or that finalization dropped them.
+
+The correction parses complete JSON first, and recognizes an entire outer
+Markdown wrapper before considering recovery heuristics. Literal source content
+is preserved, including nested fences and BOM/NUL string values. Fact/catalog
+validation and rejection-history preservation remain unchanged. Four saved
+payloads with provenance plus six offline tests are retained. Full offline
+regression: **2358 passed, 21 skipped, 9 deselected**, `tmp/efencefull.log`;
+lint passed. Runtime fingerprints now also cover `agents/llm_client.py` (18 files).
+This engineering replay does not replace the failed formal result or establish
+live quality improvement; a new production runtime check is still required.
+
+Case 02 separately returned forbidden extra `necessity_note` fields in its scope
+response; strict validation correctly rejected that contract. A bounded schema
+recovery path remains to be evaluated without silently ignoring unknown fields.
+Case 03 added a source-reading convention as a required applicability premise,
+and missed an ordering component. Those issues remain unresolved in this patch.
+No new paid call, budget change, gold edit or formal rerun occurred.

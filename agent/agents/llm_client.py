@@ -528,6 +528,22 @@ def _extract_and_parse_json(text: str) -> dict[str, Any] | None:
 
     text = text.strip()
 
+    # Code fences may be literal content inside a perfectly valid JSON string
+    # (for example a displayed source excerpt). Never extract those as an outer
+    # provider wrapper or alter their contents before trying the complete JSON.
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+
+    # Prefer a complete outer wrapper over the first inner closing fence.
+    wrapper = re.fullmatch(r"```(?:json)?[ \t]*\r?\n(.*)\r?\n```", text, re.DOTALL)
+    if wrapper:
+        try:
+            return json.loads(wrapper.group(1))
+        except json.JSONDecodeError:
+            pass
+
     # 0. 清理 BOM 和空字符
     text = text.replace("﻿", "").replace("\x00", "")
     # 1. 提取 markdown code block 内容

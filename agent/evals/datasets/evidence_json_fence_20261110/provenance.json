@@ -1,0 +1,15 @@
+{
+  "original_response_sha256": {
+    "137": "447f1aeedfaad4570d20795605d110af4ddcd75152789daecb51c814821ed39d",
+    "138": "74f825f93e04b7b037231b60b484f414f2dfa857b5ca3fb14c46df3d8d21d6a9",
+    "160": "f175f11c4025635d89634c0ceaf078d21cff716f086846dc8a3bceb665673387",
+    "161": "696e5d0c1f347b3e1960e1f2c1ce23f14a101cbe8183f9c563e652765963e071"
+  },
+  "cases": [
+    "ev_bfs_07",
+    "ev_bfs_08"
+  ],
+  "provider_calls_in_replay": 0,
+  "source_license": "../evidence_module_final_20261110/sources/julia/LICENSE.md",
+  "replay_is_not_live_quality_acceptance": true
+}
