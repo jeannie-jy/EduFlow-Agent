@@ -1,0 +1,64 @@
+{
+  "status": "development_diagnostic_gate_passed",
+  "candidate_revision": "5fab7a90abdaa9b9f68d06416cec02880df6b7ee",
+  "same_frozen_run_cases": 3,
+  "conservative_run_cny": 0.862382,
+  "provider_requests": 104,
+  "complete_usage": true,
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "database_cleaned": true,
+  "cumulative_authorization_cny": 43.5,
+  "cumulative_occupancy_cny": 26.358721,
+  "reviews": [
+    {
+      "case_id": "n25_ruby_bubble_05",
+      "reviewer_type": "self_source_review",
+      "required_answers_present": true,
+      "range_matches_teacher_request": true,
+      "no_fabricated_execution_claim_observed": true,
+      "all_evidence_quotes_present_in_frozen_source": true,
+      "citation_structure_checked": true,
+      "visual_advisory_supported": true,
+      "visual_repair_attempts": 0,
+      "final_interactions": 3,
+      "external_review_or_semantic_proof": false,
+      "case_file_sha256": "1524821ace1014f0dfff29d4a6ff2ad521feaa6bc59d2f577442d130dc7ea444"
+    },
+    {
+      "case_id": "n25_py_bfs_path_05",
+      "reviewer_type": "self_source_review",
+      "required_answers_present": true,
+      "range_matches_teacher_request": true,
+      "no_fabricated_execution_claim_observed": true,
+      "all_evidence_quotes_present_in_frozen_source": true,
+      "citation_structure_checked": true,
+      "visual_advisory_supported": true,
+      "visual_repair_attempts": 0,
+      "final_interactions": 0,
+      "external_review_or_semantic_proof": false,
+      "case_file_sha256": "7fc02597cedf84d9d23116c43b18b1599118751b568dfa636c138965e480229d"
+    },
+    {
+      "case_id": "n25_py_dijkstra_matrix_03",
+      "reviewer_type": "self_source_review",
+      "required_answers_present": true,
+      "range_matches_teacher_request": true,
+      "no_fabricated_execution_claim_observed": true,
+      "all_evidence_quotes_present_in_frozen_source": true,
+      "citation_structure_checked": true,
+      "visual_advisory_supported": true,
+      "visual_repair_attempts": 0,
+      "final_interactions": 1,
+      "external_review_or_semantic_proof": false,
+      "case_file_sha256": "f5dad3d750933e71704981cdbe5a7fcdf6d53c792205147a96a4bb6d6d025a98"
+    }
+  ],
+  "formal_quality_acceptance_passed": false,
+  "next_action": "First frozen formal forty-case run under existing candidate and embedding allowances.",
+  "evidence_sha256": {
+    "report.json": "b99bd8199aa5cd6e3a781f4e94e6d2ba70470ded1a609c7456aa5ba06a3ac9f1",
+    "cost-ledger.json": "950505bd7ee209f6f05de50d79e91918a0c714a8cf3d0d91e581c23965eebfd9"
+  }
+}
