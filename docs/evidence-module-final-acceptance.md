@@ -317,3 +317,21 @@ envelopes, not a promise that the 40-case run fits. No increase or stage
 reallocation is made without explicit authorization, and failure stops before
 the next request. All live diagnostic/quality/source-support gates remain
 unmeasured. This freeze is readiness evidence, not final acceptance.
+
+## Authorized online execution, 2026-11-10
+
+The user explicitly approved up to **17 additional CNY**, raising the cumulative
+ceiling to **42 CNY**. The existing `tmp/ue25/authorization.sqlite3` was backed up
+and updated atomically, preserving every historical reservation and settlement.
+Policy `final-module-42cny-20261110-45abd88` assigns remaining hard allowances of
+1.5 CNY diagnostic generation, 15 CNY formal candidate generation, 0.5 CNY shared
+embedding, and zero baseline/reserve. The 0.510511 CNY residual is unallocated.
+`docs/evidence-module-authorization-2026-11-10.json` binds the explicit consent,
+backup digest, policy and preserved accounting counts. Earlier freeze/readiness
+receipts retain their original unapproved point-in-time status.
+
+The authorized three-case preflight passed with the same suite digest and fixed
+`45abd88` checkout. Official prices were rechecked on the execution date, with
+the retained conservative accounting rates unchanged. The paid diagnostic is
+started once; all three must be reviewed passing before any formal-cohort run.
+No quality gate is claimed passed from authorization or process startup alone.

@@ -1,0 +1,25 @@
+{
+  "approved_at_recorded_utc": "2026-11-10T00:57:37.663824+00:00",
+  "user_answer": "授权新增最多 17 元，累计上限 42 元",
+  "question_call_id": "call_87ef5eb241fc44d590946ee6020dda51",
+  "cumulative_ceiling_cny": 42,
+  "additional_ceiling_cny": 17,
+  "remaining_stage_hard_allowances_cny": {
+    "development": 1.5,
+    "candidate": 15,
+    "embedding": 0.5,
+    "baseline": 0,
+    "reserve": 0
+  },
+  "candidate_revision": "45abd8835018a6b0c0444c8b78c1c8a6c3d54441",
+  "sequence": "diagnostics first; any failure stops; all diagnostics reviewed passing before formal cohort; no whole-case automatic retries",
+  "policy": "final-module-42cny-20261110-45abd88",
+  "existing_reservations_preserved": 1547,
+  "existing_settlements_preserved": 1546,
+  "conservative_occupancy_before_cny": 24.489489,
+  "unallocated_cny": 0.510511,
+  "ledger": "tmp/ue25/authorization.sqlite3",
+  "backup_sha256": "502fac6ab8104f47d42c40510ac3d759e6ee84b4ae213ce91c91eb672187e33b",
+  "provider_calls_during_authorization": 0,
+  "prices_checked_utc_date": "2026-11-10"
+}
