@@ -1,0 +1,35 @@
+{
+  "status": "diagnostic_failed_formal_not_started",
+  "candidate_revision": "45abd8835018a6b0c0444c8b78c1c8a6c3d54441",
+  "cases_executed": 1,
+  "expected_diagnostics": 3,
+  "stop_reason": "diagnostic_delivery_condition_failed",
+  "database_cleaned": true,
+  "provider_requests": 52,
+  "generation_requests": 13,
+  "embedding_requests": 39,
+  "usage_complete": true,
+  "conservative_run_cny": 0.2338605,
+  "cumulative_authorized_cny": 42,
+  "cumulative_occupied_cny": 24.7233495,
+  "remaining_cny": 17.2766505,
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "duration_ms": 105606.738,
+  "missing_components": [
+    "g1.c1"
+  ],
+  "failure": "Planner narrowed command-line branch into branching on command-line arguments and assumed C/C++ prerequisites. Ruby entry guard existed in retrieved evidence, but g1 remained unsupported under the narrowed question.",
+  "original_source_guard": "if $0 == __FILE__",
+  "visual_audit_status": "advisory_supported",
+  "visual_repair_exercised": false,
+  "quality_passed": false,
+  "invoice_verified": false,
+  "evidence_sha256": {
+    "report.json": "fa2e7467eaa50f4ee033050974967f534847aeabca9a4764e68e3e6c90524439",
+    "cost-ledger.json": "54ca8f4f76fd790436e48cfe8c08a32b5305d02559dcd3833893d313043c9d0c",
+    "n25_ruby_bubble_05.json": "49755495c4198b98a90725dffba80829c1aa07de3e487da385449d4b75925c5e"
+  },
+  "next_action": "Free repair and runtime validation, then a separately reviewed revalidation arrangement; no automatic paid retry."
+}

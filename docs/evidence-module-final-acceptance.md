@@ -335,3 +335,36 @@ The authorized three-case preflight passed with the same suite digest and fixed
 the retained conservative accounting rates unchanged. The paid diagnostic is
 started once; all three must be reviewed passing before any formal-cohort run.
 No quality gate is claimed passed from authorization or process startup alone.
+
+## Diagnostic failure and free scope-presupposition correction
+
+The first live diagnostic at `45abd88` failed and stopped the run. The other two
+diagnostics and formal 40-case cohort were not executed. Its 52 provider requests
+(13 generation, 39 embedding) conservatively occupied **0.2338605 CNY**, with
+complete usage receipts and temporary database cleanup verified. Cumulative
+occupancy is **24.7233495 CNY** under the 42 CNY ceiling. Supplier invoices have
+not been checked. The immutable bound result summary is
+`docs/evidence-module-diagnostic-result-2026-11-10.json`.
+
+Planner changed the teacher's command-line branch question into branching on
+command-line arguments and assumed C/C++ prerequisites. Retrieved Ruby evidence
+contained `if $0 == __FILE__`, but the narrowed g1 question remained missing.
+Delivery was correctly marked incomplete. The supported visual advisory is not
+an overall pass, and no visual binding repair was exercised in this case.
+
+The free correction makes prerequisites and risk notes visible to the existing
+scope reviewer and binds them into its input digest. Planner/reviewer instructions
+explicitly preserve unknown implementation context and reject ungrounded
+narrowing through language, input mechanism, branch count or environment. There
+is no new model call, keyword blacklist, automatic goal deletion or changed
+source authority. Existing bounded replan/review remains mandatory.
+
+The minimal recorded failure is retained separately from original artifacts.
+Controlled replay verifies visibility, digest invalidation and one repair plus
+fresh review; it does not prove actual model discrimination. Full offline
+regression: **2345 passed, 21 skipped, 9 deselected**, `tmp/escopeassumefull.log`.
+Runtime-harness tests: **4 passed**; lint passed. Runtime fingerprints now also
+include `agents/prompts.py`, since it affects actual generation. The corrected
+production code requires a fresh isolated runtime check before revalidation.
+No paid retry is launched automatically; the old frozen cohort/result receipts
+remain unchanged and cannot be spliced into a new candidate's quality result.
