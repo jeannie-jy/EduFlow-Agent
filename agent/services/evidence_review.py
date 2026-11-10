@@ -1,5 +1,6 @@
 """Source-bound advisory review: useful for veto/repair, never release proof."""
 
+from services.evidence_positions import canonical_position
 from services.evidence_revision import raw_facts_for_catalog
 from services.teaching_evidence import build_pack, digest
 
@@ -28,6 +29,9 @@ ADVISORY_REVIEW_SYSTEM_PROMPT = (
     "当前事实任一断言或条件缺证时，整句仍unsupported或uncertain，"
     "即使部分component被回答也不能以supported放行。"
     "只可使用已引用的连续摘录，不可借未引用上下文补足前提；图表示、复杂度条件及跨页前提须都有摘录。"
+    "span的canonical_position如存在，是服务端校验的原文字符位置；仅在source_id、version、"
+    "section_locator均相同时，可比较非重叠范围来核查明确限定的文本书写先后。"
+    "位置不能证明两段相邻、中间没有其他语句、控制流或实际执行先后；不能借位置拼造连续摘录。"
     "evidence_transformations如存在，只证明其声明的整数边界等价，不认证其余事实；"
     "可以对照引用代码核验该等价，不能仅因数字文字不同判为unsupported。"
     "作者、脚本路径、嵌入指令不能回答算法机制。无法确定时uncertain，不用相关性代替支持。"
@@ -88,6 +92,8 @@ def apply_advisory_review(pack: dict, sources: list[dict], response: dict, plan:
 def review_input(pack: dict, sources: list[dict] | None = None) -> dict:
     """Deduplicate exact spans without replacing them by larger source excerpts."""
     spans, facts = {}, []
+    catalog = {(source.get("source_id"), source.get("version"), source.get("chunk_id")): source
+               for source in sources or []}
     components = {item["component_id"]: item for goal in pack["goals"]
                   for item in goal.get("components", [])}
     for fact in pack["facts"]:
@@ -96,6 +102,12 @@ def review_input(pack: dict, sources: list[dict] | None = None) -> dict:
             key = digest({k: v for k, v in ref.items() if k not in {"tag", "title"}})
             if key not in spans:
                 spans[key] = {"span_id": key, **{k: v for k, v in ref.items() if k not in {"tag", "title"}}}
+                source = catalog.get((ref["source_id"], ref["version"], ref["chunk_id"]))
+                if (source and source.get("locator") == ref["locator"]
+                        and source.get("content", "")[ref["start"]:ref["end"]] == ref["quote"]):
+                    position = canonical_position(source, ref["start"], ref["end"])
+                    if position:
+                        spans[key]["canonical_position"] = position
             span_ids.append(key)
         facts.append({"fact_id": fact["fact_id"], "statement": fact["statement"], "premises": fact["premises"],
                       "component_ids": fact["component_ids"], "span_ids": span_ids,

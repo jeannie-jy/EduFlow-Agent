@@ -534,3 +534,34 @@ All supplier interactions in these tests are mocked. Current production changes
 still require a fresh runtime verification before any paid revalidation. Case-03
 source-reading-premise classification and ordering coverage remain under free
 diagnosis; no overall quality improvement or final acceptance is claimed.
+
+## Case-03 free replay: source convention and canonical text positions
+
+The initial fact response answered all four requested components. Its ordering
+fact explicitly said file-writing order, but advisory review rejected it because
+its two exact quotes were separate chunks. Repair retained only two statements'
+order and correctly remained incomplete. All original failures/reviews remain
+unchanged. The additional source-reading premise was also unnecessary.
+
+Scope instructions now distinguish following the specified implementation's
+writing order from an independent applicability question, while preserving
+explicit comparisons with execution order and real algorithmic conditions.
+This is guidance, not a deterministic semantic classifier or automatic deletion.
+
+Review input now exposes canonical character positions only for exact structured
+chunks passing the existing canonical-range validator and matching the cited
+source/version/chunk, locator and quote. Positions retain source/version/section
+identity. They may support text ordering only within the same canonical section;
+they cannot establish adjacency, missing intervening text, control flow or actual
+execution order. Quotes remain separate and unchanged. No continuous excerpt is
+fabricated, no unsupported verdict is overridden, and semantic review remains
+advisory. Legacy or inconsistent chunks receive no position metadata.
+
+The minimal recorded source/review fixture and nine new offline tests preserve
+provenance and the Julia MIT notice. Targeted regression: 33 passed; runtime
+harness tests: 4 passed. Full offline regression: **2372 passed, 21 skipped,
+9 deselected**, `tmp/etextorderfull.log`; lint passed. All checks were free.
+These results establish engineering behavior, not that a real model will now
+classify or answer the case correctly. The failed formal result is unchanged.
+Runtime verification will cover 20 files, including the parser, scope rule and
+new position helper. No paid retry, budget increase or final acceptance occurred.
