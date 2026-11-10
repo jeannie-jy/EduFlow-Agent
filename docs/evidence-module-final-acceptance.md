@@ -411,3 +411,16 @@ quotes and a second review that still rejects. Full offline regression:
 The runtime verifier now also fingerprints `services/scope_planning.py` (17
 files total); a fresh runtime check is required for this new production change.
 No additional paid retry starts automatically after this failure.
+
+The anchor-corrected `5fab7a9` isolated runtime now passed and cleaned
+(`tmp/ert5/receipt.json`): API/worker each matched 17 host file fingerprints,
+health/readiness passed, provider calls zero. The fixed checkout and new
+version-specific diagnostic/formal inputs also passed both zero-fee preflights.
+Original questions, gold and sources are unchanged, and previous failed runs
+remain intact. `docs/evidence-module-anchor-revalidation-ready-2026-11-10.json`
+binds the evidence and proposes three diagnostic workflows with a **1.1 CNY
+total cap including embedding**, within the remaining 1.199604 CNY development
+allowance. No funding increase or allocation change is needed. A new explicit
+confirmation is pending because the previously approved attempt stopped on
+failure and did not authorize automatic retries. Formal execution and all final
+quality gates remain unexecuted/unverified.

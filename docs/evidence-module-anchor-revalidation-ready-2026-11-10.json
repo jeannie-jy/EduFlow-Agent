@@ -1,0 +1,28 @@
+{
+  "status": "awaiting_explicit_revalidation_confirmation",
+  "candidate_revision": "5fab7a90abdaa9b9f68d06416cec02880df6b7ee",
+  "runtime_passed": true,
+  "runtime_cleaned": true,
+  "runtime_fingerprints_per_service": 17,
+  "runtime_receipt_sha256": "5a4c372b650b167e8627187b3d6f3ddef5bd4682eb17fce3d4301994dd3def5a",
+  "diagnostic_run_cap_cny_including_embedding": 1.1,
+  "remaining_generation_allowance_cny": 1.199604,
+  "remaining_embedding_allowance_cny": 0.4976905,
+  "formal_generation_allowance_cny": 15,
+  "cumulative_ceiling_cny": 42,
+  "cumulative_conservative_occupancy_cny": 24.7921945,
+  "additional_funding_requested_cny": 0,
+  "ledger_reallocation": false,
+  "diagnostic_workflows": 3,
+  "first_failure_stops": true,
+  "automatic_retries": false,
+  "formal_questions_gold_and_sources_unchanged": true,
+  "provider_calls_during_preparation": 0,
+  "evidence_sha256": {
+    "diagnostic-suite.json": "9d4a01e9f9a94bcf50448a0b9384688f507c3270b40ef4273cdfea9651914f00",
+    "diagnostic-preflight.json": "f8e88c35518d105e2e9914e0157d250e8ce60df3d22c03642dc62637dfac26b6",
+    "formal-manifest.json": "3dda64184e9cdecc6215486af507cd54863253444a151df84c9eaa3a93b176b5",
+    "formal-preflight.json": "b8b5a44aee352210fd7820a6e42259ba7bb24dfea28951008bc727ac5b568ddc"
+  },
+  "quality_acceptance_passed": false
+}
