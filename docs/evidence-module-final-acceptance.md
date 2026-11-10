@@ -628,3 +628,16 @@ only the six public MIT source files and three frozen questions. The run remains
 unstarted; no additional fee was incurred. The local reranker cache junction is
 prepared without downloading or provider access. See the private local receipt
 `tmp/evidence-failed-three-retest-20261110/approval-rejection.json`.
+
+## New candidate history audit progress
+
+The zero-cost candidate audit scanned 32,410 historical JSON files with no raw,
+parsed or canonical hash matches for the seven R/Dart/Elixir documents. Initial
+34 read errors were rechecked with Windows extended paths; 32 were resolved,
+including two long-path JSON artifacts. Two pytest output roots remain unreadable
+(`.pytest-tmp` and `agent/.pytest-tmp`) even in elevated read-only checks. They
+cannot silently be excluded or presumed irrelevant. Independent eligibility and
+formal freeze remain unproven; no permission changes were made. Receipt hashes:
+`docs/evidence-module-independent-candidate-audit-progress-2026-11-10.json`.
+Destination-specific provider consent remains pending and the focused paid retry
+has not started. No budget change or further supplier charge occurred.

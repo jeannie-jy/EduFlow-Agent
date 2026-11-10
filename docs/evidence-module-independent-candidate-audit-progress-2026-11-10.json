@@ -1,0 +1,24 @@
+{
+  "schema_version": "independent-candidate-source-audit-progress-v1",
+  "provider_calls": 0,
+  "candidate_documents": 7,
+  "collections": 3,
+  "historical_json_files_scanned": 32410,
+  "initial_errors": 34,
+  "extended_path_entries_rechecked": 34,
+  "remaining_unreadable_roots": [
+    ".pytest-tmp",
+    "agent/.pytest-tmp"
+  ],
+  "new_source_matches": 0,
+  "independence_verified": false,
+  "formal_freeze_ready": false,
+  "reason": "Two actual pytest output roots remain unreadable even after elevated read-only recheck. Do not infer their contents from names or exclude them without evidence. Case annotations and source review also remain incomplete.",
+  "evidence_sha256": {
+    "tmp\\evidence-independent-v2-preparation-20261110\\global-history-audit.json": "5d52f50bbbdc7eebb65cdca3d197b92f4dc3c705a6cc1bccaa5ee72194a0be64",
+    "tmp\\evidence-independent-v2-preparation-20261110\\extended-path-recheck.json": "92fb73c2c29b69f269099bc3e2e7409a34165fd2f50591745f3124ac90d2d997",
+    "tmp\\evidence-independent-v2-preparation-20261110\\pytest-root-read-recheck.json": "4b77db2f98d645bf02a0fe6b1f95c40eed51edb73a4ff4954171a898ab47ab28",
+    "tmp\\evidence-independent-v2-preparation-20261110\\candidate-source-preparation.json": "c5265463ee25fbfc2591ec8e44e39dc7d2ca21aeaef955d8e896d83c503110ae",
+    "tmp\\evidence-independent-v2-preparation-20261110\\acquisition-third.json": "669709cecbb2d2db815b211f65e7c9d3497118cc3e8a118d38e07cb0e7e77d8d"
+  }
+}
