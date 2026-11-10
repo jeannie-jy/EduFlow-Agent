@@ -5,6 +5,19 @@ import pytest
 from services.gap_retrieval import retrieve_gap_evidence
 
 
+@pytest.mark.asyncio
+async def test_only_unresolved_components_reach_web_and_failure_keeps_local_sources():
+    local_row = row("local")
+    web = AsyncMock()
+    web.retrieve.return_value = {"status": "unavailable", "sources": [], "reason": "web_query_rejected"}
+    with patch("services.gap_retrieval.assess_evidence", new=AsyncMock(return_value={
+            "missing_component_ids": ["g1.c2"], "conflicting_component_ids": ["g1.c3"]})):
+        result = await retrieve_gap_evidence({}, ["g1"], ["g1.c1", "g1.c2", "g1.c3"], [],
+            local=AsyncMock(return_value={"status": "ok", "sources": [local_row]}), web=web, max_chars=6000)
+    assert web.retrieve.await_args.kwargs["component_ids"] == ["g1.c2", "g1.c3"]
+    assert result["status"] == "unavailable" and result["sources"] == [local_row]
+
+
 def row(key, scope="teacher"):
     return {"source_id": key, "chunk_id": key, "version": "v1", "scope": scope, "content": "正文证据。" * 20}
 

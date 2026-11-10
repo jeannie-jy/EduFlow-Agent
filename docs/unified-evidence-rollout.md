@@ -2,6 +2,12 @@
 
 ## Current orchestration
 
+Network query planning now uses the Knowledge model for unresolved components,
+with server-side validation and automatic execution. See
+[model-generated web queries](model-generated-web-queries.md) for the privacy,
+budget, failure and offline smoke contract. The old public-topic whitelist is
+removed from web planning only; local lexical aliases remain.
+
 At the user's explicit request, unified evidence orchestration is now the only
 Knowledge entry. There is no rollout/Agentic entry-selection switch. Restart API
 and task-worker processes to load this code; this change does not deploy or

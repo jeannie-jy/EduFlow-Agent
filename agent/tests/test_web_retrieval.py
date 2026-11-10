@@ -1,5 +1,4 @@
 from contextlib import asynccontextmanager
-from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
@@ -10,7 +9,6 @@ from services.query_plan import build_query_plan
 from services.web_retrieval import (
     WebRetriever,
     canonical_url,
-    public_queries,
     snapshot_sources,
     web_allowed,
 )
@@ -36,12 +34,6 @@ def test_unsafe_urls_are_rejected(url):
         canonical_url(url)
 
 
-def test_only_reviewed_public_vocabulary_is_sent():
-    queries = public_queries(plan(), ["g1"])
-    assert queries and "秘密" not in str(queries) and "学校" not in str(queries)
-    unknown = deepcopy(plan())
-    unknown["goals"][0].update(description="私人项目", queries=["secret@example.com"])
-    assert public_queries(unknown, ["g1"]) == []
 
 
 def test_body_snapshots_are_exact_windows_and_stable_identities():
@@ -64,7 +56,7 @@ async def test_strict_and_unconfigured_never_call_provider(monkeypatch):
     monkeypatch.setattr(get_settings(), "tavily_api_key", "test-key")
     retriever = WebRetriever(project_id="project", owner_id="owner", constraints={"knowledge_scope": "selected_materials", "allow_web_search": True})
     with patch.object(retriever, "_post", new=AsyncMock(side_effect=AssertionError("external call"))) as post:
-        result = await retriever.retrieve(plan(), ["g1"])
+        result = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
     assert result["status"] == "disabled" and post.await_count == 0
 
 
@@ -87,8 +79,8 @@ async def test_search_extract_rerank_persist_and_duplicate_url_stop():
           patch("services.web_retrieval.screen_pages", new=AsyncMock(side_effect=lambda pages: pages)),
           patch("services.local_reranker.rerank_candidates", new=AsyncMock(side_effect=rank)),
           patch("services.web_retrieval.persist_snapshots", new=AsyncMock()) as persist):
-        first = await retriever.retrieve(plan(), ["g1"])
-        second = await retriever.retrieve(plan(), ["g1"])
+        first = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
+        second = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
     assert first["status"] == "ok" and first["sources"][0]["content"] == body
     assert first["rejected"] and persist.await_count == 1
     assert second["reason"] == "no_new_public_urls" and calls.await_count == 2
@@ -99,11 +91,11 @@ async def test_timeout_never_becomes_no_evidence_or_retries():
     retriever = WebRetriever(project_id="project", owner_id="owner", constraints={"allow_web_search": True})
     with (patch("services.web_retrieval.get_settings", return_value=SimpleNamespace(web_search_enabled=True, tavily_api_key="test")),
           patch.object(retriever, "_post", new=AsyncMock(side_effect=TimeoutError())) as post):
-        result = await retriever.retrieve(plan(), ["g1"])
-        repeated = await retriever.retrieve(plan(), ["g1"])
+        result = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
+        repeated = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
     assert result["status"] == "unavailable" and post.await_count == 1
     assert repeated["status"] == "unavailable"
-    assert repeated["reason"] == "prior_web_attempt_failed_no_automatic_replay"
+    assert repeated["replay_reason"] == "prior_web_attempt_failed_no_automatic_replay"
 
 
 @pytest.mark.asyncio
@@ -140,8 +132,8 @@ async def test_llm_screen_budget_stop_is_not_retrieval_unavailable():
     retriever = WebRetriever(project_id="project", owner_id="owner", constraints={"allow_web_search": True})
     with (patch("services.web_retrieval.get_settings", return_value=SimpleNamespace(web_search_enabled=True, tavily_api_key="test")),
           patch.object(retriever, "_post", new=AsyncMock(side_effect=LLMBudgetExceededError("limit"))) as post):
-        result = await retriever.retrieve(plan(), ["g1"])
-        repeated = await retriever.retrieve(plan(), ["g1"])
+        result = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
+        repeated = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
     assert result["status"] == "budget_exceeded"
     assert repeated["status"] == "budget_exceeded" and post.await_count == 1
 
@@ -169,9 +161,16 @@ async def test_uncertain_http_usage_keeps_one_durable_reservation_across_gap_rou
     with (patch("services.web_retrieval.get_settings", return_value=SimpleNamespace(web_search_enabled=True, tavily_api_key="test")),
           patch("db.database.async_session_factory", factory),
           patch("services.quota.consume_quota", new=AsyncMock(return_value=True)) as quota):
-        first = await retriever.retrieve(plan(), ["g1"])
-        second = await retriever.retrieve(plan(), ["g1"])
+        first = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
+        second = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
     assert first["status"] == second["status"] == "unavailable"
     assert len(sent) == quota.await_count == session.commit.await_count == 1
     assert len(second["usage"]) == 1 and second["usage"][0]["status"] == "unknown"
     assert second["usage"][0]["reserved_credits"] == 1
+
+
+@pytest.fixture(autouse=True)
+def generated_query(monkeypatch):
+    async def generate(payload, ids, **kwargs):
+        return [{"query": "bubble sort time complexity", "component_ids": ids}]
+    monkeypatch.setattr("services.web_query_generation.generate_queries", generate)

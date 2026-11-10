@@ -94,7 +94,7 @@ def smoke_readiness(*, total, accounting, key_present, cache_present, clean):
 
 def proposal(root: Path, total: Decimal):
     from config import Settings
-    from services.web_retrieval import public_queries
+    from services.web_query_generation import QUERY_TOKEN_ENVELOPE, query_input
 
     workspace = shared_workspace(root)
     settings = Settings(_env_file=str(workspace / ".env"))
@@ -105,11 +105,10 @@ def proposal(root: Path, total: Decimal):
     cache = workspace / "agent/.cache/models/bge-reranker-v2-m3"
     suite = json.loads((root / "agent/evals/datasets/teaching_enablement_retest_20261028_deliveryfix/suite.json").read_text(encoding="utf-8"))
     plan = smoke_plan()
-    query = public_queries(plan, ["g1"])
-    if len(query) != 1:
-        raise ValueError("one_bound_public_query_required")
+    _, query_input_sha = query_input(plan, ["g1"], ["g1.c1"])
     return {"schema_version": "web-source-smoke-proposal-v1", "revision": revision, "query_plan": plan,
-        "public_query": query[0], "model_config_sha256": suite["model_config_sha256"],
+        "public_query": None, "query_generation_pending": True,
+        "query_input_sha256": query_input_sha, "query_generation_envelope": {**QUERY_TOKEN_ENVELOPE, "max_calls": 1}, "model_config_sha256": suite["model_config_sha256"],
         "authorization_ledger_sha256": hashlib.sha256(ledger.read_bytes()).hexdigest() if ledger.is_file() else None,
         "original_accounting": accounting, "combined_limit_cny": str(total),
         "network_limits": {"search": 1, "extract": 1, "max_urls": 5, "credits": MAX_CREDITS},
@@ -178,7 +177,7 @@ async def run(args, bound):
         authorization=authorization, stage="development", pricing_checked=args.pricing_checked, max_output_tokens=8192)
     model_budget.save()
     web_budget = TavilyRequestBudget(output / "web-cost-ledger.json", authorization=authorization,
-                                     allowed_query=bound["public_query"])
+                                     allowed_query="generated-after-authorization")
     transport = GuardedTavilyTransport(web_budget)
     report = {"schema_version": "web-source-smoke-report-v1", "proposal_sha256": digest(bound),
         "revision": bound["revision"], "supplier_source_chain_verified": False,
@@ -241,10 +240,15 @@ async def run(args, bound):
                 if quota_overrides is not None:
                     session.add(UserQuotaPolicy(user_id=owner, limits=quota_overrides, is_suspended=False))
                 await session.commit()
-            web = WebRetriever(project_id=str(project), owner_id=str(owner), constraints=constraints, transport=transport)
+            web = WebRetriever(project_id=str(project), owner_id=str(owner), constraints=constraints, transport=transport, query_limit=1)
             original_post = web._post
 
             async def recorded_post(operation, body):
+                if operation == "search" and not web_budget.requests:
+                    generated = [row for batch in web.query_cache.values() for row in batch]
+                    if len(generated) != 1 or body.get("query") != generated[0]["query"]:
+                        raise ValueError("one_validated_generated_query_required_for_smoke")
+                    web_budget.allowed_query = body["query"]
                 try:
                     response = await original_post(operation, body)
                     web_budget.record_returned(operation, response)

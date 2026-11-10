@@ -17,7 +17,6 @@ from evals.tavily_budget import GuardedTavilyTransport
 from scripts import run_web_source_smoke as smoke
 from services.provider_credentials import CredentialContext
 from services.teaching_evidence import digest
-from services.web_retrieval import public_queries
 
 pytestmark = pytest.mark.skipif(os.getenv("EDUFLOW_TEST_WEB_SMOKE_OFFLINE") != "1",
                                reason="explicit disposable DB / real local reranker execution required")
@@ -67,7 +66,7 @@ async def test_source_runner_actual_db_seed_snapshot_rank_and_cleanup(monkeypatc
     monkeypatch.setattr("services.gap_retrieval.assess_evidence", assessment)
     args = SimpleNamespace(credential_material_id=str(uuid.uuid4()), output_dir=tmp_path / "run",
                            budget_cny=Decimal(".35"), pricing_checked=datetime.now(UTC).date().isoformat())
-    bound = {"revision": "offline-test-only", "public_query": public_queries(smoke.smoke_plan(), ["g1"])[0],
+    bound = {"revision": "offline-test-only", "public_query": None,
              "model_config_sha256": digest(model_configuration(generation, embedding))}
     report = await smoke.run(args, bound)
     assert report.get("supplier_source_chain_verified"), report
@@ -77,3 +76,9 @@ async def test_source_runner_actual_db_seed_snapshot_rank_and_cleanup(monkeypatc
     assert report["conservative_usage_upper_cny"] == "0.160000000"
     assert not report["full_agentic_acceptance"]
     forbidden.assert_not_called()
+
+
+@pytest.fixture(autouse=True)
+def stub_query_generation(monkeypatch):
+    monkeypatch.setattr("services.web_query_generation.generate_queries", AsyncMock(return_value=[
+        {"query": "BFS queue order", "component_ids": ["g1.c1"]}]))

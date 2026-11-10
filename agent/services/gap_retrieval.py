@@ -47,10 +47,11 @@ async def retrieve_gap_evidence(plan, focus, missing, existing, *, local, web, m
     result["gap_assessment"] = assessment
     if not assessment["missing_component_ids"] and not assessment["conflicting_component_ids"]:
         return result
-    network = await web.retrieve(plan, focus)
+    unresolved = sorted(set(assessment["missing_component_ids"] + assessment["conflicting_component_ids"]))
+    network = await web.retrieve(plan, focus, component_ids=unresolved)
     result["web_retrieval"] = {key: value for key, value in network.items() if key != "sources"}
-    if network["status"] == "budget_exceeded":
-        return {**result, "status": "budget_exceeded"}
+    if network["status"] in {"budget_exceeded", "unavailable"}:
+        return {**result, "status": network["status"], "sources": rows}
     additions = network.get("sources", [])
     if additions:
         # Reserve local context, then inspect only the network evidence that can

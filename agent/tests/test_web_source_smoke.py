@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from scripts import run_web_source_smoke as smoke
-from services.web_retrieval import public_queries
+from services.web_query_generation import query_input
 
 
 def ready(**changes):
@@ -44,8 +44,27 @@ def test_readiness_fails_closed(changes, issue):
 
 def test_smoke_uses_one_public_query_without_unseen_acceptance_data():
     plan = smoke.smoke_plan()
-    assert len(public_queries(plan, ["g1"])) == 1
+    assert query_input(plan, ["g1"], ["g1.c1"])[0]["targets"]
     assert plan["goals"][0]["components"][0]["component_id"] == "g1.c1"
+
+
+def test_smoke_proposal_does_not_generate_or_search(monkeypatch, tmp_path):
+    from pathlib import Path
+    from unittest.mock import patch
+
+    monkeypatch.setattr(smoke, "shared_workspace", lambda root: tmp_path)
+    monkeypatch.setattr(smoke, "audit_ledger", lambda ledger: {"available": False})
+    monkeypatch.setattr(smoke.subprocess, "check_output",
+                        lambda args, **kwargs: "frozen-revision" if "rev-parse" in args else "")
+    with (patch("agents.llm_client.call_llm_structured", new=AsyncMock()) as model,
+          patch("httpx.AsyncClient") as http):
+        result = smoke.proposal(Path(__file__).resolve().parents[2], Decimal("0.35"))
+    assert result["public_query"] is None and result["query_generation_pending"] is True
+    assert result["query_generation_envelope"]["max_calls"] == 1
+    assert result["query_generation_envelope"]["output_tokens_per_call"] == 1024
+    assert not result["authorization_granted"]
+    model.assert_not_awaited()
+    http.assert_not_called()
 
 
 def test_decimal_usage_keeps_unknown_reservation_and_settled_amount():

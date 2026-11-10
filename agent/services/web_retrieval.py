@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import ipaddress
 import json
@@ -20,11 +21,6 @@ from config import get_settings
 from services.model_budget import ModelBudgetExceeded
 
 MAX_RESPONSE_BYTES = 1_000_000
-PUBLIC_TOPICS = {
-    "冒泡排序": ("bubble sort", "bubblesort"),
-    "广度优先搜索": ("breadth-first search", "bfs", "广度优先", "宽度优先"),
-    "Dijkstra": ("dijkstra", "迪克斯特拉", "迪杰斯特拉"),
-}
 
 
 def web_allowed(constraints: dict) -> bool:
@@ -61,36 +57,6 @@ async def public_url(value: str) -> str:
     if not addresses or any(not ipaddress.ip_address(row[4][0]).is_global for row in addresses):
         raise ValueError("nonpublic_web_host")
     return url
-
-
-def public_queries(plan: dict, focus: list[str]) -> list[str]:
-    """Only reviewed public vocabulary leaves the app, never free-form private text.
-
-    Unknown topics stop with privacy_query_unavailable until a public vocabulary
-    entry is reviewed. This intentionally trades coverage for verifiable privacy.
-    """
-    from services.knowledge_library import MATERIAL_CONCEPT_ALIASES
-
-    result = []
-    for goal in plan["goals"]:
-        if goal["goal_id"] not in focus:
-            continue
-        text = " ".join([goal["description"], *goal["queries"]]).casefold()
-        names = []
-        for concept, aliases in {**MATERIAL_CONCEPT_ALIASES, **PUBLIC_TOPICS}.items():
-            if any((name in text if re.search(r"[\u3400-\u9fff]", name) else
-                    re.search(r"(?<![a-z0-9])" + re.escape(name.casefold()) + r"(?![a-z0-9])", text))
-                   for name in (concept, *aliases)):
-                names.append(aliases[0])
-        if names:
-            # Suffixes are fixed public vocabulary, not copied from the course.
-            suffix = " algorithm explanation prerequisites pseudocode"
-            if re.search(r"复杂度|runtime|complexity", text):
-                suffix = " algorithm time complexity assumptions"
-            query = " ".join(dict.fromkeys(names)) + suffix
-            if query not in result:
-                result.append(query)
-    return result[:2]
 
 
 def snapshot_sources(result: dict, fetched_at: str) -> list[dict]:
@@ -199,14 +165,21 @@ async def persist_snapshots(project_id: str, owner_id: str, rows: list[dict]) ->
 class WebRetriever:
     """One workflow invocation, sharing limits and caches across both gap rounds."""
 
-    def __init__(self, *, project_id: str, owner_id: str, constraints: dict, transport=None):
-        self.project_id, self.owner_id, self.constraints = project_id, owner_id, constraints
+    def __init__(self, *, project_id: str, owner_id: str, constraints: dict, transport=None, query_limit=2):
+        if type(query_limit) is not int or not 1 <= query_limit <= 2:
+            raise ValueError("invalid_web_query_limit")
+        self.query_limit = query_limit
+        self.project_id, self.owner_id, self.constraints = project_id, owner_id, deepcopy(constraints)
         self.transport = transport
         self.search_cache, self.seen_urls = {}, set()
         self.search_count = self.extract_count = 0
         self.run_id = uuid.uuid4().hex
         self.usage = []
         self.terminal_failure = None
+        self.query_cache = {}
+        self.query_generation_count = 0
+        self.query_lock = asyncio.Lock()
+        self.deadline = perf_counter() + getattr(get_settings(), "agent_timeout_ms", 120000) / 1000
 
     async def _post(self, operation: str, body: dict) -> dict:
         from db.database import async_session_factory
@@ -245,7 +218,11 @@ class WebRetriever:
                        elapsed_ms=round((perf_counter() - started) * 1000, 3))
         return result
 
-    async def retrieve(self, plan: dict, focus: list[str]) -> dict:
+    async def retrieve(self, plan: dict, focus: list[str], *, component_ids: list[str]) -> dict:
+        async with self.query_lock:
+            return await self._retrieve(plan, focus, component_ids=component_ids)
+
+    async def _retrieve(self, plan: dict, focus: list[str], *, component_ids: list[str]) -> dict:
         settings = get_settings()
         receipt = {"status": "disabled", "sources": [], "provider": "tavily", "queries": [], "rejected": []}
         if not web_allowed(self.constraints):
@@ -258,12 +235,52 @@ class WebRetriever:
             # Search timeouts may have been billed, even though no result was
             # cached. A later gap round must not silently retry that workflow.
             return {**receipt, **self.terminal_failure,
-                    "reason": "prior_web_attempt_failed_no_automatic_replay",
+                    "replay_reason": "prior_web_attempt_failed_no_automatic_replay",
                     "usage": list(self.usage), "search_requests": self.search_count,
                     "extract_requests": self.extract_count}
-        queries = public_queries(plan, focus)
+        from services.web_query_generation import PROMPT_VERSION, QueryRejected, generate_queries, query_input, validate_queries
+        started = perf_counter()
+        audit = {"prompt_version": PROMPT_VERSION, "cache_hit": False,
+                 "calls": self.query_generation_count, "status": "pending"}
+        receipt["query_generation"] = audit
+        try:
+            payload, key = query_input(plan, focus, component_ids)
+            key = hashlib.sha256((key + str(self.query_limit)).encode()).hexdigest()
+            audit["input_sha256"] = key
+            remaining = self.deadline - perf_counter()
+            if remaining <= 0:
+                raise ModelBudgetExceeded("web_deadline_exceeded")
+            if key in self.query_cache:
+                generated = deepcopy(self.query_cache[key])
+                audit["cache_hit"] = True
+            else:
+                if self.query_generation_count >= 2:
+                    raise ModelBudgetExceeded("web_query_generation_limit")
+                self.query_generation_count += 1
+                generated = await asyncio.wait_for(generate_queries(payload, component_ids, max_queries=self.query_limit), timeout=remaining)
+                generated = validate_queries({"queries": generated}, component_ids)
+                if len(generated) > self.query_limit:
+                    raise QueryRejected("query_count_exceeds_run_limit")
+                self.query_cache[key] = deepcopy(generated)
+            audit.update(status="ok" if generated else "empty", calls=self.query_generation_count,
+                         elapsed_ms=round((perf_counter() - started) * 1000, 3),
+                         component_ids=sorted(component_ids), generated=deepcopy(generated))
+            queries = [item["query"] for item in generated]
+        except Exception as error:
+            budget = getattr(error, "code", None) == "budget_exceeded"
+            reason = "budget_exceeded" if budget else (
+                "web_query_rejected" if isinstance(error, QueryRejected) else "web_query_generation_failed")
+            audit.update(status="failed", calls=self.query_generation_count,
+                         elapsed_ms=round((perf_counter() - started) * 1000, 3), reason=reason,
+                         error_type=type(error).__name__)
+            if getattr(error, "response_sha256", None):
+                audit["rejected_response_sha256"] = error.response_sha256
+            # Do not attach the exception text or raw rejected model response.
+            self.terminal_failure = {"status": "budget_exceeded" if budget else "unavailable", "reason": reason,
+                                     "query_generation": dict(audit)}
+            return {**receipt, **self.terminal_failure}
         if not queries:
-            return {**receipt, "status": "no_evidence", "reason": "privacy_query_unavailable"}
+            return {**receipt, "status": "no_evidence", "reason": "no_public_query"}
         try:
             candidates = []
             for query in queries:
