@@ -117,10 +117,10 @@ def _get_modules_node():
 
 def _should_continue_after_planner(
     state: AgentState,
-) -> Literal["planner", "knowledge", "__end__"]:
+) -> Literal["planner", "approval", "knowledge", "__end__"]:
     """Planner 完成后：被拒绝则结束（等前端重启），否则进入 Knowledge。
 
-    HITL 审批本身由 planner_node 内的运行期 ``interrupt()`` 处理（见 nodes.py），
+    HITL 审批由独立 approval 节点的运行期 ``interrupt()`` 处理，
     这里只在「拒绝」时短路到 END。
     """
     if state.get("planning_failure"):
@@ -129,7 +129,7 @@ def _should_continue_after_planner(
         if state.get("replan_count", 0) <= get_settings().max_replan_cycles:
             return "planner"
         return "__end__"
-    return "knowledge"
+    return "approval" if state.get("approval_mode") else "knowledge"
 
 
 def _route_entry(
@@ -178,6 +178,9 @@ def build_graph(checkpointer=None) -> CompiledStateGraph:
     workflow = StateGraph(AgentState)
 
     # 注册节点
+    from .nodes import approval_node
+
+    workflow.add_node("approval", approval_node)
     workflow.add_node("planner", _get_planner_node())
     workflow.add_node("knowledge", _get_knowledge_node())
     workflow.add_node("coder", _get_coder_node())
@@ -198,10 +201,16 @@ def build_graph(checkpointer=None) -> CompiledStateGraph:
         },
     )
 
-    # Planner → Knowledge（拒绝则 END；HITL 审批由 planner_node 内 interrupt() 处理）
+    # Planner checkpoints its completed plan before the approval node may interrupt.
     workflow.add_conditional_edges(
         "planner",
         _should_continue_after_planner,
+        {"planner": "planner", "approval": "approval", "knowledge": "knowledge", "__end__": END},
+    )
+    workflow.add_conditional_edges(
+        "approval",
+        lambda state: ("planner" if state.get("replan_count", 0) <= get_settings().max_replan_cycles else "__end__")
+        if state.get("plan_rejected") else "knowledge",
         {"planner": "planner", "knowledge": "knowledge", "__end__": END},
     )
 

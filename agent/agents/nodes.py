@@ -630,37 +630,33 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
                 teaching_plan.get("estimated_total_frames", 0),
                 len(suggested_params))
 
-    # HITL 审批仅在 plan_only 模式下触发（approval_mode）。
-    # 使用 LangGraph 运行期 interrupt：图在此暂停并落 checkpoint，
-    # 由 API 通过 Command(resume=...) 注入用户决定后从断点继续。
-    if state.get("approval_mode", False):
-        from langgraph.types import interrupt
+    from services.plan_approval import new_identity
 
-        decision = interrupt({
-            "type": "teaching_plan_approval",
-            "teaching_plan": teaching_plan,
-        })
+    return {"teaching_plan": teaching_plan, "plan_approval": new_identity(teaching_plan),
+            "planning_failure": None, "plan_rejected": False,
+            "pending_approval": None, "status": "planning"}
 
-        # resume 时 decision 为 {"action": "approve"} 或 {"action": "reject", "feedback": ...}
-        if isinstance(decision, dict) and decision.get("action") == "reject":
-            feedback = decision.get("feedback", "")
-            return {
-                "teaching_plan": teaching_plan,
-                "planning_failure": None,
-                "user_feedback": {"type": "plan_reject", "content": feedback},
-                "plan_rejected": True,
-                "replan_count": state.get("replan_count", 0) + 1,
-                "pending_approval": None,
-                "status": "draft",
-            }
 
-    return {
-        "teaching_plan": teaching_plan,
-        "planning_failure": None,
-        "plan_rejected": False,
-        "pending_approval": None,
-        "status": "planning",
-    }
+async def approval_node(state: AgentState) -> dict:
+    from langgraph.types import interrupt
+
+    from services.plan_approval import validate_identity
+
+    plan, identity = state.get("teaching_plan", {}), state.get("plan_approval")
+    validate_identity(plan, identity)
+    decision = interrupt({"type": "teaching_plan_approval", "teaching_plan": plan, **identity})
+    validate_identity(plan, decision)
+    if decision.get("approval_id") != identity["approval_id"]:
+        raise ValueError("STALE_PLAN_APPROVAL")
+    action = decision.get("action")
+    if action not in {"approve", "reject"}:
+        raise ValueError("INVALID_APPROVAL_ACTION")
+    rejected = action == "reject"
+    return {"plan_rejected": rejected, "pending_approval": None,
+            "user_feedback": {"type": "plan_reject", "content": decision.get("feedback", "")} if rejected else None,
+            "replan_count": state.get("replan_count", 0) + int(rejected),
+            "status": "draft" if rejected else "planning"}
+
 
 
 # ============================================================================

@@ -46,6 +46,7 @@ class AgentState(TypedDict, total=False):
     revision_history: list[dict]
 
     # ── Human-in-the-Loop ────────────────────────────────
+    plan_approval: dict                # Persisted plan identity and digest
     pending_approval: str | None       # 等待审批的内容
     approval_mode: bool                # plan_only 模式时启用审批
     plan_rejected: bool                # 教学计划被拒绝 → 结束流程等前端重启
