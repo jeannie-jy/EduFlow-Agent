@@ -424,3 +424,31 @@ allowance. No funding increase or allocation change is needed. A new explicit
 confirmation is pending because the previously approved attempt stopped on
 failure and did not authorize automatic retries. Formal execution and all final
 quality gates remain unexecuted/unverified.
+
+## Anchor-fix revalidation: two deliveries, third budget-stopped
+
+After explicit user confirmation, the 1.1 CNY run at `5fab7a9` processed all
+three diagnostics. Ruby and BFS produced complete citation-checked artifacts
+with supported visual advisories. Self source review checked the exact quoted
+source strings and required answers, with no fabricated execution claims
+observed. Ruby exercised one existing-fact binding repair followed by fresh
+visual review; its final artifact retained interaction buttons. The initial
+artifact was not independently saved in the case result, so no independent
+before/after visual-structure comparison is claimed beyond the server guard.
+
+Dijkstra obtained facts for both assignments, the return variable and the
+documented all-visited result, but its next full provider reservation could not
+fit the remaining run budget. It retained partial facts and prohibited complete
+export. This is **budget-stopped non-delivery**, not a demonstrated semantic
+model failure. Conservative occupancy for this run is **0.7041445 CNY**, below
+the cap; a full next-request reservation can still exceed the residual budget.
+The temporary database was cleaned and the formal 40-case cohort was not run.
+
+`docs/evidence-module-anchor-revalidation-result-2026-11-10.json` binds original
+reports, usage and the two source reviews. Cumulative conservative occupancy
+is **25.496339 CNY** under the unchanged 42 CNY ceiling. Development allowance
+remaining is **0.496722 CNY**, embedding **0.496428 CNY**, formal candidate
+**15 CNY**. The original two passing deliveries are not a complete three-case
+pass or formal quality result. No failed report was rewritten and no new paid
+retry, cap increase or reallocation has been performed. A revised execution
+arrangement must address the pre-request reservation headroom before retrying.

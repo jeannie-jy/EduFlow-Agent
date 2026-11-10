@@ -1,0 +1,69 @@
+{
+  "status": "incomplete_due_to_budget_gate",
+  "candidate_revision": "5fab7a90abdaa9b9f68d06416cec02880df6b7ee",
+  "diagnostics_processed": 3,
+  "diagnostics_with_complete_deliveries": 2,
+  "third_case_status": "facts retained; frame generation stopped by pre-request budget reservation",
+  "formal_cases_executed": 0,
+  "budget_stopped": true,
+  "quality_stop_reported": true,
+  "quality_stop_interpretation": "Structural non-delivery due to budget; not evidence of semantic model failure in the third case.",
+  "run_cap_cny_including_embedding": 1.1,
+  "conservative_run_cny": 0.7041445,
+  "cumulative_authorization_cny": 42,
+  "cumulative_conservative_occupancy_cny": 25.496339,
+  "remaining_cumulative_cny": 16.503661,
+  "remaining_generation_allowance_cny": 0.496722,
+  "remaining_embedding_allowance_cny": 0.496428,
+  "formal_generation_allowance_cny": 15,
+  "database_cleaned": true,
+  "usage_complete": true,
+  "provider_requests": 89,
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "reviews": [
+    {
+      "case_id": "n25_ruby_bubble_05",
+      "reviewer_type": "self_source_review",
+      "scope_matches_original_three_questions": true,
+      "required_content_present": true,
+      "source_quotes_checked": 7,
+      "all_selected_quotes_present_in_exact_frozen_source": true,
+      "no_fabricated_execution_claim_observed": true,
+      "citation_structure_checked": true,
+      "visual_advisory_supported": true,
+      "repair": "fact_binding",
+      "repair_count": 1,
+      "final_interaction_count": 2,
+      "initial_artifact_independent_comparison_available": false,
+      "semantic_proof_or_external_review": false,
+      "case_file_sha256": "5c6a168e7a286493e4131ae85180ccffebd41884be632fae7b793b710ee981f6"
+    },
+    {
+      "case_id": "n25_py_bfs_path_05",
+      "reviewer_type": "self_source_review",
+      "scope_matches_original_three_questions": true,
+      "required_content_present": true,
+      "source_quotes_checked": 7,
+      "all_selected_quotes_present_in_exact_frozen_source": true,
+      "no_fabricated_execution_claim_observed": true,
+      "citation_structure_checked": true,
+      "visual_advisory_supported": true,
+      "repair": null,
+      "repair_count": 0,
+      "final_interaction_count": 0,
+      "initial_artifact_independent_comparison_available": false,
+      "semantic_proof_or_external_review": false,
+      "case_file_sha256": "41437a938693a5cab2fceedbab3e831c9fe231b81dd0cdaadb70cb84a3ce532e"
+    }
+  ],
+  "formal_quality_acceptance_passed": false,
+  "invoice_verified": false,
+  "original_artifacts_modified": false,
+  "evidence_sha256": {
+    "report.json": "7b46f4867b30f227eb17be05faa725d3469ffbcab6388102f183f53fe049da6d",
+    "cost-ledger.json": "c28ad69f8e62891a4f1fc4a955836e37134e9a2cdd3e119380e57eeaa088e394",
+    "n25_py_dijkstra_matrix_03.json": "31dd8a17a98c3e5b1750a696a41e5246c2b65209f79839a52b4e15bc92101f95"
+  }
+}
