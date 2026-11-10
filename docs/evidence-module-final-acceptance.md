@@ -700,3 +700,17 @@ facts. The original failed cohort is unchanged. Receipt:
 `docs/evidence-module-next-complete-draft-2026-11-10.json`.
 The focused paid retry remains unstarted pending the already requested explicit
 DeepSeek/Dashscope destination consent after automatic approval rejected it.
+
+## Conservative semantic inventory of the new draft
+
+Self source review retains all 117 original required answers and exact source
+ranges. For proposition diversity, three condition/action fragment sets are
+conservatively grouped: Dart early exit, Elixir termination branches, and the R
+unreachable-path return. This yields **113 conservative proposition groups**;
+no question, source span or required answer was removed. Inventory digest and
+review basis: `docs/evidence-module-next-semantic-inventory-2026-11-10.json`.
+These draft groups cannot be counted as actual delivered facts. Live outputs
+still need their own claim deduplication and at least 100 distinct supported-fact
+reviews. Independent source eligibility/freeze is still blocked by unreadable
+history roots. Paid retry remains unstarted pending explicit external-destination
+consent after automatic approval rejected the execution command.

@@ -1,0 +1,29 @@
+{
+  "reviewer_type": "self_source_review_not_external_independent_review",
+  "status": "candidate_semantic_inventory_complete_not_frozen",
+  "provider_calls": 0,
+  "original_draft_sha256": "440df8ddecb92ae30fc757a85a1a6526524db6f95b31ac6c0b2ca3b9a93b85a9",
+  "gold_requirements_preserved": 117,
+  "conservative_proposition_groups": 113,
+  "merged_groups": [
+    [
+      "bubble_dart:exit.guard",
+      "bubble_dart:exit.break"
+    ],
+    [
+      "bubble_elixir:sort.guard",
+      "bubble_elixir:sort.branches"
+    ],
+    [
+      "dijkstra_r:path.unreachable",
+      "dijkstra_r:path.null",
+      "dijkstra_r:path.inf"
+    ]
+  ],
+  "review_basis": "Implementation-qualified operations and function-specific state. Preserve each required answer and evidence range; conservatively group condition/action fragments when counting distinct delivered propositions. Signature/property statements and code operations have distinct truth conditions. Documentation examples are expected outputs, never executed receipts.",
+  "limits": [
+    "Actual model-delivered assertions require independent deduplication and source review. Matching multiple gold IDs does not establish multiple delivered facts.",
+    "History access gaps and formal freeze remain unresolved."
+  ],
+  "inventory_sha256": "75fc2a0ba1de63198d53a877a9296c8affa5540cfcb1a5dbd405bfefe0d51ba0"
+}
