@@ -528,6 +528,13 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
         return candidate
 
     async def review_scope(candidate):
+        from services.task_scope_review import apply_scope_review
+
+        def validate_response(response):
+            # Only malformed contracts raise. A semantic veto is a valid
+            # response and must reach the existing bounded scope replan.
+            apply_scope_review(user_input, candidate, response, require_relations=True)
+
         component_plan = bool((candidate.get("query_plan") or {}).get("goals"))
         review_mode = ("逐项复核已有组件。" if component_plan else
                        "本计划没有query_plan组件。只复核objectives和outline的整份范围，"
@@ -537,9 +544,8 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
             user_message=review_mode + "\n" + _prompt_json(scope_review_input(user_input, candidate)),
             output_schema=scope_review_schema(component_plan=component_plan), temperature=0,
             max_tokens=4096, routing_key="planner",
+            validate_result=validate_response,
         )
-
-        from services.task_scope_review import apply_scope_review
 
         apply_scope_review(user_input, candidate, response, require_relations=True)
         return response

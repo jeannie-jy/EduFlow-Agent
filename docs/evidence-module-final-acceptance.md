@@ -513,3 +513,24 @@ recovery path remains to be evaluated without silently ignoring unknown fields.
 Case 03 added a source-reading convention as a required applicability premise,
 and missed an ordering component. Those issues remain unresolved in this patch.
 No new paid call, budget change, gold edit or formal rerun occurred.
+
+## Bounded scope-response contract recovery
+
+The recorded case-02 response contains forbidden extra `necessity_note` fields.
+They remain invalid; no field-stripping or permissive acceptance was added.
+Scope review now supplies its existing strict validator to the structured-call
+helper, so a parsed but contract-invalid response can use the helper's already
+existing maximum of two attempts. Contract recovery retains the original output
+token cap, request budget and usage recording. Exhaustion still fails closed.
+Valid semantic vetoes return immediately to the original scope replan; the helper
+does not retry them to obtain a favorable judgment. Coded business/budget errors
+propagate immediately even when they inherit ValueError.
+
+The saved malformed response and five new controlled tests cover successful
+bounded recovery, one/two-attempt exhaustion, semantic veto and budget stop.
+Targeted scope/client regression: **72 passed**. Full offline regression:
+**2363 passed, 21 skipped, 9 deselected**, `tmp/eschemaretryfull.log`; lint passed.
+All supplier interactions in these tests are mocked. Current production changes
+still require a fresh runtime verification before any paid revalidation. Case-03
+source-reading-premise classification and ordering coverage remain under free
+diagnosis; no overall quality improvement or final acceptance is claimed.
