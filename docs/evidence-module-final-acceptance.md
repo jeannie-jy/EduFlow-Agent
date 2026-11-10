@@ -565,3 +565,19 @@ These results establish engineering behavior, not that a real model will now
 classify or answer the case correctly. The failed formal result is unchanged.
 Runtime verification will cover 20 files, including the parser, scope rule and
 new position helper. No paid retry, budget increase or final acceptance occurred.
+
+## Repaired runtime verification (c98815d)
+
+`tmp/ert6/receipt.json` passed and cleaned its disposable test project. API and
+worker used the same image; 20 direct file fingerprints matched, health/readiness
+passed with PostgreSQL, Redis and artifact-store checks. An additional networkless
+container verified the changed evidence-review module in that exact image (21
+related files in total). Future harness runs include that module directly.
+No production service was restarted or deployed and no provider call was made.
+Receipt hashes and the offline log digest are saved in
+`docs/evidence-module-runtime-repair-verification-2026-11-10.json`.
+
+The shared 43.5 CNY ledger still conservatively occupies 28.577883 CNY, leaving
+14.922117 CNY. This balance does not authorize automatic retries after the failed
+formal run. Further live diagnostics need a concrete reviewed retry arrangement;
+a fresh independent formal cohort needs new eligible sources and a new freeze.

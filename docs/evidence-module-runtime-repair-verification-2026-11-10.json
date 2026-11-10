@@ -1,0 +1,49 @@
+{
+  "schema_version": "evidence-runtime-repair-verification-v1",
+  "execution_revision": "c98815d24386c7f5b75866f5837ebe8094638780",
+  "scope": "disposable_test_services_not_business_deployment",
+  "passed": true,
+  "cleaned": true,
+  "provider_calls": 0,
+  "direct_fingerprints_per_service": 20,
+  "supplement_same_image": {
+    "execution_revision": "c98815d24386c7f5b75866f5837ebe8094638780",
+    "verified_image_id": "sha256:5e774fc72813c18c8ed806f0da481c1295cb58aca72e0cca2bbcfeb38af3ca34",
+    "same_image_as_both_services": true,
+    "file": "services/evidence_review.py",
+    "expected_sha256": "7f30509c612fa6cc8aee91772acaba14701ae3bf4f4980ddbace831012ad5abb",
+    "actual_sha256": "7f30509c612fa6cc8aee91772acaba14701ae3bf4f4980ddbace831012ad5abb",
+    "passed": true,
+    "network": "none",
+    "provider_calls": 0,
+    "runtime_receipt_sha256": "bbcb5b4ba63ae253c8992c28351b590a95d89fa45142ef04069259124bee569e"
+  },
+  "http": {
+    "health": {
+      "status": "ok",
+      "version": "1.0.0"
+    },
+    "ready": {
+      "status": "ready",
+      "checks": {
+        "database": "ok",
+        "redis": "ok",
+        "artifact_store": "ok"
+      }
+    }
+  },
+  "evidence_sha256": {
+    "tmp\\ert6\\receipt.json": "bbcb5b4ba63ae253c8992c28351b590a95d89fa45142ef04069259124bee569e",
+    "tmp\\ert6\\review-module-supplement.json": "4594b81987167a2db293c0183f950e1329b798e9097d49ab7ceec586a12d3a00"
+  },
+  "full_offline": {
+    "passed": 2372,
+    "skipped": 21,
+    "deselected": 9,
+    "log_sha256": "3a23cc98fdbada2cc4dc47b33f336df2843bcdf6df2741aa8516425cce965945"
+  },
+  "financial_ceiling_cny": 43.5,
+  "conservative_occupancy_cny": 28.577883,
+  "remaining_cny": 14.922117,
+  "final_acceptance_passed": false
+}
