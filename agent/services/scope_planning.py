@@ -31,12 +31,12 @@ def retains_protected_requirements(plan, protected):
     actual = [(anchors.get(c["component_id"], ""), g["kind"], c["description"])
               for g in plan.get("query_plan", {}).get("goals", [])
               for c in g["components"] if c["role"] == "required_fact"]
-    # A valid source quote may expand to its surrounding teacher sentence.
+    # A valid source quote may expand or contract within the teacher sentence.
     # Existing exact-quote repairs may narrow question wording and still need
-    # independent semantic review. Expanded quotes require the reviewed question
+    # independent semantic review. Changed quotes require the reviewed question
     # and kind to remain unchanged before that review can be attempted.
     return all(any(p["task_quote"] == quote or
-                   (p["task_quote"] in quote and p["prior_kind"] == kind
+                   (bool(quote) and (p["task_quote"] in quote or quote in p["task_quote"]) and p["prior_kind"] == kind
                     and p["prior_planner_question"] == question)
                    for quote, kind, question in actual) for p in protected)
 

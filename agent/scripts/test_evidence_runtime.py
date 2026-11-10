@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 
 FILES = ["agents/nodes.py", "agents/prompts.py", "services/evidence_retrieval.py", "services/evidence_workflow.py",
-         "services/tool_runtime.py", "services/task_scope_review.py", "services/visual_evidence.py",
+         "services/tool_runtime.py", "services/task_scope_review.py", "services/scope_planning.py", "services/visual_evidence.py",
          "services/teaching_evidence.py", "services/task_worker.py", "config.py", "requirements.lock.txt",
          "api/generate.py", "api/export.py", "services/project_persistence.py", "main.py", "db/models.py"]
 WINDOWS = os.name == "nt"

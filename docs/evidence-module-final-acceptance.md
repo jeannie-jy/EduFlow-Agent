@@ -387,3 +387,27 @@ All three diagnostics must pass source/range/visual review before formal use of
 the untouched cohort. Because the approved plan expressly forbids automatic
 whole-case retries after failure, explicit confirmation of this new arrangement
 is pending. No paid revalidation has started and no quality gate is newly passed.
+
+## Confirmed revalidation failed before second scope review
+
+The user approved the new 1.2 CNY arrangement. Its first diagnostic at `8619bb1`
+failed with `scope_repair_dropped_required_question`, then stopped; the other
+two diagnostics and formal cohort were not executed. Cost was **0.068845 CNY**;
+database cleanup and complete usage receipts are recorded in
+`docs/evidence-module-revalidation-result-2026-11-10.json`. Cumulative conservative
+occupancy is **24.7921945 CNY**, remaining **17.2078055 CNY**, within the unchanged
+42 CNY ceiling. No invoice verification or quality pass is implied.
+
+The recorded repair retained protected question text and material kind but
+shortened its original teacher quote to a contained span. The pre-review guard
+only allowed expansion, producing a false rejection before second review. The
+free correction allows either nesting direction only for unchanged question and
+kind, with a nonempty quote. It does not accept the plan: the existing fresh
+review and one-repair limit remain mandatory. No goals are deleted automatically.
+Historical failures remain intact. Seven controlled replay tests cover the
+observed contraction, changed/deleted questions, kind changes, empty/unrelated
+quotes and a second review that still rejects. Full offline regression:
+**2352 passed, 21 skipped, 9 deselected**, `tmp/eanchorfull.log`.
+The runtime verifier now also fingerprints `services/scope_planning.py` (17
+files total); a fresh runtime check is required for this new production change.
+No additional paid retry starts automatically after this failure.
