@@ -368,3 +368,22 @@ include `agents/prompts.py`, since it affects actual generation. The corrected
 production code requires a fresh isolated runtime check before revalidation.
 No paid retry is launched automatically; the old frozen cohort/result receipts
 remain unchanged and cannot be spliced into a new candidate's quality result.
+
+The corrected `8619bb1` runtime verification now **passed and cleaned** its
+disposable project (`tmp/ert4/receipt.json`). Both API and worker matched all
+16 current host file hashes, including Planner prompts; health/readiness passed,
+with zero provider calls and no business-service restart. This proves isolated
+code loading and startup, not live scope discrimination or overall quality.
+
+`docs/evidence-module-revalidation-ready-2026-11-10.json` binds the new candidate,
+runtime receipt, both passing zero-fee preflights and unchanged accounting.
+The three diagnostic questions, formal 40 questions, source set and gold facts
+are unchanged. Old failed reports and frozen manifests remain intact. Proposed
+revalidation uses a **1.2 CNY total run cap** within the existing 1.267317 CNY
+development remainder, plus the existing embedding-stage control; no additional
+funding, stage reallocation or cumulative-limit increase is requested. Every
+request remains subject to both the run cap and original shared ledger.
+All three diagnostics must pass source/range/visual review before formal use of
+the untouched cohort. Because the approved plan expressly forbids automatic
+whole-case retries after failure, explicit confirmation of this new arrangement
+is pending. No paid revalidation has started and no quality gate is newly passed.
