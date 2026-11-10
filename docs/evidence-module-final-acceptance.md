@@ -654,3 +654,17 @@ This is partial self-reviewed preparation, not frozen formal gold or delivered
 fact review. Sorting/Dijkstra/boundary drafts, global semantic deduplication,
 historical eligibility and final freeze remain incomplete. No supplier call
 occurred; the focused paid retry still awaits destination-specific consent.
+
+## New sorting candidate annotations (free)
+
+Ten sorting candidate cases add 38 distinct source-qualified draft propositions
+from the R, Dart and Elixir files (20 positive drafts / 78 provisional identities
+together with BFS). Exact canonical quote ranges pass; Dart CRLF bytes remain
+unchanged, with quotes adapted to the actual canonical text rather than rewriting
+sources. Signature, loop, swap, early-exit, example expectation and recursion
+questions retain implementation limits; none asserts measured execution.
+Semantic deduplication, final source review, Dijkstra/boundary drafts, historical
+eligibility and formal freeze remain pending. Hash receipts are saved in
+`docs/evidence-module-sorting-annotations-progress-2026-11-10.json`.
+No provider call occurred; external-destination consent remains pending after
+the automatic approval rejection. The paid retry is still unstarted.
