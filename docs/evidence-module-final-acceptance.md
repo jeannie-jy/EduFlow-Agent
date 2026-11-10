@@ -452,3 +452,37 @@ remaining is **0.496722 CNY**, embedding **0.496428 CNY**, formal candidate
 pass or formal quality result. No failed report was rewritten and no new paid
 retry, cap increase or reallocation has been performed. A revised execution
 arrangement must address the pre-request reservation headroom before retrying.
+
+## Diagnostic pass followed by failed formal cohort
+
+The user approved 1.5 additional CNY, raising the existing ledger ceiling to
+43.5 CNY and extending only the diagnostic allocation. Receipt:
+`docs/evidence-module-authorization-extension-2026-11-10.json`. The new 1.5 CNY
+diagnostic run completed all three cases at `5fab7a9` for **0.862382 CNY**.
+All three passed bounded source/range/visual review, explicitly labeled self
+source review, not independent quality acceptance. Receipt:
+`docs/evidence-module-diagnostics-passed-2026-11-10.json`.
+
+The first formal candidate cohort then ran once under the approved 15 CNY
+generation limit. It stopped after **8 processed cases** because **4 positive
+cases could not deliver completely**; even if all remaining positives completed,
+the maximum would be 26/30, below 27/30. The remaining **32 cases were not run**.
+This is a failed, incomplete acceptance run, not a scored passing cohort.
+
+Observed failures: `ev_bfs_02` scope review unavailable/failed;
+`ev_bfs_03` missing ordering component and an added source-reading premise;
+`ev_bfs_07` and `ev_bfs_08` rejected generated citation bindings despite populated
+fact packs, producing incomplete fallback deliveries. Free diagnosis must
+determine their causes before a new proposal; none is silently waived.
+
+Formal conservative cost: **2.219162 CNY**. The original report and shared ledger
+are bound by `docs/evidence-module-formal-result-2026-11-10.json`; cleanup passed.
+No complete recall/coverage/support/tool-choice aggregate, ten-boundary result
+or 100-distinct-delivered-fact review exists for this incomplete cohort. No final
+module acceptance or quality-improvement claim is made.
+
+All six sources were processed by provider embeddings in formal indexing. Their
+exposure is retained separately for future independent-source eligibility; the
+original frozen manifests and gold remain unchanged. They cannot later be
+presented as never-used sources for a new independent cohort. No automatic
+rerun or additional paid execution follows this failed formal attempt.
