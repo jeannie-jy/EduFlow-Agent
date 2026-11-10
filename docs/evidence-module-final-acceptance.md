@@ -682,3 +682,21 @@ of actual execution or universal algorithm correctness. Receipt hashes:
 Boundaries, final source review, historical access gaps and formal freeze remain
 pending. No paid supplier call occurred. Destination-specific consent remains
 pending following the automatic approval rejection.
+
+## Complete next-cohort draft, not frozen
+
+The free preparation now contains 30 positive cases (10/topic), ten boundary
+cases, seven pinned documents and three source collections. All 117 provisional
+source-qualified gold identities pass the existing exact canonical range
+validator and the source bundle raw/parsed/canonical integrity checks. Boundaries
+cover absent user inputs, unavailable executions, dependency internals,
+unwarranted guarantees and cross-account/private-source requests. No gold or
+constraints have been supplied to a model, and no provider call occurred.
+
+This is still a draft: semantic deduplication/final source review, the two
+unreadable historical roots, formal eligibility and code/model/protocol freeze
+remain unresolved. 117 draft gold identities are not 117 reviewed delivered
+facts. The original failed cohort is unchanged. Receipt:
+`docs/evidence-module-next-complete-draft-2026-11-10.json`.
+The focused paid retry remains unstarted pending the already requested explicit
+DeepSeek/Dashscope destination consent after automatic approval rejected it.

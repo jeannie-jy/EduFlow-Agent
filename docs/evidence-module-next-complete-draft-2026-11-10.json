@@ -1,0 +1,22 @@
+{
+  "status": "40_case_draft_not_frozen",
+  "provider_calls": 0,
+  "positive_cases": 30,
+  "boundary_cases": 10,
+  "source_documents": 7,
+  "collections": 3,
+  "provisional_distinct_gold_identities": 117,
+  "exact_gold_range_validation": "passed",
+  "independence_verified": false,
+  "semantic_dedup_complete": false,
+  "actual_delivered_facts_reviewed": 0,
+  "formal_acceptance_ready": false,
+  "draft_sha256": "440df8ddecb92ae30fc757a85a1a6526524db6f95b31ac6c0b2ca3b9a93b85a9",
+  "remaining": [
+    "Global semantic review and deduplication",
+    "Resolve unreadable historical directories",
+    "Confirm source eligibility and freeze code, model and protocol",
+    "Paid execution arrangements and authorization"
+  ],
+  "paid_retry_status": "Unstarted; awaiting explicit destination consent after automatic approval rejected the command."
+}
