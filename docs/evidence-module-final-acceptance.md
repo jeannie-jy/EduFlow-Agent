@@ -668,3 +668,17 @@ eligibility and formal freeze remain pending. Hash receipts are saved in
 `docs/evidence-module-sorting-annotations-progress-2026-11-10.json`.
 No provider call occurred; external-destination consent remains pending after
 the automatic approval rejection. The paid retry is still unstarted.
+
+## New Dijkstra candidate annotations (free)
+
+Ten new Dijkstra drafts add 39 source-qualified provisional identities covering
+queue operations, initialization, extraction, visited/adjacency guards,
+relaxation and path reconstruction. All quote ranges match canonical bytes;
+path reconstruction citations are restricted to that function. Combined drafts
+now contain 30 positive cases (10/topic), with 117 provisional identities before
+final semantic deduplication. These are code-expression explanations, not claims
+of actual execution or universal algorithm correctness. Receipt hashes:
+`docs/evidence-module-dijkstra-annotations-progress-2026-11-10.json`.
+Boundaries, final source review, historical access gaps and formal freeze remain
+pending. No paid supplier call occurred. Destination-specific consent remains
+pending following the automatic approval rejection.
