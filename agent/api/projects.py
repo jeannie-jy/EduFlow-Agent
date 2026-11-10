@@ -184,6 +184,7 @@ async def get_project(
         "status": project.status,
         "audience": project.audience,
         "difficulty": project.difficulty,
+        "plan_approval": (project.dsl_snapshot or {}).get("plan_approval"),
         "teaching_plan": canonical_dsl.get("teaching_plan") if canonical_dsl else None,
         "knowledge_graph": canonical_dsl.get("knowledge_graph") if canonical_dsl else None,
         "dsl": canonical_dsl,

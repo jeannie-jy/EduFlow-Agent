@@ -78,6 +78,7 @@ class ProjectDetailResponse(BaseModel):
     status: ProjectStatus = ProjectStatus.DRAFT
     audience: str = "undergraduate_cs"
     difficulty: str = "intermediate"
+    plan_approval: dict[str, Any] | None = None
     teaching_plan: dict[str, Any] | None = None
     knowledge_graph: dict[str, Any] | None = None
     dsl: RenderScript | None = None
@@ -228,11 +229,15 @@ class RegenerateRequest(BaseModel):
 
 class RejectPlanRequest(BaseModel):
     """拒绝教学计划请求（含修改意见）。"""
+    approval_id: str | None = None
+    plan_digest: str | None = None
     feedback: str = Field(default="", max_length=10_000, description="用户修改意见")
 
 
 class ApprovePlanRequest(BaseModel):
     """批准教学计划请求（含最终模块选择 — 支持反悔机制）。"""
+    approval_id: str | None = None
+    plan_digest: str | None = None
     modules: list[str] | None = None
 
 

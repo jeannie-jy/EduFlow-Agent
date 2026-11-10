@@ -270,6 +270,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
   const [phase, setPhase] = useState<SSEPhase>("idle");
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState("");
+  const approvalIdentityRef = useRef<{ approval_id: string; plan_digest: string } | undefined>(undefined);
   const [teachingPlan, setTeachingPlan] = useState<Record<string, unknown> | null>(null);
   const [qualityReport, setQualityReport] = useState<Record<string, unknown> | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -578,6 +579,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     startedRef.current = true;
     setPhase("connecting");
     setMessage("正在恢复生成进度…");
+    approvalIdentityRef.current = project.plan_approval;
     setTeachingPlan((project.teaching_plan as Record<string, unknown> | null) ?? null);
     onStepChange("plan");
 
@@ -591,6 +593,8 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
         else setPhase("generating");
       },
       onWaitingApproval: (event: SSEWaitingApprovalEvent) => {
+        approvalIdentityRef.current = event.approval_id && event.plan_digest
+          ? { approval_id: event.approval_id, plan_digest: event.plan_digest } : undefined;
         setPhase("waiting_approval");
         setProgress(event.pct);
         setMessage(event.message);
@@ -799,6 +803,8 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
           }
         },
         onWaitingApproval: (event: SSEWaitingApprovalEvent) => {
+        approvalIdentityRef.current = event.approval_id && event.plan_digest
+          ? { approval_id: event.approval_id, plan_digest: event.plan_digest } : undefined;
           if (timeoutRef.current) clearTimeout(timeoutRef.current);
           setPhase("waiting_approval");
           setProgress(event.pct);
@@ -877,7 +883,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     const pid = realIdRef.current || projectId;
     if (!pid) return;
     try {
-      const res = await approvePlan(pid, selectedModules.length > 0 ? selectedModules : undefined);
+      const res = await approvePlan(pid, selectedModules.length > 0 ? selectedModules : undefined, approvalIdentityRef.current);
       setPhase("reviewing");
       setErrorMsg(null);
       abortRef.current?.abort();
@@ -940,7 +946,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     const pid = realIdRef.current || projectId;
     if (!pid) return;
     try {
-      const res = await rejectPlan(pid, feedback);
+      const res = await rejectPlan(pid, feedback, approvalIdentityRef.current);
       streamFromUrl(res.stream_url, {
         onDone: () => {},
         onError: () => {},
@@ -1259,7 +1265,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
               <AlertTriangle size={20} className="text-amber-500 mt-0.5 shrink-0" />
               <div>
                 <h3 className="font-semibold text-amber-800 mb-1">确认教学计划</h3>
-                <p className="text-sm text-amber-600">AI 已生成教学计划，请审核后决定是否继续</p>
+                <p className="text-sm text-amber-600">{approvalIdentityRef.current ? "AI 已生成教学计划，请审核后决定是否继续" : "流程已升级，请主动重新生成计划后审批；重新生成可能产生模型费用。"}</p>
               </div>
             </div>
           </div>
@@ -1287,7 +1293,9 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
           </details>
 
           <div className="flex gap-3 justify-center">
+            {!approvalIdentityRef.current && <Button onClick={() => void handleStart(selectedModules)}>重新生成计划</Button>}
             <Button
+              disabled={!approvalIdentityRef.current}
               onClick={handleApprove}
               className="gap-2"
             >
@@ -1295,6 +1303,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
             </Button>
             <Button
               variant="outline"
+              disabled={!approvalIdentityRef.current}
               onClick={() => {
                 const feedback = prompt("请输入修改意见（可选）：") || "";
                 handleReject(feedback);

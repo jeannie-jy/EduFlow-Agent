@@ -887,6 +887,7 @@ async def generation_stream(
     async def event_generator():
         source = run_generation_stream(
             project_id=project_id,
+            workflow_run_id=stream_id,
             user_input=input_content,
             action=action,
             constraints=constraints,
@@ -940,23 +941,12 @@ async def generation_resume_stream(
 
     ensure_project_access(project, current_user)
 
-    resume_value = (
-        {
-            "action": "reject",
-            # Reject feedback is persisted by the POST endpoint.  Reading it
-            # from the project snapshot keeps the SSE URL free of user text,
-            # which also prevents it from appearing in browser history or
-            # HTTP/OTel request attributes.
-            "feedback": feedback
-            or (
-                project.dsl_snapshot.get("approval_feedback", "")
-                if isinstance(project.dsl_snapshot, dict)
-                else ""
-            ),
-        }
-        if decision == "reject"
-        else {"action": "approve"}
-    )
+    saved = (project.dsl_snapshot or {}).get("approval_decision")
+    if not saved or saved.get("stream_id") != stream_id:
+        if (project.dsl_snapshot or {}).get("teaching_plan") and not (project.dsl_snapshot or {}).get("plan_approval"):
+            raise HTTPException(409, "LEGACY_APPROVAL_REQUIRES_REPLAN")
+        raise HTTPException(409, "APPROVAL_DECISION_REQUIRED")
+    resume_value = {k: saved[k] for k in ("action", "approval_id", "plan_digest", "approval_protocol", "feedback")}
     credential_ref = await _stream_credential_ref(session, current_user, project, stream_id)
     credentials = await _request_credentials(session, current_user, credential_ref)
     llm_limits = await _request_llm_limits(session, current_user)
@@ -1182,6 +1172,60 @@ async def regenerate_stream(
     )
 
 
+async def _record_plan_decision(project_id, body, action, session, current_user):
+    from db.models import Project
+    from services.generate_service import _extract_interrupt, _get_graph, _project_thread_config
+    from services.plan_approval import validate_identity
+
+    project = await session.get(Project, parse_project_id(project_id), with_for_update=True)
+    if project is None:
+        raise HTTPException(404, "Project not found")
+    ensure_project_access(project, current_user)
+    snap = dict(project.dsl_snapshot or {})
+    identity = snap.get("plan_approval")
+    candidate = {"action": action, "approval_id": body.approval_id, "plan_digest": body.plan_digest,
+                 "approval_protocol": "plan-approval-v1",
+                 "modules": body.modules if action == "approve" else None,
+                 "feedback": body.feedback if action == "reject" else ""}
+    prior = snap.get("approval_decision")
+    if prior:
+        if any(prior.get(k) != v for k, v in candidate.items()):
+            raise HTTPException(409, "APPROVAL_DECISION_CONFLICT")
+        return ApprovePlanResponse(stream_url=prior["stream_url"])
+    try:
+        validate_identity(snap.get("teaching_plan", {}), identity)
+        validate_identity(snap.get("teaching_plan", {}), candidate)
+        if identity["approval_id"] != candidate["approval_id"]:
+            raise ValueError("STALE_PLAN_APPROVAL")
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    if snap.get("approval_pending") is not True:
+        raise HTTPException(409, "NO_PENDING_APPROVAL")
+    try:
+        graph = await _get_graph()
+        checkpoint = await graph.aget_state(await _project_thread_config(project_id))
+        payload = _extract_interrupt(checkpoint)
+    except Exception as exc:
+        raise HTTPException(503, "APPROVAL_CHECKPOINT_UNAVAILABLE") from exc
+    if payload is None:
+        raise HTTPException(409, "NO_PENDING_APPROVAL")
+    try:
+        validate_identity(payload.get("teaching_plan", {}), payload)
+        if any(payload.get(k) != identity.get(k) for k in ("approval_id", "plan_digest", "approval_protocol")):
+            raise ValueError("STALE_PLAN_APPROVAL")
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    stream_id = str(uuid.uuid4())
+    stream_url = f"/api/projects/{project_id}/generate/resume/stream?" + urlencode({"stream_id": stream_id})
+    snap["approval_decision"] = {**candidate, "stream_id": stream_id, "stream_url": stream_url}
+    if action == "approve" and body.modules is not None:
+        snap["_pending_modules"] = body.modules
+    project.dsl_snapshot = snap
+    project.status = "generating" if action == "approve" else "draft"
+    await session.flush()
+    return ApprovePlanResponse(stream_url=stream_url)
+
+
 @router.post("/{project_id}/generate/approve", status_code=200)
 async def approve_plan(
     project_id: str,
@@ -1189,37 +1233,7 @@ async def approve_plan(
     session: AsyncSession = Depends(get_session),
     current_user=Depends(get_current_user),
 ) -> ApprovePlanResponse:
-    """批准教学计划，清除 pending_approval 并继续生成流程。
-
-    前端调用此端点后，应重新连接 SSE stream 继续接收后续进度。
-    """
-    from db.models import Project as ProjectModel
-
-    project = await session.get(ProjectModel, parse_project_id(project_id))
-    if project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
-
-    ensure_project_access(project, current_user)
-
-    # 清除审批标记，更新状态（整体重赋值以触发 JSONB 变更检测）
-    if project.dsl_snapshot:
-        snap = dict(project.dsl_snapshot)
-        snap.pop("pending_approval", None)
-        # 反悔机制：如果用户调整了模块，覆盖此前选择
-        if body.modules is not None:
-            snap["_pending_modules"] = body.modules
-        project.dsl_snapshot = snap
-    project.status = "generating"
-
-    logger.info("教学计划已批准: project=%s modules=%s", project_id, body.modules)
-
-    stream_id = str(uuid.uuid4())
-    return ApprovePlanResponse(
-        stream_url=(
-            f"/api/projects/{project_id}/generate/resume/stream?"
-            + urlencode({"decision": "approve", "stream_id": stream_id})
-        )
-    )
+    return await _record_plan_decision(project_id, body, "approve", session, current_user)
 
 
 @router.post("/{project_id}/generate/reject", status_code=200)
@@ -1229,39 +1243,7 @@ async def reject_plan(
     session: AsyncSession = Depends(get_session),
     current_user=Depends(get_current_user),
 ) -> ApprovePlanResponse:
-    """拒绝教学计划，携带修改意见重新规划。
-
-    将用户反馈写入 project DSL snapshot，前端可重新触发生成流程。
-    """
-    from db.models import Project as ProjectModel
-
-    project = await session.get(ProjectModel, parse_project_id(project_id))
-    if project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
-
-    ensure_project_access(project, current_user)
-
-    # 记录拒绝反馈（整体重赋值以触发 JSONB 变更检测）
-    if project.dsl_snapshot:
-        snap = dict(project.dsl_snapshot)
-        snap["approval_feedback"] = body.feedback
-        snap.pop("pending_approval", None)
-        project.dsl_snapshot = snap
-    project.status = "draft"
-
-    logger.info(
-        "教学计划被拒绝: project=%s | feedback=%s", project_id, body.feedback[:100]
-    )
-
-    # 连接 resume 流注入拒绝决定，让图正常消费中断点后结束。反馈正文
-    # 已写入项目快照，不拼入 URL，避免泄露到历史记录和请求 Trace。
-    stream_id = str(uuid.uuid4())
-    return ApprovePlanResponse(
-        stream_url=(
-            f"/api/projects/{project_id}/generate/resume/stream"
-            f"?decision=reject&stream_id={stream_id}"
-        ),
-    )
+    return await _record_plan_decision(project_id, body, "reject", session, current_user)
 
 
 # ============================================================================

@@ -104,7 +104,9 @@ async def process_due_deletions() -> int:
             await _purge_runtime_state(
                 [str(project.id) for project in projects],
                 [str(job.id) for job in jobs],
-                [f"feedback:{job.id}" for job in background_jobs if job.kind == "feedback_reflection"],
+                [f"feedback:{job.id}" for job in background_jobs if job.kind == "feedback_reflection"]
+                + [thread for project in projects for thread in (project.dsl_snapshot or {}).get("graph_thread_ids", [])
+                   if isinstance(thread, str) and thread.startswith(f"{project.id}:")],
             )
             for material in materials:
                 if material.storage_key:

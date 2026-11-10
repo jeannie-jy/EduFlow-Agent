@@ -29,6 +29,7 @@ async def run_generation_stream(
     selected_modules: list[str] | None = None,
     actor_id: str | None = None,
     actor_role: str | None = None,
+    workflow_run_id: str | None = None,
 ) -> AsyncGenerator[str, None]:
     """执行生成流程并以 SSE 格式流式推送进度。
 
@@ -61,11 +62,16 @@ async def run_generation_stream(
         "revision_history": [],
     }
 
-    config = _thread_config(project_id)
+    config = await _project_thread_config(project_id, fresh=True, run_id=workflow_run_id)
+    graph_input = initial_state
+    if workflow_run_id is not None:
+        saved = await graph.aget_state(config)
+        if saved.values:
+            graph_input = None
 
     try:
         with _workflow_llm_budget():
-            async for chunk in _drive_graph(graph, initial_state, config, project_id):
+            async for chunk in _drive_graph(graph, graph_input, config, project_id):
                 yield chunk
     except Exception:
         logger.exception("生成流程失败")
@@ -93,14 +99,20 @@ async def resume_generation_stream(
 
     try:
         graph = await _get_graph()
-        config = _thread_config(project_id)
-        try:
-            checkpoint = await graph.aget_state(config)
-        except Exception:
-            # Older/local checkpointers may not expose a readable state. Keep
-            # the original resume path as the compatibility fallback.
-            checkpoint = None
+        config = await _project_thread_config(project_id)
+        checkpoint = await graph.aget_state(config)
+        payload = _extract_interrupt(checkpoint)
+        if payload is not None:
+            from services.plan_approval import validate_identity
+            validate_identity(payload.get("teaching_plan", {}), payload)
+            validate_identity(payload.get("teaching_plan", {}), resume_value)
+            if payload.get("approval_id") != resume_value.get("approval_id"):
+                raise ValueError("STALE_PLAN_APPROVAL")
 
+        if payload is None and "approval" in checkpoint.next:
+            async for chunk in _drive_graph(graph, None, config, project_id):
+                yield chunk
+            return
         if checkpoint is not None and _extract_interrupt(checkpoint) is None:
             recovery = await _load_pending_module_recovery(project_id)
             if recovery is not None:
@@ -117,6 +129,8 @@ async def resume_generation_stream(
                     yield chunk
                 return
 
+        if payload is None:
+            raise ValueError("NO_PENDING_APPROVAL")
         with _workflow_llm_budget():
             async for chunk in _drive_graph(
                 graph,
@@ -147,6 +161,8 @@ async def _load_pending_module_recovery(
         if project is None or project.status != "generating":
             return None
         snapshot = project.dsl_snapshot if isinstance(project.dsl_snapshot, dict) else {}
+        if snapshot.get("approval_pending"):
+            return None
         requested = snapshot.get("_pending_modules") or snapshot.get("selected_modules")
         if not isinstance(requested, list) or not requested:
             return None
@@ -332,7 +348,7 @@ async def run_regenerate_stream(
         })
 
 
-async def _save_interim_teaching_plan(project_id: str, teaching_plan: dict) -> None:
+async def _save_interim_teaching_plan(project_id: str, teaching_plan: dict, identity: dict | None = None) -> None:
     """HITL 中断时：将 teaching_plan 持久化到 DB，避免切 Tab 后丢失。"""
     try:
         from api.deps import parse_project_id
@@ -344,11 +360,18 @@ async def _save_interim_teaching_plan(project_id: str, teaching_plan: dict) -> N
             if project is not None:
                 snap = dict(project.dsl_snapshot or {})
                 snap["teaching_plan"] = teaching_plan
+                if identity is not None:
+                    if (snap.get("plan_approval") or {}).get("approval_id") != identity["approval_id"]:
+                        snap.pop("approval_decision", None)
+                    snap["plan_approval"] = identity
+                    snap["approval_pending"] = True
+                    project.status = "planning"
                 project.dsl_snapshot = snap
                 project.current_version_id = None
                 await db_session.commit()
     except Exception as exc:
         logger.warning("teaching_plan 暂存失败: %s", exc)
+        raise
 
 
 async def _drive_graph(
@@ -443,6 +466,9 @@ async def _drive_graph_events(
                     "teaching_plan": output.get("teaching_plan", {}),
                 })
 
+            elif chain_name == "approval" and isinstance(output, dict):
+                await _mark_approval_consumed(project_id)
+
             elif chain_name == "knowledge" and isinstance(output, dict):
                 kg = output.get("knowledge_graph", {})
                 terms = output.get("key_terms", [])
@@ -495,9 +521,13 @@ async def _drive_graph_events(
         teaching_plan = interrupt_payload.get("teaching_plan", {})
 
         # 中断时持久化 teaching_plan 到 DB，避免切 Tab 后"计划也没保留"
-        await _save_interim_teaching_plan(project_id, teaching_plan)
+        await _save_interim_teaching_plan(project_id, teaching_plan, {
+            key: interrupt_payload[key] for key in ("approval_id", "plan_digest", "approval_protocol")
+        } if "approval_id" in interrupt_payload else None)
 
         yield _sse_event("waiting_approval", {
+            **{key: interrupt_payload[key] for key in ("approval_id", "plan_digest", "approval_protocol")
+               if key in interrupt_payload},
             "phase": "waiting_approval",
             "message": "教学计划已生成，请确认后继续",
             "pct": 28,
@@ -613,6 +643,43 @@ async def _get_graph():
     """获取编排图（优先 async 工厂以接入 Postgres checkpointer）。"""
     from agents.graph import get_graph_async
     return await get_graph_async()
+
+
+async def _mark_approval_consumed(project_id: str) -> None:
+    from api.deps import parse_project_id
+    from db.database import async_session_factory
+    from db.models import Project
+
+    async with async_session_factory() as session:
+        project = await session.get(Project, parse_project_id(project_id), with_for_update=True)
+        if project is None:
+            raise ValueError("Project not found")
+        snap = dict(project.dsl_snapshot or {})
+        snap["approval_pending"] = False
+        snap.pop("pending_approval", None)
+        project.dsl_snapshot = snap
+        await session.commit()
+
+
+async def _project_thread_config(project_id: str, *, fresh: bool = False, run_id: str | None = None) -> dict:
+    from api.deps import parse_project_id
+    from db.database import async_session_factory
+    from db.models import Project
+
+    async with async_session_factory() as session:
+        project = await session.get(Project, parse_project_id(project_id), with_for_update=fresh)
+        if project is None:
+            raise ValueError("Project not found")
+        snap = dict(project.dsl_snapshot or {})
+        if fresh and (run_id is None or snap.get("graph_generation_id") != run_id):
+            snap["graph_generation_id"] = run_id or str(uuid.uuid4())
+            snap["graph_thread_id"] = f"{project_id}:{uuid.uuid4()}"
+            snap["graph_thread_ids"] = list(dict.fromkeys([*snap.get("graph_thread_ids", []), snap["graph_thread_id"]]))
+            snap.pop("plan_approval", None)
+            snap.pop("approval_decision", None)
+            project.dsl_snapshot = snap
+            await session.commit()
+        return _thread_config(snap.get("graph_thread_id", project_id))
 
 
 def _thread_config(project_id: str) -> dict[str, Any]:
