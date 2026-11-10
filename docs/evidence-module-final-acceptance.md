@@ -641,3 +641,16 @@ formal freeze remain unproven; no permission changes were made. Receipt hashes:
 `docs/evidence-module-independent-candidate-audit-progress-2026-11-10.json`.
 Destination-specific provider consent remains pending and the focused paid retry
 has not started. No budget change or further supplier charge occurred.
+
+## New BFS annotation draft (free preparation)
+
+Ten new candidate BFS cases contain 40 source-qualified proposition identities
+from the R and Dart documents. Each quote is an exact canonical substring;
+function-local ranges were checked to avoid accidentally citing another
+function's repeated initialization. The draft and range-review result remain
+separate, with SHA-256 receipts in
+`docs/evidence-module-next-annotations-progress-2026-11-10.json`.
+This is partial self-reviewed preparation, not frozen formal gold or delivered
+fact review. Sorting/Dijkstra/boundary drafts, global semantic deduplication,
+historical eligibility and final freeze remain incomplete. No supplier call
+occurred; the focused paid retry still awaits destination-specific consent.
