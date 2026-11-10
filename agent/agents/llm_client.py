@@ -503,12 +503,12 @@ async def call_llm_structured(
             messages.append({
                 "role": "user",
                 "content": (
-                    ("上一轮JSON未满足响应契约。严格遵守给出的schema，不添加额外字段；"
+                    "上一轮JSON未满足响应契约。严格遵守给出的schema，不添加额外字段；"
                      "只修正字段、类型、必需项与原文绑定，不改变原任务或原有语义判断。"
                      if contract_failure is not None else
                      "上一轮输出未形成可解析 JSON。请重试并严格只输出合法 JSON；"
                      "压缩 narration、解释和重复 metadata，优先保证所有括号闭合，"
-                     "不要输出 markdown 或额外说明。")
+                     "不要输出 markdown 或额外说明。"
                 ),
             })
             retry_hint_added = True
