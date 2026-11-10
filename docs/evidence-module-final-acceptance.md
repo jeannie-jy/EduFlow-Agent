@@ -597,3 +597,22 @@ paying to repeat three unrelated previously passing tasks. Case 08 shares the
 saved JSON-parser failure and remains covered by free replay. New harness tests:
 23 passed; full offline regression: **2379 passed, 21 skipped, 9 deselected**,
 `tmp/efailurepreflightfull.log`; lint passed. Paid replay consent is still pending.
+
+## Focused retry proposal after failed formal run
+
+The development-only suite at `tmp/evidence-failed-three-retest-20261110` freezes
+unchanged ev_bfs_02/03/07 questions against revision 69f0d05. Read-only preflight
+passed with zero provider calls. A detached execution checkout is prepared;
+all 21 production files match the verified c98815d image after newline
+normalization. The suite binds the original failed report and original manifest.
+The proposed combined generation/embedding hard cap is 1.1 CNY, within the
+existing 43.5 CNY ceiling, with no new funds or stage reallocation. First failure
+or unreservable request stops execution; no whole-case automatic retry.
+Explicit retry consent remains pending. This proposal does not authorize a new
+formal run. See `docs/evidence-module-failed-three-retry-proposal-2026-11-10.json`.
+
+Separately, seven unprocessed MIT candidate documents from R/Dart/Elixir have
+been acquired at pinned upstream commits and locally parsed. They are not yet
+an independent formal cohort: full historical audit, new annotations and freeze
+are incomplete. Go/Rust and historical main C-Sharp candidates matched exclusion
+hashes and were rejected. No new corpus has been sent to a model or embedding API.
