@@ -149,3 +149,110 @@ async def test_http_roundtrip_keeps_interaction_and_refuses_incomplete_export(ht
         async with sessions() as db:
             assert await db.scalar(select(func.count()).select_from(ExportJobModel).where(
                 ExportJobModel.project_id == project.id)) == 0
+
+@pytest.mark.asyncio
+async def test_version_bound_approval_posts_are_serialized(http_fixture):
+    import asyncio
+    from types import SimpleNamespace
+
+    from services.plan_approval import new_identity
+
+    client, sessions, user, project = http_fixture
+    plan = {"objectives": ["learn"]}
+    identity = new_identity(plan)
+    async with sessions() as db:
+        saved = await db.get(Project, project.id)
+        saved.dsl_snapshot = {"teaching_plan": plan, "plan_approval": identity, "approval_pending": True}
+        await db.commit()
+    state = SimpleNamespace(tasks=[SimpleNamespace(interrupts=[SimpleNamespace(
+        value={"teaching_plan": plan, **identity})])])
+    graph = SimpleNamespace(aget_state=AsyncMock(return_value=state))
+    body = {"approval_id": identity["approval_id"], "plan_digest": identity["plan_digest"], "modules": ["frames"]}
+    with patch("services.generate_service._get_graph", AsyncMock(return_value=graph)):
+        first, second = await asyncio.gather(*[
+            client.post(f"/api/projects/{project.id}/generate/approve", json=body) for _ in range(2)])
+        assert first.status_code == second.status_code == 200, (first.text, second.text)
+        assert first.json()["stream_url"] == second.json()["stream_url"]
+        reject = await client.post(f"/api/projects/{project.id}/generate/reject", json={
+            "approval_id": identity["approval_id"], "plan_digest": identity["plan_digest"], "feedback": "change"})
+        assert reject.status_code == 409
+    direct = await client.get(f"/api/projects/{project.id}/generate/resume/stream?stream_id=unknown")
+    assert direct.status_code == 409
+
+    # A genuinely concurrent approve/reject race must produce exactly one winner.
+    next_identity = new_identity(plan)
+    async with sessions() as db:
+        saved = await db.get(Project, project.id)
+        saved.dsl_snapshot = {"teaching_plan": plan, "plan_approval": next_identity, "approval_pending": True}
+        await db.commit()
+    state.tasks[0].interrupts[0].value = {"teaching_plan": plan, **next_identity}
+    with patch("services.generate_service._get_graph", AsyncMock(return_value=graph)):
+        approved, rejected = await asyncio.gather(
+            client.post(f"/api/projects/{project.id}/generate/approve", json={
+                "approval_id": next_identity["approval_id"], "plan_digest": next_identity["plan_digest"]}),
+            client.post(f"/api/projects/{project.id}/generate/reject", json={
+                "approval_id": next_identity["approval_id"], "plan_digest": next_identity["plan_digest"], "feedback": "change"}))
+    assert sorted([approved.status_code, rejected.status_code]) == [200, 409]
+
+
+def test_approval_checkpoint_survives_graph_recreation(monkeypatch):
+    import asyncio
+
+    async def run():
+        from copy import deepcopy
+
+        from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+        from langgraph.types import Command
+        from sqlalchemy.engine import make_url
+
+        from agents import graph as module
+        from tests.test_plan_approval import controlled_planner_responses
+        llm = AsyncMock(side_effect=controlled_planner_responses())
+        received = []
+        monkeypatch.setattr("agents.nodes.call_llm_structured", llm)
+        async def knowledge(state):
+            received.append(deepcopy(state["teaching_plan"]))
+            return {}
+        async def modules(state):
+            return {}
+        monkeypatch.setattr(module, "_planner_node", None)
+        monkeypatch.setattr(module, "_knowledge_node", knowledge)
+        monkeypatch.setattr(module, "_modules_node", modules)
+        url = make_url(TEST_URL).set(drivername="postgresql").render_as_string(hide_password=False)
+        config = {"configurable": {"thread_id": "approval-persistent-" + uuid.uuid4().hex}}
+        async with AsyncPostgresSaver.from_conn_string(url) as saver:
+            await saver.setup()
+            graph = module.build_graph(checkpointer=saver)
+            await graph.ainvoke({"user_input": "learn", "approval_mode": True, "selected_modules": ["frames"]},
+                                config, interrupt_before=["approval"])
+            saved = await graph.aget_state(config)
+            assert saved.next == ("approval",)
+        async with AsyncPostgresSaver.from_conn_string(url) as saver:
+            graph = module.build_graph(checkpointer=saver)
+            await graph.ainvoke(None, config)  # Recover after planner checkpoint, before any waiting event.
+            recovered = await graph.aget_state(config)
+            assert recovered.tasks[0].interrupts
+            assert recovered.values["teaching_plan"] == saved.values["teaching_plan"]
+            assert llm.await_count == 2
+            await graph.ainvoke(Command(resume={**saved.values["plan_approval"], "action": "approve"}), config)
+        assert llm.await_count == 2
+        assert saved.values["teaching_plan"]["scope_replanning"]["review_attempts"] == 1
+        assert received == [saved.values["teaching_plan"]]
+
+    # psycopg async requires a selector loop on Windows; pytest's default is Proactor.
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+        runner.run(run())
+
+@pytest.mark.asyncio
+async def test_generation_stream_identity_reuses_thread_only_for_same_admission(http_fixture):
+    from services.generate_service import _project_thread_config
+
+    client, sessions, user, project = http_fixture
+    first = await _project_thread_config(str(project.id), fresh=True, run_id="first-stream")
+    replay = await _project_thread_config(str(project.id), fresh=True, run_id="first-stream")
+    new = await _project_thread_config(str(project.id), fresh=True, run_id="second-stream")
+    assert first == replay and first != new
+    assert await _project_thread_config(str(project.id)) == new
+    async with sessions() as db:
+        saved = await db.get(Project, project.id)
+        assert len(saved.dsl_snapshot["graph_thread_ids"]) == 2

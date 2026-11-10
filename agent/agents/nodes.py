@@ -652,7 +652,9 @@ async def approval_node(state: AgentState) -> dict:
     if action not in {"approve", "reject"}:
         raise ValueError("INVALID_APPROVAL_ACTION")
     rejected = action == "reject"
-    return {"plan_rejected": rejected, "pending_approval": None,
+    return {**({"selected_modules": decision["modules"]}
+               if action == "approve" and decision.get("modules") is not None else {}),
+            "plan_rejected": rejected, "pending_approval": None,
             "user_feedback": {"type": "plan_reject", "content": decision.get("feedback", "")} if rejected else None,
             "replan_count": state.get("replan_count", 0) + int(rejected),
             "status": "draft" if rejected else "planning"}

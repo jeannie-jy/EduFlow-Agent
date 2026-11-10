@@ -20,6 +20,14 @@ from services.generate_service import (
     run_modules_stream,
 )
 
+
+@pytest.fixture(autouse=True)
+def mock_thread_storage(monkeypatch):
+    monkeypatch.setattr("services.generate_service._project_thread_config",
+                        AsyncMock(return_value={"configurable": {"thread_id": "unit-test"}}))
+    monkeypatch.setattr("services.generate_service._save_interim_teaching_plan", AsyncMock())
+
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -700,7 +708,7 @@ class TestHITLInterruptResume:
         assert "teaching_plan" in wa["data"]
 
     @pytest.mark.asyncio
-    async def test_resume_approve_reaches_done(self):
+    async def test_resume_without_pending_approval_fails_closed(self):
         """approve resume 显式驱动 knowledge→coder→quality 到 done。"""
         import uuid
 
@@ -745,8 +753,8 @@ class TestHITLInterruptResume:
                         ):
                             events.append(event)
 
-        assert any(e["event"] == "done" for e in events)
-        assert not any(e["event"] == "waiting_approval" for e in events)
+        assert any(e["event"] == "error" for e in events)
+        assert not any(e["event"] == "done" for e in events)
 
     @pytest.mark.asyncio
     async def test_resume_reject_triggers_replan(self):

@@ -946,7 +946,7 @@ async def generation_resume_stream(
         if (project.dsl_snapshot or {}).get("teaching_plan") and not (project.dsl_snapshot or {}).get("plan_approval"):
             raise HTTPException(409, "LEGACY_APPROVAL_REQUIRES_REPLAN")
         raise HTTPException(409, "APPROVAL_DECISION_REQUIRED")
-    resume_value = {k: saved[k] for k in ("action", "approval_id", "plan_digest", "approval_protocol", "feedback")}
+    resume_value = {k: saved[k] for k in ("action", "approval_id", "plan_digest", "approval_protocol", "feedback", "modules")}
     credential_ref = await _stream_credential_ref(session, current_user, project, stream_id)
     credentials = await _request_credentials(session, current_user, credential_ref)
     llm_limits = await _request_llm_limits(session, current_user)

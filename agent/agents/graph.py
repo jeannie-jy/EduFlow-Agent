@@ -118,10 +118,10 @@ def _get_modules_node():
 def _should_continue_after_planner(
     state: AgentState,
 ) -> Literal["planner", "approval", "knowledge", "__end__"]:
-    """Planner 完成后：被拒绝则结束（等前端重启），否则进入 Knowledge。
+    """Planner 完成后：规划失败则结束；需要审批则进入独立审批节点。
 
     HITL 审批由独立 approval 节点的运行期 ``interrupt()`` 处理，
-    这里只在「拒绝」时短路到 END。
+    拒绝后的有界重规划由审批节点出口路由处理。
     """
     if state.get("planning_failure"):
         return "__end__"

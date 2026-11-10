@@ -168,16 +168,14 @@ async def test_modules_node_emits_fine_grained_events_inside_runnable():
 @pytest.mark.asyncio
 async def test_canonical_graph_persists_interrupt_and_resumes_to_done():
     from langgraph.checkpoint.memory import MemorySaver
-    from langgraph.types import Command, interrupt
+    from langgraph.types import Command
 
     import agents.graph as graph_module
+    from services.plan_approval import new_identity
 
     async def planner(state):
-        decision = interrupt({"teaching_plan": {"objectives": ["learn"]}})
-        return {
-            "teaching_plan": {"objectives": ["learn"]},
-            "plan_rejected": decision.get("action") == "reject",
-        }
+        plan = {"objectives": ["learn"]}
+        return {"teaching_plan": plan, "plan_approval": new_identity(plan)}
 
     async def knowledge(state):
         return {"knowledge_graph": {"concepts": [{"id": "c1"}]}}
@@ -212,7 +210,7 @@ async def test_canonical_graph_persists_interrupt_and_resumes_to_done():
         interrupted = await graph.aget_state(config)
         assert interrupted.tasks[0].interrupts
 
-        result = await graph.ainvoke(Command(resume={"action": "approve"}), config)
+        result = await graph.ainvoke(Command(resume={**interrupted.values["plan_approval"], "action": "approve"}), config)
 
     assert result["dsl"]["frames"][0]["frame_id"] == "f1"
     assert result["quality_report"]["overall_score"] == 1.0
