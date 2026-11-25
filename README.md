@@ -332,6 +332,8 @@ python -m scripts.seed_embeddings
 
 ## 文档索引
 
+[完整文档导航与历史记录](docs/README.md)
+
 | 文档 | 说明 |
 |------|------|
 | [需求文档](docs/requirements/自主Agent教学推演系统_需求文档包_v1.md) | 用户故事、用例、功能边界 |

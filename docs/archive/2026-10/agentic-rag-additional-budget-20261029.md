@@ -1,5 +1,7 @@
 # 新增50元分阶段方案（待执行授权）
 
+> 历史记录，仅描述文中日期的状态与授权。当前链路见[统一证据编排](../../unified-evidence-rollout.md)，验收标准见[正式验收协议](../../evidence-module-final-acceptance.md)。
+
 用户给定的新增总上限为50元，仅用于方案编制，尚未授权初始化新账本或供应商调用。原50元账本和历史回执保持原样，剩余0.4180935元不并入此次执行，不能通过创建多个账本绕过额度。
 
 拟新增唯一账本：`tmp/rag-teaching-additional-20261029/authorization-additional-50cny.sqlite3`。创建后追加政策`additional-50cny-enablement-20261029`，原账本不迁移、不清零、不再扣本次费用。首次初始化必须在用户批准具体提案后进行；重复初始化/重跑不得覆盖已有文件。

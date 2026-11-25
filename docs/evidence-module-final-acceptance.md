@@ -262,7 +262,7 @@ remain unchanged. Seventy-two historical source hashes do not overlap the six
 candidate source hashes. The declared exclusions are this run's source
 preparation, annotation drafts and audit outputs, not historical runs.
 
-`docs/evidence-module-source-audit-2026-11-10.json` binds these evidence inventories,
+`agent/evals/datasets/evidence_module_final_20261110/source-audit.json` binds these evidence inventories,
 the six candidate source identities and retained MIT license files. Independence
 is verified within the local execution-history scope; it does not claim supplier
 training-data independence or independent external human review. Original failed

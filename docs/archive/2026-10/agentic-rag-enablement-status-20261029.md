@@ -1,5 +1,7 @@
 # Agentic RAG 当前启用门槛审计
 
+> 历史记录，仅描述文中日期的状态与授权。当前链路见[统一证据编排](../../unified-evidence-rollout.md)，验收标准见[正式验收协议](../../evidence-module-final-acceptance.md)。
+
 截至2026-10-29，目标未完成，三个默认开关保持false。此表按实际证据整理，历史执行报告和失败结果不覆盖。
 
 | 要求 | 当前证据 | 结论与欠项 |
