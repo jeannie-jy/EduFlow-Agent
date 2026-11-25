@@ -1,6 +1,11 @@
 import pytest
 
-from evals.case_execution import record_case_execution, stop_for_known_quality_failure
+from evals.case_execution import (
+    record_case_execution,
+    stop_for_initial_recall_failure,
+    stop_for_known_quality_failure,
+)
+from services.visual_evidence import POLICY, binding
 
 
 def report():
@@ -43,20 +48,26 @@ def test_unpriced_model_identity_failure_stops_without_completion():
 
 
 def valid_run():
-    return {"artifact": {"citation_audit": {"status": "structure_checked"},
-                         "visual_evidence_audit": {"status": "advisory_supported"}},
-            "tool_calls": [{"tool": "retrieve_evidence", "invocation_origin": "model", "status": "ok"}]}
+    artifact = {"citation_audit": {"status": "structure_checked"}, "teaching_evidence_pack": {},
+                "visual_evidence_policy": POLICY}
+    artifact["visual_evidence_audit"] = {
+        "status": "advisory_supported", "artifact_binding": binding(artifact, artifact["teaching_evidence_pack"])}
+    return {"artifact": artifact, "tool_calls": [
+        {"tool": "retrieve_evidence", "invocation_origin": "model", "status": "ok",
+         "retrieval_outcome": {"status": "ok", "source_count": 1}}]}
 
 
-@pytest.mark.parametrize("kind", ["delivery", "model_selection"])
+@pytest.mark.parametrize("kind", ["delivery", "model_selection", "empty_retrieval"])
 def test_fourth_known_positive_failure_stops_before_gate_becomes_unreachable(kind):
     data = {"results": {f"c{i}": {} for i in range(4)}}
     for i in range(4):
         run = valid_run()
         if kind == "delivery":
             run["module_errors"] = {"frames": "failed"}
-        else:
+        elif kind == "model_selection":
             run["tool_calls"][0]["invocation_origin"] = "server_required"
+        else:
+            run["tool_calls"][0]["retrieval_outcome"]["source_count"] = 0
         stopped = stop_for_known_quality_failure(data, {"case_id": f"c{i}", "kind": "positive"},
                                                 run, mode="formal", positive_total=30)
         assert stopped is (i == 3)
@@ -81,7 +92,29 @@ def test_diagnostic_failure_stops_immediately_and_success_does_not_certify_seman
     assert not data["quality_acceptance_passed"]
 
 
+def test_single_returned_diagnostic_that_fails_delivery_does_not_complete_run():
+    data = {"expected_cases": 1, "completed_cases": 0, "results": {"only": {}}}
+    assert not record_case_execution(data, "only", {})
+    assert data["run_complete"]
+    assert stop_for_known_quality_failure(data, {"case_id": "only"}, {}, mode="diagnostic")
+    assert data["all_cases_processed"] and not data["run_complete"]
+
+
 def test_historical_execution_without_new_protocol_is_unchanged():
     data = report()
     assert not stop_for_known_quality_failure(data, {"case_id": "first"}, {}, mode=None)
     assert data == report()
+
+
+def test_recall_stop_counts_only_verified_misses_and_preserves_threshold(monkeypatch):
+    stage = {"hits": None, "required": 4}
+    monkeypatch.setattr("evals.graders.evidence_spans.diagnose",
+                        lambda *_: {"stages": {"initial_top5": stage.copy()}})
+    data = report()
+    run = {"retrieval": {}, "source_bindings": []}
+    for cid, hits, expected_stop in (("first", None, False), ("second", 3, False), ("third", 2, True)):
+        stage["hits"] = hits
+        case = {"case_id": cid, "kind": "positive", "required_facts": []}
+        assert stop_for_initial_recall_failure(data, case, run, {}, total_required=20) is expected_stop
+    assert data["initial_recall_at_5_upper_bound"] == {"hits": 17, "required": 20}
+    assert data["quality_stop_reason"] == "initial_recall_at_5_gate_impossible"

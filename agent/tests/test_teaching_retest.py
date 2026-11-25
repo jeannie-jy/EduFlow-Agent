@@ -114,6 +114,14 @@ def test_three_same_topic_recorded_failures_are_development_only(tmp_path):
     assert not check(suite, tmp_path, exposed)["passed"]  # Original three-topic contract stays intact.
 
 
+def test_one_recorded_failure_can_be_replayed_without_other_cases(tmp_path):
+    suite, exposed, exposure, report = failure_suite(tmp_path)
+    suite["cases"] = suite["cases"][1:2]
+    result = check_failures(suite, tmp_path, exposed, exposure, report)
+    assert result["passed"] and result["provider_calls"] == 0
+    assert not result["independent_acceptance"] and not result["budget_authorized"]
+
+
 @pytest.mark.parametrize("change", ["missing", "unbound", "passing", "question", "source", "constraints"])
 def test_failure_replays_require_bound_failed_results_and_unchanged_requests(tmp_path, change):
     suite, exposed, exposure, report = failure_suite(tmp_path)

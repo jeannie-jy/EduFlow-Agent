@@ -6,13 +6,15 @@ import pytest
 
 from evals.runners.evidence_module import execution_summary
 from services.teaching_evidence import digest
+from services.visual_evidence import POLICY, binding
 
 
 def fixture():
     manifest = {"module_acceptance_protocol": "evidence-module-v1", "evaluation_profile": {"network": False, "workflow_budget": {"max_tokens": 1000, "max_cost_usd": 1}},
                 "cases": [{"case_id": f"c{i}", "kind": "positive" if i < 30 else "boundary"} for i in range(40)]}
     runs = {c["case_id"]: {"duration_ms": 100 + i, "workflow_budget": {"max_tokens": 1000, "max_cost_usd": 1, "used_tokens": 100, "exceeded": False}, "tool_calls": [
-        {"tool": "retrieve_evidence", "status": "ok", "invocation_origin": "model"}], "artifact": {}}
+        {"tool": "retrieve_evidence", "status": "ok", "invocation_origin": "model",
+         "retrieval_outcome": {"status": "ok", "source_count": 1}}], "artifact": {}}
         for i, c in enumerate(manifest["cases"])}
     ledger = {"limit_cny": 2, "reserved_upper_cny": 1, "requests": [
         {"usage_complete": True, "input_tokens": 100, "output_tokens": 20}]}
@@ -72,7 +74,7 @@ def test_missing_or_changed_production_limits_fail_closed(budget):
     assert "missing_or_changed_workflow_budget:c0" in execution_summary(manifest, runs, report, ledger)["issues"]
 
 
-@pytest.mark.parametrize("change", ["unknown_usage", "over_budget", "ledger_changed", "unknown_origin", "extra_tool", "old_protocol", "incomplete"])
+@pytest.mark.parametrize("change", ["unknown_usage", "over_budget", "ledger_changed", "unknown_origin", "extra_tool", "old_protocol", "incomplete", "network_activity"])
 def test_incomplete_or_invalid_receipts_cannot_pass(change):
     manifest, runs, report, ledger = fixture()
     if change == "unknown_usage":
@@ -87,6 +89,9 @@ def test_incomplete_or_invalid_receipts_cannot_pass(change):
         runs["c0"]["tool_calls"][0]["tool"] = "web_search"
     elif change == "old_protocol":
         manifest.pop("module_acceptance_protocol")
+    elif change == "network_activity":
+        runs["c30"]["retrieval"] = {"fact_revision": {"retrievals": [
+            {"web_retrieval": {"status": "disabled", "search_requests": 1}}]}}
     else:
         report["run_complete"] = False
     if change != "ledger_changed":
@@ -102,14 +107,30 @@ def test_source_quality_and_execution_must_both_pass():
     manifest.update(module_acceptance_protocol="evidence-module-v1", evaluation_profile={"network": False, "workflow_budget": {"max_tokens": 1000, "max_cost_usd": 1}})
     _, _, report, ledger = fixture()
     report["manifest_sha256"] = digest(manifest)
-    for i, run in enumerate(runs.values()):
+    for i, (cid, run) in enumerate(runs.items()):
         run.update(manifest_sha256=digest(manifest), duration_ms=i + 1,
                    workflow_budget={"max_tokens": 1000, "max_cost_usd": 1, "used_tokens": 100, "exceeded": False}, tool_calls=[
-            {"tool": "retrieve_evidence", "status": "ok", "invocation_origin": "model"}])
+            {"tool": "retrieve_evidence", "status": "ok", "invocation_origin": "model",
+             "retrieval_outcome": {"status": "ok", "source_count": 1}}])
+        artifact = run["artifact"]
+        artifact.update(visual_evidence_policy=POLICY, teaching_evidence_pack={})
+        artifact["visual_evidence_audit"] = {
+            "status": "advisory_supported", "artifact_binding": binding(artifact, artifact["teaching_evidence_pack"])}
+        reviews[cid].update(artifact_sha256=digest(artifact), reviewer_type="external_human")
     bind(report, runs, ledger)
     passed = score_module(manifest, runs, reviews, documents, report, ledger)
     assert passed["module_quality_passed"] is True
     assert passed["module_acceptance_passed"] is False
+    assert passed["metrics"]["complete_deliveries"] == 30
+    assert passed["metrics"]["supported_distinct_facts"] == passed["metrics"]["distinct_fact_count"]
+    for cid in ("c0", "c1", "c2", "c3"):
+        artifact = runs[cid]["artifact"]
+        artifact["visual_evidence_audit"]["artifact_binding"] = "stale"
+        reviews[cid]["artifact_sha256"] = digest(artifact)
+    bind(report, runs, ledger)
+    stale = score_module(manifest, runs, reviews, documents, report, ledger)
+    assert stale["metrics"]["complete_deliveries"] == 26
+    assert not stale["module_quality_passed"]
     runs["c0"]["tool_calls"][0]["invocation_origin"] = "server_required"
     # An unbound tool edit cannot borrow the same good source-review verdict.
     assert not score_module(manifest, runs, reviews, documents, report, ledger)["module_quality_passed"]
@@ -118,3 +139,7 @@ def test_source_quality_and_execution_must_both_pass():
     result = score_module(manifest, runs, reviews, documents, report, ledger)
     assert all(result["execution"]["gates"].values())
     assert result["module_quality_passed"] is False
+    reviews["c0"].update(teaching_artifact_usable=True, reviewer_type="self_source_review")
+    result = score_module(manifest, runs, reviews, documents, report, ledger)
+    assert "manual_source_review_required:c0" in result["issues"]
+    assert result["metrics"]["citation_support_rate"] is None

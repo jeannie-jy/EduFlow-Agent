@@ -95,7 +95,7 @@ def test_robustness_and_retrieval_datasets_are_versioned_and_typed():
 
 def test_online_tool_dataset_targets_real_registry_contract():
     cases = load_cases(TOOL_ONLINE_DATASET)
-    assert len(cases) == 8
+    assert len(cases) >= 15
     assert all(case.tools is not None for case in cases)
     expected = {
         tool
@@ -103,7 +103,7 @@ def test_online_tool_dataset_targets_real_registry_contract():
         if case.tools is not None
         for tool in case.tools.expected_tools
     }
-    assert expected == {"knowledge_search", "material_lookup", "get_project_context"}
+    assert expected == {"retrieve_evidence", "material_lookup", "get_project_context"}
 
 
 def test_production_retrieval_dataset_uses_stable_source_keys():

@@ -27,6 +27,8 @@ def main():
     parser.add_argument("--hard-cap-trial-ceiling-cny", type=Decimal, default=Decimal("6.5"),
                         help="Explicit separately approved trial ceiling, at most 15 CNY; default remains 6.5")
     parser.add_argument("--pricing-checked")
+    parser.add_argument("--reranker-model-dir", type=Path,
+                        help="Verified local reranker directory; defaults to the shared workspace model cache")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--authorization-ledger", type=Path,
                         help="Existing separately approved ledger inside shared workspace tmp; never creates one")
@@ -40,11 +42,31 @@ def main():
     workspace = shared_workspace(root)
     ledger = resolve_authorization_ledger(workspace, args.authorization_ledger)
     readiness["ledger"] = audit_ledger(ledger)
+    if readiness["passed"] and manifest.get("module_acceptance_protocol") == "evidence-module-v1":
+        from config import Settings
+        from services.local_reranker import check_reranker_runtime
+
+        settings = Settings(_env_file=workspace / ".env")
+        configured = args.reranker_model_dir
+        if configured is None and "reranker_model_dir" in settings.model_fields_set:
+            configured = settings.reranker_model_dir
+        directory = (workspace / (configured or "agent/.cache/models/bge-reranker-v2-m3")).resolve()
+        args.reranker_model_dir = directory
+        args.reranker_device = settings.reranker_device
+        try:
+            readiness["reranker_runtime"] = {"passed": True, "directory": str(directory),
+                **check_reranker_runtime(directory, settings.reranker_device)}
+        except Exception as error:
+            readiness["passed"] = False
+            readiness["issues"] = sorted(set(readiness["issues"]) | {"local_reranker_runtime_unavailable"})
+            readiness["reranker_runtime"] = {"passed": False, "directory": str(directory),
+                                              "error_type": type(error).__name__}
+        args.reranker_runtime = readiness["reranker_runtime"]
     print(json.dumps(readiness, ensure_ascii=False, indent=2))
     if not args.execute:
         return 0 if readiness["passed"] else 1
     if not readiness["passed"]:
-        parser.error("Frozen-source and selected budget-policy preflight must pass before execution")
+        parser.error("Frozen-source, runtime and selected budget-policy preflight must pass before execution")
     trial = args.budget_policy == "hard-cap-trial"
     upper = Decimal(readiness["cost_envelope"]["upper_cny"]) if readiness["cost_envelope"] else None
     today = datetime.now(UTC).date().isoformat()

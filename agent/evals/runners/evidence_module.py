@@ -2,6 +2,7 @@
 
 import math
 
+from evals.case_execution import successful_model_retrieval
 from services.teaching_evidence import digest
 
 
@@ -66,6 +67,13 @@ def execution_summary(manifest, runs, report, ledger):
             issues.append(f"missing_or_invalid_latency:{cid}")
         else:
             durations.append(duration)
+        retrieval = run.get("retrieval") or {}
+        for event in (retrieval.get("fact_revision") or {}).get("retrievals", []):
+            web = event.get("web_retrieval")
+            if web is not None and (not isinstance(web, dict) or web.get("status") != "disabled"
+                                    or web.get("queries") or web.get("search_requests")
+                                    or web.get("extract_requests")):
+                issues.append(f"web_activity_in_network_disabled_run:{cid}")
         calls = run.get("tool_calls")
         if not isinstance(calls, list):
             issues.append(f"missing_tool_trace:{cid}")
@@ -79,7 +87,7 @@ def execution_summary(manifest, runs, report, ledger):
                 issues.append(f"unexpected_tool:{cid}")
             if call["invocation_origin"] == "server_required":
                 server_calls += 1
-            elif call.get("tool") == "retrieve_evidence" and call.get("status") == "ok":
+            elif successful_model_retrieval(call):
                 selected = True
         model_selected += int(cid in positives and selected)
         attempts = (run.get("artifact", {}).get("visual_evidence_audit", {}).get("repair") or {}).get("attempts", 0)
@@ -106,6 +114,7 @@ def execution_summary(manifest, runs, report, ledger):
     rate = model_selected / len(positives) if positives else None
     return {"issues": sorted(set(issues)), "metrics": {
         "model_tool_selection_rate": rate, "model_selected_cases": model_selected,
+        "model_tool_applicable_cases": len(positives),
         "server_required_calls": server_calls, "duration_case_count": len(durations),
         "p95_latency_ms": sorted(durations)[math.ceil(len(durations) * .95) - 1] if durations else None,
         "mean_latency_ms": sum(durations) / len(durations) if durations else None,

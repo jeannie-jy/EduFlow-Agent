@@ -70,8 +70,6 @@ def main():
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     documents, _ = load_bundle(manifest, args.source_dir)
     runs = load_runs(manifest, args.run_dir)
-    result = (score(manifest, runs, json.loads(args.reviews.read_text(encoding="utf-8")), documents)
-              if args.reviews else review_forms(manifest, runs))
     if args.module_quality:
         from evals.runners.evidence_module import score_module
 
@@ -79,13 +77,18 @@ def main():
         ledger = json.loads((args.run_dir / "cost-ledger.json").read_text(encoding="utf-8"))
         result = score_module(manifest, runs, json.loads(args.reviews.read_text(encoding="utf-8")),
                               documents, report, ledger)
+    elif args.reviews:
+        result = score(manifest, runs, json.loads(args.reviews.read_text(encoding="utf-8")), documents)
+    else:
+        result = review_forms(manifest, runs)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, ensure_ascii=False, indent=2)
     print(json.dumps({"output": str(args.output.resolve()), "provider_calls": 0,
                       "rag_quality_passed": result.get("rag_quality_passed", False),
                       "module_quality_passed": result.get("module_quality_passed", False), "release_passed": False}))
+    return 1 if args.module_quality and not result["module_quality_passed"] else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

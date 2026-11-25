@@ -55,10 +55,12 @@ def retest_preflight(suite: dict, source_dir: Path, *, revision: str, exposed_ha
     cases, sources = suite.get("cases", []), suite.get("sources", [])
     sids = {source["source_id"] for source in sources}
     topics = {case.get("topic") for case in cases}
-    if (len(cases) != 3 or (not failure_replay and topics != {"bubble_sort", "bfs", "dijkstra"})
+    case_count_valid = 1 <= len(cases) <= 3 if failure_replay else len(cases) == 3
+    if (not case_count_valid or (not failure_replay and topics != {"bubble_sort", "bfs", "dijkstra"})
             or not topics <= {"bubble_sort", "bfs", "dijkstra"}
-            or len({case.get("case_id") for case in cases}) != 3):
-        issues.append("three_distinct_development_tasks_required")
+            or len({case.get("case_id") for case in cases}) != len(cases)):
+        issues.append("one_to_three_distinct_failures_required" if failure_replay
+                      else "three_distinct_development_tasks_required")
     if failure_replay:
         if (not isinstance(failure_report, dict) or not isinstance(exposure, dict)
                 or digest(failure_report) != suite.get("failure_report_sha256")

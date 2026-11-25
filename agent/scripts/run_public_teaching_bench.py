@@ -29,14 +29,18 @@ async def run(args):
     import config
 
     settings = config.Settings(_env_file=str(getattr(args, "environment_file", root / ".env")))
+    if model_dir := getattr(args, "reranker_model_dir", None):
+        settings.reranker_model_dir = model_dir
+        settings.reranker_device = args.reranker_device
     unified = implementation == root
     independent = getattr(args, "independent_v2", False)
     production_retest = getattr(args, "production_retest", False)
+    independent_diagnostic = getattr(args, "mode", None) == "independent_diagnostic"
     if independent:
         from evals.acceptance_bundle import load_bundle
 
         manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-        _canonical_documents, frozen_parsed = load_bundle(manifest, args.source_dir)
+        canonical_documents, frozen_parsed = load_bundle(manifest, args.source_dir)
         settings.web_search_enabled = False
         settings.teaching_evidence_enabled = args.stage == "candidate"
     if args.agentic_v3:
@@ -115,6 +119,8 @@ async def run(args):
     report = {"schema_version": "public-teaching-run-v1", "manifest_sha256": digest(manifest),
               "implementation": str(implementation), "business_modified": False, "results": {},
               "semantic_review_complete": False, "quality_acceptance_passed": False}
+    if runtime := getattr(args, "reranker_runtime", None):
+        report["reranker_runtime"] = runtime
     report.update(agentic_v3=args.agentic_v3, independent_acceptance=independent and not production_retest,
                   development_retest=production_retest, retest_mode=getattr(args, "mode", None),
                   budget_policy=getattr(args, "budget_policy", "full-envelope"),
@@ -253,7 +259,8 @@ async def run(args):
                                          is_library=True, status="parsed"))
                     await session.flush()
                     await index_source(session, source_key=f"teacher-{mid}", scope="teacher", title=filename,
-                                       version=f"public-{source['sha256'][:24]}", chunks=chunks_from_document(document)["chunks"],
+                                       version=f"public-{source['sha256'][:24]}",
+                                       chunks=chunks_from_document(document, source_filename=filename)["chunks"],
                                        owner_id=owner, material_id=mid, allow_embedding=True, publish=True, review_status="approved",
                                        metadata={"source_sha256": source["sha256"], "license": source.get("license", source.get("usage_basis"))})
                     source_bindings[name] = {"source_id": name, "source_key": f"teacher-{mid}",
@@ -344,7 +351,9 @@ async def run(args):
                         "citation_audit": artifact.get("citation_audit"), "module_errors": state.get("module_errors", {})}
                     from evals.case_execution import (
                         record_case_execution,
+                        stop_for_initial_recall_failure,
                         stop_for_known_quality_failure,
+                        successful_model_retrieval,
                     )
 
                     stop = record_case_execution(report, case["case_id"], state,
@@ -354,6 +363,15 @@ async def run(args):
                                     if manifest.get("module_acceptance_protocol") == "evidence-module-v1" else None)
                     stop = stop_for_known_quality_failure(report, case, result, mode=quality_mode,
                         positive_total=sum(c["kind"] == "positive" for c in manifest["cases"])) or stop
+                    if independent and (quality_mode == "formal" or independent_diagnostic) and not stop:
+                        total_required = sum(len(c["required_facts"]) for c in manifest["cases"] if c["kind"] == "positive")
+                        stop = stop_for_initial_recall_failure(report, case, result, canonical_documents,
+                                                              total_required=total_required)
+                    if independent_diagnostic and not stop and not any(
+                            successful_model_retrieval(call) for call in result["tool_calls"]):
+                        report.update(quality_stopped=True, quality_stop_reason="diagnostic_model_retrieval_missing",
+                                      run_complete=False)
+                        stop = True
                 except Exception as exc:
                     report["results"][case["case_id"]] = {"error_type": type(exc).__name__}
                     raise
@@ -361,7 +379,6 @@ async def run(args):
                     (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
                 if stop:
                     break
-            report["run_complete"] = report["completed_cases"] == len(manifest["cases"])
     finally:
         if engine:
             await engine.dispose()
