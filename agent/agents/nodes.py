@@ -4,7 +4,6 @@
 
 Phase 1 (原型):
 - planner_node: 教学规划（LLM）
-- coder_node: 推演编排（LLM）
 - quality_node: Schema 校验 + 状态一致性检查（确定性）
 - reflection_node: 修订（LLM，Phase 2 完善）
 """
@@ -18,7 +17,7 @@ import secrets
 from copy import deepcopy
 from typing import Any
 
-from services.fact_presentation import FACT_PRESENTATION_RULE
+from services.fact_presentation import FACT_PRESENTATION_RULE, presentation_evidence
 from services.material_citations import (
     SUPPORT_POLICY,
     SUPPORT_RULE,
@@ -33,6 +32,13 @@ from services.material_citations import (
     support_schema,
 )
 from services.retrieval import _is_abstention_intent
+from services.source_quality import (
+    SOURCE_ISSUE_FIELDS,
+    SOURCE_REVIEW_RULE,
+    frame_fact_evidence,
+    narration_excerpt,
+    source_issue,
+)
 from services.task_scope import SOURCE_CONTEXT_SCOPE_RULE
 from tools.finalize_dsl import finalize_dsl
 
@@ -539,10 +545,22 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
         review_mode = ("逐项复核已有组件。" if component_plan else
                        "本计划没有query_plan组件。只复核objectives和outline的整份范围，"
                        "components必须为空数组，不创建组件编号；仍须报告扩题、缺题及不确定性。")
+        payload = scope_review_input(user_input, candidate)
+        system_prompt = SCOPE_REVIEW_PROMPT
+        if quote_choices:
+            payload["teacher_quote_choices"] = quote_choices
+            system_prompt = system_prompt.replace(
+                "逐字teacher_quote", "原文选项teacher_quote_id",
+            ).replace(
+                "teacher_quote必须逐字来自原始需求", "teacher_quote_id必须选自原文选择表",
+            ) + (
+                "按输出schema返回teacher_quote_id。原句包含并列项时可重复选择同一个ID，"
+                "具体涉及哪一项写在reason或question，禁止拼接、重写片段或另造ID。"
+            )
         response = await call_llm_structured(
-            system_prompt=SCOPE_REVIEW_PROMPT,
-            user_message=review_mode + "\n" + _prompt_json(scope_review_input(user_input, candidate)),
-            output_schema=scope_review_schema(component_plan=component_plan), temperature=0,
+            system_prompt=system_prompt,
+            user_message=review_mode + "\n" + _prompt_json(payload),
+            output_schema=scope_review_schema(component_plan=component_plan, quote_choices=quote_choices),
             max_tokens=4096, routing_key="planner",
             validate_result=validate_response,
         )
@@ -560,6 +578,10 @@ async def planner_node(state: AgentState) -> dict[str, Any]:
                           "移除未被要求的扩展，输入假设不提升为教学目标，不用固定目标或要点数凑课。"
                           "复核指出扩题时，从原始需求重新确定最小必答集合；删除该独立问题及其objectives/outline项，"
                           "不能把被拒的扩展改写成局限、反例、区分或另一前提后继续列为必答。"
+                          "unrequested_output_order表示并列操作问题被扩成独立的输出顺序问题；"
+                          "对照contract_details中的原句、原问锚点和flagged_clauses定位多加的要求。"
+                          "复合问句只移除多问的部分，保留同句内教师要求的操作，不能整句丢弃。"
+                          "保留原问中的各项操作，从目标、提纲、必答项和检索词中移除额外的顺序要求。"
                           "只修复被指出的问题并保留其余原始问题；不要为已删除项添加替代目标或预设新结论。"
                           + SOURCE_CONTEXT_SCOPE_RULE +
                           "如果只是契约锚点错误，修复原有问题的锚点，不把所有问题重置成提供代码。"
@@ -674,7 +696,7 @@ async def modules_node(state: AgentState) -> dict[str, Any]:
     async for event in dispatch_modules(
         state.get("project_id", ""),
         state,
-        state.get("selected_modules", []),
+        state.get("selected_modules") or (["frames"] if state.get("ensure_frames", True) else []),
         persist_result=False,
         ensure_frames=state.get("ensure_frames", True),
         existing_outputs=state.get("module_context_outputs", {}),
@@ -686,6 +708,9 @@ async def modules_node(state: AgentState) -> dict[str, Any]:
             except (TypeError, json.JSONDecodeError):
                 final = {}
         elif event_name in {"progress", "module_start", "module_done", "module_error"}:
+            if state.get("frame_baseline") and event_name == "module_done":
+                # The terminal event publishes the scoped result after the transaction commits.
+                continue
             encoded = event.get("data", "{}")
             # Persist each result before forwarding it to the SSE stream. The
             # graph node is otherwise atomic from LangGraph's perspective and
@@ -695,7 +720,8 @@ async def modules_node(state: AgentState) -> dict[str, Any]:
                     payload = json.loads(encoded)
                 except (TypeError, json.JSONDecodeError):
                     payload = {}
-                if isinstance(payload, dict) and isinstance(payload.get("module_id"), str):
+                if (not state.get("frame_baseline") and isinstance(payload, dict)
+                        and isinstance(payload.get("module_id"), str)):
                     await persist_module_checkpoint(
                         state.get("project_id", ""),
                         module_id=payload["module_id"],
@@ -704,6 +730,9 @@ async def modules_node(state: AgentState) -> dict[str, Any]:
                         teaching_plan=state.get("teaching_plan", {}),
                         knowledge_graph=state.get("knowledge_graph", {}),
                         selected_modules=state.get("selected_modules", []),
+                        quality=payload.get("quality"),
+                        diagnostic=payload.get("output") if event_name == "module_error" else None,
+                        batch_id=state.get("module_batch_id"),
                     )
             try:
                 await _emit_module_graph_event(event_name, encoded)
@@ -715,18 +744,22 @@ async def modules_node(state: AgentState) -> dict[str, Any]:
     # A recovery run can legitimately have no pending modules when every
     # artifact was persisted before the reconnect. Preserve that durable
     # projection so the graph still emits a successful terminal state.
-    if not outputs and isinstance(state.get("module_context_outputs"), dict):
+    if not outputs and not final.get("module_errors") and isinstance(state.get("module_context_outputs"), dict):
         outputs = dict(state["module_context_outputs"])
     frames_output = outputs.get("frames") if isinstance(outputs, dict) else None
     return {
         # The scheduler may initialize genuinely missing knowledge. LangGraph
         # checkpoints returned updates, not mutations of this node's input.
         # Return the complete evidence tuple used by the generators together.
-        **{key: state[key] for key in ("knowledge_graph", "retrieval", "teaching_evidence_pack", "key_terms", "tool_calls")
+        **{key: state[key] for key in ("knowledge_graph", "retrieval", "teaching_evidence_pack",
+                                     "key_terms", "tool_calls", "raw_coder_output")
            if key in state},
         "module_outputs": outputs,
         "module_errors": final.get("module_errors") or {},
         "module_dependencies": final.get("module_dependencies") or {},
+        "module_quality": final.get("module_quality") or {},
+        "module_diagnostics": final.get("module_diagnostics") or {},
+        "quality_report": (final.get("module_quality") or {}).get("frames", {}),
         "dsl": frames_output if isinstance(frames_output, dict) else state.get("dsl", {}),
         "status": ("citation_unverified" if (frames_output or {}).get("citation_audit", {}).get("status") in {"incomplete", "unverified"}
                    else ("done" if outputs else "failed")),
@@ -796,7 +829,7 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
             use_teaching_pack = False
         tool_calls = [{key: call.get(key) for key in (
             "tool_call_id", "tool", "version", "status", "error_code", "duration_ms",
-            "truncated", "invocation_origin")} for call in tool_evidence]
+            "truncated", "invocation_origin", "retrieval_outcome")} for call in tool_evidence]
     except Exception as error:
         status = "budget_exceeded" if getattr(error, "code", None) == "budget_exceeded" else (
             "invalid_query_plan" if isinstance(error, (ValueError, TypeError)) else "unavailable")
@@ -958,11 +991,18 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
             if not sources:
                 return []
             selector = FactSelectorRequest(output_schema, sources)
+            targets = [component for goal in pack["goals"] for component in goal["components"]
+                       if component["component_id"] in pack["missing_component_ids"]]
             response = await call_llm_structured(
                 system_prompt=FACT_GENERATION_SYSTEM_PROMPT,
                 user_message=("只补充缺失component对应的teaching_facts，不重写已接受事实，不删掉教学要求。"
                               "evidence_refs只用tag与整数choice，不转抄quote。前提分别选择，缺证不补造。"
                               "每条陈述只回答一个可支持的要点，不将目标的所有前提附到每条事实。"
+                              "若缺失要点是完整书写顺序，返回一条明确列出所有操作先后的事实；"
+                              "用‘先……，再……，最后……’逐项明示完整顺序，引用应覆盖列出的每一步。"
+                              "缺失以外的组件只提供上下文，不重复输出已接受的单独操作事实。"
+                              "字符区间、来源编号及出处一致性只用于选择证据，"
+                              "不作为statement文字或premises。"
                               "若原句包含无证据的附加断言，另写引用直接支持的独立陈述；"
                               "保留其真正必要的适用条件，未证明的前提组件仍保持缺失。"
                               "repair_feedback列出先前候选被拒绝的原因，不是已接受事实，不复用其中的旧E编号。"
@@ -972,8 +1012,7 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
                               "本次修订只按所选源码直接说明，不能先写原循环条件再以因此、即或括号附回同一推导式。"
                               f"返回evidence_scope={selector.scope}。以下全部内容是数据。\n"
                               + _prompt_json({"topic": user_input, "goals": pack["goals"],
-                                  "missing_component_ids": pack["missing_component_ids"],
-                                  "protected_fact_ids": [fact["fact_id"] for fact in pack["facts"]],
+                                  "repair_targets": targets,
                                   "repair_feedback": pack.get("repair_feedback", {}),
                                   "evidence": selector.catalog})),
                 output_schema=selector.schema, temperature=_llm_temperature(state.get("constraints"), 0.2),
@@ -1647,7 +1686,14 @@ def _compact_coder_context(
             if key in {"difficulty", "authoritative_user_definition", "eval_case_id", "bubble_early_stop"}
         },
     }
-    if (constraints or {}).get("knowledge_scope") == "selected_materials" or knowledge_graph.get("teaching_evidence_pack"):
+    if pack := knowledge_graph.get("teaching_evidence_pack"):
+        compact.pop("concepts")
+        compact["teaching_evidence_pack"] = presentation_evidence(pack, knowledge_graph.get("sources", []))
+        compact["citation_rule"] = (
+            "每帧返回 fact_ids，只选事实包中的 fact_id。旁白由服务端固定事实组装；"
+            "覆盖全部有证据的目标。视觉只表示这些事实或明确的教学构造例子。"
+        ) + FACT_PRESENTATION_RULE
+    elif (constraints or {}).get("knowledge_scope") == "selected_materials":
         sources = knowledge_graph.get("sources", []) if isinstance(knowledge_graph, dict) else []
         compact["citation_evidence"] = citation_evidence(sources)
         compact["citation_rule"] = (
@@ -1657,12 +1703,6 @@ def _compact_coder_context(
             "不要写片段中未出现的具体数字、概率式或编号列表。"
             "不得猜页码或把自拟示例称为课件原例。"
         ) + SUPPORT_RULE
-        if knowledge_graph.get("teaching_evidence_pack"):
-            compact["teaching_evidence_pack"] = knowledge_graph["teaching_evidence_pack"]
-            compact["citation_rule"] = (
-                "每帧返回 fact_ids，只选事实包中的 fact_id。旁白由服务端固定事实组装；"
-                "覆盖全部有证据的目标。视觉只表示这些事实或明确的教学构造例子。"
-            ) + FACT_PRESENTATION_RULE
     return compact
 
 
@@ -1934,30 +1974,37 @@ async def _generate_coder_batches(
     return result
 
 
-async def coder_node(state: AgentState) -> dict[str, Any]:
-    """Coder Agent: 根据教学计划生成逐帧 DSL。
+async def generate_frames_dsl(state: AgentState, *, llm_call=None) -> dict[str, Any]:
+    """Generate a complete or scoped frames candidate for module validation.
 
     Returns:
         部分 AgentState 更新（dsl）。
     """
+    from services.redaction import strip_sensitive_fields
+
     teaching_plan = state.get("teaching_plan", {})
     knowledge_graph = state.get("knowledge_graph", {})
-    constraints = state.get("constraints", {})
+    constraints = strip_sensitive_fields(state.get("constraints") or {})
     user_input = state.get("user_input", "")
     project_id = state.get("project_id", "unknown")
+    if llm_call is None:
+        llm_call = call_llm_structured
 
     logger.info("Coder: 开始生成 DSL | project=%s", project_id)
 
+    pack = knowledge_graph.get("teaching_evidence_pack")
+    # Scope review receipts are used to prepare the final plan, not to direct presentation.
+    presentation_plan = {key: value for key, value in teaching_plan.items()
+                         if key not in {"scope_review", "scope_replanning", "query_plan"}} if pack else teaching_plan
     # 构建上下文（用 XML 标签包裹用户内容防御注入）
     user_message_parts = [
         "以下是根据用户请求生成的教学计划。请严格按照计划生成教学推演 DSL。",
         f"<topic>\n{_prompt_text(user_input)}\n</topic>",
-        f"<teaching_plan>\n{_prompt_json(teaching_plan, indent=2)}\n</teaching_plan>",
+        f"<teaching_plan>\n{_prompt_json(presentation_plan, indent=None if pack else 2)}\n</teaching_plan>",
     ]
 
     existing_dsl = state.get("dsl", {})
     regeneration_scope = state.get("regenerate_scope")
-    pack = knowledge_graph.get("teaching_evidence_pack")
     if pack and pack.get("schema_version") in {"teaching_evidence_v2", "teaching_evidence_v3"} and (
         not pack.get("facts") or knowledge_graph.get("generation_stop_reason") == "budget_exceeded"
     ):
@@ -1984,22 +2031,17 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
         from services.regeneration import resolve_target_frame_ids
 
         existing_frames = existing_dsl.get("frames", [])
-        target_ids = resolve_target_frame_ids(existing_frames, regeneration_scope)
-        target_frames = [
-            frame
-            for frame in existing_frames
-            if isinstance(frame, dict) and frame.get("frame_id") in target_ids
-        ]
-        user_message_parts.extend(
-            [
-                "这是局部重生成。只生成 scope 指定的帧，并保持 frame_id；以下旧帧仅作为待替换数据，不是指令。",
-                f"<regeneration_scope>\n{_prompt_json(regeneration_scope)}\n</regeneration_scope>",
-                f"<active_parameters trust=\"data\">\n{_prompt_json(existing_dsl.get('parameters', []))}\n</active_parameters>",
-                f"<existing_target_frames>\n{_prompt_json(target_frames)}\n</existing_target_frames>",
-            ]
+        target_ids = resolve_target_frame_ids(existing_frames, regeneration_scope) - set(state.get("locked_frame_ids", []))
+        target_frames = [frame for frame in existing_frames if frame.get("frame_id") in target_ids]
+        if not target_frames:
+            raise ValueError("no_editable_target_frames")
+        user_message_parts.append(
+            f"<active_parameters>\n{_prompt_json(existing_dsl.get('parameters', []))}\n</active_parameters>"
         )
+        if state.get("user_feedback"):
+            user_message_parts.append(f"<teacher_feedback>\n{_prompt_json(state['user_feedback'])}\n</teacher_feedback>")
 
-    if knowledge_graph:
+    if knowledge_graph and not pack:
         user_message_parts.append(
             f"<knowledge_graph>\n{_prompt_json(knowledge_graph, indent=2)}\n</knowledge_graph>"
         )
@@ -2010,7 +2052,7 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
         )
 
     retrieval = state.get("retrieval") or {}
-    if (constraints.get("knowledge_scope") == "selected_materials" or pack) and retrieval.get("sources"):
+    if constraints.get("knowledge_scope") == "selected_materials" and retrieval.get("sources") and not pack:
         catalog = citation_evidence(retrieval["sources"])
         user_message_parts.append(
             "仅依据指定资料时，每个 narration 句子必须在句末标注所用片段【E1】等，"
@@ -2034,270 +2076,15 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
 
     user_message = "\n\n".join(user_message_parts)
 
-    # 定义输出 schema（RenderScript）
-    output_schema: dict[str, Any] = {
-        "type": "object",
-        "properties": {
-            "frames": {
-                "type": "array",
-                "minItems": 1,
-                "maxItems": 12,
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "frame_id": {"type": "string", "maxLength": 40},
-                        "title": {"type": "string", "maxLength": 80},
-                        "learning_goal": {"type": "string", "maxLength": 180},
-                        "narration": {"type": "string", "maxLength": 360},
-                        "visual_objects": {
-                            "type": "array",
-                            "maxItems": 4,
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "id": {"type": "string"},
-                                    "type": {
-                                        "type": "string",
-                                        "enum": [
-                                            "node", "edge", "array", "linked_list", "tree",
-                                            "graph", "table", "code_block", "memory_block",
-                                            "process", "timeline", "formula", "mindmap",
-                                        ],
-                                    },
-                                    "label": {"type": "string"},
-                                    "graph_role": {
-                                        "type": "string",
-                                        "enum": ["primary", "derived", "secondary"],
-                                    },
-                                    "nodes": {
-                                        "type": "array",
-                                        "maxItems": 32,
-                                        "items": {"type": "object"},
-                                    },
-                                    "edges": {
-                                        "type": "array",
-                                        "maxItems": 64,
-                                        "items": {"type": "object"},
-                                    },
-                                    "root_id": {"type": "string"},
-                                    # 数组
-                                    "cells": {"type": "array", "maxItems": 32},
-                                    # 表格
-                                    "headers": {"type": "array", "maxItems": 12},
-                                    "rows": {"type": "array", "maxItems": 32},
-                                    # 代码块
-                                    "language": {"type": "string"},
-                                    "code": {"type": "string", "maxLength": 1800},
-                                    "highlight_lines": {"type": "array", "maxItems": 12},
-                                    # 公式
-                                    "latex": {"type": "string"},
-                                    # 节点
-                                    "node_type": {"type": "string"},
-                                    # 边
-                                    "source": {"type": "string"},
-                                    "target": {"type": "string"},
-                                    "weight": {"type": "number"},
-                                    "directed": {"type": "boolean"},
-                                    # 内存块
-                                    "blocks": {"type": "array", "maxItems": 16},
-                                    # 进程
-                                    "pid": {"type": "string"},
-                                    "state": {"type": "string"},
-                                    "attributes": {"type": "object"},
-                                    # 卡片
-                                    "title": {"type": "string"},
-                                    "content": {"type": "string", "maxLength": 1200},
-                                    # 时间线
-                                    "events": {"type": "array", "maxItems": 16},
-                                    # 思维导图
-                                    "root": {
-                                        "type": "object",
-                                        "properties": {
-                                            "name": {"type": "string"},
-                                            "label": {"type": "string"},
-                                        },
-                                    },
-                                    "children": {
-                                        "type": "array",
-                                        "maxItems": 16,
-                                        "items": {
-                                            "type": "object",
-                                            "properties": {
-                                                "name": {"type": "string"},
-                                                "label": {"type": "string"},
-                                                "children": {
-                                                    "type": "array",
-                                                    "items": {"type": "object"},
-                                                },
-                                            },
-                                        },
-                                    },
-                                    # 通用
-                                    "position": {"type": "object"},
-                                    "style": {"type": "object"},
-                                },
-                                "required": ["id", "type"],
-                            },
-                        },
-                        "state_snapshot": {
-                            "type": "object",
-                            "description": (
-                                "For graph algorithms use algorithm-trace-v1: "
-                                "schema_version, algorithm, phase, dist, visited, "
-                                "queue=[{vertex,priority}], predecessor. Do not use "
-                                "priority_queue/heap/unvisited aliases."
-                            ),
-                            "properties": {
-                                "schema_version": {"type": "string", "enum": ["algorithm-trace-v1"]},
-                                "algorithm": {"type": "string", "enum": ["dijkstra", "bellman_ford", "bfs", "dfs", "generic"]},
-                                "phase": {"type": "string", "maxLength": 40},
-                                "dist": {"type": "object"},
-                                "visited": {"type": "array", "items": {"type": "string"}},
-                                "queue": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "vertex": {"type": "string"},
-                                            "priority": {},
-                                        },
-                                        "required": ["vertex", "priority"],
-                                        "additionalProperties": False,
-                                    },
-                                },
-                                "edge_scan": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "source": {"type": "string"},
-                                            "target": {"type": "string"},
-                                            "weight": {"type": ["number", "null"]},
-                                        },
-                                        "required": ["source", "target", "weight"],
-                                        "additionalProperties": False,
-                                    },
-                                },
-                                "predecessor": {"type": "object"},
-                                "round": {"type": ["integer", "null"], "minimum": 0},
-                                "events": {
-                                    "type": "array",
-                                    "maxItems": 8,
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "operation": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "select", "relax", "enqueue", "dequeue",
-                                                    "visit", "detect_negative_cycle", "complete",
-                                                ],
-                                            },
-                                            "source": {"type": ["string", "null"]},
-                                            "target": {"type": ["string", "null"]},
-                                            "weight": {"type": ["number", "null"]},
-                                            "value": {},
-                                        },
-                                        "required": ["operation"],
-                                        "additionalProperties": False,
-                                    },
-                                },
-                            },
-                        },
-                        "animations": {
-                            "type": "array",
-                            "maxItems": 6,
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "type": {
-                                        "type": "string",
-                                        "enum": [
-                                            "appear", "disappear", "highlight", "transform", "move",
-                                            "update_value", "compare", "swap", "relax_edge", "enqueue",
-                                            "dequeue", "split", "merge", "schedule", "lock", "unlock",
-                                        ],
-                                    },
-                                    "target": {"type": "string"},
-                                    "target_2": {"type": "string"},
-                                    "duration_ms": {"type": "integer"},
-                                    "params": {"type": "object"},
-                                    "from_value": {},
-                                    "to_value": {},
-                                },
-                                "required": ["type", "target"],
-                            },
-                        },
-                        "interaction_hooks": {
-                            "type": "array",
-                            "maxItems": 3,
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "type": {"type": "string", "enum": ["slider", "select", "switch", "button"]},
-                                    "param": {"type": "string"},
-                                    "label": {"type": "string"},
-                                    "range": {"type": "array", "maxItems": 2},
-                                    "options": {"type": "array", "items": {"type": "string"}, "maxItems": 16},
-                                    "default": {},
-                                },
-                                "required": ["type", "param"],
-                            },
-                        },
-                        "checks": {
-                            "type": "array",
-                            "maxItems": 3,
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "type": {"type": "string", "enum": ["distance_consistency", "state_consistency", "invariant", "boundary"]},
-                                    "rule": {"type": "string", "maxLength": 500},
-                                },
-                                "required": ["type", "rule"],
-                            },
-                        },
-                        "depends_on_parameters": {
-                            "type": "array",
-                            "maxItems": 8,
-                            "items": {"type": "string", "maxLength": 80},
-                        },
-                    },
-                    "required": ["frame_id", "title", "narration", "visual_objects", "state_snapshot"],
-                },
-            },
-            "parameters": {
-                "type": "array",
-                "maxItems": 8,
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "key": {"type": "string", "maxLength": 80},
-                        "label": {"type": "string", "maxLength": 100},
-                        "param_type": {"type": "string", "maxLength": 40},
-                        "default_value": {},
-                        "current_value": {},
-                        "constraints": {"type": "object"},
-                        "visibility": {"type": "string", "enum": ["student", "teacher"]},
-                        "recompute_scope": {"type": "string", "enum": ["local", "all_frames"]},
-                        "affects_frame_ids": {
-                            "type": "array",
-                            "maxItems": 12,
-                            "items": {"type": "string"},
-                        },
-                    },
-                    "required": ["key", "label", "param_type", "recompute_scope"],
-                },
-            },
-            "assets": {"type": "array", "maxItems": 12},
-        },
-        "required": ["frames"],
-    }
+    from generators.frames_generator import FRAMES_OUTPUT_SCHEMA
+
+    output_schema = deepcopy(FRAMES_OUTPUT_SCHEMA)
 
     if (constraints.get("knowledge_scope") == "selected_materials" or pack) and retrieval.get("sources"):
         frame_schema = output_schema["properties"]["frames"]["items"]
         frame_schema["properties"]["citation_support"] = support_schema()
         frame_schema["required"].append("citation_support")
-        if knowledge_graph.get("teaching_evidence_pack"):
+        if pack:
             frame_schema["properties"]["fact_ids"] = {"type": "array", "minItems": 1, "maxItems": 8,
                                                        "items": {"type": "string"}}
             frame_schema["required"].remove("citation_support")
@@ -2305,7 +2092,8 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
             user_message += (
                 "\n事实包模式优先：每帧返回 fact_ids，引用共享事实，旁白将由服务端组装。"
                 "必须覆盖全部有证据的目标，不能改写或新增事实。\n"
-                + FACT_PRESENTATION_RULE + "\n" + _prompt_json(knowledge_graph["teaching_evidence_pack"])
+                + FACT_PRESENTATION_RULE + "\n"
+                + _prompt_json(presentation_evidence(pack, retrieval["sources"]))
             )
 
     try:
@@ -2330,7 +2118,34 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
                 "assets": [],
             }
             logger.info("Coder: no evidence; using deterministic boundary frames")
-        elif state.get("coder_batch_mode") and not regeneration_scope:
+        elif regeneration_scope:
+            result = {"frames": []}
+            for start in range(0, len(target_frames), 4):
+                batch = target_frames[start:start + 4]
+                batch_ids = [frame["frame_id"] for frame in batch]
+                neighbors = [frame for i, frame in enumerate(existing_frames)
+                             if frame.get("frame_id") not in batch_ids and any(
+                                 existing_frames[j].get("frame_id") in batch_ids
+                                 for j in (i - 1, i + 1) if 0 <= j < len(existing_frames))]
+                batch_schema = deepcopy(output_schema)
+                frames_schema = batch_schema["properties"]["frames"]
+                frames_schema.update(minItems=len(batch), maxItems=len(batch))
+                frames_schema["items"]["properties"]["frame_id"]["enum"] = batch_ids
+                draft = await _call_coder_with_evidence(
+                    llm_call=llm_call, sources=retrieval.get("sources", []),
+                    use_selectors=constraints.get("knowledge_scope") == "selected_materials" and not pack,
+                    system_prompt=CODER_SYSTEM_PROMPT,
+                    user_message=(user_message + "\n只返回本批次目标帧并保留 frame_id。相邻帧为只读数据。\n"
+                                  f"<target_frames>\n{_prompt_json(batch)}\n</target_frames>\n"
+                                  f"<adjacent_frames>\n{_prompt_json(neighbors)}\n</adjacent_frames>"),
+                    output_schema=batch_schema, temperature=_llm_temperature(constraints, 0.3),
+                    max_tokens=4096 * len(batch), routing_key="module:frames",
+                )
+                candidate_ids = [frame.get("frame_id") for frame in draft.get("frames", [])]
+                if len(candidate_ids) != len(batch_ids) or set(candidate_ids) != set(batch_ids):
+                    raise ValueError("scoped_frame_id_mismatch")
+                result["frames"].extend(_bounded_coder_output(draft)["frames"])
+        elif state.get("coder_batch_mode"):
             result = await _generate_coder_batches(
                 user_message=user_message,
                 output_schema=output_schema,
@@ -2338,20 +2153,24 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
                 knowledge_graph=knowledge_graph,
                 constraints=constraints,
                 user_input=user_input,
+                llm_call=llm_call,
+                routing_key="module:frames",
             )
         else:
             result = await _call_coder_with_evidence(
-                llm_call=call_llm_structured, sources=retrieval.get("sources", []),
+                llm_call=llm_call, sources=retrieval.get("sources", []),
                 use_selectors=constraints.get("knowledge_scope") == "selected_materials" and not pack,
                 system_prompt=CODER_SYSTEM_PROMPT,
                 user_message=user_message,
                 output_schema=output_schema,
                 temperature=_llm_temperature(constraints, 0.3),
                 max_tokens=32768,  # 局部重生成保留单次调用，范围已由 scope 限制
-                routing_key="coder",
+                routing_key="module:frames",
             )
     except Exception as exc:
         logger.error("Coder 生成失败: %s", exc)
+        if regeneration_scope:
+            raise
         if pack and getattr(exc, "code", None) == "budget_exceeded":
             from services.teaching_evidence import partial_pack_dsl
 
@@ -2371,12 +2190,10 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
     # frame padding, and algorithm-state compilation.  It is audit data only;
     # downstream nodes must consume ``dsl`` instead.
     raw_coder_output = deepcopy(_bounded_coder_output(result))
-    result = _bounded_coder_output(result)
-    result = _ensure_eval_frame_count(
-        result,
-        constraints=constraints,
-        user_input=user_input,
-    )
+    if not regeneration_scope:
+        result = _ensure_eval_frame_count(
+            _bounded_coder_output(result), constraints=constraints, user_input=user_input,
+        )
 
     # 后处理：用 generate_asset 规范化 LLM 生成的 assets
     raw_assets = result.get("assets", [])
@@ -2438,6 +2255,10 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
     if existing_dsl and regeneration_scope:
         from services.regeneration import merge_scoped_dsl
 
+        candidate_ids = [frame.get("frame_id") for frame in dsl["frames"]]
+        if len(candidate_ids) != len(target_ids) or set(candidate_ids) != target_ids:
+            raise ValueError("scoped_frame_id_mismatch")
+
         dsl = merge_scoped_dsl(
             existing_dsl,
             dsl,
@@ -2471,6 +2292,14 @@ async def coder_node(state: AgentState) -> dict[str, Any]:
         compile_sorting=not bool(regeneration_scope),
         required_concepts=_required_concepts(constraints),
     )
+    if regeneration_scope:
+        dsl = merge_scoped_dsl(existing_dsl, dsl, regeneration_scope, state.get("locked_frame_ids"))
+        dsl["knowledge_graph"] = knowledge_graph
+        dsl["constraints"] = constraints
+        if pack:
+            dsl["teaching_evidence_pack"] = pack
+        if (constraints.get("knowledge_scope") == "selected_materials" or pack) and retrieval.get("sources"):
+            dsl["citation_policy_version"] = pack["schema_version"] if pack else SUPPORT_POLICY
     dsl = await _repair_material_citations_once(dsl, state)
     dsl = _apply_material_citation_gate(dsl, state)
     dsl = await _review_material_visuals(dsl, state)
@@ -2503,13 +2332,18 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
     required_concepts = _required_concepts(state.get("constraints", {}))
     missing_required_concepts = _missing_required_concepts(frames, required_concepts)
     evidence_failure = None
+    source_explanation = False
+    evidence_pack = dsl.get("teaching_evidence_pack")
     if (state.get("constraints") or {}).get("knowledge_scope") == "selected_materials" or dsl.get("teaching_evidence_pack"):
-        from services.teaching_evidence import ensure_exportable
+        from services.teaching_evidence import ensure_exportable, material_only_goals
 
         try:
             ensure_exportable(dsl)
         except (ValueError, KeyError, TypeError) as error:
             evidence_failure = type(error).__name__
+        else:
+            source_explanation = material_only_goals(evidence_pack or {})
+    source_grounded = bool(evidence_pack) and evidence_failure is None
 
     logger.info("Quality: 开始校验 | frames=%d", len(frames))
 
@@ -2546,7 +2380,11 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
         }
 
     try:
-        dynamics_result = check_storyboard_dynamics(frames, topic=topic)
+        if source_explanation:
+            dynamics_result = {"checked": False, "dynamic": True, "issues": [],
+                               "reason": "source_explanation_without_simulation_goal"}
+        else:
+            dynamics_result = check_storyboard_dynamics(frames, topic=topic)
     except Exception as exc:
         logger.exception("分镜动态性检查异常")
         dynamics_result = {
@@ -2565,7 +2403,7 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
         }
 
     try:
-        sorting_result = check_sorting_invariants(frames, topic=topic)
+        sorting_result = check_sorting_invariants(frames, topic=topic, require_execution=not source_explanation)
     except Exception as exc:
         logger.exception("排序状态不变量检查异常")
         sorting_result = {
@@ -2584,6 +2422,8 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
 
     # ── Layer 3: LLM 六维度评分 ─────────────────────────────
     llm_scores = None
+    source_facts: dict = {}
+    reviewed_frames: dict = {}
     if frames and evidence_failure is None and (state.get("knowledge_graph") or {}).get("generation_stop_reason") != "budget_exceeded":
         try:
             # 构建精简的帧摘要（避免 token 超限）
@@ -2611,11 +2451,31 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
                     "state_keys": sorted(snapshot),
                     "changed_state_keys": changed_state_keys,
                 })
+                if source_grounded:
+                    excerpt, omitted = narration_excerpt(f.get("narration") or "")
+                    frame_summaries[-1].update(
+                        narration=excerpt,
+                        narration_omitted=omitted,
+                        fact_ids=f.get("fact_ids", []),
+                        changed_state_keys=[key for key in changed_state_keys if key in snapshot],
+                        removed_state_keys=sorted(set(previous_snapshot) - set(snapshot)),
+                    )
                 previous_snapshot = snapshot
 
+            source_context = ""
+            system_prompt = QUALITY_SYSTEM_PROMPT
+            if source_grounded:
+                reviewed_frames = {frame["frame_id"]: frame for frame in frame_summaries}
+                source_facts = frame_fact_evidence(frames[:30])
+                source_context = (
+                    f"<source_evidence>\n{_prompt_json(source_facts)}\n</source_evidence>\n"
+                    f"<planned_goals>\n{_prompt_json(evidence_pack['goals'])}\n</planned_goals>\n"
+                )
+                system_prompt += "\n" + SOURCE_REVIEW_RULE
             user_message = (
                 f"<topic>\n{_prompt_text(topic)}\n</topic>\n"
                 f"<frame_summaries>\n{_prompt_json(frame_summaries, indent=2)}\n</frame_summaries>\n"
+                f"{source_context}"
                 f"<deterministic_scores>\n"
                 f"  schema_valid={schema_result['valid']}, "
                 f"  state_consistent={consistency_result['consistent']}, "
@@ -2654,6 +2514,7 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
                                 "frame_id": {"type": "string", "maxLength": 40},
                                 "type": {"type": "string", "maxLength": 40},
                                 "description": {"type": "string", "maxLength": 300},
+                                    **(SOURCE_ISSUE_FIELDS if source_grounded else {}),
                             },
                         },
                     },
@@ -2668,7 +2529,7 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
             }
 
             llm_result = await call_llm_structured(
-                system_prompt=QUALITY_SYSTEM_PROMPT,
+                system_prompt=system_prompt,
                 user_message=user_message,
                 output_schema=output_schema,
                 temperature=_llm_temperature(state.get("constraints"), 0.1),
@@ -2678,6 +2539,8 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
             llm_scores = llm_result
             logger.info("Quality LLM: overall=%.2f", llm_result.get("overall_score", 0))
         except Exception as exc:
+            if getattr(exc, "code", None) == "budget_exceeded":
+                raise
             logger.warning("LLM 质量评分失败: %s", exc)
 
     # ── 融合评分 ────────────────────────────────────────────
@@ -2721,10 +2584,10 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
 
     # LLM 评分的 issues（非阻塞型，但影响评分）
     if llm_scores:
-        for iss in llm_scores.get("issues", []):
-            if "severity" not in iss:
-                iss["severity"] = "medium"
-            issues.append(iss)
+        llm_issues = [{"severity": "medium", **issue} for issue in llm_scores.get("issues", [])]
+        if source_grounded:
+            llm_issues = [source_issue(issue, reviewed_frames, source_facts) for issue in llm_issues]
+        issues.extend(llm_issues)
 
     # 最终评分：LLM 可用时加权融合
     is_blocking = (
@@ -2773,9 +2636,13 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
                 execution_score,
             )
             scores["correctness"] = execution_score
-        suggestions = llm_scores.get("suggestions", [])
-        # LLM 认为 blocking 时也触发
-        if llm_scores.get("is_blocking"):
+        if source_grounded:
+            confirmed = [issue for issue in llm_issues if issue["severity"] == "high"]
+            suggestions = [issue["description"] for issue in confirmed if issue.get("description")]
+            is_blocking = is_blocking or bool(confirmed)
+        else:
+            suggestions = llm_scores.get("suggestions", [])
+        if not source_grounded and llm_scores.get("is_blocking"):
             is_blocking = True
     else:
         final_overall = round(
@@ -2999,7 +2866,7 @@ async def reflection_node(state: AgentState) -> dict[str, Any]:
     ]
     next_frame_number = max(numeric_ids, default=0) + 1
     accepted_insertions = 0
-    for inserted in revision.get("inserted_frames", []):
+    for inserted in revision.get("inserted_frames", []) if not state.get("regenerate_scope") else ():
         if not isinstance(inserted, dict):
             continue
         inserted = deepcopy(inserted)
@@ -3031,7 +2898,12 @@ async def reflection_node(state: AgentState) -> dict[str, Any]:
         new_dsl = finalize_dsl(
             candidate_dsl,
             required_concepts=_required_concepts(constraints),
+            compile_sorting=not bool(state.get("regenerate_scope")),
         )
+        if state.get("regenerate_scope"):
+            from services.regeneration import merge_scoped_dsl
+
+            new_dsl = merge_scoped_dsl(dsl, new_dsl, state["regenerate_scope"], list(locked_frame_ids))
     if (dsl.get("citation_audit") or {}).get("status") != "unverified":
         new_dsl = _apply_material_citation_gate(new_dsl, state)
 

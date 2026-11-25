@@ -241,19 +241,23 @@ async def _maintain_task_lease(job_id: str, stop: asyncio.Event) -> bool:
 
 
 async def _execute_feedback_reflection(job: dict[str, Any]) -> None:
-    from agents.graph import get_graph_async
     from agents.state import AgentState
     from api.versions import save_version
     from db.database import async_session_factory
     from db.models import BackgroundJob, BackgroundJobAttempt, Feedback, Project
+    from generators.registry import load_builtin_generators
     from services.generate_service import _workflow_llm_budget
+    from services.module_dispatcher import dispatch_modules
     from services.project_persistence import (
+        frame_baseline,
         load_canonical_project_dsl,
         merge_dsl_snapshot,
         persist_frames_to_table,
+        require_frame_baseline,
     )
     from services.provider_credentials import resolve_credential_reference
     from services.quota import resolve_user_llm_limits
+    from services.regeneration import frame_edit_source
 
     try:
         feedback_id = uuid.UUID(str(job["payload"].get("feedback_id", "")))
@@ -261,13 +265,14 @@ async def _execute_feedback_reflection(job: dict[str, Any]) -> None:
     except (ValueError, TypeError, AttributeError) as exc:
         raise PermanentTaskError("Task identifiers are invalid") from exc
     async with async_session_factory() as session:
-        project = await session.get(Project, project_id)
+        project = await session.get(Project, project_id, with_for_update=True)
         feedback = await session.get(Feedback, feedback_id)
         if project is None or feedback is None:
             raise PermanentTaskError("Reflection input no longer exists")
         dsl = await load_canonical_project_dsl(project, session)
         if dsl is None:
             raise PermanentTaskError("Project has no generated DSL")
+        baseline = frame_baseline(project, dsl)
         feedback_data = {
             "frame_id": job["payload"].get("frame_id"),
             "type": feedback.type,
@@ -304,43 +309,61 @@ async def _execute_feedback_reflection(job: dict[str, Any]) -> None:
             raise PermanentTaskError("Feedback target frame no longer exists")
         locked_frame_ids.update(existing_frame_ids - {target_frame_id})
 
+    scope = {"type": "single_frame", "frame_ids": [target_frame_id]} if target_frame_id else {"type": "all_frames"}
+    if not existing_frame_ids - locked_frame_ids:
+        raise PermanentTaskError("Feedback targets only locked frames")
+    constraints = dsl.get("constraints") or {}
+    knowledge = dsl.get("knowledge_graph") or {}
     state: AgentState = {
-        "workflow_entry": "reflection",
+        "workflow_entry": "modules",
         "project_id": str(project_id),
-        "dsl": dsl,
+        "user_input": str(dsl.get("topic", dsl.get("input_content", ""))),
+        "teaching_plan": dsl.get("teaching_plan", {}),
+        "knowledge_graph": knowledge,
+        "retrieval": {"sources": knowledge.get("sources", []), "status": "snapshot_reused"},
+        "constraints": constraints,
+        "dsl": frame_edit_source(dsl),
+        "regenerate_scope": scope,
+        "citation_target_frame_ids": sorted(existing_frame_ids - locked_frame_ids),
         "user_feedback": feedback_data,
-        "quality_report": {"overall_score": 0.5, "is_blocking": True},
-        "reflection_count": 0,
-        "revision_history": [],
         "locked_frame_ids": sorted(locked_frame_ids),
-        "status": "reviewing",
     }
-    graph = await get_graph_async()
-    graph_config = {"configurable": {"thread_id": f"feedback:{job['job_id']}"}}
+    import json
+    from contextlib import nullcontext
+
     from services.provider_credentials import credential_scope
     from services.quota import user_llm_limits_scope
-    from services.workflow_trace import invoke_graph_traced
-    with credential_scope(*credentials):
-        if llm_limits is None:
-            with _workflow_llm_budget():
-                result = await invoke_graph_traced(
-                    graph, state, graph_config,
-                    project_id=str(project_id), entrypoint="reflection",
-                )
-        else:
-            with user_llm_limits_scope(llm_limits), _workflow_llm_budget():
-                result = await invoke_graph_traced(
-                    graph, state, graph_config,
-                    project_id=str(project_id), entrypoint="reflection",
-                )
+
+    limits = user_llm_limits_scope(*llm_limits) if llm_limits is not None else nullcontext()
+    load_builtin_generators()
+    result = {}
+    with credential_scope(*credentials), limits, _workflow_llm_budget():
+        if constraints.get("knowledge_scope") == "selected_materials":
+            from services.retrieval import retrieve_knowledge_context
+
+            retrieval = await retrieve_knowledge_context(
+                state["user_input"], project_id=str(project_id), owner_id=str(owner_id),
+                selected_materials_only=True,
+            )
+            if not retrieval.get("sources"):
+                raise PermanentTaskError("No authorized evidence for feedback revision")
+            state["retrieval"] = retrieval
+            state["knowledge_graph"] = {**knowledge, "sources": retrieval["sources"]}
+        async for event in dispatch_modules(str(project_id), state, ["frames"],
+                                            persist_result=False, ensure_frames=False):
+            if event.get("event") == "done":
+                result = json.loads(event["data"])
     # Do not retain decrypted provider material while persisting the result.
     credentials = None
-    revised_dsl = result.get("dsl") or dsl
+    revised_dsl = (result.get("module_outputs") or {}).get("frames")
+    if not revised_dsl or revised_dsl.get("frames") == dsl.get("frames"):
+        raise PermanentTaskError("Feedback revision did not produce an approved change")
+    quality = (result.get("module_quality") or {}).get("frames")
 
     now = datetime.now(UTC)
     async with async_session_factory() as session:
         queued_job = await session.get(BackgroundJob, uuid.UUID(job["job_id"]))
-        project = await session.get(Project, project_id)
+        project = await session.get(Project, project_id, with_for_update=True)
         feedback = await session.get(Feedback, feedback_id)
         if (
             queued_job is None
@@ -350,10 +373,14 @@ async def _execute_feedback_reflection(job: dict[str, Any]) -> None:
             or feedback is None
         ):
             raise PermanentTaskError("Reflection task lost ownership or input")
+        await require_frame_baseline(session, project, baseline)
         project.dsl_snapshot = merge_dsl_snapshot(
             project.dsl_snapshot,
             revised_dsl,
-            quality_report=result.get("quality_report"),
+            quality_report=quality,
+            module_outputs={"frames": revised_dsl},
+            module_errors={},
+            module_quality={"frames": quality} if quality else None,
         )
         await persist_frames_to_table(
             str(project_id), revised_dsl.get("frames", []), session
@@ -708,7 +735,7 @@ async def _execute_material_index_scoped(job: dict[str, Any]) -> None:
                 material.extraction_key, material.extraction_sha256,
                 get_settings().material_index_result_max_bytes,
             )
-            extracted = chunks_from_document(document)
+            extracted = chunks_from_document(document, source_filename=material.original_filename)
         except (ValueError, TypeError, json.JSONDecodeError, FileNotFoundError) as exc:
             raise PermanentTaskError("material_extraction_integrity_failed") from exc
     elif get_settings().material_parse_execution_mode == "sandbox":

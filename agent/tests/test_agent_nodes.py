@@ -378,6 +378,7 @@ class TestKnowledgeNode:
 @pytest.mark.asyncio
 async def test_knowledge_selected_materials_no_evidence_never_generates_facts():
     from types import SimpleNamespace
+
     from agents.nodes import knowledge_node
     from services.query_plan import build_query_plan
 
@@ -405,7 +406,7 @@ class TestCoderNode:
     @pytest.mark.asyncio
     async def test_no_evidence_uses_deterministic_boundary_without_llm(self):
         """无检索证据时不得让 Coder 编造主题事实。"""
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         state = AgentStateFactory.with_knowledge()
         state["user_input"] = "仅根据知识库解释未收录的私有算法 XQ-17"
@@ -413,7 +414,7 @@ class TestCoderNode:
         state["coder_batch_mode"] = True
 
         with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as mock_llm:
-            result = await coder_node(state)
+            result = await generate_frames_dsl(state)
 
         mock_llm.assert_not_awaited()
         frames = result["dsl"]["frames"]
@@ -425,14 +426,14 @@ class TestCoderNode:
 
     @pytest.mark.asyncio
     async def test_selected_materials_without_evidence_blocks_llm_even_for_ordinary_topic(self):
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         state = AgentStateFactory.with_knowledge()
         state["user_input"] = "解释排序"
         state["constraints"] = {"knowledge_scope": "selected_materials"}
         state["retrieval"] = {"status": "unavailable", "sources": []}
         with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
-            result = await coder_node(state)
+            result = await generate_frames_dsl(state)
         llm.assert_not_awaited()
         assert result["dsl"]["frames"][0]["state_snapshot"]["evidence_status"] == "no_evidence"
 
@@ -458,7 +459,7 @@ class TestCoderNode:
 
     @pytest.mark.asyncio
     async def test_selected_materials_coder_rejects_uncited_model_frames(self):
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         state = AgentStateFactory.with_knowledge()
         state["constraints"] = {"knowledge_scope": "selected_materials"}
@@ -472,7 +473,7 @@ class TestCoderNode:
                 "visual_objects": [{"id": "tree", "type": "tree", "nodes": []}],
                 "state_snapshot": {}, "animations": [],
             }], "parameters": [], "assets": []}
-            result = await coder_node(state)
+            result = await generate_frames_dsl(state)
         assert "citation_catalog" in llm.await_args_list[0].kwargs["user_message"]
         assert "片段中未出现的具体数字" in llm.await_args_list[0].kwargs["user_message"]
         assert "每句只允许一个" in llm.await_args_list[0].kwargs["user_message"]
@@ -520,7 +521,7 @@ class TestCoderNode:
 
     @pytest.mark.asyncio
     async def test_selected_materials_coder_requires_and_retains_exact_sentence_quotes(self):
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         state = AgentStateFactory.with_knowledge()
         source = {"chunk_id": "heap-p3", "title": "5.堆.pdf", "locator": "page:3",
@@ -535,7 +536,7 @@ class TestCoderNode:
                         "citation_support": [{"sentence": 1, "sentence_text": "堆是完全二叉树", "tag": "E1", "choice": 1}],
                         "visual_objects": [], "state_snapshot": {}, "animations": []}], "assets": [], "parameters": []}
             llm.side_effect = selected_response
-            output = await coder_node(state)
+            output = await generate_frames_dsl(state)
         assert llm.await_count == 1
         frame_schema = llm.call_args.kwargs["output_schema"]["properties"]["frames"]["items"]
         assert "citation_support" in frame_schema["required"]
@@ -545,7 +546,7 @@ class TestCoderNode:
 
     @pytest.mark.asyncio
     async def test_selected_materials_regeneration_without_fresh_retrieval_keeps_old_dsl(self):
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         state = AgentStateFactory.with_knowledge()
         old = {"frames": [{"frame_id": "f_001", "narration": "原有帧。"}]}
@@ -553,14 +554,14 @@ class TestCoderNode:
                       "constraints": {"knowledge_scope": "selected_materials"},
                       "retrieval": {"sources": []}})
         with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as llm:
-            result = await coder_node(state)
+            result = await generate_frames_dsl(state)
         llm.assert_not_awaited()
         assert result["dsl"]["frames"] == old["frames"]
         assert result["dsl"]["citation_audit"]["status"] == "unverified"
 
     @pytest.mark.asyncio
     async def test_open_topic_without_evidence_allows_uncited_basic_explanation(self):
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         state = AgentStateFactory.with_knowledge()
         state["user_input"] = "解释排序"
@@ -573,7 +574,7 @@ class TestCoderNode:
                             "visual_objects": [], "animations": []}],
                 "parameters": [], "assets": [],
             }
-            result = await coder_node(state)
+            result = await generate_frames_dsl(state)
         llm.assert_awaited_once()
         assert "没有检索来源" in llm.await_args.kwargs["user_message"]
         assert result["dsl"]["knowledge_graph"]["sources"] == []
@@ -581,7 +582,7 @@ class TestCoderNode:
     @pytest.mark.asyncio
     async def test_normal_dsl_generation(self):
         """正常情况应生成完整 DSL。"""
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         coder_output = {
             "frames": [
@@ -615,7 +616,7 @@ class TestCoderNode:
             mock_llm.return_value = coder_output
 
             state = AgentStateFactory.with_knowledge()
-            result = await coder_node(state)
+            result = await generate_frames_dsl(state)
 
         assert "dsl" in result
         dsl = result["dsl"]
@@ -629,7 +630,7 @@ class TestCoderNode:
     @pytest.mark.asyncio
     async def test_dsl_includes_teaching_strategy(self):
         """生成的 DSL 应包含教学策略。"""
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         coder_output = {
             "frames": [
@@ -653,7 +654,7 @@ class TestCoderNode:
             mock_llm.return_value = coder_output
 
             state = AgentStateFactory.with_knowledge()
-            result = await coder_node(state)
+            result = await generate_frames_dsl(state)
 
         dsl = result["dsl"]
         assert "teaching_strategy" in dsl
@@ -662,12 +663,12 @@ class TestCoderNode:
     @pytest.mark.asyncio
     async def test_llm_failure_fallback(self):
         """LLM 失败时应返回最小 DSL。"""
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         with patch("agents.nodes.call_llm_structured", side_effect=RuntimeError("API 不可用")):
             state = AgentStateFactory.with_knowledge()
             state["user_input"] = "讲解冒泡排序"
-            result = await coder_node(state)
+            result = await generate_frames_dsl(state)
 
         dsl = result["dsl"]
         assert len(dsl["frames"]) >= 1
@@ -677,7 +678,7 @@ class TestCoderNode:
     @pytest.mark.asyncio
     async def test_coder_uses_high_max_tokens(self):
         """Coder 应使用高 max_tokens (8192) 以生成完整 DSL。"""
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         coder_output = {
             "frames": [
@@ -699,7 +700,7 @@ class TestCoderNode:
 
         with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as mock_llm:
             mock_llm.return_value = coder_output
-            await coder_node(AgentStateFactory.with_knowledge())
+            await generate_frames_dsl(AgentStateFactory.with_knowledge())
 
         call_args = mock_llm.call_args
         assert call_args[1]["max_tokens"] == 32768  # Coder 输出完整 DSL，需较大 token 限制
@@ -707,7 +708,7 @@ class TestCoderNode:
     @pytest.mark.asyncio
     async def test_coder_batch_mode_limits_each_call_and_merges_frames(self):
         """生产流开启 batch mode 后，每次只生成 3 帧并合并为完整 DSL。"""
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         state = AgentStateFactory.with_knowledge()
         state["coder_batch_mode"] = True
@@ -736,7 +737,7 @@ class TestCoderNode:
 
         with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as mock_llm:
             mock_llm.side_effect = [batch_output(1), batch_output(4)]
-            result = await coder_node(state)
+            result = await generate_frames_dsl(state)
 
         assert mock_llm.await_count == 2
         assert all(call.kwargs["max_tokens"] == 8192 for call in mock_llm.await_args_list)
@@ -748,7 +749,7 @@ class TestCoderNode:
     @pytest.mark.asyncio
     async def test_compact_eval_profile_shrinks_schema_and_token_budget(self):
         """在线评测应使用紧凑协议，避免大 schema 触发 provider 截断。"""
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         state = AgentStateFactory.with_knowledge()
         state["coder_batch_mode"] = True
@@ -779,7 +780,7 @@ class TestCoderNode:
 
         with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as mock_llm:
             mock_llm.side_effect = [batch_output(1), batch_output(3)]
-            result = await coder_node(state)
+            result = await generate_frames_dsl(state)
 
         assert mock_llm.await_count == 2
         for call in mock_llm.await_args_list:
@@ -797,7 +798,7 @@ class TestCoderNode:
 
     @pytest.mark.asyncio
     async def test_eval_constraints_pad_frames_and_sanitize_forbidden_claim(self):
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         state = AgentStateFactory.with_knowledge()
         state["coder_batch_mode"] = True
@@ -822,7 +823,7 @@ class TestCoderNode:
 
         with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as mock_llm:
             mock_llm.return_value = {"frames": [frame], "parameters": [], "assets": []}
-            result = await coder_node(state)
+            result = await generate_frames_dsl(state)
 
         frames = result["dsl"]["frames"]
         assert len(frames) == 4
@@ -832,7 +833,7 @@ class TestCoderNode:
     @pytest.mark.asyncio
     async def test_coder_dsl_structure_complete(self):
         """生成的 DSL 应包含所有顶层字段。"""
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         coder_output = {
             "frames": [
@@ -854,7 +855,7 @@ class TestCoderNode:
 
         with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as mock_llm:
             mock_llm.return_value = coder_output
-            result = await coder_node(AgentStateFactory.with_knowledge())
+            result = await generate_frames_dsl(AgentStateFactory.with_knowledge())
 
         dsl = result["dsl"]
         required_top_level = [
@@ -868,7 +869,7 @@ class TestCoderNode:
     @pytest.mark.asyncio
     async def test_scoped_regeneration_only_replaces_requested_unlocked_frame(self):
         """Coder prompt and deterministic merge must honor the regeneration boundary."""
-        from agents.nodes import coder_node
+        from agents.nodes import generate_frames_dsl
 
         state = AgentStateFactory.with_dsl()
         original_frames = state["dsl"]["frames"]
@@ -893,11 +894,13 @@ class TestCoderNode:
 
         with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as mock_llm:
             mock_llm.return_value = generated
-            result = await coder_node(state)
+            result = await generate_frames_dsl(state)
 
         prompt = mock_llm.call_args.kwargs["user_message"]
         assert '"frame_id": "f_002"' in prompt
-        assert '"frame_id": "f_001"' not in prompt
+        target_payload = prompt.split("<target_frames>", 1)[1].split("</target_frames>", 1)[0]
+        assert '"frame_id": "f_001"' not in target_payload
+        assert '<adjacent_frames>' in prompt
         assert "<active_parameters" in prompt
         assert result["dsl"]["frames"][0] == original_frames[0]
         assert result["dsl"]["frames"][1]["frame_id"] == "f_002"
@@ -1402,13 +1405,13 @@ class TestGraphTopology:
         graph = build_graph()
         assert graph is not None
 
-    def test_graph_has_all_five_nodes(self):
+    def test_graph_has_workflow_nodes(self):
         """图应包含全部 5 个 Agent 节点。"""
         from agents.graph import build_graph
         graph = build_graph()
         nodes = graph.get_graph().nodes
 
-        expected = {"planner", "knowledge", "coder", "quality", "reflection"}
+        expected = {"planner", "approval", "knowledge", "modules"}
         for node in expected:
             assert node in nodes, f"Graph missing node: {node}"
 
@@ -1432,7 +1435,7 @@ class TestGraphTopology:
             start_targets = list(edges.get("__start__", set()))
         assert "planner" in start_targets or any("planner" in str(e) for e in start_targets)
 
-    def test_knowledge_to_coder_has_edge(self):
+    def test_knowledge_to_modules_has_edge(self):
         """Knowledge → Coder 应有直接边。"""
         from agents.graph import build_graph
         graph = build_graph()
@@ -1442,19 +1445,7 @@ class TestGraphTopology:
             knowledge_targets = [e.target for e in edges if getattr(e, "source", None) == "knowledge"]
         else:
             knowledge_targets = list(edges.get("knowledge", set()))
-        assert "coder" in knowledge_targets or any("coder" in str(e) for e in knowledge_targets)
-
-    def test_coder_to_quality_has_edge(self):
-        """Coder → Quality 应有直接边。"""
-        from agents.graph import build_graph
-        graph = build_graph()
-        edges = graph.get_graph().edges
-
-        if isinstance(edges, list):
-            coder_targets = [e.target for e in edges if getattr(e, "source", None) == "coder"]
-        else:
-            coder_targets = list(edges.get("coder", set()))
-        assert "quality" in coder_targets or any("quality" in str(e) for e in coder_targets)
+        assert "modules" in knowledge_targets
 
     def test_graph_is_singleton(self):
         """get_graph 应返回同一实例。"""

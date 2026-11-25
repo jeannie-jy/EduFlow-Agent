@@ -18,6 +18,25 @@ _REDACTIONS = (
 )
 
 
+_SENSITIVE_FIELD = re.compile(
+    r"(?:api[_-]?key|password|secret|authorization|credential|access[_-]?token|internal[_-]?config)",
+    re.IGNORECASE,
+)
+
+
+def strip_sensitive_fields(value):
+    """Remove credential and internal configuration fields from teaching metadata."""
+    if isinstance(value, dict):
+        return {
+            key: strip_sensitive_fields(item)
+            for key, item in value.items()
+            if not _SENSITIVE_FIELD.search(str(key))
+        }
+    if isinstance(value, list):
+        return [strip_sensitive_fields(item) for item in value]
+    return value
+
+
 def redact_diagnostic(value: object, *, max_length: int = 500) -> str:
     """Redact common secret/path forms and bound diagnostic payload size."""
     text = str(value).replace("\x00", "")

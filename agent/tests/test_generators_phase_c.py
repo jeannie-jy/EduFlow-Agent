@@ -473,6 +473,8 @@ class TestDispatcherPhaseC:
 
         def fake_llm(**kwargs):
             schema = kwargs.get("output_schema", {})
+            if "issues" in schema.get("properties", {}):
+                return {"issues": []}
             if "questions" in schema.get("properties", {}):
                 return {"questions": [{"id": "q1", "type": "true_false", "question": "T?",
                                         "explanation": "E", "difficulty": 1, "correct_answer": "true"}]}

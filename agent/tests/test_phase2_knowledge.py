@@ -127,15 +127,15 @@ class TestGraphKnowledgeTopology:
             for edge in edges
         ), f"planner should connect to knowledge, got: {edges}"
 
-    def test_knowledge_to_coder_edge(self):
-        """Knowledge → Coder 边应存在。"""
+    def test_knowledge_to_modules_edge(self):
+        """Knowledge hands off to the module dispatcher."""
         from agents.graph import build_graph
         graph = build_graph()
         edges = graph.get_graph().edges
         assert any(
-            edge.source == "knowledge" and edge.target == "coder"
+            edge.source == "knowledge" and edge.target == "modules"
             for edge in edges
-        ), f"knowledge should connect to coder, got: {edges}"
+        ), f"knowledge should connect to modules, got: {edges}"
 
 
 class TestQualityAgentUpgrade:

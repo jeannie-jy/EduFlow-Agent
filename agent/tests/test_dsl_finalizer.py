@@ -16,11 +16,13 @@ def test_invalid_explanatory_snapshot_does_not_destroy_valid_code_visual():
     result = finalize_dsl(dsl)
     assert result["frames"][0]["visual_objects"][0]["code"] == frame["visual_objects"][0]["code"]
     assert result["frames"][0]["fact_ids"] == frame["fact_ids"]
+    assert "algorithm_trace_compilation" not in result
     assert "invalid_explanatory_snapshot_removed" in result["finalization_report"]["repair_types"]
     assert finalize_dsl(result)["frames"] == result["frames"]
     # An explicit simulation must not hide the invalid executable state.
     dsl["knowledge_graph"]["teaching_evidence_pack"]["goals"] = [{"kind": "simulation"}]
     simulation = finalize_dsl(dsl)
+    assert simulation["algorithm_trace_compilation"]["issues"]
     assert "invalid_frame_to_text_fallback" in simulation["finalization_report"]["repair_types"]
     assert not simulation["frames"][0]["visual_objects"]
 

@@ -24,10 +24,12 @@ function sourcesFromProject(project: ProjectDetailResponse | null): EvidenceSour
 
 export function SourceEvidencePanel({ project }: { project: ProjectDetailResponse | null }) {
   const sources = sourcesFromProject(project);
-  const constraints = project?.dsl?.constraints;
+  const diagnostics = project?.dsl?.module_diagnostics as { frames?: ProjectDetailResponse["dsl"] } | undefined;
+  const evidence = project?.module_outputs?.frames ? project.dsl : diagnostics?.frames ?? project?.dsl;
+  const constraints = evidence?.constraints;
   const selectedOnly = constraints && typeof constraints === "object"
     && (constraints as Record<string, unknown>).knowledge_scope === "selected_materials";
-  const pack = project?.dsl?.teaching_evidence_pack as {
+  const pack = evidence?.teaching_evidence_pack as {
     facts?: { fact_id: string; statement: string; premises?: string[];
       evidence_refs?: { title?: string; locator: string; quote: string; source_url?: string; web_snapshot?: { fetched_at?: string } }[] }[];
     missing_goal_ids?: string[];
@@ -35,8 +37,8 @@ export function SourceEvidencePanel({ project }: { project: ProjectDetailRespons
     conflicting_component_ids?: string[];
     goals?: { goal_id: string; description: string; components?: { component_id: string; description: string }[] }[];
   } | undefined;
-  const audit = project?.dsl?.citation_audit as { status?: string; missing_goal_ids?: string[]; issue_codes?: unknown } | undefined;
-  const generationAudit = project?.dsl?.citation_generation_audit as {
+  const audit = evidence?.citation_audit as { status?: string; missing_goal_ids?: string[]; issue_codes?: unknown } | undefined;
+  const generationAudit = evidence?.citation_generation_audit as {
     status?: string; batches?: { reason_code?: string }[];
   } | undefined;
   const citationRejected = audit?.status === "unverified";
@@ -76,7 +78,7 @@ export function SourceEvidencePanel({ project }: { project: ProjectDetailRespons
     privacy_query_unavailable: "无法安全提炼公开搜索词，未发送私有内容，保留缺失证据。",
     no_new_public_urls: "未找到新的可读取公开来源，保留缺失证据。",
   };
-  const frames = project?.dsl?.frames;
+  const frames = evidence?.frames;
   const constructedExample = Array.isArray(frames) && frames.some((frame) =>
     frame && typeof frame === "object" && frame.example_provenance?.provenance_type === "simulated_example");
   if (sources.length === 0 && !project?.knowledge_graph && !pack && !citationRejected && !generationFailed) return null;

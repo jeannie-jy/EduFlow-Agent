@@ -294,7 +294,7 @@ async def _retrieve_evidence(args: BaseModel, context: ToolExecutionContext) -> 
     result = await context.evidence_session.retrieve(args.query, args.goal_ids)
     # Full evidence and diagnostics remain on the request-scoped session.
     return {key: result[key] for key in (
-        "status", "query", "strategy", "initial_strategy", "upgrade_reason", "gap_assessment"
+        "status", "query", "strategy", "initial_strategy", "upgrade_reason", "gap_assessment", "retrieval_outcome"
     ) if key in result} | {"sources": [{
         "source_key": row.get("source_key"), "version": row.get("version"),
         "chunk_id": row.get("chunk_id"), "locator": row.get("locator"),
@@ -375,6 +375,7 @@ async def execute_tool_call(
                 "tool execution failed: tool=%s error=%s", name, type(exc).__name__
             )
             status, error_code = "error", "TOOL_EXECUTION_FAILED"
+    retrieval_outcome = data.pop("retrieval_outcome", None) if name == "retrieve_evidence" else None
     bounded, truncated = _bounded_data(data, settings.tool_result_max_chars)
     result = {
         "tool_call_id": call_id,
@@ -387,6 +388,9 @@ async def execute_tool_call(
         "truncated": truncated,
         "invocation_origin": call.get("invocation_origin", "model"),
     }
+    if retrieval_outcome is not None:
+        # Retain the per-call outcome even when source text exceeds the tool payload limit.
+        result["retrieval_outcome"] = retrieval_outcome
     try:
         from services.workflow_trace import record_tool_call_trace
 

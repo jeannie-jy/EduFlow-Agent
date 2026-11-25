@@ -471,6 +471,11 @@ def compile_algorithm_trace(
     # model-authored state.  Never carry a report produced for an earlier
     # interpretation (for example a BFS example later normalized to ``generic``).
     result.pop("algorithm_trace_compilation", None)
+    from services.teaching_evidence import material_only_goals
+
+    pack = result.get("teaching_evidence_pack") or (result.get("knowledge_graph") or {}).get("teaching_evidence_pack") or {}
+    if algorithm_input is None and material_only_goals(pack):
+        return result
     frames = result["frames"]
     algorithm = _algorithm(result.get("topic"), frames)
     if algorithm not in {"dijkstra", "bellman_ford", "bfs", "dfs"}:

@@ -36,21 +36,12 @@ async def test_quality_cycle_reflects_then_rechecks_without_full_coder():
     ]
 
 
-def test_graph_returns_reflection_directly_to_quality():
+def test_generation_graph_routes_all_artifacts_through_modules():
     from agents.graph import build_graph
 
-    graph = build_graph()
-    edges = graph.get_graph().edges
-    assert any(
-        getattr(edge, "source", None) == "reflection"
-        and getattr(edge, "target", None) == "quality"
-        for edge in edges
-    )
-    assert not any(
-        getattr(edge, "source", None) == "reflection"
-        and getattr(edge, "target", None) == "coder"
-        for edge in edges
-    )
+    graph = build_graph().get_graph()
+    assert {"coder", "quality", "reflection"}.isdisjoint(graph.nodes)
+    assert any(edge.source == "knowledge" and edge.target == "modules" for edge in graph.edges)
 
 
 def test_graph_entry_router_supports_full_resume_and_regenerate():
@@ -58,8 +49,6 @@ def test_graph_entry_router_supports_full_resume_and_regenerate():
 
     assert _route_entry({}) == "planner"
     assert _route_entry({"workflow_entry": "knowledge"}) == "knowledge"
-    assert _route_entry({"workflow_entry": "coder"}) == "coder"
-    assert _route_entry({"workflow_entry": "reflection"}) == "reflection"
     assert _route_entry({"workflow_entry": "modules"}) == "modules"
     assert _route_entry({"workflow_entry": "invalid"}) == "planner"
 
@@ -180,20 +169,17 @@ async def test_canonical_graph_persists_interrupt_and_resumes_to_done():
     async def knowledge(state):
         return {"knowledge_graph": {"concepts": [{"id": "c1"}]}}
 
-    async def coder(state):
-        return {"dsl": {"frames": [{"frame_id": "f1"}]}}
-
-    async def quality(state):
-        return {"quality_report": {"overall_score": 1.0, "is_blocking": False}}
+    async def modules(state):
+        return {
+            "dsl": {"frames": [{"frame_id": "f1"}]},
+            "quality_report": {"overall_score": 1.0, "is_blocking": False},
+        }
 
     with patch.multiple(
         graph_module,
         _planner_node=planner,
         _knowledge_node=knowledge,
-        _coder_node=coder,
-        _quality_node=quality,
-        _reflection_node=AsyncMock(),
-        _modules_node=AsyncMock(),
+        _modules_node=modules,
     ):
         graph = graph_module.build_graph(checkpointer=MemorySaver())
         config = {"configurable": {"thread_id": "resume-integration"}}

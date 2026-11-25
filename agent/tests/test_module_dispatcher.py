@@ -205,7 +205,7 @@ class TestDispatchModulesBasic:
 
         for module_id in ("independent_a", "independent_b", "independent_c"):
             register_generator(ConcurrentGen(module_id))
-        settings = MagicMock(module_generation_concurrency=2)
+        settings = MagicMock(module_generation_concurrency=2, agent_timeout_ms=120000)
         with patch("config.get_settings", return_value=settings):
             events = [
                 event async for event in dispatch_modules(
@@ -238,11 +238,12 @@ class TestDispatchModulesBasic:
 
         register_generator(FramesGen())
         register_generator(DependentGen())
-        events = [
-            event async for event in dispatch_modules(
-                "test-proj-001", _make_minimal_state(), ["dependent"]
-            )
-        ]
+        with patch("agents.nodes.quality_node", new=AsyncMock(return_value={"quality_report": {}})):
+            events = [
+                event async for event in dispatch_modules(
+                    "test-proj-001", _make_minimal_state(), ["dependent"]
+                )
+            ]
         assert call_order == ["frames", "dependent"]
         assert json.loads(events[-1]["data"])["module_errors"] is None
 

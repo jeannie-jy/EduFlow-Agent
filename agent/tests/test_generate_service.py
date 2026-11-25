@@ -409,9 +409,9 @@ class TestRunGenerationStream:
 
     @pytest.mark.asyncio
     async def test_stream_phases_in_order(self):
-        """事件应按正确顺序发送：planner → knowledge → coder → quality。"""
+        """事件应按正确顺序发送：planner → knowledge → modules。"""
         async def mock_astream_events(initial_state, config, version):
-            phases = ["planner", "knowledge", "coder", "quality"]
+            phases = ["planner", "knowledge", "modules"]
             for phase in phases:
                 yield {"event": "on_chain_start", "name": phase, "data": {}}
                 yield {"event": "on_chain_end", "name": phase, "data": {"output": {}}}
@@ -436,13 +436,13 @@ class TestRunGenerationStream:
         phases_found = []
         for e in events:
             data = _parse(e)
-            for phase in ["planner", "knowledge", "coder", "quality"]:
+            for phase in ["planner", "knowledge", "modules"]:
                 if data["phase"] == phase:
                     phases_found.append(phase)
                     break
 
         assert "planner" in phases_found
-        assert "coder" in phases_found
+        assert "modules" in phases_found
 
     @pytest.mark.asyncio
     async def test_stream_done_event_includes_dsl(self):
@@ -745,7 +745,7 @@ class TestHITLInterruptResume:
             mock_factory.return_value = mock_db_session
             with (patch("agents.nodes.knowledge_node", side_effect=mock_knowledge),
                       patch("agents.nodes.planner_node", new=AsyncMock(return_value={"teaching_plan": {"objectives": ["理解算法"]}, "pending_approval": None}))):
-                with patch("agents.nodes.coder_node", side_effect=mock_coder):
+                with patch("agents.nodes.generate_frames_dsl", side_effect=mock_coder):
                     with patch("agents.nodes.quality_node", side_effect=mock_quality):
                         events = []
                         async for event in resume_generation_stream(

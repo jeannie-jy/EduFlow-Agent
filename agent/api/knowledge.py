@@ -8,15 +8,16 @@ from __future__ import annotations
 
 import json
 import logging
-from pathlib import Path
 import uuid
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from config import get_settings
 from db.database import get_readonly_session
 from db.models import Project, User
-from config import get_settings
+
 from .auth import get_current_user, is_admin
 
 logger = logging.getLogger(__name__)
@@ -57,6 +58,7 @@ async def search_knowledge(
 
     if get_settings().knowledge_v2_enabled:
         from fastapi import HTTPException
+
         from services.knowledge_library import search_library
 
         project_id = None

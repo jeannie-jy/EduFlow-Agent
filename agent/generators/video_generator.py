@@ -111,8 +111,10 @@ class VideoGenerator(BaseGenerator):
         from services.teaching_evidence import digest, ensure_exportable
         from tools.compile_video_storyboard import compile_video_storyboard
 
-        if constraints.get("knowledge_scope") == "selected_materials":
-            dsl = {**dsl, "constraints": {"knowledge_scope": "selected_materials"}}
+        if constraints.get("knowledge_scope") == "selected_materials" and (
+            dsl.get("constraints") or {}
+        ).get("knowledge_scope") != "selected_materials":
+            raise ValueError("Frames evidence policy does not match the video request")
         ensure_exportable(dsl)
         video_dsl = compile_video_storyboard(dsl)
         return {

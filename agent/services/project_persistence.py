@@ -82,6 +82,8 @@ def merge_dsl_snapshot(
     knowledge_graph: dict[str, Any] | None = None,
     selected_modules: list[str] | None = None,
     module_dependencies: dict[str, list[str]] | None = None,
+    module_quality: dict[str, dict] | None = None,
+    module_diagnostics: dict[str, dict] | None = None,
 ) -> dict[str, Any]:
     """合并生成产物到 dsl_snapshot（返回新字典以触发 JSONB 变更检测）。
 
@@ -142,6 +144,21 @@ def merge_dsl_snapshot(
                 and "planning" not in module_errors):
             existing_errs.pop("planning", None)
         snap["module_errors"] = existing_errs
+    if module_quality is not None:
+        snap["module_quality"] = {**(snap.get("module_quality") or {}), **module_quality}
+    if module_diagnostics is not None or (module_outputs and snap.get("module_diagnostics")):
+        diagnostics = {**(snap.get("module_diagnostics") or {}), **(module_diagnostics or {})}
+        snap["module_diagnostics"] = {key: value for key, value in diagnostics.items()
+                                      if key not in (module_outputs or {})}
+    if dsl is not None and "video" not in (module_outputs or {}):
+        video = (snap.get("module_outputs") or {}).get("video")
+        from services.teaching_evidence import digest
+
+        if isinstance(video, dict) and (
+            video.get("source_frames_version") != dsl.get("artifact_version")
+            or (video.get("source_dsl_sha256") and video["source_dsl_sha256"] != digest(dsl))
+        ):
+            snap["stale_module_ids"] = list(dict.fromkeys([*(snap.get("stale_module_ids") or []), "video"]))
     # PostgreSQL JSONB rejects Python's non-standard NaN/Infinity encoding.
     # Keep this boundary defensive because snapshots may also come from
     # plugins, migrations, and generators that do not use ModuleDispatcher.
@@ -289,3 +306,28 @@ async def load_canonical_project_dsl(project, session: AsyncSession) -> dict[str
             snapshot["module_outputs"] = module_outputs
         return snapshot
     return resolve_export_dsl(snapshot)
+
+
+class FrameVersionConflict(ValueError):
+    """The current frame inputs changed while a candidate was being prepared."""
+
+
+def frame_baseline(project, canonical_dsl: dict) -> str:
+    from services.teaching_evidence import digest
+
+    return digest({
+        "version_id": str(project.current_version_id),
+        "frames": canonical_dsl.get("frames"),
+        "parameters": canonical_dsl.get("parameters"),
+        "constraints": canonical_dsl.get("constraints"),
+        "citation_audit": canonical_dsl.get("citation_audit"),
+        "knowledge_graph": canonical_dsl.get("knowledge_graph"),
+        "teaching_plan": canonical_dsl.get("teaching_plan"),
+    })
+
+
+async def require_frame_baseline(session, project, expected: str) -> None:
+    """Call while holding the project row lock, before writing any frame."""
+    current = await load_canonical_project_dsl(project, session)
+    if current is None or frame_baseline(project, current) != expected:
+        raise FrameVersionConflict("frame_version_conflict")

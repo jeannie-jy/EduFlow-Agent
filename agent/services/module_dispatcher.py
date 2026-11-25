@@ -66,6 +66,8 @@ async def dispatch_modules(
                 except (ValueError, KeyError, TypeError):
                     dependency_outputs.pop(dependency)
     module_errors: dict[str, str] = {}
+    module_quality: dict[str, dict] = {}
+    module_diagnostics: dict[str, dict] = {}
     module_dependencies: dict[str, list[str]] = {}
     # 初次模块批次始终包含通用逐帧 DSL。单模块重试会显式关闭该行为，
     # 避免重做一个独立成果时悄悄刷新 Frames 并让视频版本失效。
@@ -107,7 +109,7 @@ async def dispatch_modules(
         # A reviewed zero-fact pack is a completed evidence decision, not a
         # missing knowledge stage. Repeating it resets the shared repair bound
         # and can replace the catalog after the graph's knowledge checkpoint.
-        if (not has_evidence_result and (not kg or not kg.get("concepts"))
+        if (not state.get("regenerate_scope") and not has_evidence_result and (not kg or not kg.get("concepts"))
                 and (state.get("retrieval") or {}).get("status") not in {"no_evidence", "unavailable"}):
             yield _sse("progress", {
                 "phase": "knowledge",
@@ -161,6 +163,22 @@ async def dispatch_modules(
         from config import get_settings
 
         semaphore = asyncio.Semaphore(get_settings().module_generation_concurrency)
+        if "video" in generators and "frames" not in generators and "frames" in dependency_outputs:
+            from services.module_quality import review_module
+
+            _, report = await review_module(
+                "frames", get_generator("frames"), dependency_outputs["frames"],
+                {"teaching_plan": teaching_plan, "knowledge_graph": kg or {}, "user_input": user_input,
+                 "constraints": constraints, "project_id": project_id, "existing_outputs": {}},
+                {}, repair=False,
+            )
+            if report["status"] != "passed":
+                dependency_outputs.pop("frames")
+                module_errors["frames"] = "已有推演未通过质量检查，请重新生成推演"
+                module_quality["frames"] = report
+        # A scheduled dependency supersedes its saved version in this batch.
+        for module_id in generators:
+            dependency_outputs.pop(module_id, None)
         pending = list(generators)
         finished = len(module_errors)
         while pending:
@@ -228,6 +246,8 @@ async def dispatch_modules(
                     constraints=constraints,
                     project_id=project_id,
                     existing_outputs=available_outputs,
+                    frame_context=state if mod_id == "frames" else None,
+                    quality_reports=module_quality,
                 )
                 for mod_id in ready
             ))
@@ -236,15 +256,16 @@ async def dispatch_modules(
                 finished += 1
                 gen = generators[mod_id]
                 if error is not None:
-                    if output is not None:
-                        module_outputs[mod_id] = output  # Retain valid partial facts; dependency remains blocked.
                     module_errors[mod_id] = error
+                    if output is not None:
+                        module_diagnostics[mod_id] = output
                     yield _sse("module_error", {
                         "module_id": mod_id,
                         "display_name": gen.display_name,
                         "error": error,
                         "output": output,
                         "issues": issues,
+                        "quality": module_quality.get(mod_id),
                         "pct": _pct_for_index(finished, total),
                     })
                 else:
@@ -254,6 +275,7 @@ async def dispatch_modules(
                         "display_name": gen.display_name,
                         "output": output,
                         "issues": issues or None,
+                        "quality": module_quality.get(mod_id),
                         "pct": _pct_for_index(finished, total),
                     })
                     logger.info("Module '%s' 生成完成", mod_id)
@@ -293,6 +315,9 @@ async def dispatch_modules(
                             knowledge_graph=kg,
                             selected_modules=selected_modules,
                             module_dependencies=module_dependencies,
+                            module_quality=module_quality,
+                            module_diagnostics=module_diagnostics,
+                            quality_report=module_quality.get("frames") if frames_dsl else None,
                         )
                         if frames_dsl is not None:
                             await persist_frames_to_table(
@@ -328,6 +353,8 @@ async def dispatch_modules(
             "module_outputs": module_outputs,
             "module_errors": module_errors if module_errors else None,
             "module_dependencies": module_dependencies,
+            "module_quality": module_quality,
+            "module_diagnostics": module_diagnostics,
             "message": f"已完成 {len(module_outputs)}/{total} 个模块生成"
                 + (f"，{len(module_errors)} 个失败" if module_errors else ""),
         })
@@ -336,7 +363,40 @@ async def dispatch_modules(
 # ── Helpers ─────────────────────────────────────────────────────
 
 
-async def _run_module(mod_id: str, gen, *, semaphore: asyncio.Semaphore, **kwargs):
+async def _run_module(
+    mod_id: str, gen, *, semaphore: asyncio.Semaphore,
+    frame_context: AgentState | None = None, quality_reports: dict | None = None, **kwargs,
+):
+    from time import perf_counter
+
+    from config import get_settings
+    from services.telemetry import measure_llm_usage
+
+    started = perf_counter()
+    report = {"status": "failed", "stage": "generation", "repair_attempts": 0, "issues": []}
+    with measure_llm_usage() as usage:
+        try:
+            async with semaphore:
+                async with asyncio.timeout(get_settings().agent_timeout_ms / 1000):
+                    result = await _generate_and_check(mod_id, gen, frame_context, report, **kwargs)
+        except Exception as error:
+            from services.redaction import public_failure_message
+
+            logger.exception("Module '%s' failed", mod_id)
+            code = "module_timeout" if isinstance(error, TimeoutError) else getattr(error, "code", "module_failed")
+            result = mod_id, None, [{"severity": "high", "type": code}], public_failure_message("module")
+        if result[3] is not None and not report["issues"]:
+            report["issues"] = result[2]
+        report.update(total_elapsed_ms=round((perf_counter() - started) * 1000), model_usage=usage)
+    if quality_reports is not None:
+        quality_reports[mod_id] = report
+    logger.info("Module quality: module=%s status=%s stage=%s repairs=%s elapsed_ms=%s tokens=%s",
+                mod_id, report["status"], report["stage"], report["repair_attempts"],
+                report["total_elapsed_ms"], usage["tokens"])
+    return result
+
+
+async def _generate_and_check(mod_id: str, gen, frame_context, report, **kwargs):
     try:
         from services.json_safety import normalize_json_value
 
@@ -344,12 +404,15 @@ async def _run_module(mod_id: str, gen, *, semaphore: asyncio.Semaphore, **kwarg
         if strict and mod_id not in {"frames", "video"}:
             return mod_id, None, [], "该模块尚未支持逐事实资料核验，请使用教案、推演和视频链路"
 
-        async with semaphore:
-            output = await gen.generate(**kwargs)
+        generation_context = {**kwargs}
+        if mod_id == "frames" and frame_context is not None:
+            generation_context["frame_context"] = frame_context
+        output = await gen.generate(**generation_context)
         # LLM JSON parsers commonly accept non-standard NaN/Infinity tokens.
         # Normalize before validation, persistence, and SSE fan-out so one
         # artifact cannot terminate the complete module batch in PostgreSQL.
         output = normalize_json_value(output)
+        report["stage"] = "quality"
         if strict and mod_id == "frames":
             from services.material_citations import citation_catalog_binding, citation_refusal
             from services.teaching_evidence import ensure_exportable
@@ -402,19 +465,22 @@ async def _run_module(mod_id: str, gen, *, semaphore: asyncio.Semaphore, **kwarg
             ensure_exportable(dependency)
             if output.get("source_dsl_sha256") != digest(dependency):
                 raise ValueError("Video manifest is not bound to the checked frames")
-        issues = gen.validate(output)
-        blocking = [issue for issue in issues if issue.get("severity") == "high"]
-        if blocking:
-            logger.warning("Module '%s' has %d blocking validation issues", mod_id, len(blocking))
+        from services.module_quality import review_module
+
+        output, quality = await review_module(mod_id, gen, output, kwargs, frame_context or {})
+        report.update(quality)
+        issues = report["issues"]
+        if report["status"] != "passed":
             from services.redaction import public_failure_message
 
             return mod_id, None, issues, public_failure_message("module")
         return mod_id, output, issues, None
-    except Exception:
+    except Exception as error:
         logger.exception("Module '%s' 生成失败", mod_id)
         from services.redaction import public_failure_message
 
-        return mod_id, None, [], public_failure_message("module")
+        code = getattr(error, "code", "module_generation_failed")
+        return mod_id, None, [{"severity": "high", "type": code}], public_failure_message("module")
 
 
 def _sse(event: str, data: dict[str, Any]) -> dict[str, str]:
@@ -445,6 +511,9 @@ async def persist_module_checkpoint(
     teaching_plan: dict[str, Any] | None = None,
     knowledge_graph: dict[str, Any] | None = None,
     selected_modules: list[str] | None = None,
+    quality: dict | None = None,
+    diagnostic: dict | None = None,
+    batch_id: str | None = None,
 ) -> None:
     """Persist one module result while a batch is still running.
 
@@ -470,18 +539,30 @@ async def persist_module_checkpoint(
             else None
         )
         async with async_session_factory() as db_session:
-            project = await db_session.get(ProjectModel, parse_project_id(project_id))
+            project = await db_session.get(ProjectModel, parse_project_id(project_id), with_for_update=True)
             if project is None:
+                return
+            batch = (project.dsl_snapshot or {}).get("_module_batch") or {}
+            if batch_id and batch.get("id") != batch_id:
                 return
             project.dsl_snapshot = merge_dsl_snapshot(
                 project.dsl_snapshot,
                 frames_dsl,
-                teaching_plan=teaching_plan,
-                knowledge_graph=knowledge_graph,
+                teaching_plan=teaching_plan if not error and (frames_dsl or not (project.dsl_snapshot or {}).get("frames")) else None,
+                knowledge_graph=knowledge_graph if not error and (frames_dsl or not (project.dsl_snapshot or {}).get("frames")) else None,
                 selected_modules=selected_modules,
                 module_outputs=module_outputs,
                 module_errors=module_errors,
+                module_quality={module_id: quality} if quality else None,
+                quality_report=quality if frames_dsl else None,
+                module_diagnostics={module_id: diagnostic} if diagnostic else None,
             )
+            if batch_id:
+                project.dsl_snapshot = {
+                    **project.dsl_snapshot, "_module_batch": {
+                        "id": batch_id, "completed": list(dict.fromkeys([*batch.get("completed", []), module_id])),
+                    },
+                }
             if frames_dsl is not None:
                 await persist_frames_to_table(project_id, frames_dsl.get("frames", []), db_session)
             # Do not mark a partial batch as done. The terminal graph event is

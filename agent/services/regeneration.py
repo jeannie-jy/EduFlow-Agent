@@ -6,6 +6,16 @@ from copy import deepcopy
 from typing import Any
 
 _SCOPE_TYPES = {"single_frame", "frame_range", "from_frame", "all_frames"}
+_FRAME_DSL_FIELDS = {
+    "schema_version", "frames", "parameters", "teaching_strategy", "topic", "audience", "difficulty",
+    "project_id", "assets", "export_targets", "citation_policy_version", "citation_audit",
+    "teaching_evidence_pack", "constraints", "knowledge_graph",
+}
+
+
+def frame_edit_source(snapshot: dict[str, Any]) -> dict[str, Any]:
+    """Keep only DSL fields when editing a canonical project snapshot."""
+    return {key: value for key, value in snapshot.items() if key in _FRAME_DSL_FIELDS}
 
 
 def normalize_regeneration_scope(scope: dict[str, Any] | None) -> dict[str, Any]:
@@ -97,6 +107,10 @@ def merge_scoped_dsl(
             continue
         updated = deepcopy(replacement)
         updated["frame_id"] = frame_id
+        if "is_locked" in old:
+            updated["is_locked"] = old["is_locked"]
+        else:
+            updated.pop("is_locked", None)
         merged_frames.append(updated)
 
     # A frame-scoped operation must not silently mutate parameters, assets, or

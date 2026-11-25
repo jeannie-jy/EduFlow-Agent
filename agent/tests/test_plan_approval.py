@@ -41,8 +41,6 @@ async def test_graph_reenters_approval_without_reentering_planner(monkeypatch):
 
     monkeypatch.setattr(module, "_planner_node", planner)
     monkeypatch.setattr(module, "_knowledge_node", knowledge)
-    monkeypatch.setattr(module, "_coder_node", noop)
-    monkeypatch.setattr(module, "_quality_node", noop)
     monkeypatch.setattr(module, "_modules_node", noop)
     graph = module.build_graph(checkpointer=MemorySaver())
     config = {"configurable": {"thread_id": "approval-split"}}

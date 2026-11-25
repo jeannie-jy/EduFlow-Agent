@@ -4,6 +4,14 @@ from tools.algorithm_trace_compiler import compile_algorithm_trace
 from tools.validate_dsl import check_sorting_invariants
 
 
+def test_source_explanation_only_runs_sorting_invariants_for_explicit_sorting_state():
+    frames = [{"state_snapshot": {}}]
+    assert not check_sorting_invariants(frames, topic="说明路径插入")["consistent"]
+    assert not check_sorting_invariants(frames, topic="说明路径插入", require_execution=False)["checked"]
+    frames[0]["state_snapshot"]["sorting_algorithm"] = "bubble_sort"
+    assert not check_sorting_invariants(frames, require_execution=False)["consistent"]
+
+
 def test_material_comparison_example_does_not_become_sorted_terminal_state():
     from tools.sorting_trace_compiler import compile_sorting_trace
 

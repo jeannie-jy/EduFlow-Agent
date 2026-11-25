@@ -283,6 +283,12 @@ async def create_export_job(
     dsl = await load_canonical_project_dsl(project, session)
     if dsl is None:
         raise HTTPException(status_code=400, detail="Project has no frames to export")
+    video = (dsl.get("module_outputs") or {}).get("video")
+    if isinstance(video, dict) and video.get("source_dsl_sha256") and (
+        "video" in (dsl.get("stale_module_ids") or [])
+        or video.get("source_frames_version") != dsl.get("artifact_version")
+    ):
+        raise HTTPException(status_code=409, detail="推演已更新，请重新生成视频分镜后再制作。")
     from services.teaching_evidence import ensure_exportable
 
     try:

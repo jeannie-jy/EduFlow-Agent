@@ -291,7 +291,7 @@ async def test_material_worker_exchanges_signed_request_with_parser_sandbox(tmp_
 
 
 @pytest.mark.asyncio
-async def test_feedback_worker_runs_canonical_reflection_graph_and_commits_result():
+async def test_feedback_worker_runs_frames_module_and_commits_result():
     from services.task_worker import TASK_WORKER_ID, _execute_feedback_reflection
 
     project_id = uuid.uuid4()
@@ -303,13 +303,13 @@ async def test_feedback_worker_runs_canonical_reflection_graph_and_commits_resul
             {"frame_id": "f2", "title": "preserve"},
         ]
     }
-    project_read = SimpleNamespace(id=project_id, dsl_snapshot=original)
+    project_read = SimpleNamespace(id=project_id, dsl_snapshot=original, current_version_id=None)
     feedback_read = SimpleNamespace(
         id=feedback_id, type="correction", content="fix", rating=None
     )
     read_session = MagicMock()
 
-    async def read_get(model, identity):
+    async def read_get(model, identity, **kwargs):
         return feedback_read if "Feedback" in str(model) else project_read
 
     read_session.get = read_get
@@ -324,11 +324,11 @@ async def test_feedback_worker_runs_canonical_reflection_graph_and_commits_resul
         lease_expires_at=None,
         completed_at=None,
     )
-    project_write = SimpleNamespace(id=project_id, dsl_snapshot=original)
+    project_write = SimpleNamespace(id=project_id, dsl_snapshot=original, current_version_id=None)
     feedback_write = SimpleNamespace(resolved=False)
     write_session = MagicMock()
 
-    async def write_get(model, identity):
+    async def write_get(model, identity, **kwargs):
         name = str(model)
         if "BackgroundJob" in name:
             return queued_job
@@ -340,24 +340,26 @@ async def test_feedback_worker_runs_canonical_reflection_graph_and_commits_resul
     write_session.execute = AsyncMock()
     write_session.commit = AsyncMock()
 
-    graph = MagicMock()
     revised = {
         "frames": [
             {"frame_id": "f1", "title": "fixed"},
             {"frame_id": "f2", "title": "preserve"},
         ]
     }
-    traced_invoke = AsyncMock(
-        return_value={
-            "dsl": revised,
-            "quality_report": {"overall_score": 0.9},
-        }
-    )
+    observed = {}
+
+    async def dispatch(project_id, state, modules, **kwargs):
+        observed.update(project_id=project_id, state=state, modules=modules)
+        yield {"event": "done", "data": json.dumps({
+            "module_outputs": {"frames": revised},
+            "module_quality": {"frames": {"overall_score": 0.9}},
+        })}
+
     contexts = [_context(read_session), _context(write_session)]
     with (
         patch("db.database.async_session_factory", side_effect=contexts),
-        patch("agents.graph.get_graph_async", new=AsyncMock(return_value=graph)),
-        patch("services.workflow_trace.invoke_graph_traced", new=traced_invoke),
+        patch("services.module_dispatcher.dispatch_modules", new=dispatch),
+        patch("services.project_persistence.require_frame_baseline", new=AsyncMock()) as baseline,
         patch(
             "services.generate_service._workflow_llm_budget", return_value=nullcontext()
         ),
@@ -376,12 +378,13 @@ async def test_feedback_worker_runs_canonical_reflection_graph_and_commits_resul
             }
         )
 
-    state = traced_invoke.await_args.args[1]
-    assert state["workflow_entry"] == "reflection"
+    state = observed["state"]
+    assert state["workflow_entry"] == "modules"
     assert state["user_feedback"]["frame_id"] == "f1"
     assert state["locked_frame_ids"] == ["f2"]
-    assert traced_invoke.await_args.kwargs["entrypoint"] == "reflection"
-    assert traced_invoke.await_args.kwargs["project_id"] == str(project_id)
+    assert observed["modules"] == ["frames"]
+    assert observed["project_id"] == str(project_id)
+    baseline.assert_awaited_once()
     persist.assert_awaited_once()
     save.assert_awaited_once()
     assert project_write.dsl_snapshot["frames"][0]["title"] == "fixed"

@@ -101,6 +101,10 @@ async def resume_generation_stream(
         graph = await _get_graph()
         config = await _project_thread_config(project_id)
         checkpoint = await graph.aget_state(config)
+        if await _has_retired_checkpoint_task(graph, config, checkpoint):
+            yield _sse_event("error", {"phase": "error", "error_code": "WORKFLOW_RESTART_REQUIRED",
+                                      "message": "生成流程已升级，请重新启动生成。已有成果仍可查看。"})
+            return
         payload = _extract_interrupt(checkpoint)
         if payload is not None:
             from services.plan_approval import validate_identity
@@ -204,15 +208,16 @@ async def run_regenerate_stream(
     scope: dict[str, Any] | None = None,
     actor_id: str | None = None,
     actor_role: str | None = None,
+    stream_id: str | None = None,
 ) -> AsyncGenerator[str, None]:
-    """Enter the canonical graph at Coder for a scoped regeneration."""
-    from sqlalchemy import select
+    """Enter Modules with a scoped frames request."""
 
     from api.deps import parse_project_id
     from db.database import async_session_factory
-    from db.models import Frame as FrameModel
     from db.models import Project as ProjectModel
+    from services.project_persistence import frame_baseline, load_canonical_project_dsl
     from services.regeneration import (
+        frame_edit_source,
         normalize_regeneration_scope,
         resolve_target_frame_ids,
     )
@@ -228,22 +233,26 @@ async def run_regenerate_stream(
         return
     try:
         async with async_session_factory() as db_session:
-            project = await db_session.get(ProjectModel, parse_project_id(project_id))
+            project = await db_session.get(ProjectModel, parse_project_id(project_id), with_for_update=True)
             if project is None or not project.dsl_snapshot:
+                await db_session.rollback()
                 yield _sse_event("error", {
                     "phase": "error",
                     "message": "项目无已有 DSL，请先生成",
                     "error_code": "NO_DSL",
                 })
                 return
-            snap = project.dsl_snapshot
-            lock_res = await db_session.execute(
-                select(FrameModel.frame_id).where(
-                    FrameModel.project_id == parse_project_id(project_id),
-                    FrameModel.is_locked.is_(True),
-                )
-            )
-            locked_frame_ids = [row[0] for row in lock_res.fetchall()]
+            frame_request_id = project.dsl_snapshot.get("_frame_regeneration_stream")
+            if frame_request_id and stream_id and frame_request_id != stream_id:
+                await db_session.rollback()
+                yield _sse_event("error", {"phase": "error", "error_code": "FRAME_VERSION_CONFLICT",
+                                          "message": "这次重生成已被新请求替换，请刷新后重试。"})
+                return
+            snap = await load_canonical_project_dsl(project, db_session)
+            if snap is None:
+                raise ValueError("missing_frame_baseline")
+            baseline = frame_baseline(project, snap)
+            locked_frame_ids = [frame["frame_id"] for frame in snap.get("frames", []) if frame.get("is_locked")]
     except Exception:
         logger.exception("读取 regenerate 上下文失败")
         yield _sse_event("error", {
@@ -253,12 +262,9 @@ async def run_regenerate_stream(
         })
         return
 
-    existing_dsl = {key: value for key, value in snap.items() if key in {
-        "frames", "parameters", "teaching_strategy", "topic", "audience",
-        "difficulty", "project_id", "assets", "export_targets",
-    }}
+    existing_dsl = frame_edit_source(snap)
     target_frame_ids = resolve_target_frame_ids(existing_dsl.get("frames", []), scope)
-    if not target_frame_ids:
+    if not target_frame_ids - set(locked_frame_ids):
         yield _sse_event("error", {
             "phase": "error",
             "message": "重生成范围未匹配任何现有帧",
@@ -304,7 +310,11 @@ async def run_regenerate_stream(
             })
             return
     state: AgentState = {
-        "workflow_entry": "coder",
+        "workflow_entry": "modules",
+        "selected_modules": ["frames"],
+        "ensure_frames": False,
+        "frame_baseline": baseline,
+        **({"frame_request_id": frame_request_id} if stream_id and frame_request_id else {}),
         "regenerate_scope": scope,
         "user_input": snap.get("topic", snap.get("input_content", "")),
         "project_id": project_id,
@@ -316,7 +326,7 @@ async def run_regenerate_stream(
             if fresh_retrieval else snap.get("knowledge_graph", {})
         ),
         "retrieval": fresh_retrieval or {},
-        "citation_target_frame_ids": sorted(target_frame_ids),
+        "citation_target_frame_ids": sorted(target_frame_ids - set(locked_frame_ids)),
         "dsl": existing_dsl,
         "constraints": snap.get("constraints", {}),
         "materials": [],
@@ -346,6 +356,32 @@ async def run_regenerate_stream(
             "message": "重生成失败，请稍后重试",
             "error_code": "REGENERATE_FAILED",
         })
+
+
+async def finish_failed_frame_regeneration(project_id: str, stream_id: str, event: dict) -> None:
+    """Close the matching request without changing the last delivered DSL."""
+    from api.deps import parse_project_id
+    from db.database import async_session_factory
+    from db.models import Project
+
+    try:
+        async with async_session_factory() as session:
+            project = await session.get(Project, parse_project_id(project_id), with_for_update=True)
+            if project is None:
+                return
+            snapshot = dict(project.dsl_snapshot or {})
+            if snapshot.get("_frame_regeneration_stream") != stream_id:
+                return
+            snapshot.pop("_frame_regeneration_stream")
+            quality = json.loads(event.get("data", "{}")).get("module_quality")
+            if quality:
+                snapshot["module_quality"] = {**(snapshot.get("module_quality") or {}), **quality}
+            project.dsl_snapshot = snapshot
+            if project.status == "generating":
+                project.status = "done" if snapshot.get("frames") else "failed"
+            await session.commit()
+    except Exception:
+        logger.exception("保存帧重生成失败状态失败")
 
 
 async def _save_interim_teaching_plan(project_id: str, teaching_plan: dict, identity: dict | None = None) -> None:
@@ -429,7 +465,7 @@ async def _drive_graph_events(
         event_type = event.get("event", "")
         chain_name = event.get("name", "")
         traceable = chain_name in (
-            "planner", "knowledge", "coder", "quality", "reflection", "modules"
+            "planner", "approval", "knowledge", "modules"
         )
         from services.workflow_trace import observe_graph_trace_event
 
@@ -485,16 +521,6 @@ async def _drive_graph_events(
                     "message": "质量校验完成",
                     "pct": 90,
                     "quality_report": output.get("quality_report", {}),
-                })
-
-            elif chain_name == "coder" and isinstance(output, dict):
-                dsl = output.get("dsl", {})
-                frame_count = len(dsl.get("frames", []))
-                yield _sse_event("progress", {
-                    "phase": "generating",
-                    "message": f"已完成 {frame_count} 帧生成",
-                    "pct": 70,
-                    "frame_count": frame_count,
                 })
 
             elif chain_name == "modules" and isinstance(output, dict):
@@ -561,6 +587,25 @@ def _extract_interrupt(final_state) -> dict[str, Any] | None:
     return None
 
 
+async def _has_retired_checkpoint_task(graph, config: dict, snapshot) -> bool:
+    retired = {"coder", "quality", "reflection"}
+    if set(getattr(snapshot, "next", ())) & retired:
+        return True
+    if _extract_interrupt(snapshot) is not None or getattr(snapshot, "next", ()):
+        return False
+    from langgraph.checkpoint.base import BaseCheckpointSaver
+
+    saver = getattr(graph, "checkpointer", None)
+    if not isinstance(saver, BaseCheckpointSaver):
+        return False
+    saved = await saver.aget_tuple(config)
+    if saved is None:
+        return False
+    # LangGraph's projection can omit tasks that are absent from the new graph.
+    channels = {f"branch:to:{name}" for name in retired}
+    return bool(channels & set(saved.checkpoint.get("channel_values", {})))
+
+
 async def _finalize_done(
     final_state, project_id: str, *, change_summary: str = "Agent 生成"
 ) -> AsyncGenerator[str, None]:
@@ -593,7 +638,8 @@ async def _finalize_done(
                     "error_code": "MATERIAL_CITATION_UNVERIFIED",
                 })
                 return
-            if dsl and ((values.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
+            if dsl and not values.get("module_outputs") and (
+                (values.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
                         or dsl.get("teaching_evidence_pack")):
                 from agents.nodes import _apply_material_citation_gate
 
@@ -602,6 +648,14 @@ async def _finalize_done(
             teaching_plan = values.get("teaching_plan", {})
             module_outputs = values.get("module_outputs", {})
             module_errors = values.get("module_errors", {})
+            module_quality = values.get("module_quality", {})
+            module_diagnostics = values.get("module_diagnostics", {})
+
+            if values.get("frame_baseline") and "frames" not in module_outputs:
+                yield _sse_event("error", {"phase": "error", "error_code": "FRAME_QUALITY_FAILED",
+                                          "message": module_errors.get("frames") or "推演未通过质量检查",
+                                          "module_quality": module_quality})
+                return
 
             if module_outputs or module_errors:
                 await _persist_module_result(
@@ -612,6 +666,11 @@ async def _finalize_done(
                     module_dependencies=values.get("module_dependencies", {}),
                     module_outputs=module_outputs,
                     module_errors=module_errors,
+                    module_quality=module_quality,
+                    module_diagnostics=module_diagnostics,
+                    baseline=values.get("frame_baseline"),
+                    frame_request_id=values.get("frame_request_id"),
+                    batch_id=values.get("module_batch_id"),
                     change_summary=change_summary,
                 )
             # 拒绝导致无 DSL 时不持久化，直接 done。模块流程由上面的
@@ -631,12 +690,21 @@ async def _finalize_done(
                 "quality_report": quality_report,
                 "module_outputs": module_outputs,
                 "module_errors": module_errors,
+                "module_quality": module_quality,
+                "module_diagnostics": module_diagnostics,
             })
         else:
             yield _sse_event("done", {"phase": "done", "pct": 100})
     except Exception as state_err:
-        logger.warning("获取最终状态失败: %s", state_err)
-        yield _sse_event("done", {"phase": "done", "pct": 100})
+        from services.project_persistence import FrameVersionConflict
+
+        if isinstance(state_err, FrameVersionConflict):
+            yield _sse_event("error", {"phase": "error", "error_code": "FRAME_VERSION_CONFLICT",
+                                      "message": "推演已被编辑或锁定，请刷新后重试。"})
+            return
+        logger.warning("获取最终状态或持久化失败: %s", state_err)
+        yield _sse_event("error", {"phase": "error", "error_code": "GENERATION_FINALIZE_FAILED",
+                                  "message": "生成结果未能保存，请稍后重试。"})
 
 
 async def _get_graph():
@@ -733,7 +801,9 @@ async def run_generation_sync_with_usage(
 ) -> tuple[dict[str, Any], dict[str, int | float]]:
     """Run the production graph and return per-workflow Token/cost accounting."""
     from agents.graph import get_graph
+    from generators.registry import load_builtin_generators
 
+    load_builtin_generators()
     graph = get_graph()
     initial_state: AgentState = {
         "workflow_entry": "planner",
@@ -760,7 +830,8 @@ async def run_generation_sync_with_usage(
             "configurable": {"thread_id": thread_id or project_id},
         })
 
-    if result.get("dsl") and ((result.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
+    if result.get("dsl") and not result.get("module_outputs") and (
+        (result.get("constraints") or {}).get("knowledge_scope") == "selected_materials"
                               or result["dsl"].get("teaching_evidence_pack")):
         from agents.nodes import _apply_material_citation_gate
 
@@ -872,6 +943,11 @@ async def _persist_module_result(
     module_outputs: dict[str, Any],
     module_errors: dict[str, str],
     change_summary: str,
+    module_quality: dict[str, dict] | None = None,
+    module_diagnostics: dict[str, dict] | None = None,
+    baseline: str | None = None,
+    frame_request_id: str | None = None,
+    batch_id: str | None = None,
 ) -> None:
     """Persist one module batch once, including its dependency provenance."""
     try:
@@ -880,14 +956,26 @@ async def _persist_module_result(
         from db.database import async_session_factory
         from db.models import Project as ProjectModel
         from services.project_persistence import (
+            FrameVersionConflict,
             merge_dsl_snapshot,
             persist_frames_to_table,
+            require_frame_baseline,
         )
 
         async with async_session_factory() as db_session:
-            project = await db_session.get(ProjectModel, parse_project_id(project_id))
+            project = await db_session.get(ProjectModel, parse_project_id(project_id), with_for_update=True)
             if project is None:
-                return
+                raise ValueError("module_project_not_found")
+            if baseline:
+                await require_frame_baseline(db_session, project, baseline)
+            if frame_request_id and (project.dsl_snapshot or {}).get("_frame_regeneration_stream") != frame_request_id:
+                raise FrameVersionConflict("frame_request_replaced")
+            if batch_id and ((project.dsl_snapshot or {}).get("_module_batch") or {}).get("id") != batch_id:
+                raise ValueError("module_batch_replaced")
+            if batch_id:
+                snapshot = project.dsl_snapshot or {}
+                selected_modules = snapshot.get("_pending_modules") or selected_modules
+                module_dependencies = {**(snapshot.get("module_dependencies") or {}), **module_dependencies}
 
             frames_output = module_outputs.get("frames")
             frames_dsl = (
@@ -895,20 +983,29 @@ async def _persist_module_result(
                 if isinstance(frames_output, dict) and frames_output.get("frames")
                 else None
             )
+            update_lesson_context = frames_dsl is not None or not (project.dsl_snapshot or {}).get("frames")
+            if "planning" in module_errors:
+                update_lesson_context = True
             project.dsl_snapshot = merge_dsl_snapshot(
                 project.dsl_snapshot,
                 frames_dsl,
-                teaching_plan=teaching_plan,
-                knowledge_graph=knowledge_graph,
-                selected_modules=selected_modules,
-                module_dependencies=module_dependencies,
+                teaching_plan=teaching_plan if update_lesson_context else None,
+                knowledge_graph=knowledge_graph if update_lesson_context else None,
+                selected_modules=None if baseline else selected_modules,
+                module_dependencies=None if baseline else module_dependencies,
                 module_outputs=module_outputs,
                 module_errors=module_errors,
+                module_quality=module_quality,
+                module_diagnostics=module_diagnostics,
+                quality_report=(module_quality or {}).get("frames") if frames_dsl else None,
             )
             if frames_dsl is not None:
                 await persist_frames_to_table(
                     project_id, frames_dsl.get("frames", []), db_session
                 )
+            if frame_request_id:
+                project.dsl_snapshot = {key: value for key, value in project.dsl_snapshot.items()
+                                        if key != "_frame_regeneration_stream"}
             if module_outputs:
                 await save_version(
                     project_id,
@@ -924,6 +1021,7 @@ async def _persist_module_result(
             await db_session.commit()
     except Exception as perr:
         logger.warning("模块产物持久化失败: %s", perr)
+        raise
 
 
 def _sse_event(event: str, data: dict[str, Any]) -> dict[str, str]:

@@ -1,7 +1,7 @@
 """LangGraph Agent 编排图。
 
-5 Agent 协作:
-    Planner → Knowledge → (Coder → Quality ↔ Reflection | Module DAG) → END
+Planner → Approval（按需）→ Knowledge → Modules → END。
+模块内部检查、修订并复检成果后再释放依赖。
 
 支持:
 - Postgres checkpointer 持久化（生产环境）
@@ -37,9 +37,6 @@ _StateGraph = None
 # are not caches: ``None`` always resolves the current function from nodes.py.
 _planner_node = None
 _knowledge_node = None
-_coder_node = None
-_quality_node = None
-_reflection_node = None
 _modules_node = None
 
 
@@ -77,32 +74,11 @@ def _get_planner_node():
     return planner_node
 
 
-def _get_coder_node():
-    if _coder_node is not None:
-        return _coder_node
-    from .nodes import coder_node
-    return coder_node
-
-
 def _get_knowledge_node():
     if _knowledge_node is not None:
         return _knowledge_node
     from .nodes import knowledge_node
     return knowledge_node
-
-
-def _get_quality_node():
-    if _quality_node is not None:
-        return _quality_node
-    from .nodes import quality_node
-    return quality_node
-
-
-def _get_reflection_node():
-    if _reflection_node is not None:
-        return _reflection_node
-    from .nodes import reflection_node
-    return reflection_node
 
 
 def _get_modules_node():
@@ -134,36 +110,19 @@ def _should_continue_after_planner(
 
 def _route_entry(
     state: AgentState,
-) -> Literal["planner", "knowledge", "coder", "reflection", "modules"]:
+) -> Literal["planner", "knowledge", "modules"]:
     """Route all supported commands through the canonical workflow graph."""
     entry = state.get("workflow_entry", "planner")
-    if entry in {"planner", "knowledge", "coder", "reflection", "modules"}:
+    if entry in {"planner", "knowledge", "modules"}:
         return entry
     return "planner"
-
-
-def _route_after_knowledge(state: AgentState) -> Literal["modules", "coder"]:
-    return "modules" if state.get("selected_modules") else "coder"
-
-
-def _should_reflect(state: AgentState) -> Literal["reflection", "__end__"]:
-    """Quality 完成后：是否触发 Reflection。"""
-    from .workflow_policy import needs_reflection
-
-    if needs_reflection(state):
-        return "reflection"
-    return "__end__"
-
-
-# ── Graph 构建 ──────────────────────────────────────────────
 
 
 def build_graph(checkpointer=None) -> CompiledStateGraph:
     """构建 LangGraph StateGraph。
 
     流程:
-        START → Planner/Knowledge/Coder → Quality ↔ Reflection → END
-                                      └→ Module DAG → END
+        START → Planner → Approval (optional) → Knowledge → Modules → END
 
     Human-in-the-Loop:
         Planner 输出后可通过 pending_approval 中断。
@@ -183,9 +142,6 @@ def build_graph(checkpointer=None) -> CompiledStateGraph:
     workflow.add_node("approval", approval_node)
     workflow.add_node("planner", _get_planner_node())
     workflow.add_node("knowledge", _get_knowledge_node())
-    workflow.add_node("coder", _get_coder_node())
-    workflow.add_node("quality", _get_quality_node())
-    workflow.add_node("reflection", _get_reflection_node())
     workflow.add_node("modules", _get_modules_node())
 
     # 正常生成、审批恢复、局部重生成共享一张图，仅入口不同。
@@ -195,8 +151,6 @@ def build_graph(checkpointer=None) -> CompiledStateGraph:
         {
             "planner": "planner",
             "knowledge": "knowledge",
-            "coder": "coder",
-            "reflection": "reflection",
             "modules": "modules",
         },
     )
@@ -214,26 +168,8 @@ def build_graph(checkpointer=None) -> CompiledStateGraph:
         {"planner": "planner", "knowledge": "knowledge", "__end__": END},
     )
 
-    # Knowledge → Module DAG 或传统 Coder
-    workflow.add_conditional_edges(
-        "knowledge",
-        _route_after_knowledge,
-        {"modules": "modules", "coder": "coder"},
-    )
+    workflow.add_edge("knowledge", "modules")
     workflow.add_edge("modules", END)
-
-    # Coder → Quality
-    workflow.add_edge("coder", "quality")
-
-    # Quality → Reflection 或 END
-    workflow.add_conditional_edges(
-        "quality",
-        _should_reflect,
-        {"reflection": "reflection", "__end__": END},
-    )
-
-    # Reflection 已直接应用局部修订，回到 Quality 复核；不得再次全量 Coder 覆盖修订。
-    workflow.add_edge("reflection", "quality")
 
     compile_kwargs: dict[str, Any] = {}
     if checkpointer is not None:

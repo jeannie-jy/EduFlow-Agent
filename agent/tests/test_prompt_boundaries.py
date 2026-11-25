@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from agents.nodes import _prompt_text, coder_node, knowledge_node, planner_node
+from agents.nodes import _prompt_text, generate_frames_dsl, knowledge_node, planner_node
 from tests.conftest import AgentStateFactory
 
 
@@ -75,7 +75,7 @@ async def test_coder_topic_cannot_inject_sibling_system_block() -> None:
         "agents.nodes.call_llm_structured",
         new=AsyncMock(return_value={"frames": [], "parameters": [], "assets": []}),
     ) as llm:
-        await coder_node(state)
+        await generate_frames_dsl(state)
 
     prompt = llm.await_args_list[0].kwargs["user_message"]
     assert prompt.count("</topic>") == 1

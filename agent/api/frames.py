@@ -112,7 +112,7 @@ async def update_frame(
     from db.models import Frame as FrameModel
     from db.models import Project as ProjectModel
 
-    project = await session.get(ProjectModel, parse_project_id(project_id))
+    project = await session.get(ProjectModel, parse_project_id(project_id), with_for_update=True)
     if project is None:
         raise HTTPException(status_code=404, detail="Project not found")
     ensure_project_access(project, _editor)
@@ -174,7 +174,7 @@ async def lock_frame(
     from db.models import Frame as FrameModel
     from db.models import Project as ProjectModel
 
-    project = await session.get(ProjectModel, parse_project_id(project_id))
+    project = await session.get(ProjectModel, parse_project_id(project_id), with_for_update=True)
     if project is None:
         raise HTTPException(status_code=404, detail="Project not found")
     ensure_project_access(project, _editor)

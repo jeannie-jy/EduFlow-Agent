@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -592,6 +592,8 @@ class TestDispatcherWithRealGenerators:
         # 设置 mock LLM 为每个模块返回合理的结果
         def make_result(*args, **kwargs):
             schema = kwargs.get("output_schema", {})
+            if "issues" in schema.get("properties", {}):
+                return {"issues": []}
             if "root" in schema.get("properties", {}):
                 return {
                     "root": {"name": "Test", "children": [
@@ -644,8 +646,9 @@ class TestDispatcherWithRealGenerators:
         }
 
         events = []
-        async for evt in dispatch_modules("00000000-0000-0000-0000-000000000002", state, ["mindmap"]):
-            events.append(evt)
+        with patch("agents.nodes.quality_node", new=AsyncMock(return_value={"quality_report": {}})):
+            async for evt in dispatch_modules("00000000-0000-0000-0000-000000000002", state, ["mindmap"], persist_result=False):
+                events.append(evt)
 
         event_types = {e["event"] for e in events}
         assert "module_start" in event_types
@@ -656,6 +659,12 @@ class TestDispatcherWithRealGenerators:
         from services.module_dispatcher import dispatch_modules
 
         mock_llm_structured.side_effect = lambda **kwargs: (
+            {"issues": []}
+            if "issues" in kwargs.get("output_schema", {}).get("properties", {})
+            else {"frames": [{"frame_id": "f_001", "title": "Test", "narration": "test",
+                               "visual_objects": [], "state_snapshot": {}}]}
+            if "frames" in kwargs.get("output_schema", {}).get("properties", {})
+            else
             {"root": {"name": "T", "children": []}}
             if "root" in kwargs.get("output_schema", {}).get("properties", {})
             else {"cards": [{"id": "c1", "title": "T", "definition": "A test concept definition.", "intuition": "Like T", "pitfalls": ["X"], "category": "core", "difficulty": 1}]}
@@ -681,8 +690,9 @@ class TestDispatcherWithRealGenerators:
         }
 
         events = []
-        async for evt in dispatch_modules("00000000-0000-0000-0000-000000000003", state, ["mindmap", "cards"]):
-            events.append(evt)
+        with patch("agents.nodes.quality_node", new=AsyncMock(return_value={"quality_report": {}})):
+            async for evt in dispatch_modules("00000000-0000-0000-0000-000000000003", state, ["mindmap", "cards"], persist_result=False):
+                events.append(evt)
 
         done_events = [
             e for e in events

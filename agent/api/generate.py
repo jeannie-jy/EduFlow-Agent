@@ -644,7 +644,7 @@ async def cancel_generation(
         quota_ref=quota_ref if isinstance(quota_ref, dict) else None,
     )
 
-    for key in ("_quota_ref", "_pending_action", "_pending_modules"):
+    for key in ("_quota_ref", "_pending_action", "_pending_modules", "_frame_regeneration_stream", "_module_batch"):
         snapshot.pop(key, None)
     project.dsl_snapshot = snapshot
     if project.status in {"planning", "generating", "reviewing"}:
@@ -772,8 +772,7 @@ async def start_generation(
     project.status = "planning"
     snap = dict(project.dsl_snapshot or {})
     snap["_pending_action"] = body.action
-    if body.modules:
-        snap["_pending_modules"] = body.modules
+    snap["_pending_modules"] = body.modules or ["frames"]
     if body.constraints is not None:
         snap["constraints"] = dict(body.constraints)
     if generation_credentials[0] is not None:
@@ -1090,6 +1089,7 @@ async def regenerate_frames(
     # Mark the project while the scoped stream is active so the per-user
     # concurrency gate also covers regenerate requests.
     project.status = "generating"
+    project.dsl_snapshot = {**(project.dsl_snapshot or {}), "_frame_regeneration_stream": stream_id}
 
     logger.info(
         "重生成: project=%s | scope=%s", project_id, scope.get("type", "unknown")
@@ -1117,7 +1117,7 @@ async def regenerate_stream(
     scope_json: Annotated[str | None, Query(alias="scope", max_length=4000)] = None,
     stream_id: str | None = None,
 ):
-    """局部重生成的 SSE 进度流（跳过 Planner+Knowledge，直接到 Coder）。"""
+    """Resume or start a scoped frames task through the module dispatcher."""
     from db.models import Project as ProjectModel
 
     project = await session.get(ProjectModel, parse_project_id(project_id))
@@ -1150,8 +1150,13 @@ async def regenerate_stream(
             scope=scope,
             actor_id=str(current_user.id) if current_user is not None else None,
             actor_role=current_user.role if current_user is not None else None,
+            stream_id=stream_id,
         )
         async for sse_chunk in _credentialed_events(source, credentials, llm_limits):
+            if sse_chunk.get("event") == "error" and stream_id:
+                from services.generate_service import finish_failed_frame_regeneration
+
+                await finish_failed_frame_regeneration(project_id, stream_id, sse_chunk)
             yield sse_chunk
 
     return EventSourceResponse(
@@ -1431,6 +1436,7 @@ async def start_module_generation(
     # 存储模块选择 + 标记
     snap = dict(project.dsl_snapshot or {})
     snap["_pending_modules"] = body.modules
+    snap["_module_batch"] = {"id": stream_id, "completed": []}
     if credential_ref:
         snap["_credential_ref"] = credential_ref
     if current_user is not None:
@@ -1465,6 +1471,7 @@ async def module_generation_stream(
     """
     from agents.state import AgentState
     from db.models import Project as ProjectModel
+    from services.project_persistence import load_canonical_project_dsl
 
     project = await session.get(ProjectModel, parse_project_id(project_id))
     if project is None:
@@ -1475,7 +1482,7 @@ async def module_generation_stream(
         session, current_user, project_id=project_id, stream_id=stream_id, action="modules"
     )
 
-    snap = project.dsl_snapshot or {}
+    snap = await load_canonical_project_dsl(project, session) or (project.dsl_snapshot or {})
     teaching_plan = snap.get("teaching_plan", {})
     knowledge_graph = snap.get("knowledge_graph", {})
     user_input = snap.get("input_content", snap.get("topic", ""))
@@ -1488,9 +1495,12 @@ async def module_generation_stream(
         persisted_outputs = {}
     # A reconnect must continue the batch from its durable checkpoints instead
     # of regenerating modules that already completed before the SSE dropped.
+    batch = snap.get("_module_batch") or {}
+    batch_id = batch.get("id") if batch.get("id") == stream_id else None
+    completed = set(batch.get("completed", [])) if batch_id else set(persisted_outputs)
     selected_modules = [
         module_id for module_id in requested_modules
-        if isinstance(module_id, str) and module_id not in persisted_outputs
+        if isinstance(module_id, str) and module_id not in completed
     ]
 
     # 构建 AgentState
@@ -1502,6 +1512,7 @@ async def module_generation_stream(
         "constraints": constraints,
         "selected_modules": selected_modules,
         "module_context_outputs": persisted_outputs,
+        **({"module_batch_id": batch_id} if batch_id else {}),
         "ensure_frames": not bool(persisted_outputs),
         "status": "generating",
         "reflection_count": 0,
@@ -1512,6 +1523,21 @@ async def module_generation_stream(
     llm_limits = await _request_llm_limits(session, current_user)
 
     async def event_generator():
+        if batch_id and not selected_modules:
+            from services.generate_service import _persist_module_result
+
+            errors = {key: value for key, value in (snap.get("module_errors") or {}).items() if key in completed}
+            outputs = {key: value for key, value in persisted_outputs.items() if key in completed and key not in errors}
+            if project.status == "generating":
+                await _persist_module_result(
+                    project_id, teaching_plan=teaching_plan, knowledge_graph=knowledge_graph,
+                    selected_modules=requested_modules, module_dependencies=snap.get("module_dependencies", {}),
+                    module_outputs=outputs, module_errors=errors, batch_id=batch_id,
+                    change_summary="恢复模块成果",
+                )
+            yield {"event": "done", "data": json.dumps({"phase": "done", "pct": 100,
+                "module_outputs": outputs, "module_errors": errors})}
+            return
         source = run_modules_stream(project_id, state, selected_modules)
         async for sse_chunk in _credentialed_events(source, credentials, llm_limits):
             yield sse_chunk

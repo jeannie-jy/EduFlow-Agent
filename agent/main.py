@@ -61,17 +61,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     # 注册模块生成器（Phase A: 模块化生成器架构）
     try:
-        import generators.card_generator
-        import generators.comparison_generator
-        import generators.frames_generator
-        import generators.interactive_demo_generator
-        import generators.mindmap_generator
-        import generators.misconception_generator
-        import generators.pathway_generator
-        import generators.quiz_generator
-        import generators.sandbox_generator
-        import generators.video_generator  # noqa: F401
-        from generators.registry import list_generators
+        from generators.registry import list_generators, load_builtin_generators
+
+        load_builtin_generators()
         logger.info("已注册 %d 个模块生成器", len(list_generators()))
     except Exception as exc:
         logger.warning("模块生成器注册失败: %s", exc)

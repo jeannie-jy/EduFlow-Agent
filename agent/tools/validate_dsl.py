@@ -1390,7 +1390,7 @@ def check_visual_completeness(frames: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def check_sorting_invariants(
-    frames: list[dict[str, Any]], *, topic: str = ""
+    frames: list[dict[str, Any]], *, topic: str = "", require_execution: bool = True
 ) -> dict[str, Any]:
     """Prove that sorting frames preserve element identity and visible state.
 
@@ -1409,7 +1409,8 @@ def check_sorting_invariants(
         for frame in frames
         if isinstance(frame, dict) and isinstance(frame.get("state_snapshot"), dict)
     }
-    checked = any(marker in topic_text for marker in markers) or any(snapshot_algorithms)
+    checked = ((require_execution and any(marker in topic_text for marker in markers))
+               or any(snapshot_algorithms))
     if not checked:
         return {"checked": False, "consistent": True, "issues": []}
 

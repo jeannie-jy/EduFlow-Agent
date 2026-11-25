@@ -52,8 +52,10 @@ class AgentState(TypedDict, total=False):
     plan_rejected: bool                # 教学计划被拒绝 → 结束流程等前端重启
     user_feedback: dict | None         # 用户反馈
     replan_count: int                  # 图内重新规划次数
-    workflow_entry: str                # planner / knowledge / coder / reflection
+    workflow_entry: str                # planner / knowledge / modules
     regenerate_scope: dict             # 局部重生成范围
+    frame_baseline: str                # Fingerprint of the saved frame inputs at generation start
+    frame_request_id: str
     citation_target_frame_ids: list[str]  # 严格资料局部重生成仅核验本次改动帧
     locked_frame_ids: list[str]        # DB 锁定帧 + 当前局部操作的范围外保护帧
 
@@ -61,6 +63,9 @@ class AgentState(TypedDict, total=False):
     selected_modules: list[str]         # 用户选择的模块列表: ["mindmap","cards","frames"]
     module_outputs: dict[str, dict]     # module_id → 模块产出字典
     module_errors: dict[str, str]       # module_id → 错误信息
+    module_quality: dict[str, dict]
+    module_diagnostics: dict[str, dict]
+    module_batch_id: str               # Durable receipt for the current retry batch
     ensure_frames: bool                 # 初次模块生成是否自动补充基础 Frames
     module_context_outputs: dict[str, dict]  # 单模块重生成时只读的既有依赖产物
 

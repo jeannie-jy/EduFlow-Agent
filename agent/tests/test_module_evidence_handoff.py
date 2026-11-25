@@ -57,7 +57,8 @@ async def test_graph_keeps_evidence_tuple_and_does_not_repeat_reviewed_empty_sta
     assert result["retrieval"] == original["retrieval"]
     assert result["teaching_evidence_pack"] == original["teaching_evidence_pack"]
     assert not result["knowledge_graph"]["teaching_evidence_pack"]["facts"]
-    artifact = result["dsl"]
+    assert "frames" not in result["module_outputs"]
+    artifact = result["module_diagnostics"]["frames"]
     assert artifact["citation_audit"]["catalog_binding"] == citation_catalog_binding(result["retrieval"]["sources"])
     assert artifact["knowledge_graph"]["sources"] == []
     assert artifact["citation_audit"]["status"] == "unverified"

@@ -225,11 +225,17 @@ class TestSandboxGenerator:
 # ============================================================================
 
 class TestPhaseDIntegration:
-    async def test_all_three_in_dispatcher(self, mock_llm):
+    async def test_all_three_in_dispatcher(self, mock_llm, monkeypatch):
         from services.module_dispatcher import dispatch_modules
 
+        async def smoke_passes(*args):
+            return None
+
+        monkeypatch.setattr("services.module_smoke.verify_module_code", smoke_passes)
         mock_llm.side_effect = lambda **kw: (
-            {"items": [{"id": "x", "concept": "C", "misconception": "W", "correction": "R"}]}
+            {"issues": []}
+            if "issues" in kw.get("output_schema", {}).get("properties", {})
+            else {"items": [{"id": "x", "concept": "C", "misconception": "W", "correction": "R"}]}
             if "items" in kw.get("output_schema", {}).get("properties", {})
             else {"current_topic": "T", "nodes": [
                 {"id": "n1", "name": "P", "type": "prerequisite", "description": "d"},
