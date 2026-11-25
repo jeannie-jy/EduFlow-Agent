@@ -234,7 +234,8 @@ def validate_structure(document: dict) -> None:
             previous_end = end
 
 
-def exact_slices(text: str, start: int, end: int, *, max_chars: int = 900, overlap: int = 100):
+def exact_slices(text: str, start: int, end: int, *, max_chars: int = 900, overlap: int = 100,
+                 preserve_whitespace: bool = False):
     """Never normalize whitespace before deriving canonical char offsets."""
     if not 0 <= start <= end <= len(text) or not 0 <= overlap < max_chars <= 1200:
         raise ValueError("Invalid exact slice bounds")
@@ -245,11 +246,12 @@ def exact_slices(text: str, start: int, end: int, *, max_chars: int = 900, overl
             if boundary > start:
                 stop = boundary + 1
         first, last = start, stop
-        while first < last and text[first].isspace():
-            first += 1
-        while last > first and text[last - 1].isspace():
-            last -= 1
-        if first < last:
+        if not preserve_whitespace:
+            while first < last and text[first].isspace():
+                first += 1
+            while last > first and text[last - 1].isspace():
+                last -= 1
+        if text[first:last].strip():
             yield first, last, text[first:last]
         if stop == end:
             break

@@ -407,6 +407,14 @@ async def material_parent_context(session: AsyncSession, anchors: list[dict], *,
     return rows
 
 
+def requested_material_filename(topic: str) -> str | None:
+    """Recognize an unambiguous source-code filename in the teacher's request."""
+    names = {match.lower() for match in re.findall(
+        r"(?<![\w.\-])([A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:r|dart|exs?|jl|kt|kts|ts|tsx|js|jsx|py|java|cpp|hpp|cs|rs|go|swift|scala|lua|hs|fs))(?![\w.-])",
+        topic, flags=re.IGNORECASE | re.ASCII)}
+    return next(iter(names)) if len(names) == 1 else None
+
+
 async def search_library(
     session: AsyncSession,
     query: str,
@@ -418,6 +426,7 @@ async def search_library(
     difficulty: int | None = None,
     scope_filter: str | None = None,
     candidate_profile: str = "legacy",
+    material_filename: str | None = None,
 ) -> list[dict[str, Any]]:
     """Fuse scoped vector and trigram candidates without post-filtering secrets."""
     started = perf_counter()
@@ -434,6 +443,8 @@ async def search_library(
         raise ValueError("unsupported knowledge scope filter")
     if scope_filter == "teacher" and (project_id is None or owner_id is None):
         raise PermissionError("material-only search requires an owned project")
+    if material_filename is not None and (scope_filter != "teacher" or not material_filename.strip()):
+        raise ValueError("material_filename_requires_teacher_scope")
     visible = """(
         s.scope IN ('builtin', 'external') OR
         (s.scope = 'teacher' AND s.owner_id = :owner_id AND EXISTS (
@@ -450,6 +461,9 @@ async def search_library(
         "owner_id": owner_id, "project_id": project_id,
         "owner_text": str(owner_id) if owner_id else None,
     }
+    if material_filename is not None:
+        filters.append("lower(s.title) = :material_filename")
+        params["material_filename"] = material_filename.lower()
     if subject:
         filters.append("s.subject = :subject")
         params["subject"] = subject
@@ -512,7 +526,25 @@ async def search_library(
     )
     await add_rows(lexical_sql, params, "keyword")
 
+    from services.source_function_ranking import supports_function_ranking
+
     channels = ["keyword"]
+    if wide_candidates and supports_function_ranking(material_filename):
+        # A complete small source lets the ranker distinguish definitions and
+        # bodies. Keep the ordinary query pool for larger files.
+        source_limit = 40
+        source_sql = (
+            columns + "0.0 AS score " + base + " WHERE " + " AND ".join(filters)
+            + " ORDER BY s.source_key, c.ordinal, c.id LIMIT :source_limit"
+        )
+        scoped_rows = (await session.execute(text(source_sql),
+                                             {**params, "source_limit": source_limit + 1})).mappings().all()
+        if len(scoped_rows) <= source_limit:
+            channels.append("scoped_source")
+            candidate_counts["scoped_source"] = len(scoped_rows)
+            for row in scoped_rows:
+                candidates.setdefault(str(row["chunk_id"]),
+                                      {**dict(row), "rrf_score": 0.0, "matched_by": ["scoped_source"]})
     degradation_reason = "embedding_not_configured_or_incompatible"
     if _canonical_credential_available():
         try:

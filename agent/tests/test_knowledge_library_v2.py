@@ -146,14 +146,25 @@ async def test_selected_materials_scope_rejects_unscoped_search_and_filters_sql(
     with patch("services.knowledge_library._canonical_credential_available", return_value=False):
         await search_library(
             session, "排序", owner_id=uuid.uuid4(), project_id=uuid.uuid4(),
-            scope_filter="teacher",
+            scope_filter="teacher", material_filename="Sort.R",
         )
     sql = str(session.execute.await_args.args[0])
     assert "s.scope = 'teacher'" in sql
+    assert "lower(s.title) = :material_filename" in sql
+    assert "pks.project_id = :project_id" in sql
+    assert session.execute.await_args.args[1]["material_filename"] == "sort.r"
     assert "c.content ILIKE :term_0" in sql
     assert "s.title NOT ILIKE" not in sql  # A real body hit remains valid when title shares the word.
     assert "OR s.title ILIKE :term_0" not in sql
     assert "similarity(s.title, :query)" not in sql
+
+
+def test_requested_material_filename_uses_exact_unambiguous_filename():
+    from services.knowledge_library import requested_material_filename
+
+    assert requested_material_filename("仅依据 r/sorting/Sort.R，解释代码。") == "sort.r"
+    assert requested_material_filename("对比 Sort.R 与 Sort.py") is None
+    assert requested_material_filename("解释 queue.push 和 graph.vertex") is None
 
 
 @pytest.mark.asyncio

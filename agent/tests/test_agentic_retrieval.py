@@ -8,6 +8,7 @@ import pytest
 from services.agentic_retrieval import fuse_goal_candidates, retrieve_agentic_context
 from services.query_plan import build_query_plan
 from services.retrieval_diagnostics import SearchResults
+from services.source_function_ranking import rank_function_scope
 
 
 def row(index, content=None):
@@ -21,6 +22,47 @@ def goal(description, queries):
             "premises": [], "queries": queries}
 
 
+@pytest.mark.parametrize("topic,first", [
+    ("用 traversal.r 说明遍历函数", [1, 0]),
+    ("用 traversal.r 说明 shortest 的循环", [2]),
+    ("用 traversal.r 比较 traversal 与 shortest", [3, 2, 1, 0]),
+])
+def test_r_function_ranking_separates_bodies_and_test_calls(topic, first):
+    blocks = [
+        'traversal <- function(graph) {\n  queue <- 1\n  note <- "}" # }',
+        "while (length(queue)) {\n    queue <- queue[-1]\n  }\n}",
+        "shortest <- function(graph) {\n  queue <- 1\n  return(queue)\n}",
+        "traversal(graph)\nshortest(graph)",
+    ]
+    rows, offset = [], 0
+    for index, content in enumerate(blocks):
+        rows.append({**row(index, content), "locator": f"section:1;char:{offset}-{offset + len(content)}"})
+        offset += len(content) + 2
+    ranked, _ = rank_function_scope(rows[::-1], filename="traversal.r", topic=topic,
+                                    goal=goal("解释队列", ["queue"]))
+    assert ranked[:len(first)] == [rows[i] for i in first]
+
+
+@pytest.mark.parametrize("extension,header,body,call", [
+    ("py", "def search():\n", "    return '路径'\n", "search()\n"),
+    ("js", "function search() {\n", "    return '路径';\n}\n", "search();\n"),
+])
+def test_source_function_ranking_uses_character_ranges(extension, header, body, call):
+    if extension == "js":
+        pytest.importorskip("tree_sitter_javascript")
+    blocks = [header, body, call]
+    start = 0
+    rows = []
+    for index, block in enumerate(blocks):
+        end = start + len(block)
+        rows.append({**row(index, block), "locator": f"section:1;char:{start}-{end}"})
+        start = end
+    ranked, metadata = rank_function_scope(rows[::-1], filename=f"source.{extension}", topic="解释 search",
+                                           goal=goal("说明返回值", ["return"]))
+    assert ranked == [rows[1], rows[0], rows[2]]
+    assert metadata == {"function": "search", "scoped_chunk_count": 2}
+
+
 def test_two_query_union_is_capped_after_fusion_with_exclusions_preserved():
     first = [row(index) for index in range(40)]
     second = [row(index) for index in range(30, 70)]
@@ -30,6 +72,29 @@ def test_two_query_union_is_capped_after_fusion_with_exclusions_preserved():
     assert {item["chunk_id"] for item in selected} | {item["chunk_id"] for item in excluded} == {item["chunk_id"] for item in first + second}
     with pytest.raises(ValueError, match="changed"):
         fuse_goal_candidates([("q1", first), ("q2", [{**first[0], "content": "tampered"}])])
+
+
+@pytest.mark.asyncio
+async def test_teacher_filename_survives_generated_queries_and_reranker_receives_component():
+    topic = "仅依据 src/search.r，解释结果容器"
+    task = {**goal("解释初始化", ["result container"]), "requirements": ["结果容器的初始值是什么"]}
+    plan = build_query_plan([task], topic)
+
+    @asynccontextmanager
+    async def factory():
+        yield object()
+
+    with (
+        patch("db.database.async_session_factory", factory),
+        patch("services.knowledge_library.search_library", new=AsyncMock(return_value=[row(0)])) as search,
+        patch("services.local_reranker.rerank_candidates", new=AsyncMock(return_value=([row(0)], {}))) as rank,
+        patch("services.retrieval._supplement_material_context", new=AsyncMock(return_value=[])),
+    ):
+        await retrieve_agentic_context(topic, plan, project_id=str(uuid.uuid4()), owner_id=str(uuid.uuid4()))
+    assert search.await_args.args[1] == "result container"
+    assert search.await_args.kwargs["material_filename"] == "search.r"
+    assert search.await_args.kwargs["scope_filter"] == "teacher"
+    assert rank.await_args.args[0] == "解释初始化\n结果容器的初始值是什么"
 
 
 @pytest.mark.asyncio
@@ -92,10 +157,14 @@ async def test_planner_adds_atomic_goals_and_independent_scope_veto(monkeypatch)
               "teaching_approach": "依据资料", "suggested_parameters": [{"key": "size"}],
               "query_goals": [raw_goal]}
     review = {"plan_verdict": "supported", "reason": "within request", "components": [
-        {"component_id": "g1.c1", "verdict": "supported", "reason": "requested"}]}
+        {"component_id": "g1.c1", "verdict": "supported", "reason": "requested",
+         "scope_kind": "teaching_content", "task_relation": "explicit", "teacher_quote_id": "T1",
+         "necessity": ""}], "missing_requirements": []}
     with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=[output, review])) as llm:
         result = await planner_node({"user_input": "解释机制", "constraints": {"knowledge_scope": "selected_materials"}})
     assert llm.await_count == 2
     assert "query_goals" in llm.await_args_list[0].kwargs["output_schema"]["required"]
+    schema = llm.await_args_list[1].kwargs["output_schema"]
+    assert schema["properties"]["components"]["items"]["properties"]["teacher_quote_id"]["enum"] == ["T1"]
     assert result["teaching_plan"]["query_plan"]["goals"][0]["components"][0]["description"] == "解释机制"
     assert "query_goals" not in result["teaching_plan"]

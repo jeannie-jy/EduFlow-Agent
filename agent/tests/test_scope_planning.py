@@ -130,18 +130,18 @@ async def test_terminal_planning_failure_is_checkpointed_and_skips_downstream_no
 
     import agents.graph as graph_module
 
-    knowledge, coder = AsyncMock(), AsyncMock()
+    knowledge, modules = AsyncMock(), AsyncMock()
     async def planner(_state):
         return {"planning_failure": {"code": "task_scope_review_rejected"}, "status": "failed",
                 "teaching_plan": {"scope_replanning": {"status": "rejected"}}}
-    with patch.multiple(graph_module, _planner_node=planner, _knowledge_node=knowledge, _coder_node=coder):
+    with patch.multiple(graph_module, _planner_node=planner, _knowledge_node=knowledge, _modules_node=modules):
         graph = graph_module.build_graph(checkpointer=MemorySaver())
         config = {"configurable": {"thread_id": "scope-refusal"}}
         result = await graph.ainvoke({"workflow_entry": "planner"}, config)
         stored = await graph.aget_state(config)
     assert result["status"] == "failed" and stored.values["planning_failure"]
     knowledge.assert_not_awaited()
-    coder.assert_not_awaited()
+    modules.assert_not_awaited()
 
 
 @pytest.mark.asyncio

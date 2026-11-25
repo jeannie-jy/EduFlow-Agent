@@ -1,5 +1,7 @@
 """Shared fact-bound presentation contract for initial and batched generation."""
 
+from services.evidence_positions import bound_position
+
 FACT_PRESENTATION_RULE = (
     "事实包逐帧对齐约束：先选本帧fact_ids，再确定标题、代码高亮、图形和状态；"
     "这些内容必须解释同一个操作时刻。不要用算法结束状态展示首次发现、条件判断或入队顺序。"
@@ -18,6 +20,30 @@ FACT_PRESENTATION_RULE = (
     "每项可见用途、接口功能和因果关系也须由本帧选中的事实支持；"
     "若事实未提供，不因别处源码相关就补写到表格或状态中。"
     "同一帧需要展示多个步骤时，fact_ids须覆盖每个步骤，不能仅选择最后一步的事实却展示完整过程。"
+    "若并列展示代码与步骤表，两者须覆盖同一组操作。表中有一步无法在代码块逐字展示时，"
+    "只用有引用的步骤表，或把该步单独成帧，不能让不完整的代码块看起来展示了完整过程。"
+    "教师只要求解释源码时，优先使用带引用的源码或步骤表；没有证据支持的运行快照留空。"
+    "来源文件名、路径与版本属于引用信息，不能作为可编辑参数。只有教师要求交互或计划包含模拟时才创建交互参数。"
+    "只有本帧摘录能证实顺序时才使用序号或先后措辞，独立语句的并列摘录本身不能证明顺序。"
     "‘如果依据不足则保留缺口’是条件交付规则，不意味着一定存在缺口；"
     "仅展示事实包已标明的缺失组件，不另设一致性、覆盖完整性等未被请求的问题并声称缺证。"
 )
+
+
+def presentation_evidence(pack, sources):
+    """Send only the accepted facts and excerpts needed to build frames."""
+    catalog = {(row.get("source_id"), row.get("version"), str(row.get("chunk_id"))): row
+               for row in sources}
+    facts = []
+    for fact in pack.get("facts", []):
+        excerpts = []
+        for ref in fact["evidence_refs"]:
+            excerpt = {key: ref[key] for key in ("title", "locator", "quote")}
+            source = catalog.get((ref["source_id"], ref["version"], str(ref["chunk_id"])))
+            if position := bound_position(source, ref):
+                excerpt["canonical_position"] = position
+            excerpts.append(excerpt)
+        facts.append({key: fact[key] for key in ("fact_id", "statement", "goal_ids")}
+                     | {"component_ids": fact.get("component_ids", []), "excerpts": excerpts})
+    return {"facts": facts, "missing_goal_ids": pack.get("missing_goal_ids", []),
+            "missing_component_ids": pack.get("missing_component_ids", [])}

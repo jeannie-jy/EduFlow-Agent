@@ -3,6 +3,7 @@
 from copy import deepcopy
 
 from services.query_plan import QueryPlanContractError
+from services.task_scope import UnrequestedOutputOrder
 from services.task_scope_review import apply_scope_review, scope_review_input
 from services.teaching_evidence import digest
 
@@ -46,7 +47,7 @@ CONTRACT_ERRORS = {"invalid_scoped_goals", "invalid_task_scope_topic", "explicit
     "requirement_task_anchor_required", "invalid_task_scope_text", "task_anchor_not_in_user_request",
     "prerequisite_dependency_required", "unknown_prerequisite_requirement", "invalid_premise_basis",
     "source_condition_task_quote_must_be_empty",
-    "unknown_teacher_quote_id",
+    "unknown_teacher_quote_id", "unrequested_edge_batch_assumption", "unrequested_output_order",
     "invalid_query_plan", "invalid_query_goal_fields", "invalid_query_plan_text", "invalid_query_goal_kind",
     "query_plan_list_budget", "duplicate_query_plan_component", "duplicate_query_goal"}
 
@@ -74,7 +75,7 @@ async def resolve_scope(topic, initial, *, normalize, review, replan, project_co
             code = str(error) if str(error) in CONTRACT_ERRORS else "invalid_task_scope_contract"
             event["contract_error"] = code
             feedback = {"code": code}
-            if isinstance(error, QueryPlanContractError):
+            if isinstance(error, (QueryPlanContractError, UnrequestedOutputOrder)):
                 event["contract_details"] = deepcopy(error.details)
                 feedback["contract_details"] = deepcopy(error.details)
         else:

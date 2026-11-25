@@ -28,6 +28,28 @@ def element(text: str, *, page: int | None = None, category: str = "NarrativeTex
     return SimpleNamespace(text=text, metadata=SimpleNamespace(page_number=page), category=category)
 
 
+def test_python_index_keeps_exact_contiguous_source_for_function_ranking():
+    from services.source_function_ranking import rank_function_scope
+    from services.structured_material import from_text
+
+    text = ("def target():\n" + "    # 教学说明\n\n" * 130 + "    return 42\n\n"
+            + "def caller():\n    return target()\n")
+    doc = from_text(text, format="txt")
+    chunks = chunks_from_document(doc, source_filename="example.py")["chunks"]
+    rows = []
+    cursor = 0
+    for index, chunk in enumerate(chunks):
+        start, end = map(int, chunk["locator"].rsplit(":", 1)[1].split("-"))
+        assert start <= cursor and text[start:end] == chunk["content"]
+        cursor = end
+        rows.append({**chunk, "source_key": "example", "version": "v1", "chunk_id": str(index)})
+    assert cursor == len(text)
+    _, scoped = rank_function_scope(rows, filename="example.py", topic="解释 target",
+                                   goal={"description": "return", "queries": []})
+    assert scoped["function"] == "target"
+    assert scoped["scoped_chunk_count"] > 1
+
+
 def test_markdown_headings_and_full_length_chunks(tmp_path: Path):
     path = tmp_path / "lesson.md"
     path.write_text("ignored", encoding="utf-8")

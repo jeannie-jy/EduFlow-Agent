@@ -238,7 +238,13 @@ class WebRetriever:
                     "replay_reason": "prior_web_attempt_failed_no_automatic_replay",
                     "usage": list(self.usage), "search_requests": self.search_count,
                     "extract_requests": self.extract_count}
-        from services.web_query_generation import PROMPT_VERSION, QueryRejected, generate_queries, query_input, validate_queries
+        from services.web_query_generation import (
+            PROMPT_VERSION,
+            QueryRejected,
+            generate_queries,
+            query_input,
+            validate_queries,
+        )
         started = perf_counter()
         audit = {"prompt_version": PROMPT_VERSION, "cache_hit": False,
                  "calls": self.query_generation_count, "status": "pending"}

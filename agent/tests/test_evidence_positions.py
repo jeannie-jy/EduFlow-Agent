@@ -6,6 +6,9 @@ import pytest
 
 from services.evidence_positions import canonical_position
 from services.evidence_review import review_input
+from services.fact_presentation import presentation_evidence
+from services.fact_selectors import choices
+from services.visual_evidence import _payload
 
 
 def recorded_sources():
@@ -58,3 +61,32 @@ def test_positions_preserve_source_version_section_and_quote_offsets():
     assert pos == {"source_id": source["source_id"], "version": source["version"],
                    "section_locator": "section:1", "start": 1010, "end": 1017,
                    "use": "textual_order_only"}
+
+
+def test_recorded_order_references_are_available_when_selecting_and_reviewing_visuals():
+    sources = recorded_sources()
+    refs = [
+        {key: source[key] for key in ("source_id", "version", "chunk_id", "locator")}
+        | {"tag": f"E{i}", "title": "bfs.jl", "quote": source["content"], "start": 0,
+           "end": len(source["content"])}
+        for i, source in enumerate(sources, 1)
+    ]
+    pack = {"facts": [{"fact_id": "f", "statement": "Text order", "premises": [], "goal_ids": ["g1"],
+                      "evidence_refs": refs}]}
+    dsl = {"frames": [{"frame_id": "f_001", "fact_ids": ["f"]}]}
+    payload = _payload(dsl, pack, "test", sources)
+    first, second = payload["quoted_spans"]
+    assert first["canonical_position"]["end"] <= second["canonical_position"]["start"]
+    excerpts = presentation_evidence(pack, sources)["facts"][0]["excerpts"]
+    assert [excerpt["quote"] for excerpt in excerpts] == [first["quote"], second["quote"]]
+    assert [excerpt["canonical_position"] for excerpt in excerpts] == [
+        first["canonical_position"], second["canonical_position"]]
+    for source, span in zip(sources, payload["quoted_spans"], strict=True):
+        assert span["quote"] == source["content"]
+        options = choices(source)
+        assert options
+        assert all(option["canonical_position"]["use"] == "textual_order_only" for option in options)
+    changed = deepcopy(sources)
+    changed[0]["content"] = "x" * len(changed[0]["content"])
+    assert "canonical_position" not in _payload(dsl, pack, "test", changed)["quoted_spans"][0]
+    assert "canonical_position" not in presentation_evidence(pack, changed)["facts"][0]["excerpts"][0]

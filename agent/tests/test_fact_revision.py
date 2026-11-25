@@ -30,6 +30,21 @@ async def supported(pack, _sources):
                          "reason": "Synthetic review fixture, not acceptance proof."} for fact in pack["facts"]]}
 
 
+@pytest.mark.asyncio
+async def test_repair_does_not_re_review_reworded_covered_components(fixture):
+    topic, plan, sources, initial = fixture
+    duplicate = {**initial[0], "statement": "松弛会更新暂定距离"}
+    review = AsyncMock(side_effect=supported)
+    pack, result = await revise_facts_bounded(
+        topic, plan, {"sources": sources}, initial, retrieve=AsyncMock(),
+        repair=AsyncMock(return_value=[duplicate]), review=review, retrieval_limit=0,
+    )
+    assert review.await_count == 1
+    assert len(pack["facts"]) == 1
+    assert result["fact_revision"]["stop_reason"] == "no_new_valid_facts"
+    assert pack["missing_component_ids"] == ["g1.c2", "g1.p1"]
+
+
 def test_real_recursive_scan_feedback_identifies_unmatched_formula_without_accepting_it():
     import json
     from copy import deepcopy
@@ -343,7 +358,7 @@ async def test_main_node_uses_components_and_bounded_review_repair_without_legac
 
 @pytest.mark.asyncio
 async def test_budget_partial_blocks_coder_module_and_quality_model_calls(fixture):
-    from agents.nodes import coder_node, quality_node
+    from agents.nodes import generate_frames_dsl, quality_node
     from generators.frames_generator import FramesGenerator
 
     topic, plan, sources, initial = fixture
@@ -352,7 +367,7 @@ async def test_budget_partial_blocks_coder_module_and_quality_model_calls(fixtur
     state = {"user_input": topic, "teaching_plan": plan, "knowledge_graph": knowledge,
              "constraints": {"knowledge_scope": "selected_materials"}, "retrieval": {"sources": sources}, "project_id": "project"}
     with patch("agents.nodes.call_llm_structured", new=AsyncMock(side_effect=AssertionError("billing after budget stop"))) as calls:
-        coded = await coder_node(state)
+        coded = await generate_frames_dsl(state)
         quality = await quality_node({**state, "dsl": coded["dsl"]})
     calls.assert_not_awaited()
     assert coded["dsl"]["frames"] and quality["quality_report"]["is_blocking"]

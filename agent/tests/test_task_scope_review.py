@@ -199,3 +199,23 @@ def test_explicit_questions_and_necessary_applicability_remain_advisory_only():
     receipt = apply_scope_review(topic, plan, response, require_relations=True)
     assert receipt["status"] == "advisory_accepted"
     assert receipt["semantic_alignment_verified"] is False
+
+
+def test_coordinated_questions_share_exact_teacher_quote_without_erasing_veto():
+    _, plan, response = relation_response()
+    topic = "仅依据 dijkstra.py，说明 reverse_path 的初始化、循环条件、顶点插入和父节点移动。"
+    for row in response["components"]:
+        row["teacher_quote"] = "说明 reverse_path 的循环条件"
+    with pytest.raises(ValueError, match="invalid_task_relation"):
+        apply_scope_review(topic, plan, response, require_relations=True)
+    for row in response["components"]:
+        row.pop("teacher_quote")
+        row["teacher_quote_id"] = "T1"
+    response["components"][0]["scope_kind"] = "retrieval_preparation"
+    receipt = apply_scope_review(topic, plan, response, require_relations=True)
+    assert receipt["status"] == "rejected"
+    assert all(row["teacher_quote"] == topic for row in receipt["response"]["components"])
+    assert "teacher_quote_id" in response["components"][0]
+    response["components"][0]["teacher_quote_id"] = "T99"
+    with pytest.raises(ValueError, match="invalid_teacher_review_quote_id"):
+        apply_scope_review(topic, plan, response, require_relations=True)

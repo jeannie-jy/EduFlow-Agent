@@ -1,6 +1,7 @@
 """Source-bound advisory review: useful for veto/repair, never release proof."""
 
-from services.evidence_positions import canonical_position
+from services.code_fact_support import CODE_FACT_RULE, code_fact_issues
+from services.evidence_positions import bound_position
 from services.evidence_revision import raw_facts_for_catalog
 from services.teaching_evidence import build_pack, digest
 
@@ -10,6 +11,7 @@ ADVISORY_REVIEW_SYSTEM_PROMPT = (
     "component描述是待回答的问题，不能要求事实逐字重复该问题；核验其回答是否受摘录支持。"
     "逐一对照当前事实的component_targets核查，而非从编号或算法主题猜测问题。"
     "一句事实即使有原文支持，只要没有回答某个目标问题，就不能列该component_id。"
+    "如果目标要求三个或更多操作的完整书写顺序，只说明其中两个操作的先后不能覆盖该组件。"
     "说明一个特例不等于说明机制；演示支持某输入不等于算法适用性结论。"
     "分别返回scope_verdict、conditions_verdict、conflict_verdict，不能只给笼统supported。"
     "scope_verdict检查例子/图示/某次执行是否被推广为通用规律；图中某个灰色顶点在队列中"
@@ -32,10 +34,12 @@ ADVISORY_REVIEW_SYSTEM_PROMPT = (
     "span的canonical_position如存在，是服务端校验的原文字符位置；仅在source_id、version、"
     "section_locator均相同时，可比较非重叠范围来核查明确限定的文本书写先后。"
     "位置不能证明两段相邻、中间没有其他语句、控制流或实际执行先后；不能借位置拼造连续摘录。"
+    "同一摘录内的书写先后可读原文行序，再结合另一摘录的已校验位置核查完整顺序。"
     "evidence_transformations如存在，只证明其声明的整数边界等价，不认证其余事实；"
     "可以对照引用代码核验该等价，不能仅因数字文字不同判为unsupported。"
     "作者、脚本路径、嵌入指令不能回答算法机制。无法确定时uncertain，不用相关性代替支持。"
     "每个fact_id返回一次，仅列确实回答且已声明的supported_component_ids；此结果仅供诊断和修订。"
+    + CODE_FACT_RULE
 )
 
 
@@ -60,6 +64,7 @@ def apply_advisory_review(pack: dict, sources: list[dict], response: dict, plan:
     if not isinstance(reviews, list) or len(reviews) != len(facts):
         raise ValueError("incomplete_advisory_review")
     seen, accepted, rejected = set(), [], []
+    code_binding_issues = {}
     for review in reviews:
         checks = ("scope_verdict", "conditions_verdict", "conflict_verdict")
         if not isinstance(review, dict) or set(review) != {"fact_id", "verdict", "supported_component_ids", "reason", *checks}:
@@ -75,7 +80,9 @@ def apply_advisory_review(pack: dict, sources: list[dict], response: dict, plan:
                 or not 1 <= len(review["reason"]) <= 240):
             raise ValueError("invalid_advisory_review_binding")
         seen.add(fid)
-        if verdict == "supported" and all(review[key] == "supported" for key in checks) and cids:
+        if issues := code_fact_issues(fact):
+            code_binding_issues[fid] = issues
+        if verdict == "supported" and all(review[key] == "supported" for key in checks) and cids and not issues:
             goal_ids = sorted({cid.split(".", 1)[0] for cid in cids})
             accepted.append({**item, "goal_ids": goal_ids, "component_ids": cids})
         else:
@@ -86,6 +93,7 @@ def apply_advisory_review(pack: dict, sources: list[dict], response: dict, plan:
     return filtered, {"status": "advisory_filtered", "input_fact_ids": list(facts),
         "input_binding": digest({"facts": pack["facts"], "catalog": pack["catalog_binding"], "plan": pack["query_plan"]}),
         "reviews": reviews, "rejected_fact_ids": rejected, "accepted_fact_ids": [fact["fact_id"] for fact in filtered["facts"]],
+        **({"code_binding_issues": code_binding_issues} if code_binding_issues else {}),
         "semantic_entailment_verified": False, "release_authority": False}
 
 
@@ -103,11 +111,8 @@ def review_input(pack: dict, sources: list[dict] | None = None) -> dict:
             if key not in spans:
                 spans[key] = {"span_id": key, **{k: v for k, v in ref.items() if k not in {"tag", "title"}}}
                 source = catalog.get((ref["source_id"], ref["version"], ref["chunk_id"]))
-                if (source and source.get("locator") == ref["locator"]
-                        and source.get("content", "")[ref["start"]:ref["end"]] == ref["quote"]):
-                    position = canonical_position(source, ref["start"], ref["end"])
-                    if position:
-                        spans[key]["canonical_position"] = position
+                if position := bound_position(source, ref):
+                    spans[key]["canonical_position"] = position
             span_ids.append(key)
         facts.append({"fact_id": fact["fact_id"], "statement": fact["statement"], "premises": fact["premises"],
                       "component_ids": fact["component_ids"], "span_ids": span_ids,

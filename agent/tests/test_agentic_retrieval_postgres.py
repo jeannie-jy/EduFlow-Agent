@@ -55,7 +55,7 @@ async def test_actual_goal_retrieval_rank_restore_and_owner_project_scope(monkey
             await session.execute(text("""INSERT INTO materials(id,owner_id,original_filename,stored_filename,media_type,size_bytes,status,is_library)
                 VALUES (:id,:owner,'bfs.md','bfs.md','text/markdown',100,'parsed',true)"""), {"id": material, "owner": owner})
             result = await index_source(session, source_key=teacher_source_key(material), scope="teacher",
-                title="synthetic BFS", version="goal-fixture-v3", chunks=chunks, owner_id=owner,
+                title="synthetic.r", version="goal-fixture-v3", chunks=chunks, owner_id=owner,
                 material_id=material, publish=True, allow_embedding=False)
             await session.execute(text("INSERT INTO project_knowledge_sources(project_id,source_id) VALUES (:project,:source)"),
                                   {"project": project, "source": uuid.UUID(result["source_id"])})
@@ -75,6 +75,19 @@ async def test_actual_goal_retrieval_rank_restore_and_owner_project_scope(monkey
             assert any("first-in first-out" in row["content"] for row in found["sources"])
             assert any("O(V+E)" in row["content"] for row in found["sources"])
             assert not any("avmetadata" in row["content"] for row in found["sources"])
+            from services.knowledge_library import search_library
+
+            async with sessions() as session:
+                scoped = {"owner_id": owner, "project_id": project, "scope_filter": "teacher"}
+                assert await search_library(session, "breadth-first search", material_filename="synthetic.r", **scoped)
+                assert not await search_library(session, "breadth-first search", material_filename="other.r", **scoped)
+                assert not await search_library(session, "breadth-first search", material_filename="synthetic.r",
+                                                **{**scoped, "project_id": foreign})
+                bounded_source = await search_library(session, "totally-unmatched", top_k=40,
+                                                      candidate_profile="agentic_v3",
+                                                      material_filename="synthetic.r", **scoped)
+                assert len(bounded_source) == len(chunks)
+                assert "scoped_source" in bounded_source.diagnostics["contributing_channels"]
             for row in found["sources"]:
                 start, end = map(int, row["locator"].split("char:")[1].split("-"))
                 assert row["content"] == raw[start:end]

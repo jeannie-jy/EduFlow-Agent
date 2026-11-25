@@ -34,6 +34,20 @@ def response(kwargs, verdict="supported"):
 
 
 @pytest.mark.asyncio
+async def test_visual_review_rejects_changed_position_metadata():
+    artifact, pack, sources, _ = fixture()
+    sources[0].update(content_kind="code", parent_key="a" * 64, block_id="b" * 64, heading_path=[])
+
+    async def review(**kwargs):
+        assert json.loads(kwargs["user_message"])["quoted_spans"][0]["canonical_position"]
+        sources[0].pop("block_id")
+        return response(kwargs)
+
+    checked = await review_visuals_once(artifact, pack, sources, llm_call=review)
+    assert checked["visual_evidence_audit"]["reason_code"] == "visual_review_input_changed"
+
+
+@pytest.mark.asyncio
 async def test_exact_supported_review_is_bound_and_survives_citation_rendering():
     artifact, pack, sources, _ = fixture()
     model = AsyncMock(side_effect=lambda **kwargs: response(kwargs))
@@ -49,6 +63,100 @@ async def test_exact_supported_review_is_bound_and_survives_citation_rendering()
     assert checked["visual_evidence_audit"]["semantic_entailment_verified"] is False
     ensure_exportable(checked)
     ensure_exportable(apply_pack(checked, pack, sources, render=True))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("anchor", ["missing", "foreign_quote", "source_conflict"])
+async def test_final_quality_requires_source_bound_correctness_findings(anchor):
+    from agents.nodes import quality_node
+
+    artifact, _, sources, plan = fixture()
+    statement = "队列删除元素" if anchor == "source_conflict" else "队列追加元素"
+    pack = build_pack([{"statement": statement, "premises": [], "goal_ids": ["g1"],
+                        "evidence_refs": [{"tag": "E1", "quote": sources[0]["content"]}]}], sources, plan)
+    artifact["frames"][0]["fact_ids"] = [pack["facts"][0]["fact_id"]]
+    artifact = apply_pack(artifact, pack, sources)
+    checked = await review_visuals_once(
+        artifact, pack, sources, llm_call=AsyncMock(side_effect=lambda **kw: response(kw)),
+    )
+    fact = pack["facts"][0]
+    issue = {"severity": "high", "type": "correctness_error", "frame_id": "f1",
+             "description": "Review finding"}
+    if anchor != "missing":
+        issue.update(finding="source_conflict", fact_id=fact["fact_id"], observed_text=fact["statement"],
+                     source_quote=sources[0]["content"] if anchor == "source_conflict" else "A different source.")
+
+    async def final_review(**kwargs):
+        assert fact["statement"] in kwargs["user_message"]
+        assert sources[0]["content"] in kwargs["user_message"]
+        assert "removed_state_keys" in kwargs["user_message"]
+        assert "source_conflict" in kwargs["system_prompt"]
+        return {"scores": {}, "overall_score": 0.5, "issues": [issue], "is_blocking": True}
+
+    with patch("agents.nodes.call_llm_structured", new=final_review):
+        result = await quality_node({"dsl": checked, "constraints": checked["constraints"]})
+
+    report = result["quality_report"]
+    finding = next(row for row in report["issues"] if row["type"] == "correctness_error")
+    assert report["is_blocking"] == (anchor == "source_conflict")
+    assert finding["severity"] == ("high" if anchor == "source_conflict" else "medium")
+
+
+@pytest.mark.asyncio
+async def test_final_quality_rejects_tampered_source_frame_before_model_review():
+    from agents.nodes import quality_node
+
+    artifact, pack, sources, _ = fixture()
+    checked = await review_visuals_once(
+        artifact, pack, sources, llm_call=AsyncMock(side_effect=lambda **kw: response(kw)),
+    )
+    checked["frames"][0]["narration"] = "队列删除元素。"
+    with patch("agents.nodes.call_llm_structured", new_callable=AsyncMock) as model:
+        result = await quality_node({"dsl": checked, "constraints": checked["constraints"]})
+    model.assert_not_awaited()
+    assert result["quality_report"]["is_blocking"] is True
+    assert result["quality_report"]["evidence_validation"]["failure_type"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change_protected_frame", [False, True])
+async def test_final_state_repair_stays_scoped_and_rechecks_quality(change_protected_frame):
+    from types import SimpleNamespace
+
+    from services.module_quality import review_module
+
+    artifact, pack, sources, _ = fixture()
+    artifact["frames"].append({**deepcopy(artifact["frames"][0]), "frame_id": "f2"})
+    visual_review = AsyncMock(side_effect=lambda **kw: response(kw))
+    original = await review_visuals_once(artifact, pack, sources, llm_call=visual_review)
+    repaired = deepcopy(original)
+    repaired["frames"][0]["state_snapshot"] = {"step": "append"}
+    if change_protected_frame:
+        repaired["frames"][1]["title"] = "Unexpected change"
+    repaired = await review_visuals_once(repaired, pack, sources, llm_call=visual_review)
+    generator = SimpleNamespace(validate=lambda _: [], generate=AsyncMock(return_value=repaired))
+    finding = {"severity": "high", "type": "state_inconsistency", "frame_id": "f1", "description": "Bad state"}
+    reviewer = AsyncMock(side_effect=[
+        {"quality_report": {"is_blocking": True, "issues": [finding]}},
+        {"quality_report": {"is_blocking": False, "issues": []}},
+    ])
+    with patch("agents.nodes.quality_node", new=reviewer):
+        output, report = await review_module("frames", generator, original,
+                                             {"constraints": original["constraints"]}, {})
+    repair_context = generator.generate.await_args.kwargs["frame_context"]
+    assert repair_context["regenerate_scope"] == {"type": "single_frame", "frame_ids": ["f1"]}
+    assert repair_context["locked_frame_ids"] == ["f2"]
+    assert report["repair_attempts"] == 1
+    assert report["status"] == ("failed" if change_protected_frame else "passed")
+    assert output["frames"][1] == original["frames"][1]
+    assert reviewer.await_count == (1 if change_protected_frame else 2)
+
+
+def test_source_narration_excerpt_keeps_complete_sentences():
+    from services.source_quality import narration_excerpt
+
+    assert narration_excerpt("句子完整。后面一条被省略。", limit=8) == ("句子完整。", True)
+    assert narration_excerpt("x" * 500, limit=8) == ("", True)
 
 
 @pytest.mark.asyncio
@@ -323,13 +431,13 @@ async def test_missing_fact_pack_does_not_add_a_provider_request():
 
 @pytest.mark.asyncio
 async def test_production_coder_path_runs_the_same_bound_visual_veto(monkeypatch):
-    from agents.nodes import coder_node
+    from agents.nodes import generate_frames_dsl
 
     artifact, pack, sources, plan = fixture()
     model = AsyncMock(side_effect=lambda **kwargs: response(kwargs, "uncertain"))
     with (patch("agents.nodes._generate_coder_batches", new=AsyncMock(return_value={"frames": artifact["frames"]})),
           patch("agents.llm_client.call_llm_structured", new=model)):
-        result = await coder_node({"teaching_plan": plan, "knowledge_graph": {"sources": sources, "teaching_evidence_pack": pack},
+        result = await generate_frames_dsl({"teaching_plan": plan, "knowledge_graph": {"sources": sources, "teaching_evidence_pack": pack},
             "retrieval": {"sources": sources}, "constraints": {"knowledge_scope": "selected_materials"},
             "user_input": "Explain append", "project_id": "synthetic", "coder_batch_mode": True})
     assert model.await_count == 1

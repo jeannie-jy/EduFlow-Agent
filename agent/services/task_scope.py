@@ -11,6 +11,28 @@ import re
 
 from services.query_plan import build_query_plan, query_goals_schema
 
+OPERATION_SCOPE_RULE = (
+    "拆分实现问题时保留教师原问的操作对象、数量和粒度。"
+    "例如‘为每个顶点准备邻接表’和‘添加一条边时写入哪些方向’分别核查初始化和单次添加。"
+    "不能据此假定存在遍历边集合的循环、批量添加过程或将单个目标转换为目标集合。"
+    "尚未读源码时，问‘如何为每个顶点准备邻接表’‘添加一条边时更新哪些邻接表’"
+    "或‘如何把该目标传给核心’，不把猜测写进目标、必答项、提纲或检索词。"
+    "教师明确询问批量处理、遍历或集合转换时，保留该待查问题。"
+)
+_EDGE_ADDITION = re.compile(r"(?:添加|插入|加入|写入)(?:一条|单条|一条有向|一条无向)边|(?:有向|无向)[^，。；\n]{0,24}(?:添加|插入)")
+_EDGE_BATCH = re.compile(r"(?:遍历|扫描|迭代)(?:所有|全部|每条|输入的)?边(?:集合|列表|集|时|的过程)|批量(?:添加|插入)(?:边|多条边)|逐边写入")
+_EDGE_BATCH_REQUEST = re.compile(r"遍历|扫描|迭代|批量|每条边|所有边|全部边|逐边|边列表|边集合|边集|多条边")
+_OUTPUT_ORDER = re.compile(r"(?:输出|返回|展示|打印)(?:的)?(?:顺序|次序)")
+_ORDER_INTENT = re.compile(r"顺序|次序|先后|排序|排列|正序|逆序|倒序|从.+到.+输出|依次|先输出|后输出")
+
+
+class UnrequestedOutputOrder(ValueError):
+    def __init__(self, field, text, quote):
+        super().__init__("unrequested_output_order")
+        clauses = re.split(r"[、，,；;。？！?!]", text)
+        self.details = {"field": field, "text": text, "task_quote": quote,
+                        "flagged_clauses": [s.strip() for s in clauses if _OUTPUT_ORDER.search(s)]}
+
 SOURCE_CONTEXT_SCOPE_RULE = (
     "区分来源理解准备与教学前提：为读懂资料查找声明、初始化约定、上下文或某符号含义的来源，"
     "通常属于原问题的检索/解释过程，不因需要查找就新增独立premise。"
@@ -31,6 +53,7 @@ SOURCE_CONTEXT_SCOPE_RULE = (
     "按指定资料的书写顺序说明、忠实采用该实现而非其他实现惯例，是回答方式；"
     "不另建‘是否应按原文顺序’的适用前提。教师明确要求比较文本顺序与执行顺序时，仍须保留比较问题。"
     "若教师明确要求列出资料遗漏、比较覆盖范围或核验一个保证，则这些仍是真实待回答问题，不能删除。"
+    + OPERATION_SCOPE_RULE
 )
 
 
@@ -101,6 +124,7 @@ def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
         raise ValueError("invalid_scoped_goals")
     if not isinstance(topic, str) or not topic.strip():
         raise ValueError("invalid_task_scope_topic")
+    single_edge_request = _EDGE_ADDITION.search(topic) and not _EDGE_BATCH_REQUEST.search(topic)
     mandatory, anchors, conditions, extensions, inputs = [], [], [], [], []
     for raw in raw_goals:
         if not isinstance(raw, dict) or set(raw) != {
@@ -125,6 +149,9 @@ def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
                 start = topic.find(quote)
                 if start < 0:
                     raise ValueError("task_anchor_not_in_user_request")
+                if (raw["kind"] == "material" and "各做什么" in quote
+                        and _OUTPUT_ORDER.search(question) and not _ORDER_INTENT.search(topic)):
+                    raise UnrequestedOutputOrder(f"{gid}.c{index}", question, quote)
                 anchors.append({"component_id": f"{gid}.c{index}", "task_quote": quote,
                                 "start": start, "end": start + len(quote)})
         for row in premises:
@@ -162,6 +189,17 @@ def build_scoped_plan(raw_goals, topic: str) -> tuple[dict, dict]:
         # retained for review and cannot inflate the mandatory evidence budget.
         build_query_plan([canonical], topic)
         if raw["scope"] == "requested":
+            parallel_quote = next((a["task_quote"] for a in anchors
+                                   if a["component_id"].startswith(gid + ".") and "各做什么" in a["task_quote"]), None)
+            if raw["kind"] == "material" and parallel_quote and not _ORDER_INTENT.search(topic):
+                for field, text in [("description", canonical["description"]),
+                                    *((f"queries[{i}]", q) for i, q in enumerate(canonical["queries"]))]:
+                    if _OUTPUT_ORDER.search(text):
+                        raise UnrequestedOutputOrder(f"{gid}.{field}", text, parallel_quote)
+            if (raw["kind"] == "material" and single_edge_request
+                    and any(_EDGE_BATCH.search(text) for text in [canonical["description"], *questions,
+                                                                  *prerequisite_questions, *canonical["queries"]])):
+                raise ValueError("unrequested_edge_batch_assumption")
             mandatory.append(canonical)
         else:
             extensions.append(canonical)

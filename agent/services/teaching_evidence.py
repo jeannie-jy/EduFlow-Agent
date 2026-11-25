@@ -36,12 +36,16 @@ def digest(value: Any) -> str:
                                     separators=(",", ":"), allow_nan=False).encode()).hexdigest()
 
 
+def material_only_goals(pack: dict) -> bool:
+    goals = pack.get("goals", [])
+    return bool(goals) and all(goal.get("kind") == "material" for goal in goals)
+
+
 def finish_teaching_trace(dsl: dict, pack: dict | None = None) -> dict:
     """A complete lesson ends at the simulator's terminal state, never a model estimate."""
     result = deepcopy(dsl)
     if pack is not None and not any(goal.get("kind") == "simulation" for goal in pack.get("goals", [])):
-        goals = pack.get("goals", [])
-        if goals and all(goal.get("kind") == "material" for goal in goals):
+        if material_only_goals(pack):
             for frame in result.get("frames", []):
                 if not isinstance(frame, dict):
                     continue

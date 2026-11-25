@@ -162,6 +162,18 @@ def _backend(directory: str, device: str) -> LocalReranker:
     return LocalReranker(Path(directory), device)
 
 
+def check_reranker_runtime(directory: Path, device: str) -> dict:
+    """Load verified weights and score a relevance pair before formal evaluation."""
+    backend = _backend(str(directory.resolve()), device)
+    ranked, trace = backend.rank("Which data structure supports breadth-first traversal?", [
+        {"chunk_id": "unrelated", "content": "The school office assigns classroom seats."},
+        {"chunk_id": "relevant", "content": "Breadth-first search uses a FIFO queue to visit vertices."},
+    ])
+    if ranked[0]["chunk_id"] != "relevant":
+        raise ValueError("reranker_runtime_probe_failed")
+    return {**trace, "weights_sha256": WEIGHTS_SHA256}
+
+
 async def rerank_candidates(query: str, rows: list[dict]) -> tuple[list[dict], dict]:
     from config import get_settings
 

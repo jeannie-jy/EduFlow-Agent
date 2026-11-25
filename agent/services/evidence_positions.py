@@ -20,3 +20,13 @@ def canonical_position(source: dict, start: int, end: int) -> dict | None:
     return {"source_id": source["source_id"], "version": source["version"],
             "section_locator": section, "start": base + start, "end": base + end,
             "use": "textual_order_only"}
+
+
+def bound_position(source: dict | None, ref: dict) -> dict | None:
+    """Resolve a position only for the exact excerpt in the bound source."""
+    if not source or source.get("locator") != ref["locator"]:
+        return None
+    start, end = ref["start"], ref["end"]
+    if source.get("content", "")[start:end] != ref["quote"]:
+        return None
+    return canonical_position(source, start, end)

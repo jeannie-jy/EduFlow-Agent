@@ -6,8 +6,11 @@ import uuid
 from time import perf_counter
 
 from config import get_settings
+from services.code_operation_ranking import rank_code_operations
 from services.query_plan import validate_query_plan
+from services.queue_operation_ranking import rank_queue_operations
 from services.retrieval_diagnostics import trace_chunk
+from services.source_function_ranking import rank_function_scope
 
 
 def _identity(row):
@@ -32,12 +35,18 @@ def fuse_goal_candidates(searches: list[tuple[str, list[dict]]]) -> tuple[list[d
     return ranked[:40], ranked[40:]
 
 
+def goal_ranking_query(goal: dict) -> str:
+    """Preserve the teaching goal and the concrete questions that define it."""
+    parts = dict.fromkeys([goal["description"], *(item["description"] for item in goal["components"])])
+    return "\n".join(parts)[:1000]
+
+
 async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: str, owner_id: str,
                                    focus_goal_ids: list[str] | None = None,
                                    selected_materials_only: bool = True,
                                    include_project_materials: bool = True) -> dict:
     from db.database import async_session_factory
-    from services.knowledge_library import search_library
+    from services.knowledge_library import requested_material_filename, search_library
     from services.local_reranker import rerank_candidates
     from services.retrieval import (
         _has_substantive_material_content,
@@ -56,6 +65,8 @@ async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: 
             raise ValueError("unknown_focused_goal")
         goals = [goal for goal in goals if goal["goal_id"] in focus_goal_ids]
     traces, pools, query_cache = [], [], {}
+    filename = requested_material_filename(topic) if selected_materials_only else None
+    source_filter = {"material_filename": filename} if filename else {}
     try:
         async with async_session_factory() as session:
             for goal in goals:
@@ -65,7 +76,8 @@ async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: 
                         query_cache[query] = await search_library(session, query, top_k=40,
                             project_id=project if selected_materials_only or include_project_materials else None,
                             owner_id=owner if selected_materials_only or include_project_materials else None,
-                            scope_filter="teacher" if selected_materials_only else None, candidate_profile="agentic_v3")
+                            scope_filter="teacher" if selected_materials_only else None,
+                            candidate_profile="agentic_v3", **source_filter)
                     result = query_cache[query]
                     searches.append((query, [row for row in result if _has_substantive_material_content(row)]))
                     diagnostics.append({"query": query, **getattr(result, "diagnostics", {})})
@@ -87,11 +99,24 @@ async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: 
             ranked, rerank_trace = [], {"status": "not_needed", "reason": "empty_pool"}
         else:
             try:
-                ranked, rerank_trace = await rerank_candidates(goal["description"], pool)
+                ranking_query = goal_ranking_query(goal) if filename else goal["description"]
+                ranked, rerank_trace = await rerank_candidates(ranking_query, pool)
                 rerank_trace["status"] = "ok"
             except Exception as error:
                 ranked = pool
                 rerank_trace = {"status": "unavailable", "error_type": type(error).__name__, "fallback": "rrf"}
+        if any("scoped_source" in (search.get("contributing_channels") or []) for search in trace["searches"]):
+            ranked, function_scope = rank_function_scope(ranked, filename=filename, topic=topic, goal=goal)
+            if function_scope:
+                rerank_trace["function_scope"] = function_scope
+        if selected_materials_only:
+            goal_query = goal_ranking_query(goal)
+            ranked = rank_queue_operations(ranked, topic=topic, goal_query=goal_query)
+            ranked, code_ranking = rank_code_operations(
+                ranked, topic=topic, goal_description=goal["description"], goal_query=goal_query,
+            )
+            if code_ranking:
+                rerank_trace["code_ranking"] = code_ranking
         goal_rankings.append(ranked)
         trace.update({"ranked_chunks": [trace_chunk(row) for row in ranked],
                       "top5_chunk_ids": [str(row["chunk_id"]) for row in ranked[:5]], "reranker": rerank_trace})

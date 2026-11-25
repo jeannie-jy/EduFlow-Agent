@@ -13,6 +13,7 @@ from time import perf_counter
 from config import get_settings
 from services.evidence_revision import source_identity
 from services.query_plan import validate_query_plan
+from services.source_function_ranking import supports_function_ranking
 
 
 class EvidenceRetrievalSession:
@@ -49,15 +50,21 @@ class EvidenceRetrievalSession:
         return [g["goal_id"] for g in self.plan["goals"] if g["kind"] == "material"]
 
     async def _basic(self, query, goals):
+        from services.agentic_retrieval import goal_ranking_query
+        from services.knowledge_library import requested_material_filename
         from services.retrieval import retrieve_knowledge_context
 
         queries = list(dict.fromkeys([query, *(q for g in goals for q in g["queries"])]))
+        source_topic = self.topic if self.selected_only and requested_material_filename(self.topic) else query
         return await retrieve_knowledge_context(
-            query, queries=queries[:get_settings().retrieval_query_count],
+            source_topic,
+            queries=queries[:get_settings().retrieval_query_count],
             project_id=self.project_id if self.processing_allowed else None,
             owner_id=self.owner_id if self.processing_allowed else None,
             selected_materials_only=self.selected_only,
             use_library=True,
+            queue_topic=self.topic,
+            queue_goal_query="\n".join(goal_ranking_query(goal) for goal in goals),
         )
 
     async def _enhanced(self, plan, focus):
@@ -123,7 +130,7 @@ class EvidenceRetrievalSession:
                 raise ValueError("unknown_retrieval_goal")
             key = (query, tuple(sorted(set(focus))))
             if key in self.cache:
-                return deepcopy(self.result)
+                return {**deepcopy(self.result), "retrieval_outcome": self.cache[key].copy()}
             self.calls += 1
             if self.calls > get_settings().tool_max_calls:
                 return self._merge({"status": "budget_exceeded", "sources": [], "query": query})
@@ -139,21 +146,25 @@ class EvidenceRetrievalSession:
                           else "unavailable", "sources": [], "error_type": type(error).__name__}
             result["query"] = query
             merged = self._merge(result)
-            self.cache[key] = True
-            return merged
+            outcome = {"status": result.get("status"), "source_count": len(result.get("sources", []))}
+            self.cache[key] = outcome
+            return {**merged, "retrieval_outcome": outcome.copy()}
 
     async def _retrieve(self, query, focus):
         from services.gap_retrieval import assess_evidence
+        from services.knowledge_library import requested_material_filename
 
         goals = [g for g in self.plan["goals"] if g["goal_id"] in focus]
         components = [c["component_id"] for g in goals for c in g["components"]]
         if not goals:
             return {"status": "not_required", "sources": [], "strategy": "none"}
-        enhanced = self.upgraded or len(goals) > 1 or len(components) > 1
+        filename = requested_material_filename(self.topic) if self.selected_only else None
+        function_scope = supports_function_ranking(filename)
+        enhanced = self.upgraded or len(goals) > 1 or len(components) > 1 or function_scope
         initial = "agentic" if enhanced else "basic"
         if enhanced and not self.upgraded:
             self.direct_enhanced = True
-        reason = "multiple_components" if len(components) > 1 else "single_component"
+        reason = "source_function_scope" if function_scope else "multiple_components" if len(components) > 1 else "single_component"
         result = await self._enhanced(self.plan, focus) if enhanced else await self._basic(query, goals)
         self._capture_initial_ranking(result, focus)
         result = {**result, "initial_strategy": initial, "strategy": initial,

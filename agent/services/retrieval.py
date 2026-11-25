@@ -187,6 +187,8 @@ async def retrieve_knowledge_context(
     subject: str | None = None, difficulty: int | None = None,
     selected_materials_only: bool = False,
     use_library: bool = False,
+    queue_topic: str | None = None,
+    queue_goal_query: str | None = None,
 ) -> dict[str, Any]:
     settings = get_settings()
     search_queries = queries or [query]
@@ -207,9 +209,14 @@ async def retrieve_knowledge_context(
         import uuid
 
         from db.database import async_session_factory
-        from services.knowledge_library import search_library
+        from services.knowledge_library import requested_material_filename, search_library
         from services.knowledge_service import search_knowledge_pgvector
 
+        material_search = {}
+        if selected_materials_only:
+            material_search["scope_filter"] = "teacher"
+            if filename := requested_material_filename(query):
+                material_search["material_filename"] = filename
         fused: dict[str, dict[str, Any]] = {}
         async with async_session_factory() as session:
             for search_query in search_queries:
@@ -219,7 +226,7 @@ async def retrieve_knowledge_context(
                         project_id=uuid.UUID(project_id) if project_id else None,
                         owner_id=uuid.UUID(owner_id) if owner_id else None,
                         subject=subject, difficulty=difficulty,
-                        **({"scope_filter": "teacher"} if selected_materials_only else {}),
+                        **material_search,
                     )
                 else:
                     legacy_filters = {}
@@ -279,6 +286,18 @@ async def retrieve_knowledge_context(
             # A near-match for a broad objective must not license claims about
             # a named algorithm that is absent from the selected material.
             rows = []
+        if selected_materials_only:
+            from services.code_operation_ranking import rank_code_operations
+            from services.queue_operation_ranking import rank_queue_operations
+
+            ranked = [row for row in rows if not row.get("context_supplement")]
+            topic = queue_topic or query
+            ranked = rank_queue_operations(ranked, topic=topic, goal_query=queue_goal_query)
+            ranked, _ = rank_code_operations(
+                ranked, topic=topic, goal_description=queue_goal_query or query, goal_query=queue_goal_query or query,
+            )
+            reordered = iter(ranked)
+            rows = [row if row.get("context_supplement") else next(reordered) for row in rows]
     except Exception as exc:
         logger.warning("workflow retrieval unavailable; continuing without evidence: %s", exc)
         return {

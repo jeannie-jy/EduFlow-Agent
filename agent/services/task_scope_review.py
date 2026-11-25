@@ -4,7 +4,7 @@ This is model advice, not proof of intent alignment. It cannot rewrite a task,
 delete obligations or turn an input assumption into a source-backed fact.
 """
 
-from services.task_scope import SOURCE_CONTEXT_SCOPE_RULE
+from services.task_scope import SOURCE_CONTEXT_SCOPE_RULE, teacher_quote_choices
 from services.teaching_evidence import digest
 
 SCOPE_REVIEW_PROMPT = (
@@ -55,22 +55,24 @@ SCOPE_REVIEW_PROMPT = (
 )
 
 
-def scope_review_schema(*, component_plan: bool = True):
+def scope_review_schema(*, component_plan: bool = True, quote_choices: dict[str, str] | None = None):
     verdict = {"type": "string", "enum": ["supported", "unsupported", "uncertain"]}
     reason = {"type": "string", "minLength": 1, "maxLength": 240}
+    quote_field = "teacher_quote_id" if quote_choices else "teacher_quote"
+    quote_schema = {"type": "string", "enum": list(quote_choices)} if quote_choices else reason
     return {"type": "object", "properties": {
         "plan_verdict": verdict, "reason": reason,
         "missing_requirements": {"type": "array", "maxItems": 16, "items": {
-            "type": "object", "properties": {"teacher_quote": reason, "question": reason},
-            "required": ["teacher_quote", "question"], "additionalProperties": False}},
+            "type": "object", "properties": {quote_field: quote_schema, "question": reason},
+            "required": [quote_field, "question"], "additionalProperties": False}},
         "components": {"type": "array", "maxItems": 56 if component_plan else 0, "items": {
             "type": "object", "properties": {
                 "component_id": {"type": "string"}, "verdict": verdict, "reason": reason,
                 "task_relation": {"type": "string", "enum": ["explicit", "necessary_decomposition", "extra", "uncertain"]},
-                "teacher_quote": reason, "necessity": {"type": "string", "maxLength": 240},
+                quote_field: quote_schema, "necessity": {"type": "string", "maxLength": 240},
                 "scope_kind": {"type": "string", "enum": ["teaching_content", "applicability",
                                                             "delivery_control", "retrieval_preparation"]}},
-            "required": ["component_id", "verdict", "reason", "scope_kind", "task_relation", "teacher_quote", "necessity"], "additionalProperties": False}}},
+            "required": ["component_id", "verdict", "reason", "scope_kind", "task_relation", quote_field, "necessity"], "additionalProperties": False}}},
         "required": ["plan_verdict", "reason", "components", "missing_requirements"], "additionalProperties": False}
 
 
@@ -86,7 +88,32 @@ def scope_review_input(topic, plan):
     return payload
 
 
+def resolve_review_quotes(topic, response):
+    """Expand server-owned IDs without changing any review decision."""
+    if not isinstance(response, dict):
+        return response
+    choices = teacher_quote_choices(topic)
+    result = dict(response)
+    for field in ("components", "missing_requirements"):
+        rows = result.get(field)
+        if not isinstance(rows, list):
+            continue
+        resolved = []
+        for row in rows:
+            if not isinstance(row, dict) or "teacher_quote_id" not in row:
+                resolved.append(row)
+                continue
+            selector = row["teacher_quote_id"]
+            if "teacher_quote" in row or not isinstance(selector, str) or selector not in choices:
+                raise ValueError("invalid_teacher_review_quote_id")
+            resolved.append({**{key: value for key, value in row.items() if key != "teacher_quote_id"},
+                             "teacher_quote": choices[selector]})
+        result[field] = resolved
+    return result
+
+
 def apply_scope_review(topic, plan, response, *, require_relations=False):
+    response = resolve_review_quotes(topic, response)
     payload = scope_review_input(topic, plan)
     expected = {c["component_id"] for g in plan.get("query_plan", {}).get("goals", [])
                 for c in g["components"]}

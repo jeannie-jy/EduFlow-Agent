@@ -87,6 +87,7 @@ async def test_first_module_batch_binds_catalog_and_preserves_checked_failure(su
     # If initial citations are valid there is no repair call. On rejection we
     # retain that first failure rather than asking a synthetic repair to pass.
     with (patch("agents.llm_client.call_llm_structured", call),
+          patch("agents.nodes.quality_node", new=AsyncMock(return_value={"quality_report": {}})),
           patch("agents.nodes._repair_material_citations_once", new=AsyncMock(side_effect=lambda dsl, _: dsl))):
         _, output, issues, error = await _run_module("frames", FramesGenerator(), semaphore=asyncio.Semaphore(1), **kwargs)
     assert call.await_count == 1

@@ -316,7 +316,21 @@ def validate_document(value: object) -> dict:
     return value
 
 
-def chunks_from_document(document: dict) -> dict:
+def chunks_from_document(document: dict, *, source_filename: str = "") -> dict:
+    if Path(source_filename).suffix.lower() == ".py" and len(document["sections"]) == 1:
+        from services.source_function_ranking import python_function_ranges
+        from services.structured_material import exact_slices
+
+        section = document["sections"][0]
+        content = section["content"]
+        if python_function_ranges(content):
+            parent = hashlib.sha256(f"{section['locator']}\0{content}".encode()).hexdigest()
+            chunks = [{"section": section["section"][:500], "locator": f"{section['locator']};char:{start}-{end}",
+                       "content": excerpt, "content_kind": "code", "parent_key": parent,
+                       "block_id": parent, "heading_path": []}
+                      for start, end, excerpt in exact_slices(content, 0, len(content), preserve_whitespace=True)]
+            return validate_index_result({"chunks": chunks, "warnings": document["warnings"],
+                                          "total_chars": document["total_chars"]})
     if document.get("parser_version") == "structured-v3":
         from services.structured_material import chunks_from_structure
 

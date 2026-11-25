@@ -1,4 +1,5 @@
 # Frozen upstream snapshots are byte-addressed; never normalize their line endings.
+agent/data/knowledge_drafts/** -text
 agent/evals/datasets/teaching_public_20261012/sources/** -text whitespace=-blank-at-eol,-blank-at-eof
 agent/evals/datasets/teaching_public_20261012/*.json.gz -text
 agent/evals/datasets/opendsa_dependencies_20261013/** -text whitespace=-blank-at-eol,-blank-at-eof

@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import pytest
 
-from services.task_scope import build_scoped_plan
+from services.task_scope import UnrequestedOutputOrder, build_scoped_plan
 from services.teaching_evidence import build_pack
 
 
@@ -23,6 +23,42 @@ def test_small_task_has_one_obligation_and_optional_explanation_is_not_a_gap():
     assert scope["prerequisite_dependencies"] == []
     anchor = scope["requirement_anchors"][0]
     assert topic[anchor["start"]:anchor["end"]] == anchor["task_quote"]
+
+
+def test_parallel_operations_and_explicit_output_order_have_distinct_scope():
+    quote = "首次发现、等深发现、更深发现及反向恢复各做什么"
+    topic = f"只依据《祖先便签》的资料制作教学课件。只保留最短路线的所有前驱时，{quote}？"
+    goal = scoped_goal()
+    actions = ["首次发现", "等深发现", "更深发现", "反向恢复"]
+    goals = [dict(goal, description=action, requirements=[
+        {"question": f"{action}做什么？", "task_quote": quote}]) for action in actions]
+    extra = {"question": "资料中，反向恢复如何得到最终输出顺序？", "task_quote": quote}
+    goals[-1]["requirements"].append(extra)
+    with pytest.raises(ValueError, match="unrequested_output_order"):
+        build_scoped_plan(goals, topic)
+    explicit, _ = build_scoped_plan(goals, topic + "另请说明最终输出顺序。")
+    assert explicit["goals"][-1]["components"][-1]["description"] == extra["question"]
+    goals[-1]["requirements"].pop()
+    repaired, _ = build_scoped_plan(goals, topic)
+    assert [g["components"][0]["description"] for g in repaired["goals"]] == [f"{a}做什么？" for a in actions]
+
+
+@pytest.mark.parametrize("field", ["g1.c1", "g1.description", "g1.queries[0]"])
+def test_output_order_feedback_identifies_only_the_added_clause(field):
+    quote = "首次发现、等深发现、更深发现及反向恢复各做什么"
+    question = "反向恢复最短路线时，资料记载从哪一项开始、依据什么移到前一项、何时终止"
+    flagged = question + "、怎样恢复输出顺序？"
+    goal = scoped_goal(question)
+    goal["requirements"] = [{"question": flagged if field == "g1.c1" else question, "task_quote": quote}]
+    if field == "g1.description":
+        goal["description"] = flagged
+    if field == "g1.queries[0]":
+        goal["queries"] = [flagged]
+    with pytest.raises(UnrequestedOutputOrder) as caught:
+        build_scoped_plan([goal], quote + "？")
+    assert caught.value.details == {"field": field, "text": flagged, "task_quote": quote,
+                                    "flagged_clauses": ["怎样恢复输出顺序"]}
+    build_scoped_plan([goal], quote + "？还须解释最终输出顺序。")
 
 
 def test_necessary_preconditions_remain_mandatory_and_link_to_their_conclusion():
@@ -151,3 +187,15 @@ def test_long_request_falls_back_to_exact_text_without_truncating_or_minting_ids
     assert plan["goals"]
 
 
+def test_single_edge_scope_rejects_assumed_iteration_and_preserves_explicit_batch_requests():
+    teacher = "说明有向和无向添加分别写入哪些方向"
+    raw = {"description": "邻接表更新", "scope": "requested", "kind": "material",
+           "requirements": [{"question": "遍历边时如何写入邻接表", "task_quote": teacher}],
+           "premises": [], "queries": ["邻接表边写入"]}
+    with pytest.raises(ValueError, match="unrequested_edge_batch_assumption"):
+        build_scoped_plan([raw], teacher)
+    plan, _ = build_scoped_plan([raw], teacher + "，并说明遍历边时的更新")
+    assert plan["goals"][0]["components"][0]["description"] == "遍历边时如何写入邻接表"
+    raw["requirements"][0]["question"] = "添加一条边时分别如何写入邻接表"
+    plan, _ = build_scoped_plan([raw], teacher)
+    assert plan["goals"][0]["components"][0]["description"] == raw["requirements"][0]["question"]

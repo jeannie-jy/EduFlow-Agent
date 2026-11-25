@@ -44,9 +44,14 @@ def _repair_feedback(draft, raw_facts, receipts, current):
                 rejected[-1]["unmatched_index_formulas"] = [formula[:80] for formula in formulas[:8]]
     statements = {fact["fact_id"]: fact["statement"] for fact in draft.get("facts", [])}
     for receipt in receipts[:2]:
+        code_issues = receipt.get("code_binding_issues", {})
         excluded = set(receipt.get("rejected_fact_ids", []))
         for row in receipt.get("reviews", [])[:24]:
             if row.get("fact_id") in excluded:
+                if codes := code_issues.get(row["fact_id"]):
+                    rejected.extend({"statement": statements.get(row["fact_id"], ""),
+                                     "reason_code": code, "origin": "code_citation_check"} for code in codes)
+                    continue
                 rejected.append({"statement": statements.get(row["fact_id"], ""),
                                  "reason_code": "advisory_review_rejected", "reason": row.get("reason", ""),
                                  "origin": "advisory_review"})
@@ -160,14 +165,17 @@ async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, r
         candidate = build_pack(repaired_raw, sources, plan)
         trace["drafts"].append({"phase": "repair", "raw_facts": deepcopy(repaired_raw), "pack": deepcopy(candidate)})
         old_ids = {fact["fact_id"] for fact in pack["facts"]}
+        missing = set(pack["missing_component_ids"])
+        # Repair can fill gaps without spending a review on rephrased facts
+        # whose components were already accepted.
         new_facts = [item for item, fact in zip(raw_facts_for_catalog(candidate, sources), candidate["facts"], strict=True)
-                     if fact["fact_id"] not in old_ids]
+                     if fact["fact_id"] not in old_ids and missing.intersection(fact["component_ids"])]
         if not new_facts:
             return finish("no_new_valid_facts")
         candidate = await reviewed(build_pack(new_facts, sources, plan))
-        existing = raw_facts_for_catalog(pack, sources)
         additions = [item for item, fact in zip(raw_facts_for_catalog(candidate, sources), candidate["facts"], strict=True)
-                     if fact["fact_id"] not in old_ids]
+                     if fact["fact_id"] not in old_ids and missing.intersection(fact["component_ids"])]
+        existing = raw_facts_for_catalog(pack, sources)
         capacity = 24 - len(existing)
         trace["fact_budget_excluded_count"] = max(0, len(additions) - capacity)
         combined = build_pack([*existing, *additions[:capacity]], sources, plan)

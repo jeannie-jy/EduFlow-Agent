@@ -6,7 +6,12 @@ import pytest
 
 from services.model_budget import ModelBudgetExceeded
 from services.query_plan import build_query_plan
-from services.web_query_generation import QueryRejected, generate_queries, query_input, validate_queries
+from services.web_query_generation import (
+    QueryRejected,
+    generate_queries,
+    query_input,
+    validate_queries,
+)
 from services.web_retrieval import WebRetriever
 
 

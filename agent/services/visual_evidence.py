@@ -6,6 +6,8 @@ import json
 import uuid
 from copy import deepcopy
 
+from services.code_fact_support import CODE_FACT_RULE, code_fact_issues
+from services.evidence_positions import bound_position
 from services.teaching_evidence import (
     _canonical_gap_frame,
     apply_pack,
@@ -34,12 +36,16 @@ REVIEW_PROMPT = (
     "核查全部前提与范围；缺证诊断只能保留已提供的missing问题，不能伪造新保证。"
     "引用支持代码片段时仍检查高亮、表格、公式是否对应同一操作与条件，不以相关性替代支持。"
     "逐字摘录展示须确实来自本帧事实的evidence_ref_ids；摘录中未被解释的其他代码不自动成为新增教学结论。"
+    "只在同一来源、版本和章节内比较已校验且不重叠的canonical_position，以核验已引用事实的文本书写先后。"
+    "这些位置不能证明相邻、未引用内容、控制流或实际执行。"
     "原文视图修订仍须满足教师明确提出的教学表达要求，不能因摘录真实就忽略指定图示、推演或交互；无法判断则uncertain。"
     "每个frame_id恰好返回一次supported/unsupported/uncertain及理由；"
     "任一可见或状态断言不受支持则整帧不能supported。不修写画面、不使用外部知识补证。"
     "拒绝帧若仅缺少事实绑定，可以在suggested_fact_ids中建议facts目录已有的身份；不得据此判supported。"
     "无法通过补充已有事实解决时返回空数组；supported帧必须返回空数组。不新增事实或来源。"
     "该结果仅为来源复核建议，不能声称语义认证、独立验收或发布通过。"
+    + CODE_FACT_RULE
+    + "若某前提限制写入范围或端点数量，表格、标题和状态不得省略它；也不得把局部变量写成类字段。"
 )
 
 
@@ -62,7 +68,7 @@ def _schema(scope):
         "required": ["review_scope", "reviews"], "additionalProperties": False}
 
 
-def _payload(dsl, pack, scope):
+def _payload(dsl, pack, scope, sources):
     frames = dsl.get("frames", [])
     if not isinstance(frames, list) or any(not isinstance(frame, dict) for frame in frames):
         raise ValueError("invalid_visual_frames")
@@ -81,6 +87,8 @@ def _payload(dsl, pack, scope):
             raise ValueError("visual_claim_without_bound_facts")
     spans, facts = [], []
     refs = {}
+    catalog = {(source.get("source_id"), source.get("version"), source.get("chunk_id")): source
+               for source in sources}
     for fact in pack["facts"]:
         proof_ids = []
         for ref in fact["evidence_refs"]:
@@ -90,6 +98,9 @@ def _payload(dsl, pack, scope):
                 spans.append({"ref_id": refs[key], "source_tag": ref["tag"],
                     "source_id": ref["source_id"], "chunk_id": ref["chunk_id"], "version": ref["version"],
                     "title": ref["title"], "locator": ref["locator"], "quote": ref["quote"]})
+                source = catalog.get((ref["source_id"], ref["version"], ref["chunk_id"]))
+                if position := bound_position(source, ref):
+                    spans[-1]["canonical_position"] = position
             proof_ids.append(refs[key])
         facts.append({"fact_id": fact["fact_id"], "statement": fact["statement"],
                       "premises": fact["premises"], "evidence_ref_ids": proof_ids})
@@ -144,7 +155,7 @@ async def _review_visuals_once(dsl: dict, pack: dict, sources: list[dict], *, ll
         return _unavailable(dsl, pack, sources, "no_accepted_facts")
     scope = uuid.uuid4().hex
     try:
-        payload = _payload(dsl, pack, scope)
+        payload = _payload(dsl, pack, scope, sources)
     except (ValueError, TypeError, KeyError):
         return _unavailable(dsl, pack, sources, "visual_review_input_invalid_or_too_large")
     if not payload["frames"]:
@@ -154,6 +165,7 @@ async def _review_visuals_once(dsl: dict, pack: dict, sources: list[dict], *, ll
                                             "semantic_entailment_verified": False}
         return result
     reviewed_binding = binding(dsl, pack)
+    review_input_digest = digest(payload)
     if llm_call is None:
         from agents.llm_client import call_llm_structured
 
@@ -165,12 +177,18 @@ async def _review_visuals_once(dsl: dict, pack: dict, sources: list[dict], *, ll
                          {fact["fact_id"] for fact in pack["facts"]})
         # A changing artifact/catalog cannot borrow an earlier review receipt.
         validate_pack(pack, sources)
-        if binding(dsl, pack) != reviewed_binding:
+        if binding(dsl, pack) != reviewed_binding or digest(_payload(dsl, pack, scope, sources)) != review_input_digest:
             return _unavailable(dsl, pack, sources, "visual_review_input_changed")
     except Exception as error:
         return _unavailable(dsl, pack, sources,
             "budget_exceeded" if getattr(error, "code", None) == "budget_exceeded" else "visual_review_unavailable")
     result = deepcopy(dsl)
+    fact_issues = {fact["fact_id"]: issues for fact in pack["facts"] if (issues := code_fact_issues(fact))}
+    frame_facts = {frame["frame_id"]: frame["fact_ids"] for frame in payload["frames"]}
+    for row in rows:
+        issues = sorted({issue for fact_id in frame_facts[row["frame_id"]] for issue in fact_issues.get(fact_id, [])})
+        if issues:
+            row.update(verdict="unsupported", reason=", ".join(issues), suggested_fact_ids=[])
     rejected = {row["frame_id"] for row in rows if row["verdict"] != "supported"}
     if rejected:
         for frame in result["frames"]:
@@ -185,7 +203,7 @@ async def _review_visuals_once(dsl: dict, pack: dict, sources: list[dict], *, ll
     result["visual_evidence_policy"] = POLICY
     result["visual_evidence_audit"] = {"status": "rejected" if rejected else "advisory_supported",
         "reviewed_artifact_binding": reviewed_binding, "artifact_binding": binding(result, pack),
-        "review_input_sha256": digest(payload), "reviews": rows,
+        "review_input_sha256": review_input_digest, "reviews": rows,
         "semantic_entailment_verified": False, "release_authority": False}
     return result
 
