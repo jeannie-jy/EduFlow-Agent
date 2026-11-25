@@ -23,10 +23,10 @@
 
 > **v1.0.0 — 发布前质量与安全验收**
 >
-> 真实视频渲染、安全边界、故障恢复、对象存储迁移与公开部署保护门禁已完成工程化验收；前端门禁已全绿；Python 3.12 后端回归当前仍有 1 项 SSE 后台生产者测试失败；EduFlowBench v1 核心案例已完成一次带显式凭据和成本授权的在线质量基线，人工校准与真实 Tool Calling 评测仍待完成。
+> 完整项目发布验收进行中。已完成本地渲染、隔离 Compose 故障恢复和资料解析检查。统一证据的正式在线评测、真实 Tool Calling、人工校准和发布安全复核仍待完成。见[本轮验收回执](docs/release-acceptance-2026-11-14.md)。
 **本次更新 (v1.0.0)：**
 - **前端回归状态**：当前 Vitest 收集 44 个测试文件 / 316 项测试，`npm run verify`（类型检查、测试、生产构建与 Bundle Budget）已全部通过。
-- **后端回归状态**：Python 3.12 常规非在线、非渲染回归为 `1241 passed，1 failed，1 skipped，8 deselected`；失败项为 `test_background_producer_survives_consumer_disconnect`，对应最新持久化 SSE 后台生产者链路。
+- **后端回归状态**：Windows Python 3.12 离线回归 2451 项通过、24 项跳过、9 项取消选择。持久化 SSE 后台生产者断线用例通过。
 - **真实视频验收**：Manim/FFmpeg golden smoke、确定性布局审计（重叠/越界/文本截断）、双 Worker 并行与 Redis/PostgreSQL/MinIO 故障恢复验证通过。
 - **渲染安全加固**：无网络/无凭据 Sandbox、脚本摘要校验、路径与 symlink 越界拒绝、超时/OOM/工作区配额、恶意脚本、容器中断重启及孤儿 claim 回收验证通过。
 - **公开部署保护**：公开视频默认关闭；生产环境未完成任务级隔离与安全审批时 fail-closed。
@@ -53,13 +53,13 @@ EduFlow-Agent 是一个有状态 Agent 教学推演系统。用户通过自然�
 
 ## 核心特点
 
-- **统一 Agent 工作流**：Planner → Knowledge → Coder → Quality → Reflection 五个功能节点共享状态并形成生成、校验与修订闭环
+- **统一 Agent 工作流**：Planner → Approval（按需）→ Knowledge → Modules。每个模块在交付前完成检查及按需修订。
 - **Human-in-the-Loop 审批**：Planner 输出后中断等待教师确认/拒绝教学计划，支持从中断点恢复生成
 - **持久化 SSE 事件流**：生成进度先写入事件账本，支持断线重放、活动流发现与后台生产者和 HTTP 消费者解耦
 - **DSL 驱动的双路径渲染**：同一份中间表示（DSL）驱动 Web 交互推演 + Manim 视频导出
 - **逐帧交互式推演**：支持暂停、回退、调速，以及参数影响预览与受控重算
 - **教师工作台**：逐帧编辑、锁定、局部重生成、版本管理、反馈收集
-- **质量保障闭环**：自动 Schema 校验 + 状态一致性检查 + LLM 六维度评分 + Reflection 反思修订循环
+- **质量保障闭环**：各模块执行结构和业务检查。推演检查帧间状态与算法规则，文本成果审查教学内容，代码成果在隔离环境冒烟。
 - **资料解析**：PDF / PPTX / DOCX / Markdown / TXT 使用本地 Unstructured，PDF 支持按需中英文 OCR；代码文件纯文本预览，复杂表格与图片语义不在首版范围内
 - **模块化产出**：教学计划生成后按需勾选成果模块（思维导图 / 知识卡片 / 交互推演 / 对比分析 / 教学视频等），逐帧推演脚本作为基础成果自动生成
 
@@ -69,7 +69,7 @@ EduFlow-Agent 是一个有状态 Agent 教学推演系统。用户通过自然�
 |------|------|------|
 | **LLM** | DeepSeek（主）/阿里百炼（Qwen） | 生产通过服务端 KMS BYOK 调用固定官方端点；工作流默认模型为 `deepseek-v4-flash`，用户连接配置优先 |
 | **Embedding** | 阿里百炼 `text-embedding-v4`（1024维） | 生产 BYOK 语义检索；未配置时明确降级为关键词检索 |
-| **Agent 编排** | LangGraph | 5 节点 StateGraph + HITL interrupt + Postgres Checkpointer |
+| **Agent 编排** | LangGraph | Planner、Approval、Knowledge、Modules；PostgreSQL 检查点支持审批恢复 |
 | **后端** | Python 3.12+ / FastAPI | 异步 REST API + SSE 流式推送 + Alembic 数据库迁移 |
 | **前端** | React 18 + TypeScript + Vite 8 | Tailwind CSS 4 + Base UI + 纸张质感主题系统 |
 | **数据库** | PostgreSQL 16 + pgvector + Redis 7 | 向量检索 + 任务队列 + 缓存 |
@@ -81,7 +81,7 @@ EduFlow-Agent 是一个有状态 Agent 教学推演系统。用户通过自然�
 ### 前置条件
 
 - Docker Desktop 24+
-- Node.js 20+ / npm 10+（前端开发）
+- Node.js 22.22.2 / npm 10+（前端开发，和 CI、镜像一致）
 - Python 3.12+（后端开发，Docker 模式不需要）
 - FFmpeg（视频导出依赖，Docker 模式不需要）
   - Windows: `winget install Gyan.FFmpeg`
@@ -168,7 +168,12 @@ cp .env.example .env
 
 启动后访问 `http://localhost:5173`。Web 通过同源 `/api` 反向代理后端。
 
-默认创建 10 个容器（包含一次性迁移与资料卷初始化）；`video` profile 增加 2 个视频服务，`observability` profile
+教学成果通过各自的生成、校验与有限修订流程后交付。交互推演和代码沙箱依赖
+`module-smoke`。Compose 已配置与 API 共享的检查目录。单独启动 API 时，需通过
+`MODULE_SMOKE_DIR` 接入同一个隔离检查目录。这两类成果在检查服务不可用时会提示重试，
+已有成果仍可使用。升级前先让旧生成任务结束。仍指向已移除节点的运行需要重新启动生成。
+
+默认创建 12 个容器（包含一次性迁移和卷初始化）；`video` profile 增加 2 个视频服务，`observability` profile
 增加 Prometheus 和 Grafana：
 
 | 服务 | 端口 | 说明 |
@@ -182,6 +187,7 @@ cp .env.example .env
 | `task-worker` | 无 | 持久化反馈、材料解析/索引、旧资料重建与可选外部来源同步任务 |
 | `maintenance` | 无 | 单实例素材保留、账户删除冷静期与运行时状态清理 |
 | `material-sandbox` | 无 | 无网络、无服务凭据的本地 Unstructured 文档解析及中英 OCR 沙箱 |
+| `module-smoke` | 无 | 无网络、无业务凭据的交互推演挂载和代码编译检查 |
 | `render-worker` | 无 | 有凭据的任务领取与 Manim 脚本准备器（`video` profile） |
 | `render-sandbox` | 无 | 无网络、无服务凭据的 Manim 执行器（`video` profile） |
 
@@ -319,7 +325,7 @@ python -m scripts.seed_embeddings
 
 ## 可复现工程基线
 
-- 后端常规本地回归（Python 3.12）：**1241 passed，1 failed，1 skipped，8 deselected**（真实 Manim 渲染和显式授权的在线评测按环境单独执行；当前失败项为持久化 SSE 后台生产者测试）。
+- 后端常规本地回归使用 Python 3.12。真实 Manim 渲染与显式授权的在线评测按环境单独执行。
 - 前端测试当前收集：**44 files / 316 tests**；TypeScript、测试、生产构建与 gzip Bundle Budget 均通过，`npm run verify` 已全绿。
 - EduFlowBench：50 个核心案例、8 个 Prompt Injection 案例、10 个检索案例、16 个确定性 Tool 案例及 8 个真实模型 Tool 在线案例。
 - EduFlowBench 核心 50 例在线基线已记录确定性通过率、独立 Judge、成本与延迟；Tool 选择率和至少 20% 人工校准仍待完成，不以 fixture 分数替代真实模型结论。
