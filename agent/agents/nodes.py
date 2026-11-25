@@ -1,11 +1,6 @@
-"""Agent 节点实现。
+"""教学规划、知识检索与模块调度，以及模块内部使用的生成、核验和修订函数。
 
-每个函数是一个 LangGraph 节点，接收 AgentState，返回部分状态更新。
-
-Phase 1 (原型):
-- planner_node: 教学规划（LLM）
-- quality_node: Schema 校验 + 状态一致性检查（确定性）
-- reflection_node: 修订（LLM，Phase 2 完善）
+LangGraph 入口由 agents.graph 定义，质量核验和修订由模块交付流程调用。
 """
 
 from __future__ import annotations

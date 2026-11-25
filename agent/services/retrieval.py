@@ -137,30 +137,6 @@ def select_context_rows(rows: list[dict[str, Any]], *, max_chars: int,
     return [row for index, row in enumerate(rows) if index in selected]
 
 
-def build_retrieval_queries(topic: str, teaching_plan: dict[str, Any],
-                            *, max_queries: int | None = None) -> list[str]:
-    """Produce bounded query variants without another paid model call."""
-    settings = get_settings()
-    limit = settings.retrieval_query_count if max_queries is None else max(1, min(max_queries, 5))
-    candidates = [topic, *_explicit_topic_facets(topic)]
-    candidates.extend(str(item) for item in teaching_plan.get("objectives", []))
-    for step in teaching_plan.get("outline", []):
-        if isinstance(step, dict):
-            candidates.extend(str(item) for item in step.get("key_points", []))
-    unique = []
-    for index, candidate in enumerate(candidates):
-        cleaned = " ".join(candidate.split()).strip()
-        if index and any(marker in cleaned for marker in (
-            "逐句标注来源", "标注每句结论的来源", "标注页码", "注明来源", "保留来源引用",
-        )):
-            continue  # A formatting objective cannot retrieve a missing topic facet.
-        if cleaned and cleaned.casefold() not in {item.casefold() for item in unique}:
-            unique.append(cleaned)
-        if len(unique) >= limit:
-            break
-    return unique or [topic]
-
-
 async def _supplement_material_context(session, rows, *, project_id: str, owner_id: str):
     """One bounded pass; neighbors must independently pass owner/project/version filters."""
     from services.knowledge_library import material_context_neighbors, material_parent_context

@@ -157,28 +157,6 @@ async def observe_graph_trace_event(event: dict[str, Any]) -> None:
         )
 
 
-async def invoke_graph_traced(
-    graph: Any,
-    graph_input: Any,
-    config: dict[str, Any],
-    *,
-    project_id: str,
-    entrypoint: str,
-) -> dict[str, Any]:
-    """Invoke a graph through its event stream so workers get the same trace detail."""
-    thread_id = str(config.get("configurable", {}).get("thread_id", project_id))
-    async with workflow_trace_scope(
-        project_id=project_id,
-        thread_id=thread_id,
-        entrypoint=entrypoint,
-    ):
-        async for event in graph.astream_events(graph_input, config=config, version="v2"):
-            await observe_graph_trace_event(event)
-        final_state = await graph.aget_state(config)
-        values = getattr(final_state, "values", None)
-        return dict(values) if isinstance(values, dict) else {}
-
-
 async def start_node_trace(node_name: str, graph_run_id: Any) -> None:
     context = _trace_var.get()
     if context is None or not context.enabled:

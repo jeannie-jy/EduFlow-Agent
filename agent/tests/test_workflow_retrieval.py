@@ -82,17 +82,6 @@ def test_lexical_fallback_extracts_specific_anchors_without_generic_unknown_topi
     assert "算法" not in _lexical_search_terms("未收录的私有算法 XQ-17")
 
 
-def test_selected_material_query_slots_preserve_the_late_runtime_facet():
-    from services.retrieval import build_retrieval_queries
-
-    topic = "讲解 BFS 按层访问、FIFO 队列及邻接表运行时间"
-    plan = {"objectives": ["解释 BFS 如何按层访问顶点", "说明 FIFO 队列的原因",
-                           "描述邻接表实现 BFS 的运行时间", "逐句标注来源页码"]}
-    queries = build_retrieval_queries(topic, plan, max_queries=4)
-    assert queries == [topic, *plan["objectives"][:3]]
-    assert "逐句标注来源页码" not in queries
-
-
 def test_selected_material_technical_name_gate_is_narrow_and_content_based():
     from services.retrieval import _missing_selected_material_names
 
@@ -117,15 +106,6 @@ def test_material_named_chinese_target_cannot_be_replaced_with_broad_generated_t
         {"content":"Matroid intersection uses an augmenting graph."}]) == []
     assert _missing_selected_material_names("讲解Dijkstra算法", [
         {"content":"Dĳkstra handles nonnegative weights."}]) == []
-
-
-def test_user_written_query_facets_take_priority_over_generated_generic_goals():
-    from services.retrieval import build_retrieval_queries
-
-    topic = "解释二叉搜索树查找步骤，并比较链状树与平衡树的最坏查找时间；逐句注明来源。"
-    queries = build_retrieval_queries(topic, {"objectives":["了解数据结构", "注明来源"]}, max_queries=4)
-    assert queries[:3] == [topic, "解释二叉搜索树查找步骤", "链状树与平衡树的最坏查找时间"]
-    assert "逐句注明来源" not in queries
 
 
 @pytest.mark.asyncio

@@ -1,39 +1,10 @@
-"""Canonical workflow policy and Quality/Reflection runtime tests."""
+"""Canonical module workflow routing, events and checkpoint recovery tests."""
 
 import json
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 import pytest
-
-
-@pytest.mark.asyncio
-async def test_quality_cycle_reflects_then_rechecks_without_full_coder():
-    from services.workflow_runtime import run_quality_reflection_cycle
-
-    state = {"reflection_count": 0, "dsl": {"frames": []}}
-    quality = AsyncMock(side_effect=[
-        {"quality_report": {"overall_score": 0.2, "is_blocking": True}},
-        {"quality_report": {"overall_score": 0.9, "is_blocking": False}},
-    ])
-
-    async def reflect(current):
-        return {"reflection_count": current.get("reflection_count", 0) + 1}
-
-    settings = SimpleNamespace(quality_score_threshold=0.6, max_reflection_cycles=3)
-    with (
-        patch("agents.nodes.quality_node", quality),
-        patch("agents.nodes.reflection_node", new=AsyncMock(side_effect=reflect)) as reflection,
-        patch("agents.workflow_policy.get_settings", return_value=settings),
-    ):
-        events = await run_quality_reflection_cycle(state)
-
-    assert quality.await_count == 2
-    assert reflection.await_count == 1
-    assert state["reflection_count"] == 1
-    assert [event["phase"] for event in events] == [
-        "quality", "validating", "reflection", "quality", "validating"
-    ]
 
 
 def test_generation_graph_routes_all_artifacts_through_modules():
