@@ -26,7 +26,7 @@ jobs:
       - run: pip-audit -r agent/requirements-ci.lock.txt
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22.22.2"
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
