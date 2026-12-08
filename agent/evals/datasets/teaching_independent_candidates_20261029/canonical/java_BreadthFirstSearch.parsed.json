@@ -1,0 +1,132 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "830a110a2827d491a5ce9efc4dd49110171950b587ddc2e379c89016c80690e0",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "package com.thealgorithms.searches;\n\nimport com.thealgorithms.datastructures.Node;\nimport java.util.ArrayDeque;\nimport java.util.ArrayList;\nimport java.util.HashSet;\nimport java.util.List;\nimport java.util.Optional;\nimport java.util.Queue;\nimport java.util.Set;\n\n/**\n * Breadth-First Search implementation for tree/graph traversal.\n * @author caos321\n * @co-author @manishraj27\n * @see <a href=\"https://en.wikipedia.org/wiki/Breadth-first_search\">Breadth-first search</a>\n */\npublic class BreadthFirstSearch<T> {\n    private final List<T> visited = new ArrayList<>();\n    private final Set<T> visitedSet = new HashSet<>();\n\n    /**\n     * Performs a breadth-first search to find a node with the given value.\n     *\n     * @param root The root node to start the search from\n     * @param value The value to search for\n     * @return Optional containing the found node, or empty if not found\n     */\n    public Optional<Node<T>> search(final Node<T> root, final T value) {\n        if (root == null) {\n            return Optional.empty();\n        }\n\n        visited.add(root.getValue());\n        visitedSet.add(root.getValue());\n\n        if (root.getValue() == value) {\n            return Optional.of(root);\n        }\n\n        Queue<Node<T>> queue = new ArrayDeque<>(root.getChildren());\n        while (!queue.isEmpty()) {\n            final Node<T> current = queue.poll();\n            T currentValue = current.getValue();\n\n            if (visitedSet.contains(currentValue)) {\n                continue;\n            }\n\n            visited.add(currentValue);\n            visitedSet.add(currentValue);\n\n            if (currentValue == value || (value != null && value.equals(currentValue))) {\n                return Optional.of(current);\n            }\n\n            queue.addAll(current.getChildren());\n        }\n\n        return Optional.empty();\n    }\n\n    /**\n     * Returns the list of nodes in the order they were visited.\n     *\n     * @return List containing the visited nodes\n     */\n    public List<T> getVisited() {\n        return visited;\n    }\n}\n",
+      "blocks": [
+        {
+          "block_id": "645e0fb4d5a6c09d99977c57e7119bd579f6d9c8f1a27c69e7e642cce12e9d06",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 35,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        },
+        {
+          "block_id": "d97a088a6bd41b90d0edffe76610074bd772db26ed5302fe8ccc40a6ee32add7",
+          "kind": "paragraph",
+          "start": 37,
+          "end": 261,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        },
+        {
+          "block_id": "8b87c6de527bf36de949eeaf900ef10fd862e9aa1f650c814f6de32d66bf3bfd",
+          "kind": "paragraph",
+          "start": 263,
+          "end": 622,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        },
+        {
+          "block_id": "03dbcb4f53e6a7adc6076fcb3dfd32ff49ea35c996a5ec6f894c5cf69d83667b",
+          "kind": "paragraph",
+          "start": 624,
+          "end": 1045,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        },
+        {
+          "block_id": "26c0e0cfec96ef7c3f2d1ccc57c9ba07c9b2e3868c1467ecfae0927c09ffd60e",
+          "kind": "paragraph",
+          "start": 1047,
+          "end": 1125,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        },
+        {
+          "block_id": "a325880c31c901db70d741f741224e42b56f146d20c6025ccd7350da7fe6a9cf",
+          "kind": "paragraph",
+          "start": 1127,
+          "end": 1214,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        },
+        {
+          "block_id": "e69d084138062b6dff8d6e6b3c5ed96ec62e7291cbe205117d21d5d6fb093cac",
+          "kind": "paragraph",
+          "start": 1216,
+          "end": 1418,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        },
+        {
+          "block_id": "991c506eb71ece50905cdd3d2974b8c94ec34e476343a95547c5ff125ec36ba6",
+          "kind": "paragraph",
+          "start": 1420,
+          "end": 1512,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        },
+        {
+          "block_id": "27a579d0610d8d5ad64d59b0fdeb0913c014caf19eee185413cc9c5549a3fa13",
+          "kind": "paragraph",
+          "start": 1514,
+          "end": 1594,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        },
+        {
+          "block_id": "1b4d2db3ceaf5ba2a17d882f2f63d80113cd973e8ec629ff6343c8a0725ba0ac",
+          "kind": "paragraph",
+          "start": 1596,
+          "end": 1744,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        },
+        {
+          "block_id": "bc324a1aa263c02f41d27bdd8324384b72ab2b997261417a704157b6b272d493",
+          "kind": "paragraph",
+          "start": 1746,
+          "end": 1804,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        },
+        {
+          "block_id": "b1833a26d3b566a77b35f7bb88b73ad29dd63c17e8599884177889404c029abf",
+          "kind": "paragraph",
+          "start": 1806,
+          "end": 1844,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        },
+        {
+          "block_id": "5c388dcef2ea8d04ff05dace8bf1b1a2762d95d499f42566bf06b69ba7bf29a4",
+          "kind": "paragraph",
+          "start": 1846,
+          "end": 2048,
+          "heading_path": [],
+          "parent_key": "edd81da9ebbadbf9e8947bd3199040f4c431b78f32ecd47dcabb1ef810dca9c7",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 2049
+}

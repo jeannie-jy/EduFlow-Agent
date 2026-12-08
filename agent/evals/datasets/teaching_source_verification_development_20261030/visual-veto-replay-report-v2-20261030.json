@@ -1,0 +1,46 @@
+{
+  "schema_version": "visual-source-veto-manual-replay-v1",
+  "provider_calls": 0,
+  "reviewer_mode": "manual_verdict_test_double",
+  "cases": [
+    {
+      "case_id": "dev_bfs_parallel_boundary",
+      "original_sha256": "db196b0ffaf633a54ee75a6f6d9c23b9af109507faf4a816469ed173b3ccd6de",
+      "history_unchanged": true,
+      "replay_advisory_calls": 1,
+      "real_provider_calls": 0,
+      "accepted_facts_unchanged": true,
+      "visual_audit_status": "rejected",
+      "unsafe_formula_removed": true,
+      "export_blocked": true,
+      "remaining_visual_objects": 2
+    },
+    {
+      "case_id": "dev_bubble_recursive_scope",
+      "original_sha256": "e5f1a2375a37acc14ee214eba4f83b0a8dc423a6db534ba84500112a0b77b16b",
+      "history_unchanged": true,
+      "replay_advisory_calls": 1,
+      "real_provider_calls": 0,
+      "accepted_facts_unchanged": true,
+      "visual_audit_status": "rejected",
+      "unsafe_formula_removed": true,
+      "export_blocked": true,
+      "remaining_visual_objects": 0
+    },
+    {
+      "case_id": "dev_dijkstra_condition_scope",
+      "original_sha256": "53194a6908a7282de6bb79c1a2365ece15dbb79c48a7adb6db8b90ec622c0b5d",
+      "history_unchanged": true,
+      "replay_advisory_calls": 0,
+      "real_provider_calls": 0,
+      "accepted_facts_unchanged": true,
+      "visual_audit_status": "unavailable",
+      "unsafe_formula_removed": true,
+      "export_blocked": true,
+      "remaining_visual_objects": 0
+    }
+  ],
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "limitation": "Replays manual findings to verify suppression and bindings only. Does not establish real visual-review model accuracy or fix historical generation."
+}

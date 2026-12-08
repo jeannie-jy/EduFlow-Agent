@@ -1,0 +1,1453 @@
+{
+  "parser_version": "structured-v3",
+  "sections": [
+    {
+      "section": "第 1 页",
+      "locator": "page:1",
+      "content": "[T]he distributions and partitions of knowledge are not like several lines that meet\nin one angle, and so touch but in a point, but are like branches of a tree that meet in\na stem, which hath a dimension and quantity of entireness and continuance before\nit come to discontinue and break itself into arms and boughs.\n\n— Francis Bacon, The Advancement of Learning (1605)\n\nThus you see, most noble Sir, how this type of solution bears little relationship to\nmathematics, and | do not understand why you expect a mathematician to\nproduce it, rather than anyone else.\n— Leonhard Euler, describing the Konigsburg bridge problem\nin a letter to Carl Leonhard Gottlieb Ehler (April 3, 1736)\n\nWell, ya turn left by the fire station in the village and take the old post road by the\nreservoir and...no, that won't do.\n\nBest to continue straight on by the tar road until you reach the schoolhouse and\nthen turn left on the road to Bennett's Lake until... no, that won't work either.\n\nEast Millinocket, ya say? Come to think of it, you can't get there from here.\n\n— Robert Bryan and Marshall Dodge,\nBert and | and Other Stories from Down East (1961)\n\nBasic Graph Algorithms\n\n5.1 Introduction and History\n\nA graph is a collection of pairs—pairs of integers, pairs of people, pairs of\ncities, pairs of stars, pairs of countries, pairs of scientific papers, pairs of web\npages, pairs of game positions, pairs of recursive subproblems, even pairs\nof graphs. Mirroring the most common method for visualizing graphs, the\nunderlying objects being paired are usually called vertices or nodes, and the\npairs themselves are called edges or arcs, but in fact the objects and pairs can\nbe anything at all.\n\nOne of the earliest examples of graphs are road networks and maps thereof.\nRoman engineers constructed a network of more than 400 ooo km of public roads\nacross Europe, western and central Asia, and northern Africa during the height\nof the Roman empire. Travelers on the road network would carry itineraria,\nwhich were either simple lists or more pictorial representations of the landmarks\nand distances along various roads. The Tabula Peutingeriana, a 13th-century\n\n187",
+      "blocks": [
+        {
+          "block_id": "86c41f991cf001bdf75cadb85732c8d57a27a5ab760e0c6e8b740e2a9783c51b",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2150,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 2 页",
+      "locator": "page:2",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n188\n\nscroll depicting the entire Roman cursus publicus, is widely believed to be a\nmedieval copy of a 5th-century revision of a 1st-century itinerarium pictum,\ncommissioned during the reign of Augustus Caesar. The Peutinger Table is\nnot a geographically accurate map—historians debate whether it qualifies as a\n“map” at all!—but an abstract representation of the road network, similar to\na modern subway map. Cities along each road are indicated by kinks in the\ncurve representing that road; the names of these cites and the lengths of road\nsegments between them are also indicated on the map. Thus, the map contains\nenough information to find the shortest route between any two cities in the\nsth-century Roman empire. See Figure 5.1.\n\nFigure 5.1. Asmall excerpt of Konrad Miller's 1872 restoration of the Tabula Peutingeriana, showing the\nRoman road from modern-day Birten (Veteribus, top left) through Koln (Agripina) and Bonn (Bonnae) to\nMainz (Mogontiaco, top right), with branches to Trier (Avg Tresvirorvm, center) and Metz (Matricorvm,\nbottom center). (See Image Credits at the end of the book.)\n\nOne of the oldest classical applications of graphs—and specifically trees—is\nin representing genealogies. Complex family “trees” have been used for centuries\nto settle legal questions about marriage, inheritance, and royal succession. Civil\nlaw in the Roman empire, later adopted as canon law by the early Catholic\nChurch, forbade marriage between first cousins or closer relatives. In the early\nninth century, the Church changed both the required distance and the method\nof computation. Where the Roman computatio legalis required the sum of\nthe distances to the nearest common ancestor to be at least four, the newer\ncomputatio canonica required the maximum of the two distances to be at least\nseven. In 1215, bowing to practical considerations (and actual practice), the\nChurch relaxed the minimum required distance for marriage to four.\" The\nleft diagram in Figure 5.2 illustrates a particularly convoluted case: Tirius and\nTheburga marry and have a son Gaius, after which Tirius dies; Theburga then\n\n*During the 11th and 12th centuries, this restriction gradually expanded to include up to four\nlinks by affinity, initially through marriage, and later through extra-marital sex, betrothal, and\neven godparenting. For example, marriage between a man and his sister’s husband’s sister’s\nhusband’s sister was formally forbidden, as was a marriage between a widower and his son’s\nwife’s widowed mother. These affinity requirements were significantly reduced but not eliminated\nin 1215; the Church only abandoned the concept of affinity ex copula illicita in 1917.",
+      "blocks": [
+        {
+          "block_id": "687f1706c2db8d70b8746c3494922c4e0c33c662a04056d3cb5e09b36365cbd7",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2695,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 3 页",
+      "locator": "page:3",
+      "content": "5.1. Introduction and History\n\nmarries Lothar, bears him a son, and dies; finally, Lothar and Bertha marry and\nhave a daughter Gemma. Can Gaius’s son legally marry Gemma’s daughter?\n\nFigure 5.2. Two diagrams describing a complex marriage case, from an anonymous 15th-century trea-\ntise on Johannes Andreae's Super arboribus consanguinitatis et affinitatis, an early 14th-century treatise\non canon law. (See Image Credits at the end of the book.)\n\nIn the late 1600s, French mathematician Pierre Varignon developed a\ngraphical method for finding the equilibrium position of a tree-like network\nof ropes under tension, building on earlier work by Simon Stevin published\na century earlier. Varignon observed that when the ropes are at equilibrium,\none can draw a graph whose edges are segments parallel to the ropes, with\nlengths equal to the forces along those ropes, such that the ropes meeting at\nany point in the network define a closed cycle in the graph. Varignon’s method\nof “graphical statics” was not published in complete detail until 1725, two years\nafter his death. These graphs are now known as reciprocal force diagrams or\nMaxwell-Cremona diagrams, after James Clerk Maxwell and Luigi Cremona, who\n(along with Carl Culmann and others) developed a rich theory of reciprocal\ndiagrams in the late 1800s.\n\nYE             a 也             wT.\n\nFigure 5.3. Reciprocal force diagrams (dotted), from Varignon’s posthumous Nouvelle mécanique, ou\nstatique, dont le projet fut donné en MDCLXXXVII [New mechanics, or statics, whose project was given\nin 1687] (See Image Credits at the end of the book.)\n\n189",
+      "blocks": [
+        {
+          "block_id": "5869b036efb78f68cc00d110449e52360b6fa4b5abb173030283267cc0c0dac1",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1604,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 4 页",
+      "locator": "page:4",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n190\n\nOf course, there are many other familiar examples of graphs, like board\ngames (dating to antiquity); vertices and edges of convex polyhedra (formally\nstudied by ancient Greek philosophers, but much older); visualizations of star\npatterns (already developed in East Asia by the 7th century cE); knight’s tours\n(described by al-Adli, Rudrata, al-Suli, and others in the 9th and loth centuries),\nmazes (introduced in their modern form by Giovanni Fontana circa 1420);\ngeodetic triangulations (introduced by Gemma Frisius in 1533, and used to\ncalculate the circumference of the earth by Willebrod Snell in 1615 and to define\nthe meter in 1799), Leonhard Euler’s well-known partial” solution to the Bridges\nof Konigsburg puzzle (1735); telegraph and other communication networks\n(first proposed in 1753, developed by Ronalds, Schilling, Gauss, Weber, and\nothers in the early 1800s, and deployed worldwide by the late 1800s); electrical\ncircuits (formalized in the early 1800s by Ohm, Maxwell, Kirchhoff, and others);\nmolecular structural formulas (introduced independently by August Kekulé\nin 1857 and Archibald Couper in 1858); social networks (first studied in the\nmid-1930s by sociologist Jacob Moreno); digital electronic circuits (proposed\nby Charles Sanders Peirce in 1886, and cast into their modern form by Claude\nShannon in 1937); and yeah, okay, if you insist, the modern internet.\n\nThe word “graph” for the abstract mathematical was coined by James\nSylvester in 1878, who adapted Kekulé’s “chemicographs” to describe certain\nalgebraic invariants, at the suggestion of his colleague William Clifford. The\nword “tree” was first used for connected acyclic graphs by Arthur Cayley in\n1857, although the abstract concept of trees had already been used by Gustav\nKirchhoff and Karl von Staudt ten years earlier. The zeroth book on graph\ntheory was published by André Sainte-Lagué in 1926; Dénes K6nig published\nthe first graph theory book ten years later.\n\n5.2 Basic Definitions\n\nFormally, a (simple) graph is a pair of sets (V,E), where V is an arbitrary\nnon-empty finite set, whose elements are called vertices? or nodes, and E is a\nset of pairs of elements of V, which we call edges. In an undirected graph, the\nedges are unordered pairs, or just sets of size two; I usually write uv instead\nof {u,v} to denote the undirected edge between u and v. In a directed graph,\nthe edges are ordered pairs of vertices; I usually write uv instead of (u, v) to\ndenote the directed edge from u to v.\n\n*Euler dismissed the final step of his argument—actually finding an Euler tour of a graph\nwhen every vertex has even degree—as obvious. Euler also failed to notice that a graph with an\nEuler tour must be connected. The first complete proof that a graph has an Euler tour if and only\nif it is connected and every vertex has even degree was published by Carl Hierholzer in 1873.\n\n3The singular of the English word “vertices” is vertex. Similarly, the singular of “matrices” is\nmatrix, and the singular of “indices” is index. Unless you’re speaking Italian, there is no such",
+      "blocks": [
+        {
+          "block_id": "0a0a06c0aa46e6a75503c838cc2a9d9454b6ef38f2cf3c3524914a02d71aa04c",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 3095,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 5 页",
+      "locator": "page:5",
+      "content": "5.2. Basic Definitions\n\nFollowing standard (but admittedly confusing) practice, I will also use V to\ndenote the number of vertices in a graph, and E to denote the number of edges.\nThus, in any undirected graph we have O<E< (5), and in any directed graph\nwe haveO< E<V(V—1).\n\nThe endpoints of an edge uv or u-v are its vertices u and v. We distinguish\nthe endpoints of a directed edge u-v by calling u the tail and v the head.\n\nThe definition of a graph as a pair of sets forbids multiple undirected edges\nwith the same endpoints, or multiple directed edges with the same head and\nthe same tail. (The same directed graph can contain both a directed edge uv\nand its reversal v-u.) Similarly, the definition of an undirected edge as a set\nof vertices forbids an undirected edge from a vertex to itself. Graphs without\nloops and parallel edges are often called simple graphs; non-simple graphs\nare sometimes called multigraphs. Despite the formal definitional gap, most\nalgorithms for simple graphs extend to multigraphs with little or no modification,\nand for that reason, I see no need for a formal definition here.\n\nFor any edge uv in an undirected graph, we call u a neighbor of v and vice\nversa, and we say that u and v are adjacent. The degree of a node is its number\nof neighbors. In directed graphs, we distinguish two kinds of neighbors. For\nany directed edge uv, we call u a predecessor of v, and we call v a successor\nof u. The in-degree of a vertex is its number of predecessors; the out-degree is\nits number of successors.\n\nA graph G’ = (V’,E’) is a subgraph of G = (V,E) if V’ C V and E’ C E.\nA proper subgraph of G is any subgraph other than G itself.\n\nA walk in an undirected graph G is a sequence of vertices, where each\nadjacent pair of vertices are adjacent in G; informally, we can also think of a\nwalk as a sequence of edges. A walk is called a path if it visits each vertex\nat most once. For any two vertices u and v in a graph G, we say that v is\nreachable from u if G contains a walk (and therefore a path) between u and v.\nAn undirected graph is connected if every vertex is reachable from every other\nvertex. Every undirected graph consists of one or more components, which are\nits maximal connected subgraphs; two vertices are in the same component if\nand only if there is a path between them.*\n\nA walk is closed if it starts and ends at the same vertex; a cycle is a closed\nwalk that enters and leaves each vertex at most once. An undirected graph is\nacyclic if no subgraph is a cycle; acyclic graphs are also called forests. A tree is a\nconnected acyclic graph, or equivalently, one component of a forest. A spanning\n\nthing as a vertice, matrice, indice, appendice, helice, apice, vortice, radice, simplice, codice,\ndirectrice, dominatrice, Unice, Kleenice, Asterice, Obelice, Dogmatice, Getafice, Cacofonice,\nVitalstatistice, Geriatrice, or Jimi Hendrice! If you have trouble remembering this rule, stick to\n“node”.\n\n4Components are often called “connected components”, but this usage is redundant; compo-\nnents are connected by definition.\n\n191",
+      "blocks": [
+        {
+          "block_id": "1dd7ce3a1aabeee924e937a98eae5c97350bdc130c76c00931efbeb4cd6449b0",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 3071,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 6 页",
+      "locator": "page:6",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n192\n\ntree of an undirected graph G is a subgraph that is a tree and contains every\nvertex of G. A graph has a spanning tree if and only if it is connected. A\nspanning forest of G is a collection of spanning trees, one for each component\nof G.\n\nDirected graphs require slightly different definitions. A directed walk is a\nsequence of vertices Vy Vv] V2 ++: vy such that v;_;—-v; is a directed edge for\nevery index i; directed paths and directed cycles are defined similarly. Vertex v\nis reachable from vertex u in a directed graph G if and only if G contains a\ndirected walk (and therefore a directed path) from u to v. A directed graph\nis strongly connected if every vertex is reachable from every other vertex. A\ndirected graph is acyclic if it does not contain a directed cycle; directed acyclic\ngraphs are often called dags.\n\n5.3. Representations and Examples\n\nThe most common way to visually represent graphs is by drawing them. A\ndrawing of a graph maps each vertex to a point in the plane (typically drawn as\na small circle or some other shape) and each edge to a curve or straight line\nsegment between the two vertices. A graph is planar if it has a drawing where\nno two edges cross; such a drawing is also called an embedding.> The same\ngraph can have many different drawings, so it is important not to confuse a\nparticular drawing with the graph itself. In particular, planar graphs can have\n\nnon-planar drawings!\nGQ   (Fk) i ©@\n5   | @ OAS\n@  : @&\n\nFigure 5.4. Two drawings of the same disconnected planar graph with 13 vertices, 19 edges, and two\ncomponents. Only the drawing on the left is an embedding.\n\nHowever, drawings are far from the only useful representation of graphs.\nFor example, the intersection graph of a collection of geometric objects has a\nnode for every object and an edge for every intersecting pair of objects. Whether\na particular graph can be represented as an intersection graph depends on what\nkind of object you want to use for the vertices. Different types of objects—line\nsegments, rectangles, circles, etc.—define different classes of graphs. One\nparticularly useful type of intersection graph is an interval graph, whose vertices\n\n>Confusingly, the word “embedding” is often used as a synonym for “drawing”, even when\nthe edges intersect. Please don’t do that.",
+      "blocks": [
+        {
+          "block_id": "62447850caa849911fe25ba6eb0644aa641d4a629e1792694cb3148cc23b5e43",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2328,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 7 页",
+      "locator": "page:7",
+      "content": "5.3. Representations and Examples\n\nare intervals on the real line, with an edge between any two intervals that\noverlap.\n\nFigure 5.5. The graph in Figure 5.4 is also the intersection graph of (a) a set of line segments and (b) a\nset of circles.\n\nAnother good example is the dependency graph of a recursive algorithm.\nDependency graphs are directed acyclic graphs. The vertices are all the distinct\nrecursive subproblems that arise when executing the algorithm on a particular\ninput. There is an edge from one subproblem to another if evaluating the second\nsubproblem requires a recursive evaluation of the first. For example, for the\nFibonacci recurrence\n\n0                ifn =0,\nF,=(41               ifn =1,\nF,-1+F,-2 otherwise,\n\nthe vertices of the dependency graph are the integers 0,1,2,...,n, and the\nedges are the pairs (i— 1)-i and (i —2)-i for every integer i between 2 and n.\n\n S\n6     6     oh Yoh\nFigure 5.6. The dependency graph of the Pingala-Fibonacci recurrence.\n\nAs a more complex example, recall the recurrence for the edit distance\nproblem from Chapter 3:\n\ni                                             if; =0\n\nj                                                 ifi=0\nEdit(i, j) =                       Edit(i—1,j)+1\n\nmin              Edit(i,j -—1)+1                  otherwise\n\nEdit(i—1,j —1)+[A[i] 4 BLT]\n\nThe dependency graph of this recurrence is an m x n grid of vertices (i, j)\nconnected by vertical edges (i—1, j)-(i, j), horizontal edges (i, j — 1)-(i, j),\nand diagonal edges (i—1, j—1)-(i, j). Dynamic programming works efficiently\nfor any recurrence that has a reasonably small dependency graph; a proper\nevaluation order ensures that each subproblem is visited after its predecessors.\n\n193",
+      "blocks": [
+        {
+          "block_id": "7492339d9c4594b288d4a8874a7304bc55579c2c67ea31c2668d510c146a24be",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1717,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 8 页",
+      "locator": "page:8",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n194\n\nFigure 5.7. The dependency graph of the edit distance recurrence.\n\nAnother interesting example is the configuration graph of a game, puzzle,\nor mechanism like tic-tac-toe, checkers, the Rubik’s Cube, the Tower of Hanoi,\nor a Turing machine. The vertices of the configuration graph are all the valid\nconfigurations of the puzzle; there is an edge from one configuration to another\nif it is possible to transform one configuration into the other with a single\nsimple “move”. (Obviously, the precise definition depends on what moves are\nallowed.) Even for reasonably simple mechanisms, the configuration graph can\nbe extremely complex, and we typically only have access to local information\nabout the configuration graph.\n\nFigure 5.8. The configuration graph of the 4-disk Tower of Hanoi.\n\nConfiguration graphs are close relatives of the game trees we considered in\nChapter 2, but with one crucial difference. Each state of a game appears exactly\nonce in its configuration graph, but can appear many times in its game tree. In\nshort, configuration graphs are memoized game trees!\n\nFinite-state automata used in formal language theory can be modeled as\nlabeled directed graphs. Recall that a deterministic finite-state automaton is\nformally defined as a 5-tuple M = (%,Q,5s,A,6), where » is a finite set called\nthe alphabet, Q is a finite set of states, s € Q is the start state, A C Q is the set of",
+      "blocks": [
+        {
+          "block_id": "f564d1555288a36827a3096daa3b5ec94cdc7bc79fcee8917fe1855af6bf6591",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1427,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 9 页",
+      "locator": "page:9",
+      "content": "5.4. Data Structures\n\naccepting states, and 6: Q x 3} > Q is a transition function. But it is often more\nuseful to think of M as a directed graph Gy whose vertices are the states Q,\nand whose edges have the form g-6(q,a) for every state g € Q and symbol\na € &. Basic questions about the language L(M) accepted by M can then be\nphrased as questions about the graph Gy. For example, L(M) = @ if and only\nif no accepting state/vertex is reachable from the start state/vertex s.\n\nFinally, sometimes one graph can be used to implicitly represent other larger\ngraphs. A good example of this implicit representation is the subset construction,\nwhich is normally used to convert NFAs into DFAs, but can be applied to arbitrary\ndirected graphs as follows. Given any directed graph G = (V, E), we can define\na new directed graph G’ = (2, E’) whose vertices are all subsets of vertices in V,\nand whose edges E’ are defined as follows:\n\nEF’ :一 {A=B | u-v € E for some u € A and v = B}\n\nWe can mechanically translate this definition into an algorithm to construct G’\nfrom G, but strictly speaking, this construction is unnecessary, because G is\nalready an implicit representation of G’.\n\nIt’s important not to confuse any of these examples/representations with the\nactual formal definition: A graph is a pair of sets (V, E), where V is an arbitrary\nnon-empty finite set, and E is a set of pairs (either ordered or unordered) of\nelements of V. In short: A graph is a set of pairs of things.\n\n5.4 Data Structures\n\nIn practice, graphs are usually represented by one of two standard data struc-\ntures: adjacency lists and adjacency matrices. At a high level, both data structures\nare arrays indexed by vertices; this requires that each vertex has a unique integer\nidentifier between 1 and V. In a formal sense, these integers are the vertices.\n\nAdjacency Lists\n\nBy far the most common data structure for storing graphs is the adjacency list.\nAn adjacency list is an array of lists, each containing the neighbors of one of the\nvertices (or the out-neighbors if the graph is directed).° For undirected graphs,\neach edge uv is stored twice, once in u’s neighbor list and once in v’s neighbor\nlist; for directed graphs, each edge u-v is stored only once, in the neighbor\nlist of the tail u. For both types of graphs, the overall space required for an\nadjacency list is O(V + E).\n\n°Attentive students might notice that despite is name, an adjacency list is not a list. This\n\nnomenclature is an example of the Red Herring Principle: In computer science, as in mathematics,\na red herring is neither necessarily red nor necessarily a fish.\n\n195",
+      "blocks": [
+        {
+          "block_id": "8be3b9ec3c6ba8efa5c3f1bc5d698fac1d360d3b3f15d5076277c41b395508c2",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2619,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 10 页",
+      "locator": "page:10",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n196\n\nThere are several different ways to represent these neighbor lists, but the\nstandard implementation uses a simple singly-linked list. The resulting data\nstructure allows us to list the (out-)neighbors of a node v in O(1 + deg(v)) time;\njust scan Vs neighbor list. Similarly, we can determine whether u-v is an edge\nin O(1 + deg(u)) time by scanning the neighbor list of u. For undirected graphs,\nwe can improve the time to O(1 + min{deg(u), deg(v)}) by simultaneously\nscanning the neighbor lists of both u and v, stopping either when we locate the\n\nedge or when we fall of the end of a list.\nfalb|clajel rig] Km                                                       四\nW)\n\n1   poche\n\nFigure 5.9. An adjacency list for our example graph.\n\nOf course, linked lists are not the only data structure we could use; any\nother structure that supports searching, listing, insertion, and deletion will do.\nFor example, we can reduce the time to determine whether uv is an edge to\nO(1+log(deg(u))) by using a balanced binary search tree to store the neighbors\nof u, or even to O(1) time by using an appropriately constructed hash table.’\n\nOne common implementation of adjacency lists is the adjacency array,\nwhich uses a single array to store all edge records, with the records of edges\nincident to each vertex in a contiguous interval, and with a separate array\nstoring the index of the first edge incident to each vertex. Moreover, it is useful\nto keep the intervals for each vertex in sorted order, as shown in Figure 5.10,\nso that we can check in O(log deg(u)) time whether two vertices u and v are\nadjacent.\n\nAdjacency Matrices\n\nThe other standard data structure for graphs is the adjacency matrix,® first\nproposed by Georges Brunel in 1894. The adjacency matrix of a graph G is a\nV x V matrix of Os and 1s, normally represented by a two-dimensional array\nA[1..V,1..V], where each entry indicates whether a particular edge is present\nin G. Specifically, for all vertices u and v:\n\n¢ if the graph is undirected, then Alu, v] := 1 if and only if uv € E, and\n\n7This is a lot more subtle than it sounds. Most popular hashing techniques do not guarantee\nfast query times, and even most good hashing methods can guarantee only O(1) expected time.\nSee http://algorithms.wtf for a more thorough discussion of hashing.\n\n8See footnote 3.",
+      "blocks": [
+        {
+          "block_id": "5e93c800fed35ed616ebbc02ff19fe0003044c0a43f0e7dee687615bf123ba1b",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2351,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 11 页",
+      "locator": "page:11",
+      "content": "5.4. Data Structures\n\na bd         c d ef g Ah         i         了         k         1 om\n 11] 3[5|6f2]4}o]7}3]7}1] 2/6] 7/8] 31415|16|91517Palzna\n\nFigure 5.10. An abstract adjacency array for our example graph, and its actual implementation as a\npair of integer arrays.\n\n。 if the graph is directed, then Alu, v] := 1 if and only if u-v € E.\n\nFor undirected graphs, the adjacency matrix is always symmetric, meaning\nAlu, v] = A[v, u] for all vertices u and v, because uv and vu are just different\nnames for the same edge, and the diagonal entries A[u,u] are all zeros. For\ndirected graphs, the adjacency matrix may or may not be symmetric, and the\ndiagonal entries may or may not be zero.\n\nabcdef ghijklm\na}0100100000000\nb}1010110000000\nc}/0101011000000\nd}0010001000000\ne}/1100011100000\nf{/0110101000000\ng}0011110010000\nh}oo000100000000\ni}0000001000000\njJ}/0000000000111\nk}0000000001010\n1}0000000001101\nm|]0000000001010\n\nFigure 5.11. An adjacency matrix for our example graph.\n\nGiven an adjacency matrix, we can decide in (1) time whether two vertices\nare connected by an edge just by looking in the appropriate slot in the matrix.\nWe can also list all the neighbors of a vertex in @(V) time by scanning the\ncorresponding row (or column). This running time is optimal in the worst case,\nbut even if a vertex has few neighbors, we still have to scan the entire row to\nfind them all. Similarly, adjacency matrices require @(V7) space, regardless of\nhow many edges the graph actually has, so they are only space-efficient for very\ndense graphs.\n\n197",
+      "blocks": [
+        {
+          "block_id": "cbe3f743e758bb7dd6b80fd90e1e7dfc533ae8b5bbcbd78fc110deb38c466157",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1546,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 12 页",
+      "locator": "page:12",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n198\n\nComparison\n\nTable 5.1 summarizes the performance of the various standard graph data\nstructures. Stars* indicate expected amortized time bounds for maintaining\ndynamic hash tables.’\n\nStandard adjacency list           :     Fast adjacency list     :  Adjacency\n(linked lists)         (hash tables)         :matrix\nSpace                     @(V +E)             :       @(V +E)       : @(V2)\nTestifuveE |          O(1 + min{deg(u),deg(v)}J)=O(V) 5”oo omD\n\nTest ifusv €E                  O(1 + deg(u)) = O(V)              O(1)              :  O(1)\n\nList v's (out-)neighbors              @(1 + deg(v)) = O(V)           ; @(1+deg(v))=O(V) ; @(V)\n\nList all edges                                @(V +E)                      ;            @(V +E)            : @(V2)\n\nInsert edge uv                             O(1)                      |             o(1)*             ;     O(1)\nDelete edge uv                 O(deg(u) + deg(v)) = O(V)              o(1)*              > O(1)\n\nTable 5.1. Times for basic operations on standard graph data structures.\n\nIn light of this comparison, one might reasonably wonder why anyone would\never use an adjacency matrix; after all, adjacency lists with hash tables support\nthe same operations in the same time, using less space. The main reason is that\nfor sufficiently dense graphs, adjacency matrices are simpler and more efficient\nin practice, because they avoid the overhead of chasing pointers and computing\nhash functions; they're just contiguous blocks of memory.\n\nSimilarly, why would anyone use linked lists in an adjacency list structure to\nstore neighbors, instead of balanced binary search trees or hash tables? Although\nthe primary reason in practice is almost surely tradition—If they were good\nenough for Donald Knuth’s code, they should be good enough for yours!—there\nare more principled arguments. One is that standard adjacency lists are in fact\ngood enough for most applications. Most standard graph algorithms never (or\nrarely) actually ask whether an arbitrary edge is present or absent, or attempt\nto insert or delete edges, and so optimizing the data structures to support those\noperations is unnecessary.\n\nBut in my opinion, the most compelling reason for both standard data\nstructures is that many graphs are implicitly represented by adjacency matrices\nand standard adjacency lists. For example:\n\n。 Intersection graphs are usually represented as a list of the underlying\ngeometric objects. As long as we can test whether two objects intersect in\nconstant time, we can apply any graph algorithm to an intersection graph by\npretending that the input graph is stored explicitly as an adjacency matrix.\n\ne Any data structure composed from records with pointers between them can\nbe seen as a directed graph. Graph algorithms can be applied to these data\nstructures by pretending that the graph is stored in a standard adjacency list.\n\n°Don’t worry if you don’t understand the phrase “expected amortized”.",
+      "blocks": [
+        {
+          "block_id": "c9955abfd38f0db53af303f13e540d620a1ac751c81025836018bda07b502c5a",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2980,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 13 页",
+      "locator": "page:13",
+      "content": "5.5. Whatever-First Search\n\ne Similarly, we can apply any graph algorithm to a configuration graph as\nthough it were represented as a standard adjacency list, provided we can\nenumerate all possible moves from a given configuration in constant time\neach.\n\nFor the last two examples, we can enumerate the edges leaving any vertex in\ntime proportional to its degree, but we cannot necessarily determine in constant\ntime if two vertices are adjacent. (Is there a pointer from this record to that\nrecord? Can we get from this configuration to that configuration in one move?)\nMoreover, we usually don’t have the luxury of reorganizing the pointers in each\nrecord or the moves out of a given configuration into a more efficient data\nstructure. Thus, a standard adjacency list, with neighbors stored in linked lists,\nis the appropriate model data structure.\n\nIn the rest of this book, unless explicitly stated otherwise, all time bounds\nfor graph algorithms assume that the input graph is represented by a stan-\ndard adjacency list. Similarly, unless explicitly stated otherwise, when an\nexercise asks you to design and analyze a graph algorithm, you should assume\nthat the input graph is represented in a standard adjacency list.\n\n5.5 Whatever-First Search\n\nSo far we have only discussed local operations on graphs; arguably the most\nfundamental global question we can ask about graphs is reachability. Given a\ngraph G and a vertex s in G, the reachability question asks which vertices are\nreachable from s; that is, for which vertices v is there a path from s to v? For\nnow, let’s consider only undirected graphs; I’ll consider directed graphs briefly\nat the end of this section. For undirected graphs, the vertices reachable from s\nare precisely the vertices in the same component as s.\n\nPerhaps the most natural reachability algorithm—at least for people like us\nwho are used to thinking recursively—is depth-first search. This algorithm can\nbe written either recursively or iteratively. It’s exactly the same algorithm either\nway; the only difference is that we can actually see the “recursion” stack in the\nnon-recursive version.\n\nITERATIVEDFS(s ):\nPusH(s)\nwhile the stack is not empty\nv — Pop\nif v is unmarked\nmark v\nfor each edge vw\nPusH(w)\n\nRECURSIVEDFS(1):\n\nif v is unmarked\nmark v\n\nfor each edge vw\nRECURSIVEDFS(w)\n\n199",
+      "blocks": [
+        {
+          "block_id": "06065782cc64e3602cced7558bc32889aa08f86f856b5b9c4e2c4bf0be2b9d61",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2323,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 14 页",
+      "locator": "page:14",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n200\n\nDepth-first search is just one (perhaps the most common) species of a\ngeneral family of graph traversal algorithms that I call whatever-first search.\nThe generic traversal algorithm stores a set of candidate edges in some data\nstructure that Pll call a “bag”. The only important properties of a “bag” are that\nwe can put stuff into it and then later take stuff back out. A stack is a particular\ntype of bag, but certainly not the only one. Here is the generic algorithm:\n\nWHATEVERFIRSTSEARCH(s ):\n\nput s into the bag\nwhile the bag is not empty\ntake v from the bag\n\nif v is unmarked\nmark v\nfor each edge vw\nput w into the bag\n\nI claim that WHATEVERFIRSTSEARCH marks every node reachable from s\nand nothing else. The algorithm clearly marks each vertex in G at most once. To\nshow that it visits every node in a connected graph at least once, we modify the\nalgorithm slightly; the modifications are in bold red. Instead of keeping vertices\nin the bag, the modified algorithm stores pairs of vertices. This modification\nallows us to remember, whenever we visit a vertex v for the first time, which\npreviously-visited neighbor vertex put v into the bag. We call this earlier vertex\nthe parent of v.\n\nWHATEVERFIRSTSEARCH(s ):\nput (@, s) in bag\nwhile the bag is not empty\ntake (p, v) from the bag\n\nif v is unmarked\nmark v\nparent(v) <— p\nfor each edge vw                    (+)\nput (v, w) into the bag      (xx)\n\nLemma 5.1. WHATEVERFIRSTSEARCH(s) marks every vertex reachable from s\nand only those vertices. Moreover, the set of all pairs (v,parent(v)) with\nparent(v) £ © defines a spanning tree of the component containing s.\n\nProof: First we argue that the algorithm marks every vertex v that is reachable\nfrom s, by induction on the shortest-path distance from s to v. The algorithm\nmarks s. Let v be any other vertex reachable from s, and let s>---—-u-v be\nany path from s to v with the minimum number of edges. (There must be such\na path, because v is reachable from s.) The prefix path s>----u is shorter\nthan the shortest path from s to u, so the inductive hypothesis implies that the",
+      "blocks": [
+        {
+          "block_id": "ea7e38b4f15921a3721be70c1b26313e429ce472e8d0a5998af644ba3f7711f2",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2115,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 15 页",
+      "locator": "page:15",
+      "content": "5.6. Important Variants\n\nalgorithm marks u. When the algorithm marks u, it must immediately put the\npair (u, v) into the bag, so it must later take (u, v) out of the bag, at which point\nthe algorithm immediately marks v, unless it was already marked.\n\nEvery pair (v,parent(v)) with parent(v) # @ is actually an edge in the\nunderlying graph G. We claim that for any marked vertex v, the path of parent\nedges v-parent(v)-parent(parent(v))—>--- eventually leads back to s; we prove\nthis claim by induction on the order in which vertices are marked. Trivially s is\nreachable from s, so let v be any other marked vertex. The parent of v must be\nmarked before v is marked, so the inductive hypothesis implies that the parent\npath parent(v)—parent(parent(v))—--- leads to s; adding one more parent edge\ns—parent(s) establishes the claim.\n\nThe previous claim implies that every vertex marked by the algorithm is\nreachable from s, and that the set of all parent edges forms a connected graph.\nBecause every marked node except s has a unique parent, the number of parent\nedges is exactly one less than the number of marked vertices. We conclude that\nthe parent edges form a tree.                                                           口\n\nAnalysis\n\nThe running time of the traversal algorithm depends on what data structure we\nuse for the “bag”, but we can make a few general observations. Let T is the time\nrequired to insert a single item into the bag or delete a single item from the bag.\nThe for loop (7) is executed exactly once for each marked vertex, and therefore\nat most V times. Each edge uv in the component of s is put into the bag exactly\ntwice; once as the pair (u, v) and once as the pair (v, u), so line (xx) is executed\nat most 2E times. Finally, we can’t take more things out of the bag than we put\nin, so line (x) is executed at most 2E + 1 times. Thus, assuming the underlying\ngraph G is stored in a standard adjacency list, WHATEVERFIRSTSEARCH runs in\nO(V + ET) time. (If G is stored in an adjacency matrix, the running time of\nWHATEVERFIRSTSEARCH increases to O(V? + ET).)\n\n5.6 Important Variants\n\nStack: Depth-First\n\nIf we implement the “bag” using a stack, we recover our original depth-first\nsearch algorithm. Stacks support insertions (push) and deletions (pop) in O(1)\ntime each, so the algorithm runs in O(V + E) time. The spanning tree formed\nby the parent edges is called a depth-first spanning tree. The exact shape\nof the tree depends on the start vertex and on the order that neighbors are\nvisited inside the for loop (+), but in general, depth-first spanning trees are long\n\n201",
+      "blocks": [
+        {
+          "block_id": "5d8d61a52382f0cba60b5146520e18e41f4a020fd60150fa379d3236161e83ca",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2604,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 16 页",
+      "locator": "page:16",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n202\n\nand skinny. We will consider several important properties and applications of\ndepth-first search in Chapter 6.\n\nQueue: Breadth-First\n\nIf we implement the “bag” using a queue, we get a different graph-traversal\nalgorithm called breadth-first search. Queues support insertions (push) and\ndeletions (pull) in O(1) time each, so the algorithm runs in O(V + E) time. In\nthis case, the breadth-first spanning tree formed by the parent edges contains\nshortest paths from the start vertex s to every other vertex in its component;\nwe will consider shortest paths in detail in Chapter 8. Again, the exact shape of\na breadth-first spanning tree depends on the start vertex and on the order that\nneighbors are visited in the for loop (+), but in general, breadth-first spanning\ntrees are short and bushy.\n\nFigure 5.12. A depth-first spanning tree and a breadth-first spanning tree of the same graph, both\nstarting at the center vertex.\n\nPriority Queue: Best-First\n\nFinally, if we implement the “bag” using a priority queue, we get yet another\nfamily of algorithms called best-first search. Because the priority queue stores\nat most one copy of each edge, inserting an edge or extracting the minimum-\npriority edge requires O(log FE) time, which implies that best-first search runs in\nO(V + E logE) time.\n\nI describe best-first search as a “family of algorithms”, rather than a single\nalgorithm, because there are different methods to assign priorities to the edges,\nand these choices lead to different algorithmic behavior. [ll describe three\nwell-known variants below, but there are many others. In all three examples,\nwe assume that every edge uv or u-v in the input graph has a non-negative\nweight w(uv) or w(u-v).\n\nFirst, if the input graph is undirected and we use the weight of each edge\nas its priority, best-first search constructs the minimum spanning tree of the\ncomponent of s. Surprisingly, as long as all the edge weights are distinct, the\nresulting tree does not depend on the start vertex or the order that neighbors",
+      "blocks": [
+        {
+          "block_id": "14eeefbe1cdee3be2e5e63407fced3394d491e38c215dc1b60d5d516b9a095bf",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2052,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 17 页",
+      "locator": "page:17",
+      "content": "5.6. Important Variants\n\nare visited; in this case, the minimum spanning tree is actually unique. This\ninstantiation of best-first search is commonly (but, as usual, incorrectly) known\nas Prim’s algorithm; we'll discuss this and other minimum-spanning-trees in\nmore detail in Chapter 7.\n\nDefine the length of a path to be the sum of the weights of its edges. We\ncan also compute shortest paths in weighted graphs using best-first search,\nas follows. Every marked vertex v stores a distance dist(v). Initially we set\ndist(s) = 0. For every other vertex v, when we set parent(v) < p, we also set\ndist(v) < dist(p) + w(p-v), and when we insert the edge vw into the priority\nqueue, we use the priority dist(v) + w(v-w). Assuming all edge weights are\npositive, dist(v) is the length of the shortest path from s to v. This instantiation\nof best-first search is commonly (but, as usual, strictly speaking, incorrectly)\nknown as Dijkstra’s algorithm; we'll see this algorithm again in Chapter 8.\n\nFinally, define the width of a path to be the minimum weight of any edge\nin the path. A simple modification of “Dijkstra’s” best-first search algorithm\ncomputes widest paths from s to every other reachable vertex; widest paths\nare also called bottleneck shortest paths. Every marked vertex v stores a\nvalue width(v). Initially we set width(s) = co. For every other vertex v, when\nwe set parent(v) <— p, we also set width(v) <— min{width(p),w(p-v)}, and\nwhen we insert the edge vw into the priority queue, we use the priority\nmin{width(v), w(v-w)}. Widest paths are useful in algorithms for computing\nmaximum flows, which (you guessed it) we’ll consider in Chapter 10.\n\nDisconnected Graphs\n\nWHATEVERFIRSTSEARCH(s) only visits the vertices reachable from a single start\nvertex s. To visit every vertex in G, we can use the following simple “wrapper”\nfunction.\n\nWESALL(G):\n\nfor all vertices v\n\nunmark v\n\nfor all vertices v\nif v is unmarked\nWHATEVERFIRSTSEARCH(V)\n\nWait, I hear you ask, why are you making this so complicated? Why not just*®\nscan the vertex array?\n\nMARKEVERYVERTEXDUH(G):\n\nfor all vertices v\nmark v\n\n:This word is almost always a signal that you are missing something important.\n\n205",
+      "blocks": [
+        {
+          "block_id": "354b1939d19bcfd9b2b69496cf9425cf3ae06c97b83e0fc4ed5c0913a542e851",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2185,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 18 页",
+      "locator": "page:18",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\nWell, sure, if you have an complete list of vertices, then you can do that, but\nremember that not all graphs are represented so explicitly.\" More importantly,\neven if we do have an explicit vertex list, the order in which this naive algorithm\nvisits vertices is determined by their order in the data structure, not by the\nabstract structure of the graph.\n\nIn particular, unlike a naive scan through the vertices, WFSALL visits all\nthe vertices in one component, and then all the vertices in the next component,\nand so on through each component of the input graph. This component-by-\ncomponent traversal allows us, for example, to count the components of a\ndisconnected graph using a single counter.\n\nCOUNTCOMPONENTS(G):\n\ncount — 0\nfor all vertices v\nunmark v\n\nfor all vertices v\nif v is unmarked\ncount <— count + 1\nWHATEVERFIRSTSEARCH(V)\nreturn count\n\nWith just a bit more work, we can record which component contains each vertex,\ninstead of merely marking it.\n\nCOUNTANDLABEL(G):\n\ncount <— 0\nfor all vertices v\nunmark v\n\n((Label one component))\nLABELONE(), count):\nwhile the bag is not empty\ntake v from the bag\nif v is unmarked\n\nfor all vertices v\nif v is unmarked\ncount «<— count + 1\nLABELONE(V, count)\n\nmark v\ncomp(v) <— count\nfor each edge vw\nput w into the bag\n\nreturn count\n\nWFSALL marks every vertex once, puts every edge into the bag once, and\ntakes every edge out of the bag once, so the overall running time is O(V + ET),\nwhere T is the time for a bag operation. In particular, if we run depth-first search\nor breadth-first search at every vertex, the resulting algorithm still requires only\nO(V + E) time.\n\nMoreover, because WHATEVERFIRSTSEARCH computes a spanning tree of\none component, we can use WFSALL to compute a spanning forest of the entire\n\n“On the other hand, if we store a time-stamp at every vertex indicating the last time it was\n“marked”, then we can “unmark every vertex” in O(1) time by recording the start time of our\ntraversal, and considering a vertex “marked” if its time stamp is later than the recorded start\ntime.\n\n204",
+      "blocks": [
+        {
+          "block_id": "8c8539c7ca67513874e71c791157ef4d250eb4ed5d272d7342de2cceda258507",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2079,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 19 页",
+      "locator": "page:19",
+      "content": "5.7. Graph Reductions: Flood Fill\n\ngraph. In particular, best-first search with edge weights as priorities computes\nthe minimum-weight spanning forest in O(V + Elog E).\n\nShockingly, at least one extremely popular algorithms textbook claims that\nthis wrapper can only be used with depth-first search.” This claim is flatly\nincorrect. In fact, the very first implementation of breadth-first search, written\naround 1945 by Konrad Zuse in his proto-language Plankalkiil, was developed for\nthe specific purpose of counting and labeling the components of an undirected\ngraph.\n\nDirected Graphs\n\nWhatever-first search is easy to adapt to directed graphs; the only difference is\nthat when we mark a vertex, we put all of its out-neighbors into the bag. In fact,\nif we are using standard adjacency lists or adjacency matrices, we do not have\nto change the code at all!\n\nWHATEVERFIRSTSEARCH(s ):\n\nput s into the bag\nwhile the bag is not empty\ntake v from the bag\n\nif v is unmarked\nmark v\nfor each edge v>w\nput w into the bag\n\nOur earlier proof implies that the algorithm marks every vertex reachable\nfrom s, and the directed edges parent(v)—p define a rooted tree, with all edges\ndirected away from the root s. However, even if the graph is connected, we no\nlonger necessarily obtain a spanning tree of the graph, because reachability is\nno longer symmetric.\n\nOn the gripping hand, WHATEVERFIRSTSEARCH does define a spanning tree\nof the vertices reachable from s. Moreover, by varying the instantiation of the\n“bag”, we can obtain a depth-first spanning tree, a breadth-first spanning tree, a\nminimum-weight directed spanning tree, a shortest-path tree, or a widest-path\ntree of those reachable vertices.\n\n5.7. Graph Reductions: Flood Fill\n\nOne of the earliest modern examples of whatever-first search was proposed\nby Edward Moore in the mid-1950s. A pixel map is a two-dimensional array\n\n”To quote directly: “Unlike breadth-first search, whose predecessor subgraph forms a tree,\nthe predecessor subgraph produced by a depth-first search may be composed of several trees,\nbecause the search may repeat from multiple sources.”\n\n205",
+      "blocks": [
+        {
+          "block_id": "ab7fa1fad57967268005838e1c70f982257f380328d8d255d4098c0fb77fdf61",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2119,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 20 页",
+      "locator": "page:20",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n206\n\nwhose value represent colors; the individual entries in the array are called pixels,\nan abbreviation of picture elements.’? A connected region in a pixel map is a\nconnected subset of pixels that all have the same color, where two pixels are\nconsidered adjacent if they are immediate horizontal or vertical neighbors. The\nflood fill operation, commonly represented by a paint can in raster-graphics\nediting software, changes every pixel in a connected region to a new color; the\ninput to the operation consists of the indices i and j of one pixel in the target\nregion and the new color.\n\n| | |              | a |\na8 国国            a 8 而国\naon |            aon |\n国力   |          |   Tt\n—_E_E            | 2 国 面\nEEEE 6 UG           EEEE UC\na                 |\n|\n| |               |\n| 本               | 本\n||              nn\n国力               国力\n\nFigure 5.13. An example of flood fill\n\nThe flood-fill problem can be reduced to the reachability problem by chasing\nthe definitions. We define an undirected graph G = (V, E), whose vertices are\nthe individual pixels, and whose edges connect neighboring pixels with the\nsame color. Each connected region in the pixel map is a component of G; thus,\nthe flood-fill problem reduces to a reachability problem in G. We can solve this\nreachability problem using whatever-first search in G, starting at the given pixel\n(i, j), with one minor modification; whenever we mark a vertex, we immediately\nchange its color. For an n x n pixel map, the graph G has n? vertices and at\nmost 2n2 edges, so whatever-first search runs in O(V + E) = O(n?) time.\n\nThis simple example demonstrates the essential ingredients of a reduction.\nRather than solving the flood-fill problem from scratch, we use an existing\nalgorithm as a black-box subroutine. How whatever-first search works is utterly\nirrelevant here; all that matters is its specification: Given a graph G and a\nstarting vertex s, mark every vertex in G that is reachable from s. Like any other\nsubroutine, we still have to describe how to construct the input and how to\nuse its output. We also have to analyze our resulting algorithm in terms of our\ninput parameters, not the vertices and edges of whatever intermediate graph\nour algorithm constructs.\n\nNow that we have an algorithm that works—but only now—we can apply\ntwo easy optimizations to make it faster, one practical and the other theoretical:\n\n*SBefore the advent of modern raster display devices in the 1960s, pixels were more commonly\nknown as stitches or tesserae, depending on whether they were made of thread or very small\nrocks. The word pix became a standard abbreviation for picture(s) in the early 20th century—not\nlong after sox became a common plural of sock—supplanting the earlier colloquialism piccy. See\nalso voxel (volume element), texel (texture element), and taxel (tactile element and/or badger).",
+      "blocks": [
+        {
+          "block_id": "e575df94264c9f64d0ef23355e265a05fc2a9cb76cd2216fd87a92f8ffa47ef0",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2884,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 21 页",
+      "locator": "page:21",
+      "content": "Exercises\n\n¢ In an actual implementation, we would not actually build a separate graph\ndata structure for G. Instead, we can use the pixel map directly as though it\nwere a standard adjacency list, because we can list the same-color neighbors\nof any pixel in O(1) time each. In particular, there is no need to separately\n“mark” vertices; we can use the color of the pixels instead.\n\n。 More careful analysis implies that the running time is proportional to\nthe number of pixels in the region being filled—equivalently, the number\nof vertices in component of G containing vertex (i, j)—-which could be\nconsiderably smaller than O(n”).\n\nExercises\n\nGraphs\n\n1. Prove that the following definitions are all equivalent.\n。 A tree is a connected acyclic graph.\n。 A tree is one component of a forest. (A forest is an acyclic graph.)\n。 A tree is a connected graph with at most V — 1 edges.\n\n。 A tree is a minimally connected graph; removing any edge disconnects\nthe graph.\n\n。 A tree is an acyclic graph with at least V —1 edges.\n\ne A tree is a maximally acyclic graph; adding an edge between any two\nvertices creates a cycle.\n\n¢ A tree is a graph that contains a unique path between each pair of\nvertices.\n\n2. Prove that any connected acyclic graph with n = 2 vertices has at least\ntwo vertices with degree 1. Do not use the words “tree” or “leaf”, or any\nwell-known properties of trees; your proof should follow entirely from the\ndefinitions of “connected” and “acyclic”.\n\n3. A graph (V,E) is bipartite if the vertices V can be partitioned into two\nsubsets L and R, such that every edge has one vertex in L and the other in R.\n\n(a) Prove that every tree is a bipartite graph.\n\n(b) Prove that a graph G is bipartite if and only if every cycle in G has an\neven number of edges.\n\n(c) Describe and analyze an efficient algorithm that determines whether a\ngiven undirected graph is bipartite.\n\n207",
+      "blocks": [
+        {
+          "block_id": "9e8024a62b39be74bb97f81297e674081028c07a4d901301d75f9d1a64d21039",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1881,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 22 页",
+      "locator": "page:22",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n208\n\n4.\n\nOV\n\nWhenever groups of pigeons gather, they instinctively establish a pecking\norder. For any pair of pigeons, one pigeon always pecks the other, driving\nit away from food or potential mates. The same pair of pigeons always\nchooses the same pecking order, even after years of separation, no matter\nwhat other pigeons are around. Surprisingly, the overall pecking order can\ncontain cycles—for example, pigeon i pecks pigeon j, which pecks pigeon k,\nwhich pecks pigeon £, which pecks pigeon i.\n\n(a) Prove that any finite population of pigeons can be placed in a procession\n(perhaps a parade?) so that each pigeon pecks the preceding pigeon’s\nposterior. Pretty please.\n\n(b) Suppose you are given a directed graph representing the pecking re-\nlationships among a set of n pigeons. The graph contains one vertex\nper pigeon, and it contains an edge i-j if and only if pigeon i pecks\npigeon j. Describe and analyze an algorithm to compute a pecking order\nfor the pigeons, as guaranteed by part (a).\n\n(c\n\nNy\n\nProve that for any set of at least three pigeons, either the pecking order\ndescribed in part (a) is unique, or there are three pigeons i, j, and k,\nsuch that pigeon i pecks pigeon j, which pecks pigeon k, which pecks\npigeon 1.\n\n. An Euler tour of a graph G is a closed walk through G that traverses every\n\nedge of G exactly once.\n\n(a) Prove that if a connected graph G has an Euler tour, then every vertex\nin G has even degree. (Euler proved this.)\n\n(b) Prove that if every vertex in a connected graph G has even degree, then G\nhas an Euler tour. (Euler did not prove this.)\n\n(c) Describe and analyze an algorithm to compute an Euler tour in a given\ngraph, or correctly report that no such tour exists. (Euler vaguely waved\nhis hands at this.)\n\n. The d-dimensional hypercube is the graph defined as follows. There are\n\n2¢ vertices, each labeled with a different string of d bits. Two vertices are\njoined by an edge if their labels differ in exactly one bit.\n\n(a) A Hamiltonian cycle in a graph G is a cycle of edges in G that enters each\nvertex of G exactly once. Prove that for all d > 2, the d-dimensional\nhypercube has a Hamiltonian cycle.\n\n(b) Which hypercubes have an Euler tour (a closed walk that traverses every\nedge exactly once)? [Hint: This is very easy. ]",
+      "blocks": [
+        {
+          "block_id": "d3b894b4b71e5346d1398a4188e0a6df9812f2fb8363cd4875203bf394df2109",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2303,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 23 页",
+      "locator": "page:23",
+      "content": "Exercises\n\nTraversal Algorithms\n\n7. Recall that a directed graph G is strongly connected if, for any two vertices u\nand v, there is a path in G from u to v and a path in G from v to u.\nDescribe an algorithm to determine, given an undirected graph G as\ninput, whether it is possible to direct each edge of G so that the resulting\ndirected graph is strongly connected.\n\n8. Let G be a connected graph, and let T be a depth-first spanning tree of G\nrooted at some node v. Prove that if T is also a breadth-first spanning tree\nof G rooted at v, then G=T.\n\n9. Professors Epprich and Goodstein propose the following optimization of the\ngeneric whatever-first search algorithm. Instead of checking whether the\nvertices we take out of the bag are marked, their algorithm checks before it\neven puts the vertex into the bag, thereby ensuring that each vertex is put\ninto the bag at most once. Their algorithm also assigns the parent of each\nvertex when that vertex is marked.\n\nEAGERWES(s):\nmark s\nput s into the bag\nwhile the bag is not empty\ntake v from the bag\n\nfor each edge vw\nif w is unmarked\nmark w\nparent(w)<—v\nput w into the bag\n\n(a) Prove that EAGERWFS(s) marks every node reachable from s and nothing\nelse. Equivalently, prove that the parent edges v-parent(v) computed\nby EAGERWFS(s) define a spanning tree of the component containing s.\n\n(b) Prove that if the bag is implemented as a queue, EAGERWFS is equivalent\nto breadth-first search, meaning the two algorithms mark the same\nvertices in the same order and construct the same spanning tree. [Hint:\nWhat is the definition of a queue? ]\n\n(c) Prove that EAGERWFS is never equivalent to depth-first search, no matter\nwhat data structure is used as the bag (and thus, in particular, when the\nbag is a stack).\n\nNeither EAGERWFS nor RECURSIVEDFS specify the order that edges\nvw at each vertex v are considered, and different edge orders may lead\nto different spanning trees. Thus, you need to argue, for some explicit\ngraph G, that no spanning tree of G produced by REcURSIVEDFS can be\nconstructed by EAGERWFS (using any bag data structure), or vice versa.\n\n209",
+      "blocks": [
+        {
+          "block_id": "08d48d3ce0cf5f114d9988cbed9a163f35ab1ae0ccb995236f428563234b3369",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2109,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 24 页",
+      "locator": "page:24",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n210\n\n10. One of the earliest published descriptions of whatever-first search as a\ngeneric class of algorithms was by Edsger Dijkstra, Leslie Lamport, Alain\nMartin, Carel Scholten, and Elisabeth Steffens in 1975, as part of the design\nof an automatic garbage collector. Instead of maintaining marked and\nunmarked vertices, their algorithm maintains a color for each vertex, which\nis either white, gray, or black. As usual, in the following algorithm, we\nimagine a fixed underlying graph G.\n\n(a)\n\n(b)\n\n(c)\n\n(d)\n\nTHREECOLORSTEP( ):\n\nv — any gray vertex\nif v has no white neighbors\ncolor v black\nelse\nw < any white neighbor of v\nparent(w) << v\ncolor w gray\n\nTHREECOLORSEARCH(s ):\n\ncolor all nodes white\n\ncolor s gray\nwhile at least one vertex is gray\nTHREECOLORSTEP( )\n\nProve that THREECOLORSEARCH maintains the following invariant at\nall times: No black vertex is a neighbor of a white vertex. [Hint: This\nshould be easy. ]\n\nProve that after THREECOLORSEARCH(s) terminates, all vertices reach-\nable from s are black, all vertices not reachable from s are white, and\nthat the parent edges v-parent(v) define a rooted spanning tree of the\ncomponent containing s.\n\n[Hint: Intuitively, black nodes are “marked” and gray nodes are “in\nthe bag”. Unlike our formulation of WHATEVERFIRSTSEARCH, however,\nthe three-color algorithm is not required to process all edges out of a\nnode at the same time.]\n\nProve that the following variant of THREECOLORSEARCH, which main-\ntains the set of gray vertices in a standard stack, is equivalent to\ndepth-first search. [Hint: The order of the last two lines of THREE-\nCOLORSTACKSTEP matters! ]\n\nTHREECOLORSTACKSTEP( ):\n\npop v from the stack\n\nTHREECOLORSTACKSEARCH(S ):            if v has no white neighbors\n\ncolor all nodes white                            color v black\ncolor s gray                                  else\n\npush s onto the stack                         w <— any white neighbor of v\nwhile at least one vertex is gray             parent(w) —v\nTHREECOLORSTACKSTEP( )               color w gray\npush v onto the stack\npush w onto the stack\n\nProve that the following variant of THREECOLORSEARCH, which main-\ntains the set of gray vertices in a standard queue, is not equivalent",
+      "blocks": [
+        {
+          "block_id": "276724f98fbc3d73228e9007cf13367e647f01298988cdb61405948a024a7327",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2241,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 25 页",
+      "locator": "page:25",
+      "content": "Exercises\n\nto breadth-first search. [Hint: The order of the last two lines of\nTHREECOLORQUEUESTEP doesn’t matter! ]\n\nTHREECOLORQUEUESTEP( ):\n\npull v from the queue\n\nTHREECOLORQUEUESEARCH(s):           if v has no white neighbors\n\ncolor all nodes white                             color v black\ncolor s gray                                   else\n\npush s into the queue                         w < any white neighbor of v\nwhile at least one vertex is gray              parent(w) 二\nTHREECOLORQUEUESTEP( )               color w gray\npush v into the queue\npush w into the queue\n\nY(e) Now suppose that another process is adding edges to G while THREE-\nCOLORSEARCH is running. These new edges could violate the color\ninvariant described in part (a) and therefore destroy the correctness\nof the algorithm—in particular, when THREECOLORSEARCH terminates,\nsome vertices reachable from s could be white. This would be disastrous\nif we are relying on “white” to mean “unreachable and therefore safe to\ndelete”.\n\nHowever, if the other process explicitly preserves the color invariant,\nwe can still use the three-color algorithm to safely identify unreachable\nvertices. We model the two concurrent algorithms as follows; the\neither/or choice in GARBAGECOLLECT and the choice of which vertices u\nand w to MUTATE are entirely out of the main algorithm’s control.4\n\nGARBAGECOLLECT(s ):\nCOLLECTSTEP( ):\n\ncolor all vertices white\ncolor s gray\nwhile at least one vertex is gray\neither\nCOLLECTSTEP( )\n\nv <— any gray vertex\n\nif v has no white neighbors\ncolor v black\n\nelse\nw < any white neighbor of v\ncolor w gray\n\nMUTATE( )\n\n“This is a dramatic oversimplification of the “mark and sweep” garbage-collection algorithms\nactually used in multi-threaded languages like Lua and Go. A more thorough discussion of\nmulti-threaded dynamic memory management is unfortunately beyond the scope of this book,\nexcept for the First Commandment: Thou Shalt Not Roll Thine Own Garbage Collector.\n\n211",
+      "blocks": [
+        {
+          "block_id": "7099f167205b9f18fb4e1625b94dd094a37cf028146ac2098670582a665dc7df",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1963,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 26 页",
+      "locator": "page:26",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\nMUTATE( ):\n\nu <— any vertex\n\nw < any vertex\n\nif uw is not an edge\nadd edge uw\n\nif u is black and w is white\ncolor u gray\n\nif u is white and w is black\ncolor w gray\n\nProve that GARBAGECOLLECT eventually terminates with every vertex\nreachable from s colored black and every vertex not reachable from s\ncolored white.\n\n¥(f) Suppose instead of recoloring black vertices gray, MUTATE maintains the\ncolor invariant by coloring some white vertices gray:\n\nMUTATE( ):\n\nu <— any vertex\n\nw < any vertex\n\nif uw is not an edge\nadd edge uw\n\nif u is black and w is white\n\ncolor w gray\nif u is white and w is black\ncolor u gray\nProve that GARBAGECOLLECT eventually terminates with s colored black,\nevery vertex reachable from a black vertex colored black, and every\nvertex not reachable from a black vertex colored white.\n\nReductions\n\n11. Anumber maze is an n xm grid of positive integers. A token starts in the\nupper left corner; your goal is to move the token to the lower-right corner.\nOn each turn, you are allowed to move the token up, down, left, or right;\nthe distance you may move the token is determined by the number on its\ncurrent square. For example, if the token is on a square labeled 3, then you\nmay move the token three steps up, three steps down, three steps left, or\nthree steps right. However, you are never allowed to move the token off the\nedge of the board.\n\nDescribe and analyze an efficient algorithm that either returns the\nminimum number of moves required to solve a given number maze, or\ncorrectly reports that the maze has no solution. For example, given the\nnumber maze in Figure 5.14, your algorithm should return the integer 8.\n\n12. Snakes and Ladders is a classic board game, originating in India no later\nthan the 16th century. The board consists of an n x n grid of squares,\n\n212",
+      "blocks": [
+        {
+          "block_id": "d8dfb000bfcade640d667a07209a0f601fd93d3ae55b68afc89d64f533f24e42",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1824,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 27 页",
+      "locator": "page:27",
+      "content": "Exercises\n\nFigure 5.14. A5 x 5 number maze that can be solved in eight moves.\n\nnumbered consecutively from 1 to n2, starting in the bottom left corner and\nproceeding row by row from bottom to top, with rows alternating to the\nleft and right. Certain pairs of squares in this grid, always in different rows,\nare connected by either “snakes” (leading down) or “ladders” (leading up).\nEach square can be an endpoint of at most one snake or ladder.\n\nYou start with a token in cell 1, in the bottom left corner. In each move,\nyou advance your token up to k positions, for some fixed constant k. If the\ntoken ends the move at the top end of a snake, it slides down to the bottom\nof that snake. Similarly, if the token ends the move at the bottom end of a\nladder, it climbs up to the top of that ladder.\n\nDescribe and analyze an algorithm to compute the smallest number of\nmoves required for the token to reach the last square of the grid.\n\nFigure 5.15. A Snakes and Ladders board. Upward straight arrows are ladders; downward wavy arrows\nare snakes.\n\n13. The infamous Mongolian puzzle-warrior Vidrach Itky Leda invented the\nfollowing puzzle in the year 1473. The puzzle consists of an n x n grid\nof squares, where each square is labeled with a positive integer, and two\ntokens, one red and the other blue. The tokens always lie on distinct squares\nof the grid. The tokens start in the top left and bottom right corners of the\ngrid; the goal of the puzzle is to swap the tokens.\n\n213",
+      "blocks": [
+        {
+          "block_id": "8a79478e793d641f25b1b63c8ba4ad7e006d8213118115424880775c8584451b",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1476,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 28 页",
+      "locator": "page:28",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n214\n\nIn a single turn, you may move either token up, right, down, or left by a\ndistance determined by the other token. For example, if the red token is on a\nsquare labeled 3, then you may move the blue token 3 steps up, 3 steps left,\n3 steps right, or 3 steps down. However, you may not move either token off\nthe grid, and at the end of a move the two tokens cannot lie on the same\nsquare.\n\nDescribe and analyze an efficient algorithm that either returns the\nminimum number of moves required to solve a given Vidrach Itky Leda\npuzzle, or correctly reports that the puzzle has no solution. For example,\ngiven the puzzle in Figure 5.16, your algorithm would return the number 5.\n\n14.\n\n15.\n\nFigure 5.16. A five-move solution for a 4 x 4 Vidrach Itky Leda puzzle.\n\nSuppose you are given a directed graph G = (V, E) and two vertices s and ft.\nDescribe and analyze an algorithm to determine if there is a walk in G from s\nto t (possibly repeating vertices and/or edges) whose length is divisible\nby 3.\n\nFor example, given the graph shown below, with the indicated ver-\ntices s and t, your algorithm should return TRUE, because the walk\n5一W一y一X一5一W一上 has length 6.\n\nSuppose you are given a directed graph G where some edges are red and the\nremaining edges are blue. Describe an algorithm to find the shortest walk\nin G from one vertex s to another vertex t in which no three consecutive\nedges have the same color. That is, if the walk contains two red edges in a\nrow, the next edge must be blue, and if the walk contains two blue edges in\na row, the next edge must be red.\n\nFor example, given the following graph as input, your algorithm should\nreturn the integer 7, because s—a—b=d—c=>a-—b—-t is the shortest legal\nwalk from s to t.",
+      "blocks": [
+        {
+          "block_id": "872f4923199bcde0f2197d8fd2106c02560ce4057fc059873cde1b850b5101e2",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1753,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 29 页",
+      "locator": "page:29",
+      "content": "Exercises\n\n16.\n\n17.\n\n18.\n\nConsider a directed graph G, where each edge is colored either red, white,\nor blue. A walk in G is called a French flag walk if its sequence of edge\ncolors is red, white, blue, red, white, blue, and so on. More formally, a walk\nVo>V1 > ++: >v; is a French flag walk if, for every integer i, the edge 六一Vi+1\nis red if i mod 3 = 0, white if i mod 3 = 1, and blue if i mod 3 = 2.\n\nDescribe an algorithm to find all vertices in G that can be reached from\na given vertex v through a French flag walk.\n\nThere are n galaxies connected by m intergalactic teleport-ways. Each\nteleport-way joins two galaxies and can be traversed in both directions. Also,\neach teleport-way e has an associated cost of c(e) dollars, where c(e) is a\npositive integer. A teleport-way can be used multiple times, but the toll must\nbe paid every time it is used.\n\nJudy wants to travel from galaxy s to galaxy t, but teleportation is not\nvery pleasant and she would like to minimize the number of times she needs\nto teleport. However, she wants the total cost to be a multiple of five dollars,\nbecause carrying small change is not pleasant either.\n\n(a) Describe and analyze an algorithm to compute the smallest number of\ntimes Judy needs to teleport to travel from galaxy s to galaxy t so that\nthe total cost is a multiple of five dollars.\n\n(b) Solve part (a), but now assume that Judy has a coupon that allows her\nto use exactly one teleport-way for free.\n\nThree Seashells is a solitaire game, played on a connected undirected\ngraph G. Initially, three tokens are placed on distinct start vertices a, b,c.\nIn each turn, you must move all three tokens, by moving each token along\nan edge from its current vertex to an adjacent vertex. At the end of each\nturn, the three tokens must lie on three different vertices. Your goal is to\nmove the tokens onto three goal vertices x, y,z; it does not matter which\ntoken ends up on which goal vertex.\n\nx   y   多    X   y   多    X   y   多    x   y   多    X   y   多\n\nFigure 5.17. The initial configuration of the Three Seashells puzzle and the first two turns of a solution.\n\nDescribe and analyze an algorithm to determine whether a given Three\nSeashells puzzle is solvable. Your input consists of the graph G, the start\nvertices a, b,c, and the goal vertices x, y,z. Your output is a single bit: TRUE\nor FALSE.\n\n215",
+      "blocks": [
+        {
+          "block_id": "678f7531ec16d4ffa279a87404b50909be53a9213374f6dc40cf8ce441c8e778",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2348,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 30 页",
+      "locator": "page:30",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n19.\n\n20.\n\nLet G be a connected undirected graph. Suppose we start with two coins on\ntwo arbitrarily chosen vertices of G, and we want to move the coins so that\nthey lie on the same vertex using as few moves as possible. At every step,\neach coin must move to an adjacent vertex.\n\n(a) Describe and analyze an algorithm to compute the minimum number of\nsteps to reach a configuration where both coins are on the same vertex,\nor to report correctly that no such configuration is reachable. The input\nto your algorithm consists of a graph G = (V, E) and two vertices u, v € V\n(which may or may not be distinct).\n\n(b) Now suppose there are three coins. Describe and analyze an algorithm\nto compute the minimum number of steps to reach a configuration where\nboth coins are on the same vertex, or to report correctly that no such\nconfiguration is reachable.\n\n(c) Finally, suppose there are forty-two coins. Describe and analyze an\nalgorithm to determine whether it is possible to move all 42 coins to the\nsame vertex. Again, every coin must move at every step. For full credit,\nyour algorithm should run in O(V + E) time.\n\nOne of my daughter’s elementary-school math workbooks* contains several\npuzzles of the following type:\n\nComplete each angle maze below by tracing a path from start to finish that\nhas only acute angles.\n\nStart                                                                                     Finish\nStart                                   Finish\n\nDescribe and analyze an algorithm to solve arbitrary acute-angle mazes.\n\nYou are given a connected undirected graph G, whose vertices are points\nin the plane and whose edges are line segments. Edges do not intersect,\nexcept at their endpoints. For example, a drawing of the letter X would have\nfive vertices and four edges, and the first maze above has 18 vertices and 21\nedges. You are also given two vertices Start and Finish.\n\nYour algorithm should return TRUE if G contains a walk from Start to\nFinish that has only acute angles, and FALsE otherwise. Formally, a walk\nthrough G is valid if, for any two consecutive edges u-v—w in the walk,\neither Zuvw = 7 or 0 < Zuvw < 7/2. Assume you have a subroutine that\ncan determine in O(1) time whether the angle between two given segments\nis straight, obtuse, right, or acute.\n\n*SJason Batterson and Shannon Rogers, Beast Academy Math: Practice 3A, 2012. See https:\n\n//www.beastacademy.com/resources/printables.php for several more examples.\n\n216",
+      "blocks": [
+        {
+          "block_id": "183733327953edb571dfe10c9ef247c079e78b5359afa84613e150592f37cc22",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2482,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 31 页",
+      "locator": "page:31",
+      "content": "Exercises\n\n21. Suppose you are given a set of n horizontal and vertical line segments and\ntwo points s and t in the plane. Describe an efficient algorithm to determine\nif there is a path from s to t that does not intersect any of the given line\nsegments.\n\nEach horizontal line segment is specified by its left and right x-coordinates\nand its unique y-coordinate; similarly, each vertical line segment is specified\nby its unique x-coordinate and its top and bottom y-coordinates. Finally,\nthe points s and t are each specified by their x- and y-coordinates.\n\nN\n\n\\\n\n1\n\n1\n\n1\n\n1\n\n上\n1\n1\n\nFigure 5.18. A path between two points in a maze of horizontal and vertical line segments.\n\n22. Every cheesy romance movie has a scene where the romantic couple, after\na long and frustrating separation, suddenly see each other across a long\ndistance, and then slowly approach one another with unwavering eye contact\nas the music rolls in and the rain lifts and the sun shines through the clouds\nand the music swells and everyone starts dancing with rainbows and kittens\nand chocolate unicorns and... .1°\n\nSuppose a romantic couple—in grand computer science tradition, named\nAlice and Bob—enters their favorite park at the east and west entrances and\nimmediately establish eye-contact. They can’t just run directly to each other;\ninstead, they must stay on the path that zig-zags through the park between\nthe east and west entrances. To maintain the proper dramatic tension, Alice\nand Bob must traverse the path so that they always lie on a direct east-west\nline.\n\nWe can describe the zigzag path as two arrays X[0..n] and Y[0..n],\ncontaining the x- and y-coordinates of the corners of the path, in order from\nthe southwest endpoint to the southeast endpoint. The X array is sorted in\nincreasing order, and Y[0] = Y[n]. The path is a sequence of straight line\nsegments connecting these corners.\n\n(a) Suppose Y[O] = Y[n] =0 and Y[i] > 0 for every other index i; that is,\nthe endpoints of the path are strictly below every other point on the path.\n\nFun fact: Damien Chazelle, the director of Whiplash and La La Land, is the son of Princeton\ncomputer science professor and electric guitarist Bernard Chazelle.\n\n217",
+      "blocks": [
+        {
+          "block_id": "852d9b2c13918980e4b45ca0b90d4c049a53f4d99a76ee733b928f867643a79f",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2193,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 32 页",
+      "locator": "page:32",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n218\n\nFigure 5.19. Alice and Bob meet. Alice walks backward in step 2, and Bob walks backward in steps 5\nand 6.\n\nProve that for any path P meeting these conditions, Alice and Bob can\nalways meet. [Hint: Describe a graph that models all possible locations\nof the couple along the path. What are the vertices of this graph? What\nare the edges? Use the Handshake Lemma: Every graph has an even\nnumber of vertices with odd degree. ]\n\n(b) If the endpoints of the path are not below every other vertex, Alice and\nBob might still be able to meet, or they might not. Describe an algorithm\nto decide whether Alice and Bob can meet, without either breaking\neast-west eye contact or stepping off the path, given the arrays X[0..n]\nand Y[0..n] as input.\n\nY(c) Describe an algorithm for part (b) that runs in O(n) time.\n\n23. The famous puzzle-maker Kaniel the Dane invented a solitaire game played\n\nwith two tokens on an n x n square grid. Some squares of the grid are\nmarked as obstacles, and one grid square is marked as the target. In each\nturn, the player must move one of the tokens from is current position as far\nas possible upward, downward, right, or left, stopping just before the token\nhits (1) the edge of the board, (2) an obstacle square, or (3) the other token.\nThe goal is to move either of the tokens onto the target square.\n\nFor example, we can solve the puzzle shown in Figure 5.20 by moving\nthe red token down until it hits the obstacle, then moving the green token\nleft until it hits the red token, and then moving the red token left, down,\nright, and up. The red token stops at the target on the 6th move because the\ngreen token is just above the target square.\n\nDescribe and analyze an algorithm to determine whether an instance of\nthis puzzle is solvable. Your input consist of the integer n, a list of obstacle\nlocations, the target location, and the initial locations of the tokens. The",
+      "blocks": [
+        {
+          "block_id": "b15b65391a94c72cfda71525c6318ca26dd068542876fa1625188ff043ac08e1",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1925,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 33 页",
+      "locator": "page:33",
+      "content": "Exercises\n\nFigure 5.20. An instance of Kaniel the Dane’s puzzle that can be solved in six moves. Circles indicate\ninitial token positions; black squares are obstacles; the center square is the target.\n\noutput of your algorithm is a single boolean: TRUE if the given puzzle is\nsolvable and FALSE otherwise. [Hint: Don’t forget about the time required\nto construct the graph. ]\n\nY24. Rectangle Walk is a new abstract puzzle game, available for only 99¢ on\nSteam, iOS, Android, Xbox One, Playstation 5, Nintendo Wii U, Atari 2600,\nPalm Pilot, Commodore 64, TRS-80, Sinclair ZX-1, DEC PDP-8, PLATO,\nZuse Z3, Duramesc, Odhner Arithmometer, Analytical Engine, Jacquard\nLoom, Horologium Mirabile Lundense, Leibniz Stepped Reckoner, Al-Jazari’s\nRobot Band, Yan Shi’s Automaton, Antikythera Mechanism, Knotted Rope,\nIshango Bone, and Pile of Rocks.\n\nThe game is played on an nxn grid of black and white squares. The player\nmoves a rectangle through this grid, subject to the following conditions:\n。 The rectangle must be aligned with the grid; that is, the top, bottom,\nleft, and right coordinates must be integers.\n\n。 The rectangle must fit within the n x n grid, and it must contain at least\none grid cell.\n\n。 The rectangle must not contain a black square.\n\n。 Ina single move, the player can replace the current rectangle r with any\nrectangle r’ that either contains r or is contained in r.\n\nInitially, the player’s rectangle is a 1 x 1 square in the upper right corner.\nThe player’s goal is to reach a 1 x 1 square in the bottom left corner using\nas few moves as possible.\n\nFigure 5.21. The first five steps of a Rectangle Walk.\n\n219",
+      "blocks": [
+        {
+          "block_id": "6a0b53527ce4bd783b57e55f79df8e95bf99e074bca1a378777b171ef93a3fd6",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1627,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 34 页",
+      "locator": "page:34",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n25.\n\nDescribe and analyze an algorithm to compute the length of the shortest\nRectangle Walk in a given bitmap. Your input is an array M[1..n,1..n],\nwhere M[i, j] = 1 indicates a black square and M[i,j] = O indicates a\nwhite square. Assume that a valid rectangle walk exists; in particular,\nM([1,1] = M[n,n]= 0. For example, given the bitmap shown above, your\nalgorithm should return the integer 18. [Hint: Don’t forget about the time\nrequired to construct the graph!!]\n\nRacetrack (also known as Graph Racers and Vector Rally) is a two-player\npaper-and-pencil racing game that Jeff played on the bus in 5th grade.’” The\ngame is played with a track drawn on a sheet of graph paper. The players\nalternately choose a sequence of grid points that represent the motion of a\ncar around the track, subject to certain constraints explained below.\n\nvelocity        position\n\n(0,0)      (1,5)\n(1,0)      (2,5)\n\n(2-1) | (4,4)                                                                               z\n(3,0)        (7,4)                                                                               四\n(2,1) | (9,5)\n\n(1, 2)     (10, 7)\n(0,3)     (10, 10)\n(—1, 4)      (9, 14)\n(0,3)      (9,17)\n(1, 2)     (10, 19)\n(2,2)     (12, 21)\n(2,1)     (14, 22)\n(2,0)     (16, 22)\n(1,-1) | (17,21)\n(2,一1) | (19,20)\n(3,0)     (22,20)\n(3,1)     (25,21)\n\nSTART\n\nFigure 5.22. A 16-step Racetrack run, on a 25 x 25 track. This is not the shortest run on this track.\n\nEach car has a position and a velocity, both with integer x- and y-\ncoordinates. A subset of grid squares is marked as the starting area, and\nanother subset is marked as the finishing area. The initial position of each car\nis chosen by the player somewhere in the starting area; the initial velocity of\neach car is always (0,0). At each step, the player optionally increments or\ndecrements either or both coordinates of the car’s velocity; in other words,\neach component of the velocity can change by at most 1 in a single step. The\ncar’s new position is then determined by adding the new velocity to the car’s\nprevious position. The new position must be inside the track; otherwise, the\ncar crashes and that player loses the race. The race ends when the first car\nreaches a position inside the finishing area.\n\nThe actual game is a bit more complicated than the version described here. See http:\n//harmmade.com/vectorracer/ for an excellent online version.\n\n220",
+      "blocks": [
+        {
+          "block_id": "922821899c88347f582dd3f8c76551f3623348693552b4452d3777ed2af54406",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2432,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 35 页",
+      "locator": "page:35",
+      "content": "Exercises\n\nSuppose the racetrack is represented by an n x n array of bits, where\neach 0 bit represents a grid point inside the track, each 1 bit represents a\ngrid point outside the track, the “starting area” is the first column, and the\n“finishing area” is the last column.\n\nDescribe and analyze an algorithm to find the minimum number of steps\nrequired to move a car from the starting line to the finish line of a given\nracetrack.\n\n. Arolling die maze is a puzzle involving a standard six-sided die (a cube with\nnumbers on each side) and a grid of squares. You should imagine the grid\nlying on a table; the die always rests on and exactly covers one square of\nthe grid. In a single step, you can roll the die 90 degrees around one of its\nbottom edges, moving it to an adjacent square one step north, south, east,\nor west.\n\nSome squares in the grid may be blocked; the die can never rest on a\nblocked square. Other squares may be labeled with a number; whenever the\ndie rests on a labeled square, the number on the top face of the die must\nequal the label. Squares that are neither labeled nor marked are free. You\nmay not roll the die off the edges of the grid. A rolling die maze is solvable\nif it is possible to place a die on the lower left square and roll it to the upper\nright square under these constraints.\n\nFigure 5.23. Rolling a die\n\nFigure 5.24 shows four rolling die mazes. Assuming we use a standard\ndie with 1 and 6 on opposite sides, only the first two mazes are solvable.\nFor example, the first maze is solvable by by placing the die on the lower\nleft square with 1 on the top face, and then rolling the die east, then north,\nthen north, then east.\n\nFigure 5.24. Four rolling die mazes; only the first two are solvable.\n\n(a) Suppose the input is a two-dimensional array L[1..n,1..n], where each\nentry L[i, j ] stores the label of the square in the ith row and jth column,\nwhere 0 means the square is free and —1 means the square is blocked.\n\n221",
+      "blocks": [
+        {
+          "block_id": "ee520cd59ca0bc9408ceda325c8dd51622ea920c7e620c3c13da299a8898e1e3",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1961,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 36 页",
+      "locator": "page:36",
+      "content": "5. BASIC GRAPH ALGORITHMS\n\n222\n\nDescribe and analyze a polynomial-time algorithm to determine whether\nthe given rolling die maze is solvable.\n\n¥(b) Now suppose the maze is specified implicitly by a list of labeled and\n\nY27.\n\n£798,\n\nblocked squares. Specifically, suppose the input consists of an integer M,\nspecifying the height and width of the maze, and an array S[1..n],\nwhere each entry S[i] is a triple (x, y, L) indicating that square (x, y)\nhas label L. As in the explicit encoding, label —1 indicates that the\nsquare is blocked; free squares are not listed in S at all. Describe and\nanalyze an efficient algorithm to determine whether the given rolling\ndie maze is solvable. For full credit, the running time of your algorithm\nshould be polynomial in the input size n.\n\n[Hint: You have some freedom in how to place the initial die. There are\nrolling die mazes that can be solved only if the initial position is chosen\ncorrectly. ]\n\nSuppose you are given an arbitrary directed graph G in which each edge is\ncolored either red or blue, along with two special vertices s and t.\n\n(a) Describe an algorithm that either computes a walk from s to t such that\nthe pattern of red and blue edges along the walk is a palindrome, or\ncorrectly reports that no such walk exists.\n\n(b) Describe an algorithm that either computes the shortest walk from s\nto t such that the pattern of red and blue edges along the walk is a\npalindrome, or correctly reports that no such walk exists.\n\n[Hint: Where did we last see palindromes? ]\n\nDraughts, also known in the United States as “checkers”, is a game played\non an m x m grid of squares, alternately colored light and dark.28 The game\nis usually played on an 8 x 8 or 10 x 10 board, but the rules easily generalize\nto any board size. Each dark square is occupied by at most one game piece\n(usually called a checker in the U.S.), which is either black or white; light\nsquares are always empty. One player (“White”) moves the white pieces;\nthe other (“Black”) moves the black pieces. A player loses when her last\npiece is taken off the board.\n\n8The counting tables used by medieval English government accountants were covered by a\n\ngreen cloth with black squares in a checker pattern; disk-shaped counters were placed in these\nsquares to represent values. For this reason, the British government’s accountants have been\ncollectively known since the 10th century as the Exchequer. The actual counting tables were used\nby the Exchequer to tally tax payments well into the 19th century.",
+      "blocks": [
+        {
+          "block_id": "54cf4329ebf43668864fdcf5e4746b9f27c74630e96b6195f2d3a3f8aed218e6",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2516,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 37 页",
+      "locator": "page:37",
+      "content": "Exercises\n\nConsider the following simple version of the game, essentially American\ncheckers or British draughts, but where every piece is a king.’® Pieces can\nbe moved in any of the four diagonal directions. On each turn, a player\neither moves one of her pieces one step diagonally into an empty square,\nor makes a series of jumps with one of her pieces. In each jump, the piece\nmoves to an empty square two steps away in any diagonal direction, but\nonly if the intermediate square is occupied by a piece of the opposite color;\nthis enemy piece is captured and immediately removed from the board. All\njumps in the same turn must be made with the same piece.\n\nDescribe an algorithm to decide whether White can capture every black\npiece, thereby winning the game, in a single turn. The input consists of\nthe width of the board (m), a list of positions of white pieces, and a list\nof positions of black pieces. For full credit, your algorithm should run\nin O(n) time, where n is the total number of pieces. [Hint: The greedy\nstrategy—make arbitrary jumps until you get stuck—does not always find\na winning sequence of jumps even when one exists. See problem 5. Parity,\nparity, parity. ]\n\nFigure 5.25. White wins in one turn.\n\nFigure 5.26. White cannot win in one turn from either of these positions.\n\n*°Most other variants of draughts have “flying kings”, which behave very differently than kings\nin the British/American game, and which make this problem much more difficult, as we will see\nin Chapter 12.\n\n223",
+      "blocks": [
+        {
+          "block_id": "26b1e5a2908de559bf8a0b65fd790adfa1443aaa6551a33c5c6a6471e400db89",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1507,
+          "heading_path": [],
+          "parent_key": "ae82f3483dee91122cc85db7ff391c700ae4c2b1742572e9ab48562bb38b9316",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "page:38:ocr_no_text"
+  ],
+  "total_chars": 80485,
+  "source_sha256": "3280c352e480d633b69175a8e984fb6a7a5f811d2793d2506b9cad5948deaea1"
+}

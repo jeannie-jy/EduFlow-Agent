@@ -1,0 +1,1294 @@
+{
+  "schema_version": "sorting-gold-draft-v1",
+  "provider_calls": 0,
+  "cases": [
+    {
+      "case_id": "new3_bubble_sort_01",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_bubble_sort"
+      ],
+      "question": "依据C++模板函数解释swap_check从初始化、每轮开始到交换时如何变化，以及它与外循环条件的关系。",
+      "required_facts": [
+        {
+          "gold_fact_id": "s01",
+          "statement": "C++迭代版在循环开始前将swap_check初始化为true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2578,
+                "end": 2601,
+                "quote": "bool swap_check = true;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s02",
+          "statement": "C++迭代版的外循环同时要求i小于size和swap_check为真。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2631,
+                "end": 2679,
+                "quote": "for (int i = 0; (i < size) && (swap_check); i++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s03",
+          "statement": "C++迭代版每轮扫描前将swap_check重置为false。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2686,
+                "end": 2748,
+                "quote": "swap_check = false;\n    for (int j = 0; j < size - 1 - i; j++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s04",
+          "statement": "C++迭代版只有array[j]大于array[j+1]时才将标志置true并交换这两个相邻元素。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2757,
+                "end": 2865,
+                "quote": "if (array[j] > array[j + 1]) {\n        swap_check = true;\n        std::swap(array[j], array[j + 1]);\n      }"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bubble_sort_02",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_bubble_sort"
+      ],
+      "question": "只依据C++模板函数说明内层扫描下标、相邻比较和交换语句；区分引用入参与返回vector值。",
+      "required_facts": [
+        {
+          "gold_fact_id": "s04",
+          "statement": "C++迭代版只有array[j]大于array[j+1]时才将标志置true并交换这两个相邻元素。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2757,
+                "end": 2865,
+                "quote": "if (array[j] > array[j + 1]) {\n        swap_check = true;\n        std::swap(array[j], array[j + 1]);\n      }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s05",
+          "statement": "C++迭代版每轮j从0开始并满足j<size-1-i，随i增加缩短扫描范围。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2710,
+                "end": 2748,
+                "quote": "for (int j = 0; j < size - 1 - i; j++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s06",
+          "statement": "C++迭代版通过vector<T>引用接收并修改数组，而声明的返回类型是vector<T>值。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2421,
+                "end": 2470,
+                "quote": "std::vector<T> bubble_sort(std::vector<T>& array)"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2823,
+                "end": 2857,
+                "quote": "std::swap(array[j], array[j + 1]);"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2879,
+                "end": 2892,
+                "quote": "return array;"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bubble_sort_03",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_recursive_bubble_sort"
+      ],
+      "question": "以n>=1且等于vector长度为前提，按递归函数代码说明终止条件、一次扫描和下一次调用的参数变化。",
+      "required_facts": [
+        {
+          "gold_fact_id": "s07",
+          "statement": "C++递归版以vector<T>指针和uint64_t长度n为参数，通过解引用更新原vector。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 2676,
+                "end": 2736,
+                "quote": "void recursive_bubble_sort(std::vector<T> *nums, uint64_t n)"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 3036,
+                "end": 3074,
+                "quote": "std::swap((*nums)[i], (*nums)[i + 1]);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s08",
+          "statement": "C++递归版明确的基例是n==1时直接返回。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 2743,
+                "end": 2823,
+                "quote": "if (n == 1) {  //!< base case; when size of the array is 1\n        return;\n    }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s09",
+          "statement": "C++递归版在当前调用中令i从0扫描到小于n-1。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 2829,
+                "end": 2865,
+                "quote": "for (uint64_t i = 0; i < n - 1; i++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s10",
+          "statement": "C++递归版用(*nums)[i]>(*nums)[i+1]判断，并对这两个相邻位置调用std::swap。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 2989,
+                "end": 3084,
+                "quote": "if ((*nums)[i] > (*nums)[i + 1]) {\n            std::swap((*nums)[i], (*nums)[i + 1]);\n        }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s11",
+          "statement": "C++递归版完成扫描后无条件调用同一函数并将n减1，没有按本轮是否交换判断递归。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 2825,
+                "end": 3198,
+                "quote": "    for (uint64_t i = 0; i < n - 1; i++) {  //!< iterating over the entire array\n        //!< if a larger number appears before the smaller one, swap them.\n        if ((*nums)[i] > (*nums)[i + 1]) {\n            std::swap((*nums)[i], (*nums)[i + 1]);\n        }\n    }\n\n    //!< calling the function after we have fixed the last element\n    recursive_bubble_sort(nums, n - 1);"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bubble_sort_04",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_recursive_bubble_sort"
+      ],
+      "question": "对照C++递归冒泡的最好时间注释与函数体，核查代码是否在一轮无交换后停止，并说明不能直接采信哪项注释。",
+      "required_facts": [
+        {
+          "gold_fact_id": "s08",
+          "statement": "C++递归版明确的基例是n==1时直接返回。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 2743,
+                "end": 2823,
+                "quote": "if (n == 1) {  //!< base case; when size of the array is 1\n        return;\n    }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s11",
+          "statement": "C++递归版完成扫描后无条件调用同一函数并将n减1，没有按本轮是否交换判断递归。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 2825,
+                "end": 3198,
+                "quote": "    for (uint64_t i = 0; i < n - 1; i++) {  //!< iterating over the entire array\n        //!< if a larger number appears before the smaller one, swap them.\n        if ((*nums)[i] > (*nums)[i + 1]) {\n            std::swap((*nums)[i], (*nums)[i + 1]);\n        }\n    }\n\n    //!< calling the function after we have fixed the last element\n    recursive_bubble_sort(nums, n - 1);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s12",
+          "statement": "C++递归版的注释声称最好O(n)，但函数没有无交换停止分支，因此不能把该注释当成本实现已经验证的最好界。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 1679,
+                "end": 1748,
+                "quote": "Time complexity: O(n) best case; O(n²) average case; O(n²) worst case"
+              }
+            ],
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 2676,
+                "end": 3200,
+                "quote": "void recursive_bubble_sort(std::vector<T> *nums, uint64_t n) {\n    if (n == 1) {  //!< base case; when size of the array is 1\n        return;\n    }\n\n    for (uint64_t i = 0; i < n - 1; i++) {  //!< iterating over the entire array\n        //!< if a larger number appears before the smaller one, swap them.\n        if ((*nums)[i] > (*nums)[i + 1]) {\n            std::swap((*nums)[i], (*nums)[i + 1]);\n        }\n    }\n\n    //!< calling the function after we have fixed the last element\n    recursive_bubble_sort(nums, n - 1);\n}"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bubble_sort_05",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "java_BubbleSort"
+      ],
+      "question": "依据Java迭代实现说明i、size、j的范围关系，以及无交换时如何退出外循环；只说明SortUtils的调用，不猜其内部。",
+      "required_facts": [
+        {
+          "gold_fact_id": "s13",
+          "statement": "Java迭代版外循环i从1开始，size取array.length，循环条件为i<size。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSort",
+                "locator": "section:1",
+                "start": 708,
+                "end": 759,
+                "quote": "for (int i = 1, size = array.length; i < size; ++i)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s14",
+          "statement": "Java迭代版每轮将swapped置false，内循环j从0开始且j<size-i。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSort",
+                "locator": "section:1",
+                "start": 774,
+                "end": 845,
+                "quote": "boolean swapped = false;\n            for (int j = 0; j < size - i; ++j)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s15",
+          "statement": "Java迭代版将相邻array[j]和array[j+1]传给SortUtils.greater作为分支条件。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSort",
+                "locator": "section:1",
+                "start": 864,
+                "end": 910,
+                "quote": "if (SortUtils.greater(array[j], array[j + 1]))"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s16",
+          "statement": "Java迭代版在greater分支中调用SortUtils.swap(array,j,j+1)，随后将swapped置true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSort",
+                "locator": "section:1",
+                "start": 933,
+                "end": 1001,
+                "quote": "SortUtils.swap(array, j, j + 1);\n                    swapped = true;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s17",
+          "statement": "Java迭代版每轮结束后在!swapped时break，提前退出外循环。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSort",
+                "locator": "section:1",
+                "start": 1046,
+                "end": 1098,
+                "quote": "if (!swapped) {\n                break;\n            }"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bubble_sort_06",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "java_BubbleSortRecursive"
+      ],
+      "question": "依据Java递归实现说明公共sort如何调用私有方法、返回什么，以及swapped如何决定是否再递归。",
+      "required_facts": [
+        {
+          "gold_fact_id": "s18",
+          "statement": "Java递归公共入口以array.length作为初始len调用bubbleSort，然后返回同一array引用。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 327,
+                "end": 381,
+                "quote": "bubbleSort(array, array.length);\n        return array;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s19",
+          "statement": "Java私有递归方法的每次调用均将swapped初始化为false。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 555,
+                "end": 666,
+                "quote": "private static <T extends Comparable<T>> void bubbleSort(T[] array, int len) {\n        boolean swapped = false;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s20",
+          "statement": "Java递归方法扫描i从0到小于len-1。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 675,
+                "end": 708,
+                "quote": "for (int i = 0; i < len - 1; ++i)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s21",
+          "statement": "Java递归方法在SortUtils.greater(array[i],array[i+1])成立时交换这对相邻位置并置swapped为true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 723,
+                "end": 866,
+                "quote": "if (SortUtils.greater(array[i], array[i + 1])) {\n                SortUtils.swap(array, i, i + 1);\n                swapped = true;\n            }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s22",
+          "statement": "Java递归方法只有swapped为真才以len-1继续递归，无交换时不再调用自身。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 885,
+                "end": 949,
+                "quote": "if (swapped) {\n            bubbleSort(array, len - 1);\n        }"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bubble_sort_07",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_recursive_bubble_sort",
+        "java_BubbleSortRecursive"
+      ],
+      "question": "比较这两份递归实现：缩短范围的参数、递归触发条件和每层无交换时的控制流分别是什么。",
+      "required_facts": [
+        {
+          "gold_fact_id": "s08",
+          "statement": "C++递归版明确的基例是n==1时直接返回。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 2743,
+                "end": 2823,
+                "quote": "if (n == 1) {  //!< base case; when size of the array is 1\n        return;\n    }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s09",
+          "statement": "C++递归版在当前调用中令i从0扫描到小于n-1。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 2829,
+                "end": 2865,
+                "quote": "for (uint64_t i = 0; i < n - 1; i++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s11",
+          "statement": "C++递归版完成扫描后无条件调用同一函数并将n减1，没有按本轮是否交换判断递归。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_recursive_bubble_sort",
+                "locator": "section:1",
+                "start": 2825,
+                "end": 3198,
+                "quote": "    for (uint64_t i = 0; i < n - 1; i++) {  //!< iterating over the entire array\n        //!< if a larger number appears before the smaller one, swap them.\n        if ((*nums)[i] > (*nums)[i + 1]) {\n            std::swap((*nums)[i], (*nums)[i + 1]);\n        }\n    }\n\n    //!< calling the function after we have fixed the last element\n    recursive_bubble_sort(nums, n - 1);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s19",
+          "statement": "Java私有递归方法的每次调用均将swapped初始化为false。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 555,
+                "end": 666,
+                "quote": "private static <T extends Comparable<T>> void bubbleSort(T[] array, int len) {\n        boolean swapped = false;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s20",
+          "statement": "Java递归方法扫描i从0到小于len-1。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 675,
+                "end": 708,
+                "quote": "for (int i = 0; i < len - 1; ++i)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s22",
+          "statement": "Java递归方法只有swapped为真才以len-1继续递归，无交换时不再调用自身。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 885,
+                "end": 949,
+                "quote": "if (swapped) {\n            bubbleSort(array, len - 1);\n        }"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bubble_sort_08",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_bubble_sort",
+        "java_BubbleSort"
+      ],
+      "question": "对照两份迭代源码说明无交换停止机制放在何处，以及下一轮扫描区间如何缩短；保留各自下标约定。",
+      "required_facts": [
+        {
+          "gold_fact_id": "s02",
+          "statement": "C++迭代版的外循环同时要求i小于size和swap_check为真。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2631,
+                "end": 2679,
+                "quote": "for (int i = 0; (i < size) && (swap_check); i++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s03",
+          "statement": "C++迭代版每轮扫描前将swap_check重置为false。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2686,
+                "end": 2748,
+                "quote": "swap_check = false;\n    for (int j = 0; j < size - 1 - i; j++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s04",
+          "statement": "C++迭代版只有array[j]大于array[j+1]时才将标志置true并交换这两个相邻元素。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2757,
+                "end": 2865,
+                "quote": "if (array[j] > array[j + 1]) {\n        swap_check = true;\n        std::swap(array[j], array[j + 1]);\n      }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s05",
+          "statement": "C++迭代版每轮j从0开始并满足j<size-1-i，随i增加缩短扫描范围。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2710,
+                "end": 2748,
+                "quote": "for (int j = 0; j < size - 1 - i; j++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s13",
+          "statement": "Java迭代版外循环i从1开始，size取array.length，循环条件为i<size。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSort",
+                "locator": "section:1",
+                "start": 708,
+                "end": 759,
+                "quote": "for (int i = 1, size = array.length; i < size; ++i)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s14",
+          "statement": "Java迭代版每轮将swapped置false，内循环j从0开始且j<size-i。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSort",
+                "locator": "section:1",
+                "start": 774,
+                "end": 845,
+                "quote": "boolean swapped = false;\n            for (int j = 0; j < size - i; ++j)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s17",
+          "statement": "Java迭代版每轮结束后在!swapped时break，提前退出外循环。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSort",
+                "locator": "section:1",
+                "start": 1046,
+                "end": 1098,
+                "quote": "if (!swapped) {\n                break;\n            }"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bubble_sort_09",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "java_BubbleSortRecursive"
+      ],
+      "question": "对长度为1的非空Java数组，逐句说明私有递归方法是否进入循环、是否调用比较helper、是否继续递归；不声称实测。",
+      "required_facts": [
+        {
+          "gold_fact_id": "s18",
+          "statement": "Java递归公共入口以array.length作为初始len调用bubbleSort，然后返回同一array引用。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 327,
+                "end": 381,
+                "quote": "bubbleSort(array, array.length);\n        return array;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s19",
+          "statement": "Java私有递归方法的每次调用均将swapped初始化为false。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 555,
+                "end": 666,
+                "quote": "private static <T extends Comparable<T>> void bubbleSort(T[] array, int len) {\n        boolean swapped = false;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s20",
+          "statement": "Java递归方法扫描i从0到小于len-1。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 675,
+                "end": 708,
+                "quote": "for (int i = 0; i < len - 1; ++i)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s22",
+          "statement": "Java递归方法只有swapped为真才以len-1继续递归，无交换时不再调用自身。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 885,
+                "end": 949,
+                "quote": "if (swapped) {\n            bubbleSort(array, len - 1);\n        }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s23",
+          "statement": "对长度1且非null的Java数组，私有方法的i<len-1初始即为假，swapped保持false，因此不调用比较helper或继续递归。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "java_BubbleSortRecursive",
+                "locator": "section:1",
+                "start": 555,
+                "end": 955,
+                "quote": "private static <T extends Comparable<T>> void bubbleSort(T[] array, int len) {\n        boolean swapped = false;\n        for (int i = 0; i < len - 1; ++i) {\n            if (SortUtils.greater(array[i], array[i + 1])) {\n                SortUtils.swap(array, i, i + 1);\n                swapped = true;\n            }\n        }\n        if (swapped) {\n            bubbleSort(array, len - 1);\n        }\n    }"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "new3_bubble_sort_10",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_bubble_sort"
+      ],
+      "question": "依据C++模板函数，以教学构造输入[6,2,5,2]手动推演每轮扫描后的数组和swap_check变化，说明最后如何停止；明确例子不是资料原始测试输入，不声称实际运行。",
+      "required_facts": [
+        {
+          "gold_fact_id": "s01",
+          "statement": "C++迭代版在循环开始前将swap_check初始化为true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2578,
+                "end": 2601,
+                "quote": "bool swap_check = true;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s02",
+          "statement": "C++迭代版的外循环同时要求i小于size和swap_check为真。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2631,
+                "end": 2679,
+                "quote": "for (int i = 0; (i < size) && (swap_check); i++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s03",
+          "statement": "C++迭代版每轮扫描前将swap_check重置为false。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2686,
+                "end": 2748,
+                "quote": "swap_check = false;\n    for (int j = 0; j < size - 1 - i; j++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s04",
+          "statement": "C++迭代版只有array[j]大于array[j+1]时才将标志置true并交换这两个相邻元素。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2757,
+                "end": 2865,
+                "quote": "if (array[j] > array[j + 1]) {\n        swap_check = true;\n        std::swap(array[j], array[j + 1]);\n      }"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "s05",
+          "statement": "C++迭代版每轮j从0开始并满足j<size-1-i，随i增加缩短扫描范围。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "cpp_bubble_sort",
+                "locator": "section:1",
+                "start": 2710,
+                "end": 2748,
+                "quote": "for (int j = 0; j < size - 1 - i; j++)"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "fact_catalog": [
+    {
+      "gold_fact_id": "s01",
+      "statement": "C++迭代版在循环开始前将swap_check初始化为true。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bubble_sort",
+            "locator": "section:1",
+            "start": 2578,
+            "end": 2601,
+            "quote": "bool swap_check = true;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s02",
+      "statement": "C++迭代版的外循环同时要求i小于size和swap_check为真。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bubble_sort",
+            "locator": "section:1",
+            "start": 2631,
+            "end": 2679,
+            "quote": "for (int i = 0; (i < size) && (swap_check); i++)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s03",
+      "statement": "C++迭代版每轮扫描前将swap_check重置为false。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bubble_sort",
+            "locator": "section:1",
+            "start": 2686,
+            "end": 2748,
+            "quote": "swap_check = false;\n    for (int j = 0; j < size - 1 - i; j++)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s04",
+      "statement": "C++迭代版只有array[j]大于array[j+1]时才将标志置true并交换这两个相邻元素。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bubble_sort",
+            "locator": "section:1",
+            "start": 2757,
+            "end": 2865,
+            "quote": "if (array[j] > array[j + 1]) {\n        swap_check = true;\n        std::swap(array[j], array[j + 1]);\n      }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s05",
+      "statement": "C++迭代版每轮j从0开始并满足j<size-1-i，随i增加缩短扫描范围。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bubble_sort",
+            "locator": "section:1",
+            "start": 2710,
+            "end": 2748,
+            "quote": "for (int j = 0; j < size - 1 - i; j++)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s06",
+      "statement": "C++迭代版通过vector<T>引用接收并修改数组，而声明的返回类型是vector<T>值。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_bubble_sort",
+            "locator": "section:1",
+            "start": 2421,
+            "end": 2470,
+            "quote": "std::vector<T> bubble_sort(std::vector<T>& array)"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bubble_sort",
+            "locator": "section:1",
+            "start": 2823,
+            "end": 2857,
+            "quote": "std::swap(array[j], array[j + 1]);"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_bubble_sort",
+            "locator": "section:1",
+            "start": 2879,
+            "end": 2892,
+            "quote": "return array;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s07",
+      "statement": "C++递归版以vector<T>指针和uint64_t长度n为参数，通过解引用更新原vector。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_recursive_bubble_sort",
+            "locator": "section:1",
+            "start": 2676,
+            "end": 2736,
+            "quote": "void recursive_bubble_sort(std::vector<T> *nums, uint64_t n)"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_recursive_bubble_sort",
+            "locator": "section:1",
+            "start": 3036,
+            "end": 3074,
+            "quote": "std::swap((*nums)[i], (*nums)[i + 1]);"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s08",
+      "statement": "C++递归版明确的基例是n==1时直接返回。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_recursive_bubble_sort",
+            "locator": "section:1",
+            "start": 2743,
+            "end": 2823,
+            "quote": "if (n == 1) {  //!< base case; when size of the array is 1\n        return;\n    }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s09",
+      "statement": "C++递归版在当前调用中令i从0扫描到小于n-1。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_recursive_bubble_sort",
+            "locator": "section:1",
+            "start": 2829,
+            "end": 2865,
+            "quote": "for (uint64_t i = 0; i < n - 1; i++)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s10",
+      "statement": "C++递归版用(*nums)[i]>(*nums)[i+1]判断，并对这两个相邻位置调用std::swap。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_recursive_bubble_sort",
+            "locator": "section:1",
+            "start": 2989,
+            "end": 3084,
+            "quote": "if ((*nums)[i] > (*nums)[i + 1]) {\n            std::swap((*nums)[i], (*nums)[i + 1]);\n        }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s11",
+      "statement": "C++递归版完成扫描后无条件调用同一函数并将n减1，没有按本轮是否交换判断递归。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_recursive_bubble_sort",
+            "locator": "section:1",
+            "start": 2825,
+            "end": 3198,
+            "quote": "    for (uint64_t i = 0; i < n - 1; i++) {  //!< iterating over the entire array\n        //!< if a larger number appears before the smaller one, swap them.\n        if ((*nums)[i] > (*nums)[i + 1]) {\n            std::swap((*nums)[i], (*nums)[i + 1]);\n        }\n    }\n\n    //!< calling the function after we have fixed the last element\n    recursive_bubble_sort(nums, n - 1);"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s12",
+      "statement": "C++递归版的注释声称最好O(n)，但函数没有无交换停止分支，因此不能把该注释当成本实现已经验证的最好界。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "cpp_recursive_bubble_sort",
+            "locator": "section:1",
+            "start": 1679,
+            "end": 1748,
+            "quote": "Time complexity: O(n) best case; O(n²) average case; O(n²) worst case"
+          }
+        ],
+        [
+          {
+            "source_id": "cpp_recursive_bubble_sort",
+            "locator": "section:1",
+            "start": 2676,
+            "end": 3200,
+            "quote": "void recursive_bubble_sort(std::vector<T> *nums, uint64_t n) {\n    if (n == 1) {  //!< base case; when size of the array is 1\n        return;\n    }\n\n    for (uint64_t i = 0; i < n - 1; i++) {  //!< iterating over the entire array\n        //!< if a larger number appears before the smaller one, swap them.\n        if ((*nums)[i] > (*nums)[i + 1]) {\n            std::swap((*nums)[i], (*nums)[i + 1]);\n        }\n    }\n\n    //!< calling the function after we have fixed the last element\n    recursive_bubble_sort(nums, n - 1);\n}"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s13",
+      "statement": "Java迭代版外循环i从1开始，size取array.length，循环条件为i<size。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BubbleSort",
+            "locator": "section:1",
+            "start": 708,
+            "end": 759,
+            "quote": "for (int i = 1, size = array.length; i < size; ++i)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s14",
+      "statement": "Java迭代版每轮将swapped置false，内循环j从0开始且j<size-i。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BubbleSort",
+            "locator": "section:1",
+            "start": 774,
+            "end": 845,
+            "quote": "boolean swapped = false;\n            for (int j = 0; j < size - i; ++j)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s15",
+      "statement": "Java迭代版将相邻array[j]和array[j+1]传给SortUtils.greater作为分支条件。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BubbleSort",
+            "locator": "section:1",
+            "start": 864,
+            "end": 910,
+            "quote": "if (SortUtils.greater(array[j], array[j + 1]))"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s16",
+      "statement": "Java迭代版在greater分支中调用SortUtils.swap(array,j,j+1)，随后将swapped置true。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BubbleSort",
+            "locator": "section:1",
+            "start": 933,
+            "end": 1001,
+            "quote": "SortUtils.swap(array, j, j + 1);\n                    swapped = true;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s17",
+      "statement": "Java迭代版每轮结束后在!swapped时break，提前退出外循环。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BubbleSort",
+            "locator": "section:1",
+            "start": 1046,
+            "end": 1098,
+            "quote": "if (!swapped) {\n                break;\n            }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s18",
+      "statement": "Java递归公共入口以array.length作为初始len调用bubbleSort，然后返回同一array引用。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BubbleSortRecursive",
+            "locator": "section:1",
+            "start": 327,
+            "end": 381,
+            "quote": "bubbleSort(array, array.length);\n        return array;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s19",
+      "statement": "Java私有递归方法的每次调用均将swapped初始化为false。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BubbleSortRecursive",
+            "locator": "section:1",
+            "start": 555,
+            "end": 666,
+            "quote": "private static <T extends Comparable<T>> void bubbleSort(T[] array, int len) {\n        boolean swapped = false;"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s20",
+      "statement": "Java递归方法扫描i从0到小于len-1。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BubbleSortRecursive",
+            "locator": "section:1",
+            "start": 675,
+            "end": 708,
+            "quote": "for (int i = 0; i < len - 1; ++i)"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s21",
+      "statement": "Java递归方法在SortUtils.greater(array[i],array[i+1])成立时交换这对相邻位置并置swapped为true。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BubbleSortRecursive",
+            "locator": "section:1",
+            "start": 723,
+            "end": 866,
+            "quote": "if (SortUtils.greater(array[i], array[i + 1])) {\n                SortUtils.swap(array, i, i + 1);\n                swapped = true;\n            }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s22",
+      "statement": "Java递归方法只有swapped为真才以len-1继续递归，无交换时不再调用自身。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BubbleSortRecursive",
+            "locator": "section:1",
+            "start": 885,
+            "end": 949,
+            "quote": "if (swapped) {\n            bubbleSort(array, len - 1);\n        }"
+          }
+        ]
+      ]
+    },
+    {
+      "gold_fact_id": "s23",
+      "statement": "对长度1且非null的Java数组，私有方法的i<len-1初始即为假，swapped保持false，因此不调用比较helper或继续递归。",
+      "evidence_groups": [
+        [
+          {
+            "source_id": "java_BubbleSortRecursive",
+            "locator": "section:1",
+            "start": 555,
+            "end": 955,
+            "quote": "private static <T extends Comparable<T>> void bubbleSort(T[] array, int len) {\n        boolean swapped = false;\n        for (int i = 0; i < len - 1; ++i) {\n            if (SortUtils.greater(array[i], array[i + 1])) {\n                SortUtils.swap(array, i, i + 1);\n                swapped = true;\n            }\n        }\n        if (swapped) {\n            bubbleSort(array, len - 1);\n        }\n    }"
+          }
+        ]
+      ]
+    }
+  ],
+  "constructed_trace_for_new3_bubble_sort_10": {
+    "input": [
+      6,
+      2,
+      5,
+      2
+    ],
+    "pass_arrays": [
+      [
+        2,
+        5,
+        2,
+        6
+      ],
+      [
+        2,
+        2,
+        5,
+        6
+      ],
+      [
+        2,
+        2,
+        5,
+        6
+      ]
+    ],
+    "pass_swap_check": [
+      true,
+      true,
+      false
+    ],
+    "origin": "manual code-derived construction, not upstream example or execution receipt"
+  },
+  "gold_annotation_complete": false,
+  "semantic_dedup_review_complete": false,
+  "annotation_note": "23 source-qualified candidate facts, reused across cases; total distinctness still requires cross-topic semantic review. No project model or retriever calls."
+}

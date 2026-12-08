@@ -1,0 +1,7 @@
+**
+!agent
+!agent/services
+!agent/services/module_smoke_worker.py
+!web
+!web/package.json
+!web/package-lock.json

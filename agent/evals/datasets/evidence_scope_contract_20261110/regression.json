@@ -1,0 +1,300 @@
+{
+  "teacher_request": "仅依据 julia/src/graph/bfs.jl 文件，说明 visited、结果容器和队列的初始化写法。",
+  "plan": {
+    "objectives": [
+      "依据 julia/src/graph/bfs.jl 原文，说明 visited 的初始化写法",
+      "依据 julia/src/graph/bfs.jl 原文，说明结果容器的初始化写法",
+      "依据 julia/src/graph/bfs.jl 原文，说明队列的初始化写法"
+    ],
+    "outline": [
+      {
+        "step": 1,
+        "title": "bfs.jl 中 visited 用什么数据结构表示",
+        "key_points": [
+          "bfs.jl 中 visited 用什么数据结构表示",
+          "bfs.jl 中 visited 的初始值如何设置，起点是否预先标记",
+          "bfs.jl 中 visited 初始化的原文语句是什么"
+        ],
+        "estimated_frames": 2
+      },
+      {
+        "step": 2,
+        "title": "bfs.jl 中结果容器用什么数据结构表示",
+        "key_points": [
+          "bfs.jl 中结果容器用什么数据结构表示",
+          "bfs.jl 中结果容器的初始内容是什么",
+          "bfs.jl 中结果容器初始化的原文语句是什么"
+        ],
+        "estimated_frames": 2
+      },
+      {
+        "step": 3,
+        "title": "bfs.jl 中队列用什么数据结构表示",
+        "key_points": [
+          "bfs.jl 中队列用什么数据结构表示",
+          "bfs.jl 中队列初始化时放入哪些元素",
+          "bfs.jl 中队列初始化的原文语句是什么"
+        ],
+        "estimated_frames": 2
+      }
+    ],
+    "teaching_approach": "定位原文 → 逐项摘录初始化语句 → 按三类对象归纳对照，只依据指定文件说明写法",
+    "query_plan": {
+      "schema_version": "query-plan-v1",
+      "topic_sha256": "19edca9e6b1e43e2787f250bcac4c75f78ea7ee47c6e352ab78774432c7d694e",
+      "goals": [
+        {
+          "goal_id": "g1",
+          "description": "依据 julia/src/graph/bfs.jl 原文，说明 visited 的初始化写法",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g1.c1",
+              "description": "bfs.jl 中 visited 用什么数据结构表示",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.c2",
+              "description": "bfs.jl 中 visited 的初始值如何设置，起点是否预先标记",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.c3",
+              "description": "bfs.jl 中 visited 初始化的原文语句是什么",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "julia/src/graph/bfs.jl visited 初始化",
+            "bfs.jl visited initialization Julia"
+          ]
+        },
+        {
+          "goal_id": "g2",
+          "description": "依据 julia/src/graph/bfs.jl 原文，说明结果容器的初始化写法",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g2.c1",
+              "description": "bfs.jl 中结果容器用什么数据结构表示",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.c2",
+              "description": "bfs.jl 中结果容器的初始内容是什么",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.c3",
+              "description": "bfs.jl 中结果容器初始化的原文语句是什么",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "julia/src/graph/bfs.jl 结果容器 初始化",
+            "bfs.jl result container initialization Julia"
+          ]
+        },
+        {
+          "goal_id": "g3",
+          "description": "依据 julia/src/graph/bfs.jl 原文，说明队列的初始化写法",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g3.c1",
+              "description": "bfs.jl 中队列用什么数据结构表示",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g3.c2",
+              "description": "bfs.jl 中队列初始化时放入哪些元素",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g3.c3",
+              "description": "bfs.jl 中队列初始化的原文语句是什么",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "julia/src/graph/bfs.jl 队列 初始化",
+            "bfs.jl queue initialization Julia"
+          ]
+        }
+      ],
+      "semantic_coverage_verified": false,
+      "plan_digest": "1753334e51be1ccb9ff0fe03463107fc35ed0f0e652bf85a6391adb83e14343a"
+    },
+    "task_scope": {
+      "schema_version": "task-scope-v3",
+      "topic_sha256": "19edca9e6b1e43e2787f250bcac4c75f78ea7ee47c6e352ab78774432c7d694e",
+      "semantic_alignment_verified": false,
+      "requirement_anchors": [
+        {
+          "component_id": "g1.c1",
+          "task_quote": "说明 visited、结果容器和队列的初始化写法",
+          "start": 30,
+          "end": 54
+        },
+        {
+          "component_id": "g1.c2",
+          "task_quote": "说明 visited、结果容器和队列的初始化写法",
+          "start": 30,
+          "end": 54
+        },
+        {
+          "component_id": "g1.c3",
+          "task_quote": "说明 visited、结果容器和队列的初始化写法",
+          "start": 30,
+          "end": 54
+        },
+        {
+          "component_id": "g2.c1",
+          "task_quote": "说明 visited、结果容器和队列的初始化写法",
+          "start": 30,
+          "end": 54
+        },
+        {
+          "component_id": "g2.c2",
+          "task_quote": "说明 visited、结果容器和队列的初始化写法",
+          "start": 30,
+          "end": 54
+        },
+        {
+          "component_id": "g2.c3",
+          "task_quote": "说明 visited、结果容器和队列的初始化写法",
+          "start": 30,
+          "end": 54
+        },
+        {
+          "component_id": "g3.c1",
+          "task_quote": "说明 visited、结果容器和队列的初始化写法",
+          "start": 30,
+          "end": 54
+        },
+        {
+          "component_id": "g3.c2",
+          "task_quote": "说明 visited、结果容器和队列的初始化写法",
+          "start": 30,
+          "end": 54
+        },
+        {
+          "component_id": "g3.c3",
+          "task_quote": "说明 visited、结果容器和队列的初始化写法",
+          "start": 30,
+          "end": 54
+        }
+      ],
+      "prerequisite_dependencies": [],
+      "optional_extensions": [],
+      "input_assumptions": []
+    },
+    "prerequisites": [
+      "能阅读 Julia 基本语法（变量赋值、函数定义、数组/字典构造）",
+      "了解 BFS 的基本思想：从起点出发按层扩展、用队列维护待访问节点"
+    ],
+    "risk_notes": [
+      "若文件中缺少某一对象的初始化语句，应如实说明未找到，不臆造写法",
+      "不同 BFS 变体可能初始化方式不同，只以该文件实际内容为准"
+    ]
+  },
+  "invalid_response": {
+    "plan_verdict": "supported",
+    "reason": "计划仅围绕指定文件中 visited、结果容器和队列的初始化写法展开，三个目标与教师请求一致；各组件均为说明初始化写法的必要分解，未新增算法适用性、复杂度或一致性证明等额外任务。",
+    "components": [
+      {
+        "component_id": "g1.c1",
+        "verdict": "supported",
+        "reason": "说明 visited 的数据结构表示是解释其初始化写法的必要组成部分。",
+        "scope_kind": "teaching_content",
+        "task_relation": "necessary_decomposition",
+        "teacher_quote": "说明 visited、结果容器和队列的初始化写法",
+        "necessity": "不说明 visited 用什么数据结构表示，就无法完整解释其初始化写法。",
+        "necessity_note": ""
+      },
+      {
+        "component_id": "g1.c2",
+        "verdict": "supported",
+        "reason": "初始值设置及起点是否预先标记属于 visited 初始化写法的核心内容。",
+        "scope_kind": "teaching_content",
+        "task_relation": "necessary_decomposition",
+        "teacher_quote": "说明 visited、结果容器和队列的初始化写法",
+        "necessity": "不核查初始值及起点标记，就无法说明 visited 的初始化写法。",
+        "necessity_note": ""
+      },
+      {
+        "component_id": "g1.c3",
+        "verdict": "supported",
+        "reason": "摘录原文初始化语句是依据指定文件说明写法的直接要求。",
+        "scope_kind": "teaching_content",
+        "task_relation": "necessary_decomposition",
+        "teacher_quote": "说明 visited、结果容器和队列的初始化写法",
+        "necessity": "不定位原文语句，就无法依据指定文件说明初始化写法。",
+        "necessity_note": ""
+      },
+      {
+        "component_id": "g2.c1",
+        "verdict": "supported",
+        "reason": "说明结果容器的数据结构表示是解释其初始化写法的必要组成部分。",
+        "scope_kind": "teaching_content",
+        "task_relation": "necessary_decomposition",
+        "teacher_quote": "说明 visited、结果容器和队列的初始化写法",
+        "necessity": "不说明结果容器用什么数据结构表示，就无法完整解释其初始化写法。",
+        "necessity_note": ""
+      },
+      {
+        "component_id": "g2.c2",
+        "verdict": "supported",
+        "reason": "初始内容属于结果容器初始化写法的核心内容。",
+        "scope_kind": "teaching_content",
+        "task_relation": "necessary_decomposition",
+        "teacher_quote": "说明 visited、结果容器和队列的初始化写法",
+        "necessity": "不核查初始内容，就无法说明结果容器的初始化写法。",
+        "necessity_note": ""
+      },
+      {
+        "component_id": "g2.c3",
+        "verdict": "supported",
+        "reason": "摘录原文初始化语句是依据指定文件说明写法的直接要求。",
+        "scope_kind": "teaching_content",
+        "task_relation": "necessary_decomposition",
+        "teacher_quote": "说明 visited、结果容器和队列的初始化写法",
+        "necessity": "不定位原文语句，就无法依据指定文件说明初始化写法。",
+        "necessity_note": ""
+      },
+      {
+        "component_id": "g3.c1",
+        "verdict": "supported",
+        "reason": "说明队列的数据结构表示是解释其初始化写法的必要组成部分。",
+        "scope_kind": "teaching_content",
+        "task_relation": "necessary_decomposition",
+        "teacher_quote": "说明 visited、结果容器和队列的初始化写法",
+        "necessity": "不说明队列用什么数据结构表示，就无法完整解释其初始化写法。",
+        "necessity_note": ""
+      },
+      {
+        "component_id": "g3.c2",
+        "verdict": "supported",
+        "reason": "初始化时放入哪些元素属于队列初始化写法的核心内容。",
+        "scope_kind": "teaching_content",
+        "task_relation": "necessary_decomposition",
+        "teacher_quote": "说明 visited、结果容器和队列的初始化写法",
+        "necessity": "不核查初始化时放入的元素，就无法说明队列的初始化写法。",
+        "necessity_note": ""
+      },
+      {
+        "component_id": "g3.c3",
+        "verdict": "supported",
+        "reason": "摘录原文初始化语句是依据指定文件说明写法的直接要求。",
+        "scope_kind": "teaching_content",
+        "task_relation": "necessary_decomposition",
+        "teacher_quote": "说明 visited、结果容器和队列的初始化写法",
+        "necessity": "不定位原文语句，就无法依据指定文件说明初始化写法。",
+        "necessity_note": ""
+      }
+    ],
+    "missing_requirements": []
+  },
+  "response_sha256": "8bde4ce4bc3a7a3eeb5b94d76e5da08d78ae6d16d9e32d535b6ba60d5e44dc39",
+  "provider_calls_in_replay": 0
+}

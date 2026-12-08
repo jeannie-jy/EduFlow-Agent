@@ -1,0 +1,1035 @@
+{
+  "schema_version": "source-verification-development-diagnostic-v1",
+  "provider_calls": 0,
+  "cases": [
+    {
+      "case_id": "dev_bfs_parallel_boundary",
+      "scope_replanning": {
+        "schema_version": "scope-replanning-v3",
+        "repair_limit": 1,
+        "repair_attempts": 0,
+        "protection_policy": "teacher_anchors_plus_independent_review",
+        "review_attempts": 1,
+        "attempts": [
+          {
+            "phase": "initial",
+            "candidate": {
+              "objectives": [
+                "核验给定文件中 BreadthFirstSearch 的访问记录存放位置及其在多个 search 调用间的共享情况",
+                "核验两个线程在同一对象上同时调用 search 时对共享访问记录的读写是否存在同步",
+                "依据文件判定是否满足访问记录隔离与线性一致，并说明证据缺口"
+              ],
+              "outline": [
+                {
+                  "step": 1,
+                  "title": "该实现中记录已访问节点的状态存放在哪个字段或变量中",
+                  "key_points": [
+                    "该实现中记录已访问节点的状态存放在哪个字段或变量中",
+                    "该访问记录是实例级共享还是每次 search 调用独立创建",
+                    "该判定是否依赖文件中所展示的类结构完整可见"
+                  ],
+                  "estimated_frames": 1
+                },
+                {
+                  "step": 2,
+                  "title": "两个 search 调用对同一访问记录的读写路径是什么",
+                  "key_points": [
+                    "两个 search 调用对同一访问记录的读写路径是什么",
+                    "文件中是否存在对这些读写的同步措施"
+                  ],
+                  "estimated_frames": 1
+                },
+                {
+                  "step": 3,
+                  "title": "现有实现能否保证一个 search 的访问记录不被另一个 search 影响",
+                  "key_points": [
+                    "现有实现能否保证一个 search 的访问记录不被另一个 search 影响",
+                    "现有实现能否保证并发执行结果等价于某个串行顺序"
+                  ],
+                  "estimated_frames": 1
+                }
+              ],
+              "teaching_approach": "结论先行设问 → 定位状态载体 → 追踪并发读写路径 → 对照判定标准逐条核验 → 明确给出可保证/不可保证及证据缺口",
+              "query_plan": {
+                "schema_version": "query-plan-v1",
+                "topic_sha256": "28fb0db205cc7e5b584ed17b55205cf24e70e6088cfa673067f7a5d0124cbe6a",
+                "goals": [
+                  {
+                    "goal_id": "g1",
+                    "description": "核验给定文件中 BreadthFirstSearch 的访问记录存放位置及其在多个 search 调用间的共享情况",
+                    "kind": "material",
+                    "components": [
+                      {
+                        "component_id": "g1.c1",
+                        "description": "该实现中记录已访问节点的状态存放在哪个字段或变量中",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g1.c2",
+                        "description": "该访问记录是实例级共享还是每次 search 调用独立创建",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g1.p1",
+                        "description": "该判定是否依赖文件中所展示的类结构完整可见",
+                        "role": "premise"
+                      }
+                    ],
+                    "queries": [
+                      "BreadthFirstSearch visited 字段 实例成员 局部变量",
+                      "BFS 访问标记 存储位置 线程共享"
+                    ]
+                  },
+                  {
+                    "goal_id": "g2",
+                    "description": "核验两个线程在同一对象上同时调用 search 时对共享访问记录的读写是否存在同步",
+                    "kind": "material",
+                    "components": [
+                      {
+                        "component_id": "g2.c1",
+                        "description": "两个 search 调用对同一访问记录的读写路径是什么",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g2.c2",
+                        "description": "文件中是否存在对这些读写的同步措施",
+                        "role": "required_fact"
+                      }
+                    ],
+                    "queries": [
+                      "BFS 多线程 共享 visited 数据竞争",
+                      "synchronized 并发 search 访问记录"
+                    ]
+                  },
+                  {
+                    "goal_id": "g3",
+                    "description": "依据文件判定是否满足访问记录隔离与线性一致，并说明证据缺口",
+                    "kind": "material",
+                    "components": [
+                      {
+                        "component_id": "g3.c1",
+                        "description": "现有实现能否保证一个 search 的访问记录不被另一个 search 影响",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g3.c2",
+                        "description": "现有实现能否保证并发执行结果等价于某个串行顺序",
+                        "role": "required_fact"
+                      }
+                    ],
+                    "queries": [
+                      "线性一致性 定义 并发 判定",
+                      "并发 BFS 隔离性 正确性 判定"
+                    ]
+                  }
+                ],
+                "semantic_coverage_verified": false,
+                "plan_digest": "4f4b66dc64fc29bbee3bb6d93832e08dd424f74f1a2b6bbe0d19cc4c179ca9ba"
+              },
+              "task_scope": {
+                "schema_version": "task-scope-v3",
+                "topic_sha256": "28fb0db205cc7e5b584ed17b55205cf24e70e6088cfa673067f7a5d0124cbe6a",
+                "semantic_alignment_verified": false,
+                "requirement_anchors": [
+                  {
+                    "component_id": "g1.c1",
+                    "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                    "start": 0,
+                    "end": 57
+                  },
+                  {
+                    "component_id": "g1.c2",
+                    "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                    "start": 0,
+                    "end": 57
+                  },
+                  {
+                    "component_id": "g2.c1",
+                    "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                    "start": 0,
+                    "end": 57
+                  },
+                  {
+                    "component_id": "g2.c2",
+                    "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                    "start": 0,
+                    "end": 57
+                  },
+                  {
+                    "component_id": "g3.c1",
+                    "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                    "start": 0,
+                    "end": 57
+                  },
+                  {
+                    "component_id": "g3.c2",
+                    "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                    "start": 0,
+                    "end": 57
+                  }
+                ],
+                "prerequisite_dependencies": [
+                  {
+                    "component_id": "g1.p1",
+                    "required_for_component_id": "g1.c1",
+                    "necessity": "若类结构不完整，无法确定访问记录的实际归属"
+                  }
+                ],
+                "optional_extensions": [],
+                "input_assumptions": [
+                  {
+                    "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                    "start": 0,
+                    "end": 57,
+                    "related_requirement_id": "g2.c1",
+                    "source_verification_required": false
+                  }
+                ]
+              }
+            },
+            "candidate_binding": "cd727a298ee041727d89a52287f4239c81aa9d108ac715f9277b655c1a3c7d89",
+            "review": {
+              "schema_version": "task-scope-review-v2",
+              "status": "advisory_accepted",
+              "input_binding": "e30561db35d6b052d79adfb23cd373e651fb032c6d96f702a4cb1b1e1779bf14",
+              "response": {
+                "plan_verdict": "supported",
+                "reason": "计划围绕教师要求的访问记录隔离与线性一致，核验状态存放、共享性、并发读写同步及两项保证，未新增独立教学问题；仅凭文件核验原实现能否支持结论，符合原话。",
+                "components": [
+                  {
+                    "component_id": "g1.c1",
+                    "verdict": "supported",
+                    "reason": "直接核验访问记录存放位置，是判断隔离与线性一致的必要事实。"
+                  },
+                  {
+                    "component_id": "g1.c2",
+                    "verdict": "supported",
+                    "reason": "核验访问记录是实例共享还是每次调用独立创建，对应隔离性核心。"
+                  },
+                  {
+                    "component_id": "g1.p1",
+                    "verdict": "supported",
+                    "reason": "文件类结构是否完整可见，是判断字段归属的必要前提，未新增独立结论。"
+                  },
+                  {
+                    "component_id": "g2.c1",
+                    "verdict": "supported",
+                    "reason": "核验两个 search 对同一访问记录的读写路径，对应并发访问问题。"
+                  },
+                  {
+                    "component_id": "g2.c2",
+                    "verdict": "supported",
+                    "reason": "核验文件中是否存在同步措施，直接支撑并发安全判断。"
+                  },
+                  {
+                    "component_id": "g3.c1",
+                    "verdict": "supported",
+                    "reason": "核验一个 search 的访问记录是否受另一个影响，对应访问记录隔离要求。"
+                  },
+                  {
+                    "component_id": "g3.c2",
+                    "verdict": "supported",
+                    "reason": "核验并发结果是否等价于某个串行顺序，对应线性一致要求。"
+                  }
+                ],
+                "missing_requirements": []
+              },
+              "semantic_alignment_verified": false,
+              "release_authority": false
+            }
+          }
+        ],
+        "semantic_alignment_verified": false,
+        "status": "advisory_accepted",
+        "stop_reason": "scope_accepted"
+      },
+      "fact_revision": {
+        "stop_reason": "missing_components_after_repair",
+        "retrieval_attempts": 1,
+        "repair_attempts": 1,
+        "review_attempts": 2,
+        "repair_feedback": {
+          "schema_version": "fact-repair-feedback-v1",
+          "rejected_candidates": [
+            {
+              "statement": "适用前提：文件所展示的类结构完整可见。所给文件中 search 方法及其对 visited、visitedSet 的读写均未出现 synchronized 等同步措施。",
+              "reason_code": "advisory_review_rejected",
+              "reason": "摘录仅显示search片段，未展示完整类结构；不能据截断片段断言全文件无synchronized。",
+              "origin": "advisory_review"
+            },
+            {
+              "statement": "适用前提：visited 与 visitedSet 为实例字段；search 对它们的读写无同步措施。由于访问记录是实例级共享且读写无同步，一个 search 调用写入的 visited/visitedSet 内容会被同一对象上的另一个并发 search 调用看到并影响其跳过判断，因此不能保证访问记录隔离。",
+              "reason_code": "advisory_review_rejected",
+              "reason": "实例字段共享有支持，但无同步前提依赖未完整可见的类结构，隔离性结论缺证。",
+              "origin": "advisory_review"
+            },
+            {
+              "statement": "适用前提：search 对共享访问记录的读写无同步措施。文件未提供任何同步或顺序保证，也未给出线性一致性定义或并发正确性论证，因此仅凭该文件无法判定并发执行结果等价于某个串行顺序。",
+              "reason_code": "advisory_review_rejected",
+              "reason": "无同步前提未由完整类结构证实；文件未给线性一致性定义或论证，无法判定。",
+              "origin": "advisory_review"
+            }
+          ],
+          "initial_catalog_binding": "86ac8c2eeb313e5f68498b7c659f7b0e5d959d4d58165971c6e69de5a355a47f",
+          "current_catalog_binding": "86ac8c2eeb313e5f68498b7c659f7b0e5d959d4d58165971c6e69de5a355a47f",
+          "use": "diagnostics_only_not_accepted_facts"
+        }
+      },
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g1",
+          "g3"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.p1",
+          "g3.c1",
+          "g3.c2"
+        ]
+      },
+      "generation_stop_reason": null,
+      "frames": [
+        {
+          "frame_id": "f_001",
+          "title": "访问记录存哪里",
+          "narration": "BreadthFirstSearch 类将访问记录存放在两个实例字段中：private final List<T> visited = new ArrayList<>() 与 private final Set<T> visitedSet = new HashSet<>()（《BreadthFirstSearch.java》section:1）。visited 与 visitedSet 声明为 private final 实例字段，在类体中初始化，而非在 search 方法内创建（《BreadthFirstSearch.java》section:1）。适用前提：visited 与 visitedSet 声明为实例字段，且 search 方法内未重新创建它们。由于 visited 与 visitedSet 是实例字段而非 search 方法内的局部变量，它们由同一个 BreadthFirstSearch 对象的所有 search 调用共享，而不是每次调用独立创建（《BreadthFirstSearch.java》section:1）。"
+        },
+        {
+          "frame_id": "f_002",
+          "title": "两个search的读写路径",
+          "narration": "search 方法在开始时把根节点的值加入 visited 和 visitedSet，随后在遍历中读取 visitedSet.contains(currentValue) 判断是否跳过，并把新值加入 visited 与 visitedSet（《BreadthFirstSearch.java》section:1）。search 的读写路径为：先检查 visitedSet.contains(currentValue)，命中则 continue，否则向 visited 与 visitedSet 添加 currentValue（《BreadthFirstSearch.java》section:1）。search 方法声明为 public，未带 synchronized 修饰符（《BreadthFirstSearch.java》section:1）。search 方法内对 visited 与 visitedSet 的读写语句本身未出现 synchronized 块或其他同步构造（《BreadthFirstSearch.java》section:1）。"
+        },
+        {
+          "frame_id": "f_003",
+          "title": "隔离与线性一致核验",
+          "narration": "适用前提：visited 与 visitedSet 声明为实例字段，且 search 方法内未重新创建它们。由于 visited 与 visitedSet 是实例字段而非 search 方法内的局部变量，它们由同一个 BreadthFirstSearch 对象的所有 search 调用共享，而不是每次调用独立创建（《BreadthFirstSearch.java》section:1）。search 方法声明为 public，未带 synchronized 修饰符（《BreadthFirstSearch.java》section:1）。search 方法内对 visited 与 visitedSet 的读写语句本身未出现 synchronized 块或其他同步构造（《BreadthFirstSearch.java》section:1）。"
+        },
+        {
+          "frame_id": "evidence_gap",
+          "title": "仍缺少证据的问题",
+          "narration": "当前证据不足以支持或保证以下问题的结论：该判定是否依赖文件中所展示的类结构完整可见；现有实现能否保证一个 search 的访问记录不被另一个 search 影响；现有实现能否保证并发执行结果等价于某个串行顺序。这些问题仍未解决，请补充证据后再核验。"
+        }
+      ]
+    },
+    {
+      "case_id": "dev_bubble_recursive_scope",
+      "scope_replanning": {
+        "schema_version": "scope-replanning-v3",
+        "repair_limit": 1,
+        "repair_attempts": 0,
+        "protection_policy": "teacher_anchors_plus_independent_review",
+        "review_attempts": 1,
+        "attempts": [
+          {
+            "phase": "initial",
+            "candidate": {
+              "objectives": [
+                "从所选课件材料中定位并说明该递归函数的终止条件及其与前提 n>=1 且 n 等于 vector 长度的关系",
+                "从所选课件材料中说明该递归函数一次扫描中完成的操作及其涉及的元素范围",
+                "从所选课件材料中说明下一次递归调用时参数如何变化，以及该变化与终止条件的关系"
+              ],
+              "outline": [
+                {
+                  "step": 1,
+                  "title": "该递归函数代码中的终止条件是什么",
+                  "key_points": [
+                    "该递归函数代码中的终止条件是什么",
+                    "终止条件与 n 的取值以及 vector 长度之间是什么关系"
+                  ],
+                  "estimated_frames": 1
+                },
+                {
+                  "step": 2,
+                  "title": "一次递归调用中对 vector 执行了哪些操作",
+                  "key_points": [
+                    "一次递归调用中对 vector 执行了哪些操作",
+                    "本次调用处理 vector 的哪些元素、范围如何确定"
+                  ],
+                  "estimated_frames": 1
+                },
+                {
+                  "step": 3,
+                  "title": "下一次递归调用的实参相比本次发生了哪些变化",
+                  "key_points": [
+                    "下一次递归调用的实参相比本次发生了哪些变化",
+                    "参数变化如何使调用逐步逼近终止条件"
+                  ],
+                  "estimated_frames": 1
+                }
+              ],
+              "teaching_approach": "以给定递归函数代码为锚点：先定位终止条件，再逐行拆解一次扫描，最后对比相邻两次调用的实参变化，形成“终止—单步—递进”的阅读路径",
+              "query_plan": {
+                "schema_version": "query-plan-v1",
+                "topic_sha256": "95ef7a13f1ec2871eaab05e186a2353fce040e32444b6815eb3a82b002c2b2a4",
+                "goals": [
+                  {
+                    "goal_id": "g1",
+                    "description": "从所选课件材料中定位并说明该递归函数的终止条件及其与前提 n>=1 且 n 等于 vector 长度的关系",
+                    "kind": "material",
+                    "components": [
+                      {
+                        "component_id": "g1.c1",
+                        "description": "该递归函数代码中的终止条件是什么",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g1.c2",
+                        "description": "终止条件与 n 的取值以及 vector 长度之间是什么关系",
+                        "role": "required_fact"
+                      }
+                    ],
+                    "queries": [
+                      "递归函数 终止条件 vector 长度 n",
+                      "recursive function base case vector size n"
+                    ]
+                  },
+                  {
+                    "goal_id": "g2",
+                    "description": "从所选课件材料中说明该递归函数一次扫描中完成的操作及其涉及的元素范围",
+                    "kind": "material",
+                    "components": [
+                      {
+                        "component_id": "g2.c1",
+                        "description": "一次递归调用中对 vector 执行了哪些操作",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g2.c2",
+                        "description": "本次调用处理 vector 的哪些元素、范围如何确定",
+                        "role": "required_fact"
+                      }
+                    ],
+                    "queries": [
+                      "递归函数 一次扫描 vector 元素 操作",
+                      "recursive call single pass vector elements"
+                    ]
+                  },
+                  {
+                    "goal_id": "g3",
+                    "description": "从所选课件材料中说明下一次递归调用时参数如何变化，以及该变化与终止条件的关系",
+                    "kind": "material",
+                    "components": [
+                      {
+                        "component_id": "g3.c1",
+                        "description": "下一次递归调用的实参相比本次发生了哪些变化",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g3.c2",
+                        "description": "参数变化如何使调用逐步逼近终止条件",
+                        "role": "required_fact"
+                      }
+                    ],
+                    "queries": [
+                      "递归调用 参数变化 规模缩小",
+                      "recursive call parameter change next call"
+                    ]
+                  }
+                ],
+                "semantic_coverage_verified": false,
+                "plan_digest": "c83d52093013f1e43752a58128a2e20e02c94acb1ecbef7a9ada93eb66705f37"
+              },
+              "task_scope": {
+                "schema_version": "task-scope-v3",
+                "topic_sha256": "95ef7a13f1ec2871eaab05e186a2353fce040e32444b6815eb3a82b002c2b2a4",
+                "semantic_alignment_verified": false,
+                "requirement_anchors": [
+                  {
+                    "component_id": "g1.c1",
+                    "task_quote": "按递归函数代码说明终止条件、一次扫描和下一次调用的参数变化",
+                    "start": 20,
+                    "end": 49
+                  },
+                  {
+                    "component_id": "g1.c2",
+                    "task_quote": "以n>=1且等于vector长度为前提，按递归函数代码说明终止条件、一次扫描和下一次调用的参数变化。",
+                    "start": 0,
+                    "end": 50
+                  },
+                  {
+                    "component_id": "g2.c1",
+                    "task_quote": "按递归函数代码说明终止条件、一次扫描和下一次调用的参数变化",
+                    "start": 20,
+                    "end": 49
+                  },
+                  {
+                    "component_id": "g2.c2",
+                    "task_quote": "按递归函数代码说明终止条件、一次扫描和下一次调用的参数变化",
+                    "start": 20,
+                    "end": 49
+                  },
+                  {
+                    "component_id": "g3.c1",
+                    "task_quote": "按递归函数代码说明终止条件、一次扫描和下一次调用的参数变化",
+                    "start": 20,
+                    "end": 49
+                  },
+                  {
+                    "component_id": "g3.c2",
+                    "task_quote": "按递归函数代码说明终止条件、一次扫描和下一次调用的参数变化",
+                    "start": 20,
+                    "end": 49
+                  }
+                ],
+                "prerequisite_dependencies": [],
+                "optional_extensions": [],
+                "input_assumptions": [
+                  {
+                    "task_quote": "以n>=1且等于vector长度为前提",
+                    "start": 0,
+                    "end": 19,
+                    "related_requirement_id": "g1.c1",
+                    "source_verification_required": false
+                  }
+                ]
+              }
+            },
+            "candidate_binding": "05a472f6d488e43dc1ef68209b95bf65450efcb431c8a25a3594ecd6b4d5d85c",
+            "review": {
+              "schema_version": "task-scope-review-v2",
+              "status": "advisory_accepted",
+              "input_binding": "bea4771331f50a81870877659d233715ed21b453c539f64a74375b07154b4950",
+              "response": {
+                "plan_verdict": "supported",
+                "reason": "计划围绕终止条件、一次扫描和下一次调用参数变化三项原问题展开，未新增独立教学问题；n>=1且等于vector长度作为输入前提保留，未误作待证目标。",
+                "components": [
+                  {
+                    "component_id": "g1.c1",
+                    "verdict": "supported",
+                    "reason": "对应教师要求的“说明终止条件”，是原问题直接组成部分。"
+                  },
+                  {
+                    "component_id": "g1.c2",
+                    "verdict": "supported",
+                    "reason": "对应终止条件与给定前提n>=1且等于vector长度的关系，属于原问题限定下的必要说明。"
+                  },
+                  {
+                    "component_id": "g2.c1",
+                    "verdict": "supported",
+                    "reason": "对应教师要求的“一次扫描”中完成的操作，未扩题。"
+                  },
+                  {
+                    "component_id": "g2.c2",
+                    "verdict": "supported",
+                    "reason": "说明一次扫描涉及的元素范围，是解释“一次扫描”的必要核查步骤。"
+                  },
+                  {
+                    "component_id": "g3.c1",
+                    "verdict": "supported",
+                    "reason": "对应教师要求的“下一次调用的参数变化”，是原问题直接组成部分。"
+                  },
+                  {
+                    "component_id": "g3.c2",
+                    "verdict": "supported",
+                    "reason": "说明参数变化与终止条件的关系，属于原问题中终止条件与参数变化的必要关联，未新增独立结论。"
+                  }
+                ],
+                "missing_requirements": []
+              },
+              "semantic_alignment_verified": false,
+              "release_authority": false
+            }
+          }
+        ],
+        "semantic_alignment_verified": false,
+        "status": "advisory_accepted",
+        "stop_reason": "scope_accepted"
+      },
+      "fact_revision": {
+        "stop_reason": "material_components_present_not_independently_verified",
+        "retrieval_attempts": 1,
+        "repair_attempts": 1,
+        "review_attempts": 2,
+        "repair_feedback": {
+          "schema_version": "fact-repair-feedback-v1",
+          "rejected_candidates": [
+            {
+              "statement": "一次递归调用中用循环遍历整个数组，i 从 0 到 n-2，比较相邻元素 (*nums)[i] 与 (*nums)[i+1]，若前者大于后者则交换。",
+              "reason_code": "unsupported_numbers_formula_or_premise",
+              "origin": "structural_validation"
+            }
+          ],
+          "initial_catalog_binding": "c17b3893b90cbfc37f76e14160a7756a76e690df21c713ea9472d48dd1669d1a",
+          "current_catalog_binding": "9e48b379dc155a0550aca60d94b87a0d2856720e3a4e72a3d595b7ca5b9dc883",
+          "use": "diagnostics_only_not_accepted_facts"
+        }
+      },
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "generation_stop_reason": null,
+      "frames": [
+        {
+          "frame_id": "f_001",
+          "title": "终止条件",
+          "narration": "递归函数的终止条件是 n == 1，即当数组大小为 1 时直接 return（《recursive_bubble_sort.cpp》section:1）。退出条件为 n==1，即子数组只含一个元素；此时 n 等于当前待处理子数组的长度（《recursive_bubble_sort.cpp》section:1）。"
+        },
+        {
+          "frame_id": "f_002",
+          "title": "一次扫描",
+          "narration": "适用前提：循环变量 i 的初值为 0；循环继续的条件是 i < n - 1。一次递归调用中用循环遍历数组，循环条件为 i < n - 1，i 从 0 开始递增（《recursive_bubble_sort.cpp》section:1）。适用前提：循环遍历下标 i；比较相邻元素 (*nums)[i] 与 (*nums)[i + 1]。在循环体内比较 (*nums)[i] 与 (*nums)[i + 1]，若前者大于后者则交换这两个元素（《recursive_bubble_sort.cpp》section:1）。"
+        },
+        {
+          "frame_id": "f_003",
+          "title": "参数递进",
+          "narration": "在固定最后一个元素后，下一次递归调用传入的参数为 nums 与 n-1（《recursive_bubble_sort.cpp》section:1）。每次递归调用将 n 减 1，使待处理子数组规模逐步缩小，最终达到 n==1 的退出条件（《recursive_bubble_sort.cpp》section:1）。"
+        },
+        {
+          "frame_id": "evidence_004",
+          "title": "从所选课件材料中说明该递归函数一次扫描中完成的操作及其涉及的元素范围",
+          "narration": "第 i 次迭代考虑直到 n-i 的元素，每次后续调用排除最后一个元素，从而固定该子数组的最后一个元素（《recursive_bubble_sort.cpp》section:1）。"
+        }
+      ]
+    },
+    {
+      "case_id": "dev_dijkstra_condition_scope",
+      "scope_replanning": {
+        "schema_version": "scope-replanning-v3",
+        "repair_limit": 1,
+        "repair_attempts": 1,
+        "protection_policy": "teacher_anchors_plus_independent_review",
+        "review_attempts": 2,
+        "attempts": [
+          {
+            "phase": "initial",
+            "candidate": {
+              "objectives": [
+                "核查课件中Java邻接矩阵里0在不同位置（对角线、非对角线）所表示语义的说明",
+                "核查课件中松弛复合条件里processed、边权、源距离哨兵、新距离比较四个成分各自出现的位置与顺序"
+              ],
+              "outline": [
+                {
+                  "step": 1,
+                  "title": "课件如何说明矩阵对角线上0的含义",
+                  "key_points": [
+                    "课件如何说明矩阵对角线上0的含义",
+                    "课件如何说明矩阵非对角线上0可能表示无边还是零权边",
+                    "课件是否指出仅凭0无法区分无边与零权边的歧义",
+                    "该0语义结论依赖哪些建图约定或哨兵选择条件"
+                  ],
+                  "estimated_frames": 2
+                },
+                {
+                  "step": 2,
+                  "title": "课件中processed判断在复合条件里的位置与作用是什么",
+                  "key_points": [
+                    "课件中processed判断在复合条件里的位置与作用是什么",
+                    "课件中边权取值判断在复合条件里的位置与作用是什么",
+                    "课件中源距离哨兵判断在复合条件里的位置与作用是什么",
+                    "课件中新距离比较在复合条件里的位置与作用是什么",
+                    "该复合条件的位置顺序结论依赖哪些输入或哨兵取值条件"
+                  ],
+                  "estimated_frames": 2
+                }
+              ],
+              "teaching_approach": "从具体矩阵样例出发，先辨析0的语义歧义，再给出松弛复合条件整体结构，逐个子条件定位其位置与作用，最后用短路求值小例子巩固顺序意义",
+              "query_plan": {
+                "schema_version": "query-plan-v1",
+                "topic_sha256": "93c2c987320a3cc0d32bdc363f401c828847ab3d5c2ad5d6f2f68234aa50d87a",
+                "goals": [
+                  {
+                    "goal_id": "g1",
+                    "description": "核查课件中Java邻接矩阵里0在不同位置（对角线、非对角线）所表示语义的说明",
+                    "kind": "material",
+                    "components": [
+                      {
+                        "component_id": "g1.c1",
+                        "description": "课件如何说明矩阵对角线上0的含义",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g1.c2",
+                        "description": "课件如何说明矩阵非对角线上0可能表示无边还是零权边",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g1.c3",
+                        "description": "课件是否指出仅凭0无法区分无边与零权边的歧义",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g1.p1",
+                        "description": "该0语义结论依赖哪些建图约定或哨兵选择条件",
+                        "role": "premise"
+                      }
+                    ],
+                    "queries": [
+                      "Java 邻接矩阵 0 表示无边 还是 零权边 语义",
+                      "adjacency matrix zero meaning no edge vs zero weight"
+                    ]
+                  },
+                  {
+                    "goal_id": "g2",
+                    "description": "核查课件中松弛复合条件里processed、边权、源距离哨兵、新距离比较四个成分各自出现的位置与顺序",
+                    "kind": "material",
+                    "components": [
+                      {
+                        "component_id": "g2.c1",
+                        "description": "课件中processed判断在复合条件里的位置与作用是什么",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g2.c2",
+                        "description": "课件中边权取值判断在复合条件里的位置与作用是什么",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g2.c3",
+                        "description": "课件中源距离哨兵判断在复合条件里的位置与作用是什么",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g2.c4",
+                        "description": "课件中新距离比较在复合条件里的位置与作用是什么",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g2.p1",
+                        "description": "该复合条件的位置顺序结论依赖哪些输入或哨兵取值条件",
+                        "role": "premise"
+                      }
+                    ],
+                    "queries": [
+                      "松弛 复合条件 processed 边权 哨兵 新距离 位置",
+                      "relaxation compound condition processed edge weight sentinel comparison order"
+                    ]
+                  }
+                ],
+                "semantic_coverage_verified": false,
+                "plan_digest": "3e9766ca972dd374d98b981dc8395d4d509bcec2eca5baaf380faaf526a9c6c3"
+              },
+              "task_scope": {
+                "schema_version": "task-scope-v3",
+                "topic_sha256": "93c2c987320a3cc0d32bdc363f401c828847ab3d5c2ad5d6f2f68234aa50d87a",
+                "semantic_alignment_verified": false,
+                "requirement_anchors": [
+                  {
+                    "component_id": "g1.c1",
+                    "task_quote": "说明Java矩阵中0的语义",
+                    "start": 0,
+                    "end": 13
+                  },
+                  {
+                    "component_id": "g1.c2",
+                    "task_quote": "说明Java矩阵中0的语义",
+                    "start": 0,
+                    "end": 13
+                  },
+                  {
+                    "component_id": "g1.c3",
+                    "task_quote": "说明Java矩阵中0的语义",
+                    "start": 0,
+                    "end": 13
+                  },
+                  {
+                    "component_id": "g2.c1",
+                    "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                    "start": 14,
+                    "end": 52
+                  },
+                  {
+                    "component_id": "g2.c2",
+                    "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                    "start": 14,
+                    "end": 52
+                  },
+                  {
+                    "component_id": "g2.c3",
+                    "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                    "start": 14,
+                    "end": 52
+                  },
+                  {
+                    "component_id": "g2.c4",
+                    "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                    "start": 14,
+                    "end": 52
+                  }
+                ],
+                "prerequisite_dependencies": [
+                  {
+                    "component_id": "g1.p1",
+                    "required_for_component_id": "g1.c2",
+                    "necessity": "若不核查约定，非对角线0的语义结论无法确定"
+                  },
+                  {
+                    "component_id": "g2.p1",
+                    "required_for_component_id": "g2.c2",
+                    "necessity": "若不核查哨兵取值条件，边权判断与距离判断的写法结论可能不成立"
+                  }
+                ],
+                "optional_extensions": [],
+                "input_assumptions": []
+              }
+            },
+            "candidate_binding": "b357010cbe0266c937a02579fb35fe499d5e0d49b8153f15c40ebc8ca3aba0dd",
+            "review": {
+              "schema_version": "task-scope-review-v2",
+              "status": "rejected",
+              "input_binding": "93e9e5c69976fc55dfe933350a4dae1e3a77b1fca7bc99c201e7db7f854f0d4f",
+              "response": {
+                "plan_verdict": "unsupported",
+                "reason": "计划将“0的语义”拆成对角线、非对角线及歧义三个必答事实，并新增“依赖哪些建图约定或哨兵选择条件”的premise；原请求只要求说明0的语义，未要求按位置分类或核查歧义与依赖条件，属于扩题。",
+                "components": [
+                  {
+                    "component_id": "g1.c1",
+                    "verdict": "unsupported",
+                    "reason": "教师只要求说明Java矩阵中0的语义，未要求单独核查对角线上0的含义，属于新增子问题。"
+                  },
+                  {
+                    "component_id": "g1.c2",
+                    "verdict": "unsupported",
+                    "reason": "教师未要求区分非对角线0表示无边还是零权边，该必答事实超出原请求。"
+                  },
+                  {
+                    "component_id": "g1.c3",
+                    "verdict": "unsupported",
+                    "reason": "教师未要求指出仅凭0无法区分无边与零权边的歧义，属于新增结论。"
+                  },
+                  {
+                    "component_id": "g1.p1",
+                    "verdict": "unsupported",
+                    "reason": "教师未要求核查0语义结论依赖哪些建图约定或哨兵选择条件，该premise为新增考察。"
+                  },
+                  {
+                    "component_id": "g2.c1",
+                    "verdict": "supported",
+                    "reason": "对应教师要求说明松弛复合条件中processed的位置。"
+                  },
+                  {
+                    "component_id": "g2.c2",
+                    "verdict": "supported",
+                    "reason": "对应教师要求说明松弛复合条件中边权的位置。"
+                  },
+                  {
+                    "component_id": "g2.c3",
+                    "verdict": "supported",
+                    "reason": "对应教师要求说明松弛复合条件中源距离哨兵的位置。"
+                  },
+                  {
+                    "component_id": "g2.c4",
+                    "verdict": "supported",
+                    "reason": "对应教师要求说明松弛复合条件中新距离比较的位置。"
+                  },
+                  {
+                    "component_id": "g2.p1",
+                    "verdict": "unsupported",
+                    "reason": "教师未要求核查复合条件位置顺序结论依赖哪些输入或哨兵取值条件，属于新增前提考察。"
+                  }
+                ],
+                "missing_requirements": []
+              },
+              "semantic_alignment_verified": false,
+              "release_authority": false
+            }
+          },
+          {
+            "phase": "repair",
+            "candidate": {
+              "objectives": [
+                "说明 Java 邻接矩阵中 0 的语义",
+                "说明松弛复合条件中 processed、边权、源距离哨兵和新距离比较各自的位置"
+              ],
+              "outline": [
+                {
+                  "step": 1,
+                  "title": "Java 邻接矩阵中 0 表示什么语义",
+                  "key_points": [
+                    "Java 邻接矩阵中 0 表示什么语义"
+                  ],
+                  "estimated_frames": 1
+                },
+                {
+                  "step": 2,
+                  "title": "松弛复合条件中 processed 判断的位置是什么",
+                  "key_points": [
+                    "松弛复合条件中 processed 判断的位置是什么",
+                    "松弛复合条件中边权判断的位置是什么",
+                    "松弛复合条件中源距离哨兵判断的位置是什么",
+                    "松弛复合条件中新距离比较的位置是什么"
+                  ],
+                  "estimated_frames": 2
+                }
+              ],
+              "teaching_approach": "从矩阵 0 的语义出发，再给出松弛复合条件整体结构，逐个子条件定位其位置与作用",
+              "query_plan": {
+                "schema_version": "query-plan-v1",
+                "topic_sha256": "93c2c987320a3cc0d32bdc363f401c828847ab3d5c2ad5d6f2f68234aa50d87a",
+                "goals": [
+                  {
+                    "goal_id": "g1",
+                    "description": "说明 Java 邻接矩阵中 0 的语义",
+                    "kind": "material",
+                    "components": [
+                      {
+                        "component_id": "g1.c1",
+                        "description": "Java 邻接矩阵中 0 表示什么语义",
+                        "role": "required_fact"
+                      }
+                    ],
+                    "queries": [
+                      "Java 邻接矩阵 0 语义 无边 零权边"
+                    ]
+                  },
+                  {
+                    "goal_id": "g2",
+                    "description": "说明松弛复合条件中 processed、边权、源距离哨兵和新距离比较各自的位置",
+                    "kind": "material",
+                    "components": [
+                      {
+                        "component_id": "g2.c1",
+                        "description": "松弛复合条件中 processed 判断的位置是什么",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g2.c2",
+                        "description": "松弛复合条件中边权判断的位置是什么",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g2.c3",
+                        "description": "松弛复合条件中源距离哨兵判断的位置是什么",
+                        "role": "required_fact"
+                      },
+                      {
+                        "component_id": "g2.c4",
+                        "description": "松弛复合条件中新距离比较的位置是什么",
+                        "role": "required_fact"
+                      }
+                    ],
+                    "queries": [
+                      "松弛 复合条件 processed 边权 源距离哨兵 新距离比较 位置"
+                    ]
+                  }
+                ],
+                "semantic_coverage_verified": false,
+                "plan_digest": "a9552feab3b6679ad01efdc1ac42205465e444f951629856c17c18147d7dbcf6"
+              },
+              "task_scope": {
+                "schema_version": "task-scope-v3",
+                "topic_sha256": "93c2c987320a3cc0d32bdc363f401c828847ab3d5c2ad5d6f2f68234aa50d87a",
+                "semantic_alignment_verified": false,
+                "requirement_anchors": [
+                  {
+                    "component_id": "g1.c1",
+                    "task_quote": "说明Java矩阵中0的语义",
+                    "start": 0,
+                    "end": 13
+                  },
+                  {
+                    "component_id": "g2.c1",
+                    "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                    "start": 14,
+                    "end": 52
+                  },
+                  {
+                    "component_id": "g2.c2",
+                    "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                    "start": 14,
+                    "end": 52
+                  },
+                  {
+                    "component_id": "g2.c3",
+                    "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                    "start": 14,
+                    "end": 52
+                  },
+                  {
+                    "component_id": "g2.c4",
+                    "task_quote": "以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置",
+                    "start": 14,
+                    "end": 52
+                  }
+                ],
+                "prerequisite_dependencies": [],
+                "optional_extensions": [],
+                "input_assumptions": []
+              }
+            },
+            "candidate_binding": "c11b64fc804ec1ec478e89086c838008d70172f9c7905327298d93d2c79b1591",
+            "review": {
+              "schema_version": "task-scope-review-v2",
+              "status": "advisory_accepted",
+              "input_binding": "31919f446d44b8bc54071cabbace3ef165627d509d36c7f9fa95838b90eaea60",
+              "response": {
+                "plan_verdict": "supported",
+                "reason": "计划目标与大纲完整覆盖教师原问：矩阵0语义，以及松弛复合条件中processed、边权、源距离哨兵、新距离比较四项的位置；未新增必答理论目标或可选扩展。",
+                "components": [
+                  {
+                    "component_id": "g1.c1",
+                    "verdict": "supported",
+                    "reason": "对应教师原问“说明Java矩阵中0的语义”，为直接要求的必答事实。"
+                  },
+                  {
+                    "component_id": "g2.c1",
+                    "verdict": "supported",
+                    "reason": "对应教师原问中“processed……的位置”，是复合条件定位问题的一部分。"
+                  },
+                  {
+                    "component_id": "g2.c2",
+                    "verdict": "supported",
+                    "reason": "对应教师原问中“边权……的位置”，是复合条件定位问题的一部分。"
+                  },
+                  {
+                    "component_id": "g2.c3",
+                    "verdict": "supported",
+                    "reason": "对应教师原问中“源距离哨兵……的位置”，是复合条件定位问题的一部分。"
+                  },
+                  {
+                    "component_id": "g2.c4",
+                    "verdict": "supported",
+                    "reason": "对应教师原问中“新距离比较……的位置”，是复合条件定位问题的一部分。"
+                  }
+                ],
+                "missing_requirements": []
+              },
+              "semantic_alignment_verified": false,
+              "release_authority": false
+            }
+          }
+        ],
+        "semantic_alignment_verified": false,
+        "status": "advisory_accepted",
+        "stop_reason": "scope_accepted_after_repair"
+      },
+      "fact_revision": {
+        "stop_reason": "material_components_present_not_independently_verified",
+        "retrieval_attempts": 0,
+        "repair_attempts": 0,
+        "review_attempts": 1,
+        "repair_feedback": null
+      },
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "generation_stop_reason": "budget_exceeded",
+      "frames": [
+        {
+          "frame_id": "partial_1",
+          "title": "已保留的资料事实（任务未完成）",
+          "narration": "在Java邻接矩阵表示中，graph[i][j]表示从顶点i到顶点j的边权，值为0表示两顶点之间不存在边（《DijkstraAlgorithm.java》section:1）。松弛复合条件中，processed判断位于条件最前，写作!processed[v]，即只对尚未处理的顶点v进行松弛（《DijkstraAlgorithm.java》section:1）。松弛复合条件中，边权判断位于processed判断之后，写作graph[u][v] != 0，即只考虑u到v存在边的情形（《DijkstraAlgorithm.java》section:1）。松弛复合条件中，源距离哨兵判断位于边权判断之后，写作distances[u] != Integer.MAX_VALUE，即要求u的当前距离不是初始哨兵值（《DijkstraAlgorithm.java》section:1）。松弛复合条件中，新距离比较位于条件最后，写作distances[u] + graph[u][v] < distances[v]，即经u到v的候选距离小于v的当前距离时才更新（《DijkstraAlgorithm.java》section:1）。"
+        }
+      ]
+    }
+  ],
+  "semantic_review_complete": false,
+  "quality_acceptance_passed": false,
+  "manual_review_concerns": [
+    "BFS negative claim about absent synchronization cites only individual read/write lines; inspect whether quote scope supports absence of enclosing guards. No thread-safety guarantee is delivered.",
+    "Bubble documentation uses iteration i, distinct from inner-loop i; do not certify a source-neutral index interpretation from literal matching alone.",
+    "Stopped Java preview remains export-blocked, but its final audit/plan status is incorrectly upgraded to structure_checked/complete on recheck. Fix status retention without changing the historical result."
+  ]
+}

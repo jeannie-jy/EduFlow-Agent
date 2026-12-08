@@ -270,3 +270,18 @@ describe("generate service", () => {
     connection?.close();
   });
 });
+
+describe("version-bound plan decisions", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("sends the displayed identity for approve and reject", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200,
+      json: () => Promise.resolve({ stream_url: "/resume?stream_id=fixed" }) });
+    vi.stubGlobal("fetch", fetchMock);
+    const { approvePlan, rejectPlan } = await import("@/services/generate");
+    const identity = { approval_id: "displayed-plan", plan_digest: "displayed-digest" };
+    await approvePlan("p1", ["frames"], identity);
+    await rejectPlan("p1", "revise", identity);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ ...identity, modules: ["frames"] });
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ ...identity, feedback: "revise" });
+  });
+});

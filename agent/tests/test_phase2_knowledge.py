@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -60,6 +60,7 @@ class TestKnowledgeNodeOutputSchema:
         assert '"relation"' in source
 
 
+@pytest.mark.usefixtures("isolated_optional_evidence")
 class TestKnowledgeNodeFallback:
     """Knowledge Agent 异常回退测试。"""
 
@@ -126,15 +127,15 @@ class TestGraphKnowledgeTopology:
             for edge in edges
         ), f"planner should connect to knowledge, got: {edges}"
 
-    def test_knowledge_to_coder_edge(self):
-        """Knowledge → Coder 边应存在。"""
+    def test_knowledge_to_modules_edge(self):
+        """Knowledge hands off to the module dispatcher."""
         from agents.graph import build_graph
         graph = build_graph()
         edges = graph.get_graph().edges
         assert any(
-            edge.source == "knowledge" and edge.target == "coder"
+            edge.source == "knowledge" and edge.target == "modules"
             for edge in edges
-        ), f"knowledge should connect to coder, got: {edges}"
+        ), f"knowledge should connect to modules, got: {edges}"
 
 
 class TestQualityAgentUpgrade:
@@ -153,13 +154,15 @@ class TestQualityAgentUpgrade:
         assert "coherence" in source
         assert "interactivity" in source
 
-    def test_quality_node_layer3_condition(self):
+    @pytest.mark.asyncio
+    async def test_quality_node_layer3_condition(self):
         """Layer 3 (LLM 评分) 仅在 frames 非空时执行。"""
-        import inspect
-
         from agents.nodes import quality_node
-        source = inspect.getsource(quality_node)
-        assert "if frames:" in source, "LLM scoring should be conditional on frames"
+
+        with patch("agents.nodes.call_llm_structured", new=AsyncMock()) as model:
+            result = await quality_node({"dsl": {"frames": []}})
+        model.assert_not_awaited()
+        assert result["status"] == "reviewing"
 
 
 class TestExportEndpoints:

@@ -1,0 +1,42 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "712ff6d149fc86f09e489efdbe33e74fd1a5784859c51c0269c21d97762116bc",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "import { PriorityQueue } from '../data_structures/heap/heap'\n/**\n * @function dijkstra\n * @description Compute the shortest path from a source node to all other nodes. The input graph is in adjacency list form. It is a multidimensional array of edges. graph[i] holds the edges for the i'th node. Each edge is a 2-tuple where the 0'th item is the destination node, and the 1'th item is the edge weight.\n * @Complexity_Analysis\n * Time complexity: O((V+E)*log(V)). For fully connected graphs, it is O(E*log(V)).\n * Space Complexity: O(V)\n * @param {[number, number][][]} graph - The graph in adjacency list form\n * @param {number} start - The source node\n * @return {number[]} - The shortest path to each node\n * @see https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm\n */\nexport const dijkstra = (\n  graph: [number, number][][],\n  start: number\n): number[] => {\n  // We use a priority queue to make sure we always visit the closest node. The\n  // queue makes comparisons based on path weights.\n  const priorityQueue = new PriorityQueue(\n    (a: [number, number]) => {\n      return a[0]\n    },\n    graph.length,\n    (a: [number, number], b: [number, number]) => {\n      return a[1] < b[1]\n    }\n  )\n  priorityQueue.insert([start, 0])\n  // We save the shortest distance to each node in `distances`. If a node is\n  // unreachable from the start node, its distance is Infinity.\n  const distances = Array(graph.length).fill(Infinity)\n  distances[start] = 0\n\n  while (priorityQueue.size() > 0) {\n    const node = priorityQueue.extract()[0]\n    graph[node].forEach(([child, weight]) => {\n      const new_distance = distances[node] + weight\n      if (new_distance < distances[child]) {\n        // Found a new shortest path to child node. Record its distance and add child to the queue.\n        // If the child already exists in the queue, the priority will be updated. This will make sure the queue will be at most size V (number of vertices).\n        priorityQueue.increasePriority(child, [child, weight])\n        distances[child] = new_distance\n      }\n    })\n  }\n\n  return distances\n}\n",
+      "blocks": [
+        {
+          "block_id": "ef0fbe51e1f14e1d62da13faa737e7030d6ab591064cf6ebc53b0fc9cb866b20",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1452,
+          "heading_path": [],
+          "parent_key": "ebfd042c2933877ebad4fa357978f44523b8ae7788cc8b63080d7fe4104c70f3",
+          "indexable": true
+        },
+        {
+          "block_id": "3885fe945718cf2269e0f43689dfa45cfcf3d39b0886470602b6a7ca82155f38",
+          "kind": "paragraph",
+          "start": 1454,
+          "end": 2058,
+          "heading_path": [],
+          "parent_key": "ebfd042c2933877ebad4fa357978f44523b8ae7788cc8b63080d7fe4104c70f3",
+          "indexable": true
+        },
+        {
+          "block_id": "5db4a91171dadee784f303b6892d13a5a9dfaba1b9ba061960041f8c5fbbff0b",
+          "kind": "paragraph",
+          "start": 2060,
+          "end": 2080,
+          "heading_path": [],
+          "parent_key": "ebfd042c2933877ebad4fa357978f44523b8ae7788cc8b63080d7fe4104c70f3",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 2081
+}

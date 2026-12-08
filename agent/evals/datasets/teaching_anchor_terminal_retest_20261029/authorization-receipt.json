@@ -1,0 +1,9 @@
+{
+  "user_answer": "批准本次1.50元修复复验",
+  "revision": "40d0ed13572ab5363fed2df3b245cd338e026826",
+  "authorized_attempts": 1,
+  "hard_cap_including_embedding_cny": "1.50",
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "received_at_utc": "2026-10-29 07:40:53 UTC"
+}

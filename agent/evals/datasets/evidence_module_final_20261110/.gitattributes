@@ -1,0 +1,2 @@
+# Preserve frozen source bytes and receipt digests on Windows checkouts.
+* -text

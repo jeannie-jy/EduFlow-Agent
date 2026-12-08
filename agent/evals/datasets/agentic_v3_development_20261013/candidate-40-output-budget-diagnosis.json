@@ -1,0 +1,29 @@
+{
+  "protocol": "output_caps_only_lower_bound_on_full_worst_case_v1",
+  "cases": 40,
+  "positive_cases": 30,
+  "boundary_cases": 10,
+  "allowed_positive_request_caps": {
+    "planner": 4096,
+    "initial_facts": 6144,
+    "initial_review": 3072,
+    "repair_facts": 6144,
+    "repair_review": 3072,
+    "one_frames_batch": 8192
+  },
+  "generation_output_cny_per_million": 12,
+  "positive_output_only_cny": 11.0592,
+  "boundary_planner_output_only_cny": 0.49152,
+  "full_candidate_output_only_cny": 11.55072,
+  "candidate_remaining_cny": 6.5,
+  "covers_full_allowed_worst_case": false,
+  "input_and_embedding_costs_included": false,
+  "extra_format_attempts_and_extra_frames_batches_included": false,
+  "new_independent_manifest_preflight_executed": false,
+  "model_calls": 0,
+  "reason": "Even an output-only lower bound for one allowed repair and one Frames batch exceeds the remaining candidate stage budget; independent sources and full request envelopes are still missing.",
+  "source_sha256": {
+    "agents/nodes.py": "81ea7f6a507a587158cd96d91ad761a656eb30dc7a7ca1d380594600aea92739",
+    "generators/frames_generator.py": "67e5d96ece4686b5054f138feed5f233752f2f8091e10da4d901edbc41d3d64f"
+  }
+}

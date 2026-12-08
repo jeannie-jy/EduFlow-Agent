@@ -24,12 +24,30 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy import (
+    text as sa_text,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
     """声明式基类。"""
+
+
+class WebEvidenceSnapshot(Base):
+    """Project-private extracted text; never a published knowledge source."""
+
+    __tablename__ = "web_evidence_snapshots"
+    __table_args__ = (UniqueConstraint("project_id", "source_key", "version"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    source_key: Mapped[str] = mapped_column(String(80), nullable=False)
+    version: Mapped[str] = mapped_column(String(64), nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON().with_variant(JSONB, "postgresql"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class User(Base):
@@ -47,9 +65,8 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False)
     nickname: Mapped[str] = mapped_column(String(100), nullable=False)
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
-    # Public self-registration is student-first. Existing teacher/admin rows
-    # are preserved; this default protects future creation paths that do not
-    # explicitly assign an elevated role.
+    # Preserve legacy ordinary-role values for compatibility. Both ordinary
+    # values have the same owner-scoped capabilities; admin remains distinct.
     role: Mapped[str] = mapped_column(
         String(50), default="student", server_default="student", nullable=False
     )
@@ -281,10 +298,144 @@ class Material(Base):
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[str] = mapped_column(String(50), default="uploaded", nullable=False)
     parsed_result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    extraction_key: Mapped[str | None] = mapped_column(String(1000))
+    extraction_sha256: Mapped[str | None] = mapped_column(String(64))
+    extraction_history: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=sa_text("'[]'::jsonb")
+    )
+    parser_version: Mapped[str | None] = mapped_column(String(50))
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_library: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class KnowledgeSource(Base):
+    __tablename__ = "knowledge_sources"
+    __table_args__ = (
+        CheckConstraint("scope IN ('builtin', 'teacher', 'external')", name="ck_knowledge_scope"),
+        CheckConstraint("status IN ('draft', 'published', 'retired')", name="ck_knowledge_status"),
+        CheckConstraint("scope <> 'teacher' OR owner_id IS NOT NULL", name="ck_teacher_knowledge_owner"),
+        Index("ix_knowledge_sources_owner_scope", "owner_id", "scope"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    source_key: Mapped[str] = mapped_column(String(240), unique=True, nullable=False)
+    scope: Mapped[str] = mapped_column(String(20), nullable=False)
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
+    material_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("materials.id", ondelete="CASCADE"), unique=True)
+    title: Mapped[str] = mapped_column(String(500), nullable=False)
+    subject: Mapped[str | None] = mapped_column(String(100))
+    difficulty: Mapped[int | None] = mapped_column(Integer)
+    metadata_json: Mapped[dict[str, Any]] = mapped_column("metadata", JSONB, nullable=False, default=dict)
+    source_url: Mapped[str | None] = mapped_column(Text)
+    source_type: Mapped[str | None] = mapped_column(String(50))
+    author: Mapped[str | None] = mapped_column(String(300))
+    license: Mapped[str | None] = mapped_column(String(300))
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="draft")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class KnowledgeVersion(Base):
+    __tablename__ = "knowledge_versions"
+    __table_args__ = (
+        UniqueConstraint("source_id", "version", name="uq_knowledge_source_version"),
+        Index("uq_knowledge_current_version", "source_id", unique=True, postgresql_where=sa_text("is_current")),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("knowledge_sources.id", ondelete="CASCADE"), nullable=False)
+    version: Mapped[str] = mapped_column(String(100), nullable=False)
+    checksum: Mapped[str] = mapped_column(String(64), nullable=False)
+    embedding_model: Mapped[str | None] = mapped_column(String(200))
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    review_status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    indexed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class KnowledgeChunk(Base):
+    __tablename__ = "knowledge_chunks"
+    __table_args__ = (
+        UniqueConstraint("version_id", "ordinal", name="uq_knowledge_chunk_ordinal"),
+        Index("ix_knowledge_chunks_version", "version_id"),
+        Index("ix_knowledge_chunks_parent", "version_id", "parent_key"),
+        CheckConstraint("content_kind IN ('legacy','paragraph','code','formula','table','caption')", name="ck_knowledge_chunk_kind"),
+        CheckConstraint("parent_key IS NULL OR parent_key ~ '^[0-9a-f]{64}$'", name="ck_knowledge_chunk_parent"),
+        CheckConstraint("block_id IS NULL OR block_id ~ '^[0-9a-f]{64}$'", name="ck_knowledge_chunk_block"),
+        CheckConstraint("content_kind = 'legacy' OR (parent_key IS NOT NULL AND block_id IS NOT NULL)", name="ck_knowledge_chunk_structure"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    version_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("knowledge_versions.id", ondelete="CASCADE"), nullable=False)
+    ordinal: Mapped[int] = mapped_column(Integer, nullable=False)
+    section: Mapped[str | None] = mapped_column(String(500))
+    locator: Mapped[str | None] = mapped_column(String(100))
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    content_kind: Mapped[str] = mapped_column(String(24), nullable=False, default="legacy", server_default="legacy")
+    parent_key: Mapped[str | None] = mapped_column(String(64))
+    block_id: Mapped[str | None] = mapped_column(String(64))
+    heading_path: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list, server_default=sa_text("'[]'::jsonb"))
+    # The pgvector column is managed by Alembic and raw SQL. ORM callers need
+    # metadata and text only; mapping a generic type here would cast it badly.
+
+
+class ProjectKnowledgeSource(Base):
+    __tablename__ = "project_knowledge_sources"
+
+    project_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True)
+    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("knowledge_sources.id", ondelete="CASCADE"), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ExternalSourceAllowlist(Base):
+    __tablename__ = "external_source_allowlist"
+    __table_args__ = (Index("ix_external_source_due", "active", "next_sync_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    url: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
+    institution: Mapped[str] = mapped_column(String(300), nullable=False)
+    license_note: Mapped[str] = mapped_column(Text, nullable=False)
+    source_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("knowledge_sources.id", ondelete="SET NULL"), unique=True
+    )
+    active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    next_sync_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_remote_checksum: Mapped[str | None] = mapped_column(String(64))
+    last_error: Mapped[str | None] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ExternalSyncCandidate(Base):
+    __tablename__ = "external_sync_candidates"
+    __table_args__ = (
+        CheckConstraint("status IN ('pending', 'approved', 'rejected')", name="ck_external_candidate_status"),
+        UniqueConstraint("allowlist_id", "remote_checksum", name="uq_external_candidate_remote_checksum"),
+        Index("ix_external_candidate_status", "status", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    allowlist_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("external_source_allowlist.id", ondelete="CASCADE"), nullable=False
+    )
+    remote_checksum: Mapped[str] = mapped_column(String(64), nullable=False)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    title: Mapped[str | None] = mapped_column(String(500))
+    section: Mapped[str | None] = mapped_column(String(500))
+    document_version: Mapped[str | None] = mapped_column(String(100))
+    summary: Mapped[str | None] = mapped_column(Text)
+    author: Mapped[str | None] = mapped_column(String(300))
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    license: Mapped[str | None] = mapped_column(String(300))
+    etag: Mapped[str | None] = mapped_column(String(500))
+    last_modified: Mapped[str | None] = mapped_column(String(200))
+    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class AuditEvent(Base):

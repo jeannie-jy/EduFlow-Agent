@@ -1,0 +1,213 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "eebe79cba9ede0138a97bd21d3bcce7ca8749b5e05b735859fa22b4d1077552a",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "\"\"\"\npseudo-code\n\nDIJKSTRA(graph G, start vertex s, destination vertex d):\n\n// all nodes initially unexplored\n\n1 -  let H = min heap data structure, initialized with (0, s)\n     // 0 is the distance from start vertex s\n2 -  let costs = dictionary to store minimum costs to reach each node,\n     initialized with {s: 0}\n3 -  while H is non-empty:\n4 -    remove the first node and cost from H, call them U and cost\n5 -    if U has been previously explored:\n6 -      continue // skip further processing and go back to while loop, line 3\n7 -    mark U as explored\n8 -    if U is d:\n9 -      return cost // total cost from start to destination vertex\n10 -   for each neighbor V and edge cost c of U in G:\n11 -     if V has been previously explored:\n12 -       continue to next neighbor V in line 10\n13 -     total_cost = cost + c\n14 -     if total_cost is less than costs.get(V, ∞):\n15 -       update costs[V] to total_cost\n16 -       add (total_cost, V) to H\n\n// At the end, if destination d is not reachable, return -1\n\nYou can think at cost as a distance where Dijkstra finds the shortest distance\nbetween vertices s and v in a graph G. The use of a min heap as H guarantees\nthat if a vertex has already been explored there will be no other path with\nshortest distance, that happens because heapq.heappop will always return the\nnext vertex with the shortest distance, considering that the heap stores not\nonly the distance between previous vertex and current vertex but the entire\ndistance between each vertex that makes up the path from start vertex to target\nvertex.\n\"\"\"\n\nimport heapq\n\n\ndef dijkstra(graph: dict[str, list[tuple[str, int]]], start: str, end: str) -> int:\n    \"\"\"Return the cost of the shortest path between vertices start and end.\n\n    >>> dijkstra(G, \"E\", \"C\")\n    6\n    >>> dijkstra(G2, \"E\", \"F\")\n    3\n    >>> dijkstra(G3, \"E\", \"F\")\n    3\n    \"\"\"\n    heap: list[tuple[int, str]] = [(0, start)]  # (cost, node)\n    visited: set[str] = set()\n    costs: dict[str, int] = {start: 0}  # Store minimum costs to reach each node\n\n    while heap:\n        cost, u = heapq.heappop(heap)\n        if u in visited:\n            continue\n        visited.add(u)\n        if u == end:\n            return cost\n\n        for v, c in graph[u]:\n            if v in visited:\n                continue\n            next_cost = cost + c\n            # Only push to heap if a cheaper path is found\n            if next_cost < costs.get(v, float(\"inf\")):\n                costs[v] = next_cost\n                heapq.heappush(heap, (next_cost, v))\n\n    return -1\n\n\nG = {\n    \"A\": [(\"B\", 2), (\"C\", 5)],\n    \"B\": [(\"A\", 2), (\"D\", 3), (\"E\", 1), (\"F\", 1)],\n    \"C\": [(\"A\", 5), (\"F\", 3)],\n    \"D\": [(\"B\", 3)],\n    \"E\": [(\"B\", 4), (\"F\", 3)],\n    \"F\": [(\"C\", 3), (\"E\", 3)],\n}\n\nr\"\"\"\nLayout of G2:\n\nE -- 1 --> B -- 1 --> C -- 1 --> D -- 1 --> F\n \\                                         /\\\n  \\                                        ||\n    ----------------- 3 --------------------\n\"\"\"\nG2 = {\n    \"B\": [(\"C\", 1)],\n    \"C\": [(\"D\", 1)],\n    \"D\": [(\"F\", 1)],\n    \"E\": [(\"B\", 1), (\"F\", 3)],\n    \"F\": [],\n}\n\nr\"\"\"\nLayout of G3:\n\nE -- 1 --> B -- 1 --> C -- 1 --> D -- 1 --> F\n \\                                         /\\\n  \\                                        ||\n    -------- 2 ---------> G ------- 1 ------\n\"\"\"\nG3 = {\n    \"B\": [(\"C\", 1)],\n    \"C\": [(\"D\", 1)],\n    \"D\": [(\"F\", 1)],\n    \"E\": [(\"B\", 1), (\"G\", 2)],\n    \"F\": [],\n    \"G\": [(\"F\", 1)],\n}\n\nshort_distance = dijkstra(G, \"E\", \"C\")\nprint(short_distance)  # E -- 3 --> F -- 3 --> C == 6\n\nshort_distance = dijkstra(G2, \"E\", \"F\")\nprint(short_distance)  # E -- 3 --> F == 3\n\nshort_distance = dijkstra(G3, \"E\", \"F\")\nprint(short_distance)  # E -- 2 --> G -- 1 --> F == 3\n\nif __name__ == \"__main__\":\n    import doctest\n\n    doctest.testmod()\n",
+      "blocks": [
+        {
+          "block_id": "c1c649810716e19118bee2779d2c680dad006f4bc25e5c7e3894e8d8835eebf5",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 15,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "59d0b3b409e960430fae3e355295d01e04f6ebeb511288c311e0d617c267a7c3",
+          "kind": "paragraph",
+          "start": 17,
+          "end": 73,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "2a974c6c1f39cfcd9216f3b2b922f4bec0d29bd35f7b83cfdcec39007faa56fd",
+          "kind": "paragraph",
+          "start": 75,
+          "end": 108,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "722d8979040ba6ec64d8852c7553433497e75cdb63c1e1c1b505ef6bd755457a",
+          "kind": "paragraph",
+          "start": 110,
+          "end": 953,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "3f1c63e9cb7244c67c77a69e849c6ae4a9fb436fa64378fc813efba7b02495e7",
+          "kind": "paragraph",
+          "start": 955,
+          "end": 1014,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "51c950abc50878211912da229a611cd1c599571fe339cffeafe8c0de2327e26c",
+          "kind": "paragraph",
+          "start": 1016,
+          "end": 1569,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "68dcad1568223906d560f6a6ebc347c3741570c52b2bd57d23f219626c75ebb1",
+          "kind": "paragraph",
+          "start": 1571,
+          "end": 1583,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "8c20983ce2828dac5987bf72374793fbdd01b5011d3abed109addbb9d3843733",
+          "kind": "paragraph",
+          "start": 1586,
+          "end": 1745,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "0c40682b34e9e6169c1deafbcfa906f31973d1e6c05a93c6a109004d600f2962",
+          "kind": "paragraph",
+          "start": 1747,
+          "end": 2038,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "80bc8e2624a18d83e9b5bf8d50d474994751073447249e7fa73636ed96301e0b",
+          "kind": "paragraph",
+          "start": 2040,
+          "end": 2207,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "c16d336d72408c78f3e6a5f37b5d79c7f49309eaf4913887925343c8df9c0594",
+          "kind": "paragraph",
+          "start": 2209,
+          "end": 2529,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "8ac63d9dbcf85e473b316db26cec0b87ce851be0c4738b8eb89dda439e93558b",
+          "kind": "paragraph",
+          "start": 2531,
+          "end": 2544,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "b4550a677b6786e607925f1febac458e7fb65636908a6a38c96cbf3926c03727",
+          "kind": "paragraph",
+          "start": 2547,
+          "end": 2750,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "d9a04f915d241fa157d92816d0c0aae5ac97035841052be175f53316b58140de",
+          "kind": "paragraph",
+          "start": 2752,
+          "end": 2770,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "193ad4f0d92f18b17d6846ac125cd22d61dd19306813ec8a6a971f4e9b2ded60",
+          "kind": "paragraph",
+          "start": 2772,
+          "end": 3074,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "5f3802749d0ea484f5594049f596eaaf0beaa1e3efe085bc820e5f9062c88f69",
+          "kind": "paragraph",
+          "start": 3076,
+          "end": 3094,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "15b8e29c8e7ab1759bb88dabe94ff51003ea736bd579ec7236cf2d79aa33a6b9",
+          "kind": "paragraph",
+          "start": 3096,
+          "end": 3419,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "c4831a3d727f6466a5b272e2eb6db5ebf51df08269f76b9880011ff3c08d5e7e",
+          "kind": "paragraph",
+          "start": 3421,
+          "end": 3513,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "cd1a9b5439bac87d67c24af95a15a5aed8d0fcac1bf12dc5aa6f72b412c5b584",
+          "kind": "paragraph",
+          "start": 3515,
+          "end": 3597,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "7a3a3287fc575ef1a184a91264c9fcaa5b1f8da2568982c2711aead978816d81",
+          "kind": "paragraph",
+          "start": 3599,
+          "end": 3692,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "10914a56cfe17bb3f76ee696df59d294b66796307134193c810de7c98b115dad",
+          "kind": "paragraph",
+          "start": 3694,
+          "end": 3739,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        },
+        {
+          "block_id": "3360ef3c032384b770b9394abfeda1a4e3586cdcb2040e861b21531921d4a961",
+          "kind": "paragraph",
+          "start": 3741,
+          "end": 3762,
+          "heading_path": [],
+          "parent_key": "28eb9d6b8e84c715e7ff981d88c2956dcb6f88d40ba3ba467370157db4f5a719",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 3763
+}

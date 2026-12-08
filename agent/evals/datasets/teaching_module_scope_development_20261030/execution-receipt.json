@@ -1,0 +1,61 @@
+{
+  "schema_version": "module-scope-development-receipt-v1",
+  "revision": "9e159274106e65c4294a761c3c456c675a325f39",
+  "processed_cases": 3,
+  "workflow_returned": 2,
+  "planning_failed": 1,
+  "run_complete": false,
+  "budget_stopped": false,
+  "database_cleaned": true,
+  "residual_isolated_database_count_verified": 0,
+  "request_counts": {
+    "embedding": 65,
+    "generation": 17
+  },
+  "conservative_upper_cny_exact": "0.5237430",
+  "all_usage_receipts_complete": true,
+  "original_ledger_unchanged": true,
+  "accounting_after": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 27.480705,
+    "remaining_cny": {
+      "baseline": 10.443807,
+      "candidate": 4.063766,
+      "development": 1.064036,
+      "embedding": 2.947686,
+      "reserve": 4.0
+    }
+  },
+  "raw_files_sha256": {
+    "cost-ledger.json": "9c3db80ae101bb1eb49b2b04a0285a3a76773d3ae0c082acc41f9cd20dc497c8",
+    "dev_bfs_parallel_boundary.json": "9f2b5e31004a926d6f299c95231df9d15a10f84c6dedaecd8b1217bb66bc3a16",
+    "dev_bubble_recursive_scope.json": "82a3bfd2f11ac32fc81723508f9f4ee06b3245a6c6fa5914a7ba331fe0d94435",
+    "dev_dijkstra_condition_scope.json": "35ed0b4975e54fc1e79abeb36cbc6061e742dd6a7a5b7f8426bc120f6b652525",
+    "report.json": "381dac0341d06573676b9dbdb219a4a8edab422c23a5ee1f0ac9b22f9c3a870f",
+    "response-0052.json": "05ee40eae118224c5b172dd62101d4d3b7eb2accb26e9ff822ea339a33d9dbd6",
+    "response-0053.json": "b1f10689ed3a849660635765603211624bf0493325c8e2c7c5cf52c2ec8132f7",
+    "response-0054.json": "8fd93f33514cf5adb061299b498eaf3d9b074b33ff12c7fc19a9e2fe6c048660",
+    "response-0055.json": "6d4b880304ff1218a0ca8ffd924c2c89f0e0b0dd081266c43411f6520777c14b",
+    "response-0056.json": "04645951b463d1ece1661ce417fc217e6726750efd94b311424cd8645c87c3ba",
+    "response-0057.json": "569b9ee92420522ce847ea4176113d6fb109cfbfe7f8a9547ce6d057b73b3a87",
+    "response-0064.json": "f2fd21743d31f2a69a1a301b3144f8076efe6d463f58448e7de08edf4057cd46",
+    "response-0065.json": "8aba48423f2d9eebce5110b3eb2d1f66892fbf2298c3216d4368ac358a83d474",
+    "response-0070.json": "a9a0d9b57a6f60df7da187475f3c0b40761ddd602f2475933c57e19165e96f35",
+    "response-0071.json": "a1fd1fa6c9abf5ed6418c3842c5d00655f47590d8510c347938c094b1ed41a7d",
+    "response-0072.json": "226809246cee3159416e3c78efd0e3fc00653296278bcad0c22bb8cbedba766e",
+    "response-0073.json": "512e45a5ab21fc0b0013a437ddbab03fed662678a3cec482b87b6a4b01ffe51f",
+    "response-0074.json": "593b8c3dd16de8ad43c7675bee0301a1507085485f601c91054fb2ddd22996bc",
+    "response-0075.json": "65f041f8d84caf0a727e3e5c45f00137e28eb87d9a9d3d4c26e19448e348b6b4",
+    "response-0080.json": "7e9300b85a75384616f2d5f474ec830753251b08c9df50802b3ef8239b313277",
+    "response-0081.json": "ff7179d998aa289b857db8ec5e9bae33659b176b90c94579d4b3cfd452a45250",
+    "response-0082.json": "c79b8904026ee3545be615265323962417dd629ad08389901fbe295a98d7711b"
+  },
+  "execution_log_sha256": "bf1daa0c7545e435dc721c21a60f8bc55a42e5b2a440614899b870774439b2a6",
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "limitations": "BFS scope rejected before knowledge. Bubble returned incomplete with one missing component; Java returned structure_checked. Neither return nor offline browser replay establishes source semantic quality or independent acceptance."
+}

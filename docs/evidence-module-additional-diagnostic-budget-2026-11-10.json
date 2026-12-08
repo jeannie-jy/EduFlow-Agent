@@ -1,0 +1,44 @@
+{
+  "status": "awaiting_exact_amount_authorization",
+  "candidate_revision": "5fab7a90abdaa9b9f68d06416cec02880df6b7ee",
+  "suite_sha256": "d62fb2f48d5e1d5bde8aca6bfebf87ce31feb4dcc4cd94f3722109e712057eb0",
+  "current_cumulative_ceiling_cny": 42,
+  "proposed_additional_authorization_cny": 1.5,
+  "proposed_cumulative_ceiling_cny": 43.5,
+  "current_conservative_occupancy_cny": 25.496339,
+  "current_diagnostic_remaining_cny": 0.496722,
+  "proposed_diagnostic_remaining_cny": 1.996722,
+  "next_three_case_run_cap_cny_including_embedding": 1.5,
+  "formal_generation_cap_cny_unchanged": 15,
+  "embedding_remaining_cny_unchanged": 0.496428,
+  "hypothetical_preflight_if_authorized": {
+    "passed": true,
+    "issues": [],
+    "suite_sha256": "d62fb2f48d5e1d5bde8aca6bfebf87ce31feb4dcc4cd94f3722109e712057eb0",
+    "provider_calls": 0,
+    "independent_acceptance": false,
+    "quality_acceptance_passed": false,
+    "budget_authorized": false,
+    "requested_run_limit_cny": "1.5",
+    "development_stage_remaining_cny": "1.996722",
+    "production_profile": {
+      "modules": [
+        "frames"
+      ],
+      "generation": "production_defaults",
+      "network": false,
+      "workflow_budget": {
+        "max_tokens": 200000,
+        "max_cost_usd": 10.0
+      }
+    }
+  },
+  "actual_ledger_modified": false,
+  "provider_calls": 0,
+  "stop_first_failure_or_unaffordable_request": true,
+  "automatic_retries": false,
+  "completion_guaranteed": false,
+  "retain_production_generation_limits": true,
+  "reason": "The previous 1.1 CNY run stopped with 0.7041445 occupied because the next full request reservation could not fit; the new run ceiling provides more reservation headroom without lowering production output limits.",
+  "scope": "One new three-case diagnostic run. Formal cohort only after all diagnostics reviewed passing, using the already approved formal allowance."
+}

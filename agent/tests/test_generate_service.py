@@ -20,6 +20,14 @@ from services.generate_service import (
     run_modules_stream,
 )
 
+
+@pytest.fixture(autouse=True)
+def mock_thread_storage(monkeypatch):
+    monkeypatch.setattr("services.generate_service._project_thread_config",
+                        AsyncMock(return_value={"configurable": {"thread_id": "unit-test"}}))
+    monkeypatch.setattr("services.generate_service._save_interim_teaching_plan", AsyncMock())
+
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -28,6 +36,20 @@ from services.generate_service import (
 def _parse(event_dict: dict) -> dict:
     """解析 SSE event dict 中的 data 字段（JSON 字符串 → dict）。"""
     return json.loads(event_dict["data"])
+
+
+@pytest.mark.asyncio
+async def test_stream_preserves_server_identity_for_scoped_retrieval():
+    captured = {}
+    async def drive(graph, initial_state, config, project_id):
+        captured.update(initial_state)
+        yield {"event": "done", "data": "{}"}
+    with (patch("services.generate_service._get_graph", new=AsyncMock(return_value=object())),
+          patch("services.generate_service._drive_graph", drive)):
+        events = [event async for event in run_generation_stream("project", "BFS", actor_id="server-owner",
+            actor_role="teacher", constraints={"actor_id": "untrusted-owner", "knowledge_scope": "selected_materials"})]
+    assert events and captured["actor_id"] == "server-owner" and captured["actor_role"] == "teacher"
+    assert captured["enable_retrieval"] is True
 
 
 @pytest.mark.asyncio
@@ -58,6 +80,42 @@ async def test_module_finalization_uses_single_specialized_writer():
     persist_modules.assert_awaited_once()
     persist_dsl.assert_not_awaited()
     assert events[-1]["event"] == "done"
+
+
+@pytest.mark.asyncio
+async def test_selected_materials_finalization_renders_checked_chunk_citation():
+    source = {"chunk_id": "page-3", "source_id": "heap", "title": "5.堆.pdf",
+              "version": "sha256:abc", "locator": "page:3", "content": "堆是完全二叉树。"}
+    final_state = MagicMock()
+    final_state.values = {
+        "dsl": {"frames": [{"frame_id": "f_001", "title": "堆",
+                           "narration": "堆是完全二叉树【E1】。", "visual_objects": []}]},
+        "constraints": {"knowledge_scope": "selected_materials"},
+        "retrieval": {"sources": [source]},
+        "quality_report": {}, "teaching_plan": {},
+    }
+    with patch("services.generate_service._persist_dsl_result", new_callable=AsyncMock) as persist:
+        events = [event async for event in _finalize_done(final_state, "p1")]
+    persisted = persist.await_args.args[1]
+    assert "《5.堆.pdf》第3页" in persisted["frames"][0]["narration"]
+    assert "【E1】" not in _parse(events[-1])["dsl"]["frames"][0]["narration"]
+    assert persisted["frames"][0]["citation_refs"][0]["chunk_id"] == "page-3"
+
+
+@pytest.mark.asyncio
+async def test_failed_strict_regeneration_does_not_persist_boundary_over_old_project():
+    final_state = MagicMock()
+    final_state.values = {
+        "dsl": {"frames": [{"frame_id": "f_001", "narration": "旧帧"}],
+                "citation_audit": {"status": "unverified"}},
+        "regenerate_scope": {"type": "from_frame", "frame_id": "f_001"},
+        "constraints": {"knowledge_scope": "selected_materials"},
+    }
+    with patch("services.generate_service._persist_dsl_result", new_callable=AsyncMock) as persist:
+        events = [event async for event in _finalize_done(final_state, "p1")]
+    persist.assert_not_awaited()
+    assert events[-1]["event"] == "error"
+    assert _parse(events[-1])["error_code"] == "MATERIAL_CITATION_UNVERIFIED"
 
 
 @pytest.mark.asyncio
@@ -244,6 +302,7 @@ class TestRunGenerationSync:
                 "project-id",
                 "test",
                 thread_id="eval:unique-run",
+                actor_id="owner-id",
             )
 
         assert state["status"] == "done"
@@ -256,6 +315,7 @@ class TestRunGenerationSync:
         assert mock_graph.ainvoke.await_args.args[1]["configurable"][
             "thread_id"
         ] == "eval:unique-run"
+        assert mock_graph.ainvoke.await_args.args[0]["actor_id"] == "owner-id"
 
 
 # ============================================================================
@@ -349,9 +409,9 @@ class TestRunGenerationStream:
 
     @pytest.mark.asyncio
     async def test_stream_phases_in_order(self):
-        """事件应按正确顺序发送：planner → knowledge → coder → quality。"""
+        """事件应按正确顺序发送：planner → knowledge → modules。"""
         async def mock_astream_events(initial_state, config, version):
-            phases = ["planner", "knowledge", "coder", "quality"]
+            phases = ["planner", "knowledge", "modules"]
             for phase in phases:
                 yield {"event": "on_chain_start", "name": phase, "data": {}}
                 yield {"event": "on_chain_end", "name": phase, "data": {"output": {}}}
@@ -376,13 +436,13 @@ class TestRunGenerationStream:
         phases_found = []
         for e in events:
             data = _parse(e)
-            for phase in ["planner", "knowledge", "coder", "quality"]:
+            for phase in ["planner", "knowledge", "modules"]:
                 if data["phase"] == phase:
                     phases_found.append(phase)
                     break
 
         assert "planner" in phases_found
-        assert "coder" in phases_found
+        assert "modules" in phases_found
 
     @pytest.mark.asyncio
     async def test_stream_done_event_includes_dsl(self):
@@ -648,7 +708,7 @@ class TestHITLInterruptResume:
         assert "teaching_plan" in wa["data"]
 
     @pytest.mark.asyncio
-    async def test_resume_approve_reaches_done(self):
+    async def test_resume_without_pending_approval_fails_closed(self):
         """approve resume 显式驱动 knowledge→coder→quality 到 done。"""
         import uuid
 
@@ -683,8 +743,9 @@ class TestHITLInterruptResume:
 
         with patch("db.database.async_session_factory") as mock_factory:
             mock_factory.return_value = mock_db_session
-            with patch("agents.nodes.knowledge_node", side_effect=mock_knowledge):
-                with patch("agents.nodes.coder_node", side_effect=mock_coder):
+            with (patch("agents.nodes.knowledge_node", side_effect=mock_knowledge),
+                      patch("agents.nodes.planner_node", new=AsyncMock(return_value={"teaching_plan": {"objectives": ["理解算法"]}, "pending_approval": None}))):
+                with patch("agents.nodes.generate_frames_dsl", side_effect=mock_coder):
                     with patch("agents.nodes.quality_node", side_effect=mock_quality):
                         events = []
                         async for event in resume_generation_stream(
@@ -692,8 +753,8 @@ class TestHITLInterruptResume:
                         ):
                             events.append(event)
 
-        assert any(e["event"] == "done" for e in events)
-        assert not any(e["event"] == "waiting_approval" for e in events)
+        assert any(e["event"] == "error" for e in events)
+        assert not any(e["event"] == "done" for e in events)
 
     @pytest.mark.asyncio
     async def test_resume_reject_triggers_replan(self):

@@ -15,6 +15,7 @@ import json
 import logging
 import threading
 import time
+from collections.abc import Callable
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -309,6 +310,8 @@ async def call_llm_structured(
     routing_key: str | None = None,
     disable_thinking: bool = True,
     json_mode: bool = True,
+    max_attempts: int = 2,
+    validate_result: Callable[[dict[str, Any]], object] | None = None,
 ) -> dict[str, Any]:
     """调用 LLM 并以结构化 JSON 格式输出。
 
@@ -317,6 +320,8 @@ async def call_llm_structured(
     同时启用 OpenAI-compatible JSON mode，function calling 仍保留给真正的
     Tool Runtime，避免把数据生成伪装成工具调用。
     """
+    if type(max_attempts) is not int or max_attempts not in (1, 2):
+        raise ValueError("Structured attempts must be one or two")
     settings = get_settings()
     client = _get_llm_client("primary")
     selected_model = _routed_model(settings, model, routing_key)
@@ -343,11 +348,11 @@ async def call_llm_structured(
     raw_text = ""
     result = None
     retry_hint_added = False
+    contract_failure = None
 
     # JSON mode + non-thinking 下，一次有界重试足以覆盖偶发空响应、截断
     # 和 JSON-looking syntax error；继续指数扩容会放大延迟和费用。
     # 继续进行 4 次指数扩容只会放大延迟和费用，且掩盖无界 schema 问题。
-    max_attempts = 2
     hard_max_tokens = 32768
     current_max_tokens = min(max_tokens, hard_max_tokens)
     prev_max_tokens = 0
@@ -447,20 +452,30 @@ async def call_llm_structured(
             raw_text = choice.message.tool_calls[0].function.arguments
 
         result = _extract_and_parse_json(raw_text)
+        contract_failure = None
 
         if result is not None:
-            return result
+            if validate_result is None:
+                return result
+            try:
+                validate_result(result)
+            except ValueError as exc:
+                if getattr(exc, "code", None):
+                    raise  # Budget/business faults are not malformed responses.
+                contract_failure = exc
+            else:
+                return result
 
         # Providers occasionally return a JSON-looking object with a syntax
         # error even when finish_reason is ``stop`` (for example a missing
         # comma).  Retry that bounded class of structured-output failures too;
         # otherwise the Planner fails immediately despite a recoverable model
         # formatting error.  Plain natural-language refusals are not retried.
-        is_truncated = (
+        is_truncated = contract_failure is None and (
             choice.finish_reason == "length"
             or _looks_truncated(raw_text)
         )
-        is_json_like = _looks_like_json_object(raw_text)
+        is_json_like = contract_failure is not None or _looks_like_json_object(raw_text)
         if not is_truncated and not is_json_like:
             break
 
@@ -470,6 +485,7 @@ async def call_llm_structured(
         from services.telemetry import record_gateway_retry
 
         retry_reason = (
+            "response_contract" if contract_failure is not None else
             str(choice.finish_reason or "incomplete_json")
             if is_truncated
             else "parse_error"
@@ -487,9 +503,12 @@ async def call_llm_structured(
             messages.append({
                 "role": "user",
                 "content": (
-                    "上一轮输出未形成可解析 JSON。请重试并严格只输出合法 JSON；"
-                    "压缩 narration、解释和重复 metadata，优先保证所有括号闭合，"
-                    "不要输出 markdown 或额外说明。"
+                    "上一轮JSON未满足响应契约。严格遵守给出的schema，不添加额外字段；"
+                     "只修正字段、类型、必需项与原文绑定，不改变原任务或原有语义判断。"
+                     if contract_failure is not None else
+                     "上一轮输出未形成可解析 JSON。请重试并严格只输出合法 JSON；"
+                     "压缩 narration、解释和重复 metadata，优先保证所有括号闭合，"
+                     "不要输出 markdown 或额外说明。"
                 ),
             })
             retry_hint_added = True
@@ -505,6 +524,8 @@ async def call_llm_structured(
         )
 
     # 解析失败 — 输出诊断
+    if contract_failure is not None:
+        raise ValueError("Structured response failed contract validation") from contract_failure
     _diagnose_json_error(raw_text)
     logger.error(
         "JSON 解析失败 | output_chars=%d output_sha256=%s",
@@ -525,6 +546,22 @@ def _extract_and_parse_json(text: str) -> dict[str, Any] | None:
         return None
 
     text = text.strip()
+
+    # Code fences may be literal content inside a perfectly valid JSON string
+    # (for example a displayed source excerpt). Never extract those as an outer
+    # provider wrapper or alter their contents before trying the complete JSON.
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+
+    # Prefer a complete outer wrapper over the first inner closing fence.
+    wrapper = re.fullmatch(r"```(?:json)?[ \t]*\r?\n(.*)\r?\n```", text, re.DOTALL)
+    if wrapper:
+        try:
+            return json.loads(wrapper.group(1))
+        except json.JSONDecodeError:
+            pass
 
     # 0. 清理 BOM 和空字符
     text = text.replace("﻿", "").replace("\x00", "")
@@ -746,7 +783,7 @@ def _prompt_fingerprint(prompt: str) -> str:
     return hashlib.sha256(prompt.encode("utf-8", errors="replace")).hexdigest()[:16]
 
 
-async def generate_embedding(text: str) -> list[float]:
+async def generate_embedding(text: str, *, allow_retries: bool = True) -> list[float]:
     """生成文本的向量嵌入。"""
     settings = get_settings()
     client = _get_embedding_client()
@@ -760,6 +797,7 @@ async def generate_embedding(text: str) -> list[float]:
             model=embedding_model,
             input=text,
         ),
+        allow_retries=allow_retries,
     )
 
     if not response.data:

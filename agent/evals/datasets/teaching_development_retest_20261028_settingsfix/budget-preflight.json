@@ -1,0 +1,142 @@
+{
+  "schema_version": "development-retest-budget-preflight-v1",
+  "suite_sha256": "456012c66da2472aafd631b13f25e6825e0a0f1704f2a2221ee2e81113c01ea4",
+  "pricing_checked_at": "2026-10-28",
+  "provider_calls": 0,
+  "authorization_granted": false,
+  "generation_cny_per_million": {
+    "input": "3",
+    "output": "12"
+  },
+  "embedding_cny_per_million": "0.5",
+  "pricing_sources": [
+    "https://api-docs.deepseek.com/quick_start/pricing/",
+    "https://help.aliyun.com/zh/model-studio/text-embedding-v4"
+  ],
+  "conversion": "conservative fixed 10 CNY/USD, not a quoted exchange rate",
+  "index_embedding_per_mode": {
+    "requests": 50,
+    "input_reservation_tokens": 121958,
+    "reserved_cny": "0.060979"
+  },
+  "selected_output_only_bounds": [
+    {
+      "stage": "baseline",
+      "phases": [
+        {
+          "phase": "planner",
+          "format_attempt_output_caps": [
+            8192,
+            16384
+          ],
+          "logical_calls_per_case": 1,
+          "provider_requests": 18,
+          "output_tokens": 221184
+        },
+        {
+          "phase": "knowledge",
+          "format_attempt_output_caps": [
+            6144,
+            12288
+          ],
+          "logical_calls_per_case": 1,
+          "provider_requests": 18,
+          "output_tokens": 165888
+        },
+        {
+          "phase": "citation_repair",
+          "format_attempt_output_caps": [
+            2048,
+            4096
+          ],
+          "logical_calls_per_case": 1,
+          "provider_requests": 18,
+          "output_tokens": 55296
+        },
+        {
+          "phase": "frames",
+          "format_attempt_output_caps": [
+            8192,
+            16384
+          ],
+          "logical_calls_per_case": 6,
+          "provider_requests": 108,
+          "output_tokens": 1327104
+        }
+      ],
+      "generation_requests": 162,
+      "allowed_output_tokens": 1769472,
+      "selected_output_reservation_cny": "21.233664"
+    },
+    {
+      "stage": "candidate",
+      "phases": [
+        {
+          "phase": "planner",
+          "format_attempt_output_caps": [
+            8192,
+            16384
+          ],
+          "logical_calls_per_case": 1,
+          "provider_requests": 18,
+          "output_tokens": 221184
+        },
+        {
+          "phase": "initial_facts",
+          "format_attempt_output_caps": [
+            6144
+          ],
+          "logical_calls_per_case": 1,
+          "provider_requests": 9,
+          "output_tokens": 55296
+        },
+        {
+          "phase": "initial_review",
+          "format_attempt_output_caps": [
+            3072
+          ],
+          "logical_calls_per_case": 1,
+          "provider_requests": 9,
+          "output_tokens": 27648
+        },
+        {
+          "phase": "fact_repair",
+          "format_attempt_output_caps": [
+            6144
+          ],
+          "logical_calls_per_case": 1,
+          "provider_requests": 9,
+          "output_tokens": 55296
+        },
+        {
+          "phase": "repair_review",
+          "format_attempt_output_caps": [
+            3072
+          ],
+          "logical_calls_per_case": 1,
+          "provider_requests": 9,
+          "output_tokens": 27648
+        },
+        {
+          "phase": "frames",
+          "format_attempt_output_caps": [
+            8192,
+            16384
+          ],
+          "logical_calls_per_case": 6,
+          "provider_requests": 108,
+          "output_tokens": 1327104
+        }
+      ],
+      "generation_requests": 162,
+      "allowed_output_tokens": 1714176,
+      "selected_output_reservation_cny": "20.570112"
+    }
+  ],
+  "complete_worst_case_envelope": false,
+  "hard_cap_per_mode_cny": "1.5",
+  "combined_hard_cap_including_embedding_cny": "3",
+  "completion_guaranteed": false,
+  "quality_acceptance_passed": false,
+  "note": "The 3 CNY cap is a trial limit, not expected spend or full worst-case coverage; stop before any request that cannot be reserved."
+}

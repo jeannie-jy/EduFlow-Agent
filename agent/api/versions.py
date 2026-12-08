@@ -36,6 +36,7 @@ async def save_version(
     dsl: dict,
     change_summary: str = "",
     session: AsyncSession | None = None,
+    *, update_current: bool = True,
 ) -> dict:
     """保存项目当前 DSL 为新版本。供其他服务层调用。"""
     if session is None:
@@ -71,8 +72,9 @@ async def save_version(
     )
     session.add(version)
     await session.flush()
-    project.current_version_id = version.id
-    project.dsl_snapshot = deepcopy(compacted_dsl)
+    if update_current:
+        project.current_version_id = version.id
+        project.dsl_snapshot = deepcopy(compacted_dsl)
 
     logger.info("版本已保存: project=%s version=%d", project_id, version.version)
     return {"version": version.version, "id": str(version.id)}
@@ -230,7 +232,7 @@ async def restore_version(
     from db.models import Project as ProjectModel
     from db.models import ProjectVersion
 
-    project = await session.get(ProjectModel, parse_project_id(project_id))
+    project = await session.get(ProjectModel, parse_project_id(project_id), with_for_update=True)
     if project is None:
         raise HTTPException(status_code=404, detail="Project not found")
     ensure_project_access(project, current_user)

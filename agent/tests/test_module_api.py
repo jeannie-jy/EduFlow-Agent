@@ -310,7 +310,8 @@ class TestModuleCostEstimate:
 class TestModuleGenerationStream:
     """测试 GET /api/projects/{id}/generate/modules/stream（SSE 流）。"""
 
-    async def test_stream_endpoint_returns_200(self, client):
+    @pytest.mark.parametrize("new_batch", [False, True])
+    async def test_stream_endpoint_returns_200(self, client, new_batch):
         # SSE 流本身会挂起等待生成，这里验证端点可访问且 content-type 正确
         # 由于 dispatch_modules 依赖真实 agent service，这里做基本连通性测试
         from db.database import get_session
@@ -318,6 +319,7 @@ class TestModuleGenerationStream:
 
         # 使用带 _pending_modules 的 project
         session = _make_session(with_project=True)
+        stream_id = "00000000-0000-0000-0000-000000000003"
         session.get = AsyncMock(return_value=MagicMock(
             id="00000000-0000-0000-0000-000000000001",
             title="Test",
@@ -328,6 +330,8 @@ class TestModuleGenerationStream:
                 "input_content": "Test",
                 "constraints": {},
                 "_pending_modules": ["cards"],
+                **({"_module_batch": {"id": stream_id, "completed": []},
+                    "module_outputs": {"cards": {"cards": [{"id": "previous"}]}}} if new_batch else {}),
             },
             audience="undergraduate_cs",
             difficulty="intermediate",
@@ -339,8 +343,12 @@ class TestModuleGenerationStream:
         async def module_stream(*args, **kwargs):
             yield {"event": "done", "data": '{"phase":"done","pct":100}'}
 
-        with patch("api.generate.run_modules_stream", side_effect=module_stream) as run:
-            res = await client.get("/api/projects/00000000-0000-0000-0000-000000000001/generate/modules/stream")
+        url = "/api/projects/00000000-0000-0000-0000-000000000001/generate/modules/stream"
+        if new_batch:
+            url += f"?stream_id={stream_id}"
+        with (patch("api.generate.run_modules_stream", side_effect=module_stream) as run,
+              patch("api.generate._resume_capable_stream", side_effect=lambda source, *_args, **_kwargs: source)):
+            res = await client.get(url)
         assert res.status_code == 200
         assert "text/event-stream" in res.headers.get("content-type", "")
         assert run.call_args.args[2] == ["cards"]

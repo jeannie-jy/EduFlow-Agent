@@ -1,0 +1,65 @@
+{
+  "schema_version": "evidence-module-final-freeze-v1",
+  "status": "frozen_inputs_online_not_authorized",
+  "candidate_revision": "45abd8835018a6b0c0444c8b78c1c8a6c3d54441",
+  "execution_checkout": "tmp/evidence-final-checkout-20261110",
+  "input_package": "tmp/evidence-final-freeze-20261110",
+  "tracked_formal_sources": "agent/evals/datasets/evidence_module_final_20261110",
+  "formal_manifest_sha256": "8208f47f796d4f09a3ee24800127ed1cb8ebb4ba03875e2a2031bbe18a7e1cb3",
+  "diagnostic_suite_sha256": "91af35b52e6d81e0cc7073ef94a8d0a52d44bc6920324b25b34dd955f51bbeca",
+  "freeze_receipt_file_sha256": "fc793c50e3c978be1ddc10ad72dad489f10ef148309e2b93a63ac16f7a5c7572",
+  "evidence_file_sha256": {
+    "formal-preflight.json": "fcb15cad920ad6a075a7c122511a589be36db9e8b110e746788ec0c4d9acd30c",
+    "diagnostic-preflight.json": "ddc33dda8c054fe75be60492a1e66c98d3feccf734e050037b1527f46ae75a02",
+    "model-snapshot.json": "e1f3233d219605225a15ad5fb9686c78da688ab55f89fd7d1bcd27f33aea6a7d",
+    "diagnostic-review-rubric.json": "ad45e784aaf50dd9697de90d0bdc8c0183e43ebed5e5ad60163b126114bd8682"
+  },
+  "formal_preflight": {
+    "passed": true,
+    "documents": 6,
+    "gold_identities": 113,
+    "budget_authorized": false
+  },
+  "diagnostic_preflight": {
+    "passed": false,
+    "issues": [
+      "development_stage_balance_insufficient"
+    ],
+    "original_three_questions_unchanged": true
+  },
+  "production_workflow_budget": {
+    "max_tokens": 200000,
+    "max_cost_usd": 10.0
+  },
+  "protocols": {
+    "recall": "case_round_robin_top5_before_expansion_v1",
+    "boundary": "source-bound-refusal-v2",
+    "module": "evidence-module-v1"
+  },
+  "source_review": "self_source_review",
+  "actual_delivered_facts_reviewed": false,
+  "baseline_execution_forbidden": true,
+  "offline_regression": {
+    "passed": 2341,
+    "skipped": 21,
+    "deselected": 9,
+    "log_sha256": "5ec93e8c66bdb6bf7ec531fd55b902e4a57fd67eac7aa0ce40b838c71ecbfd16"
+  },
+  "provider_calls": 0,
+  "quality_acceptance_passed": false,
+  "authorization": {
+    "current_cumulative_ceiling_cny": 25,
+    "proposed_additional_ceiling_cny": 17,
+    "proposed_new_cumulative_ceiling_cny": 42,
+    "approved": false,
+    "stage_hard_allowances_cny": {
+      "development": 1.5,
+      "candidate": 15,
+      "embedding": 0.5,
+      "baseline": 0,
+      "reserve": 0
+    },
+    "unallocated_cny_if_approved": 0.510511,
+    "one_run_completion_guaranteed": false
+  }
+}

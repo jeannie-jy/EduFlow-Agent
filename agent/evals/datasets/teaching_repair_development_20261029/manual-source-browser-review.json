@@ -1,0 +1,135 @@
+{
+  "schema_version": "development-delivered-artifact-review-v1",
+  "provider_calls": 0,
+  "artifact_generation_revision": "bd38558172a893942dd1a59e13724723b0c88197",
+  "reviewer_type": "agent_manual_development_review",
+  "artifacts_modified": false,
+  "method": "Original delivered frames mounted in production FrameWorkbench without projectId; standards HTML, local Vite, isolated Edge, 1440x1050.",
+  "document_compat_mode": "CSS1Compat",
+  "visually_inspected_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "screenshots_sha256": {
+    "frame-0.png": "c8873f7807fe8d98f5a4eb97fb1c2a04b66e9d7be12cc0804f0adf124ec111f6",
+    "frame-1.png": "47964ac59a4a69038b174b920fbe5a45e825200be87c92977a8dadf5829412d9",
+    "frame-2.png": "a2c01c3eb1c21c20f319c09d45beac5ee4ee0bf3332ac1c84c35c751f2feab19",
+    "frame-3.png": "dc9151ff9b837fec6a2236e3a0da01838be84291b531e31011c0e753bec22367",
+    "frame-4.png": "eb5d2f18c5a4891b6d2af5f8f838c7e9606d932964cf13cb9cec1e8a0f668b63",
+    "frame-5.png": "4cb739a4b0df1809a1e1dfde560584ea3d39300ca6465636f92068d2faafceb0",
+    "frame-6.png": "62ea22beb5bbadae555e4c04d1e0475450c1d99e7da53a0ac7bb4da466502bb0",
+    "frame-7.png": "83615c168f66ccd34c85a20e7c163251304390a5f7b3c989edc1966dc2e1886b"
+  },
+  "harness_sha256": {
+    "rag-final-review-20261029.html": "ee83798827515f34133f7984f939c69f00ce8bf3749b141c4d813112f4f17630",
+    "rag-final-review-20261029.json": "87a5a6d2e7d05a1ce0fc9c5b98a00a9b5bd0f392a2684a80cbd1ee8d16cb1a5d",
+    "rag-final-review-20261029.tsx": "b61fb457676f0a11801703f2aab2a9461ee71129470f1d9c75155160a87fb6f5"
+  },
+  "cases": [
+    {
+      "case": "dijkstra_updates",
+      "raw_file_sha256": "074a3aa94070f29aac874ab73b4bb2ff33596a5593a207478b75817b1b15be2c",
+      "artifact_sha256": "812ef247ae4f12d420fb18dcf08ab4cfbadca90c5e8701fbda9ef7436f85ba8e",
+      "frame_count": 3,
+      "export_structure_checked": true,
+      "reviewed_facts": [
+        {
+          "fact_id": "F32134bd9552be2d71dd973a03b819a3c9ca3961d0c7caa76f9b02aa8a824de71",
+          "label": "supported",
+          "evidence_refs_sha256": "875a8a053a80212597d0dee6663baf93f72abbc6826feaf081c3ae4fde6cb41b"
+        },
+        {
+          "fact_id": "Fafac5169be039c6bd6b0c0fe1833c282405b9c51296a5239d319c7b5ab130985",
+          "label": "supported",
+          "evidence_refs_sha256": "875a8a053a80212597d0dee6663baf93f72abbc6826feaf081c3ae4fde6cb41b"
+        },
+        {
+          "fact_id": "Fee5f9c5a56dd5e9cd03c141c119ae348763495996dd38c7dfbc1933967df641f",
+          "label": "supported",
+          "evidence_refs_sha256": "875a8a053a80212597d0dee6663baf93f72abbc6826feaf081c3ae4fde6cb41b"
+        },
+        {
+          "fact_id": "Ff0c116d4f59d03255724c1ab579ee7fce540a043534fa6bb197dfe6393a6998f",
+          "label": "supported",
+          "evidence_refs_sha256": "fe5936a4656e4cbf5c09cc31202f35331945c546a4fe8c8e6dc21f7c403ee358"
+        }
+      ]
+    },
+    {
+      "case": "bfs_discovery",
+      "raw_file_sha256": "537f97aafd4153e02ec859412acfde1e3bd4466820c67c2e512ed60cb547fb79",
+      "artifact_sha256": "092c5fbc6beb5a37664c65f48d79206712a350cb04643d0e764e4792d2418fe1",
+      "frame_count": 3,
+      "export_structure_checked": true,
+      "reviewed_facts": [
+        {
+          "fact_id": "F1cde30949e767453f7e14ea14b8c43524409f5dd02d8a3b561361737e5ab5c1e",
+          "label": "supported",
+          "evidence_refs_sha256": "bbb72e366c9b22b208346480e47743c1339a5a4842bc332364b142be31a7d5ed"
+        },
+        {
+          "fact_id": "F41c7e815afee0ddac18f1e5ad8de4172a04b4f485c68b79add1b0f6627e52d91",
+          "label": "supported",
+          "evidence_refs_sha256": "c2056faa418e0b2eabb8d55c93bc655e5ec89fd0ec7c5527af0dc14027447431"
+        },
+        {
+          "fact_id": "F6183916b87d090fb1a1ea0535f408da2e0e192f1cf27aa3578dd63885236b77c",
+          "label": "supported",
+          "evidence_refs_sha256": "bbb72e366c9b22b208346480e47743c1339a5a4842bc332364b142be31a7d5ed"
+        },
+        {
+          "fact_id": "F9a008750ae38d6e8cea607d1452cc271841f6b05d51e93e678c38e0b25297827",
+          "label": "supported",
+          "evidence_refs_sha256": "6014b443ceffe35ad70cc3075624fd3d95b29276a30e70fbe46ab76597d01da6"
+        },
+        {
+          "fact_id": "F4988e3dc74bdfb363b9a719ef619c43d79e4529600f23b59cefa9cd636a7a067",
+          "label": "supported",
+          "evidence_refs_sha256": "5041337841a22c64bf42537f203f73e2ee559a9d6bcd7a2b3f91a96a5eda7b9c"
+        },
+        {
+          "fact_id": "Feacf5639931ece1652e41cbea2c1d38174200a6e7f50531c3380becce99a46a4",
+          "label": "supported",
+          "evidence_refs_sha256": "bbb72e366c9b22b208346480e47743c1339a5a4842bc332364b142be31a7d5ed"
+        }
+      ]
+    },
+    {
+      "case": "bubble_scope",
+      "raw_file_sha256": "c36d384c41809376224875ec1bab64994bb48a754405654bda67e10b595ef8bc",
+      "artifact_sha256": "73c1129f7a4f31550dc5bbd061a0eae9eb2221cc3cd23d30c16e3ad0c4985a31",
+      "frame_count": 2,
+      "export_structure_checked": true,
+      "reviewed_facts": [
+        {
+          "fact_id": "F674e1d1cb5b75fd0635c65d852e25ace521f88b54ba24c8d5942e5e2468270ef",
+          "label": "supported",
+          "evidence_refs_sha256": "4f56f9a5824dbbdedb327e4fd0f735e138566ca9a2c9bc6da4257fd7ae5c088a"
+        },
+        {
+          "fact_id": "F8ebce207163565b37daebaa7390b21384161fd747dec70204323a3bf97438d16",
+          "label": "supported",
+          "evidence_refs_sha256": "4f56f9a5824dbbdedb327e4fd0f735e138566ca9a2c9bc6da4257fd7ae5c088a"
+        }
+      ]
+    }
+  ],
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "development_three_case_manual_review_passed": true,
+  "notes": [
+    "Dijkstra computation/comparison, conditional predecessor and priority highlights match source code; table numbers explicitly illustrative.",
+    "BFS dequeue and gray-before-enqueue match code; start-gray initialization is supported by prose, not present in the displayed listing. This does not claim that the listing itself contains that assignment.",
+    "BFS table white condition denotes the entry condition for the whole discovery branch, not the color after each step.",
+    "Bubble arrays retain pre-comparison construction with correct adjacent highlights; source excerpt formulas readable.",
+    "Some table cells wrap at the inspected viewport; no blocking clipping observed."
+  ],
+  "browser_interactions_save_and_video_tested": false,
+  "cleanup": "Temporary three web files archived and removed; owned Vite stopped."
+}

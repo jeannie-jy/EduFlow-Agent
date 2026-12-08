@@ -1,0 +1,1375 @@
+{
+  "parser_version": "structured-v3",
+  "sections": [
+    {
+      "section": "第 1 页",
+      "locator": "page:1",
+      "content": "| study my Bible as | gather apples. First | shake the whole tree, that the ripest might\nfall. Then | climb the tree and shake each limb, and then each branch and then each\ntwig, and then | look under each leaf.\n\n— attributed to Martin Luther (c. 1500)\nLife is an unfoldment, and the further we travel the more truth we can comprehend.\n\nTo understand the things that are at our door is the best preparation for\nunderstanding those that lie beyond.\n\n— attributed to Hypatia of Alexandria (c. 400) by Elbert Hubbard\nin Little Journeys to the Homes of Great Teachers (1908)\nYour mind will answer most questions if you learn to relax and wait for the answer.\nLike one of those thinking machines, you feed in your question, sit back, and wait...\n— William S. Burroughs, Naked Lunch (1959)\nThe methods given in this paper require no foresight or ingenuity,\nand hence deserve to be called algorithms.\n— Edward R. Moore, “The Shortest Path Through a Maze” (1959)\n\nShortest Paths\n\nSuppose we are given a weighted directed graph G = (V, E, w) with two special\nvertices, and we want to find the shortest path from a source vertex s to a target\nvertex t. That is, we want to find the directed path P starting at s and ending\nat t that minimizes the function\n\nw(P) := S| w(u-v).\n\nu-veEP\n\nFor example, if I want to answer the question “What’s the fastest way to drive\nfrom my old apartment in Champaign, Illinois to my wife’s old apartment in\nColumbus, Ohio?”, I might use a graph whose vertices are cities, edges are\nroads, weights are driving times, s is Champaign, and t is Columbus.’ The\ngraph is directed, because driving times along the same road might be different\n\n‘West on Church, north on Prospect, east on I-74, south on I-465, east on Airport Expressway,\nnorth on I-65, east on I-70, north on Grandview, east on 5th, north on Olentangy River, east on\nDodridge, north on High, west on Kelso, south on Neil. Depending on traffic. We live in Urbana\nnow.\n\n273",
+      "blocks": [
+        {
+          "block_id": "6aeea4038a2c8643a0510d2c35e07a3d061d2ce2aa2a4ecb4a6d536b5a410496",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1953,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 2 页",
+      "locator": "page:2",
+      "content": "8. SHORTEST PATHS\n\n274\n\nin different directions. (At one time, there was a speed trap on I-70 just east of\nthe Indiana/Ohio border, but only for eastbound traffic.)\n\n8.1. Shortest Path Trees\n\nAlmost every algorithm known for computing shortest paths from one vertex\nto another actually solves (large portions of) the following more general single\nsource shortest path or SSSP problem: Find shortest paths from the source\nvertex s to every other vertex in the graph. This problem is usually solved by\nfinding a shortest path tree rooted at s that contains all the desired shortest\npaths.\n\nIt’s not hard to see that if shortest paths are unique, then they form a tree,\nbecause any subpath of a shortest path is itself a shortest path. If there are\nmultiple shortest paths to some vertices, we can always choose one shortest\npath to each vertex so that the union of the paths is a tree. If there are shortest\npaths from s to two vertices u and v that diverge, then meet, then diverge again,\nwe can modify one of the paths without changing its length, so that the two\npaths only diverge once.\n\nFigure 8.1. |f s+a—b-c-d-v (solid) and s-a+x—y—d-—u (dashed) are shortest paths, then\nsa—b-—c—d-u (along the top) is also a shortest path.\n\nAlthough they are both optimal spanning trees, shortest-path trees and\nminimum spanning trees are very different creatures. Shortest-path trees are\nrooted and directed; minimum spanning trees are unrooted and undirected.\nShortest-path trees are most naturally defined for directed graphs; minimum\nspanning trees are more naturally defined for undirected graphs. If edge weights\nare distinct, there is only one minimum spanning tree, but every source vertex\ninduces a different shortest-path tree; moreover, it is possible for every shortest\npath tree to use a different set of edges from the minimum spanning tree.\n\nY8.2 Negative Edges\n\nFor most shortest-path problems, where the edge weights correspond to distance\nor length or time, it is natural to assume that all edge weights are non-negative,\nor even positive. However, for many applications of shortest-path algorithms,\nit is natural to consider edges with negative weight. For example, the weight",
+      "blocks": [
+        {
+          "block_id": "4f14fbb541bf6e895041cdb49b6c8e0d8582fe84e4565670ac80bac3a023f63a",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2184,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 3 页",
+      "locator": "page:3",
+      "content": "V3.0.  Negative Edges\n\nFigure 8.2. A minimum spanning tree and a shortest path tree of the same undirected graph.\n\nof an edge might represent the cost of moving from one vertex to another, so\nnegative-weight edges represent transitions with negative cost, or equivalently,\ntransitions that earn a profit.\n\nNegative edges are a thorn in the side of most shortest-path problems,\nbecause the presence of a negative cycle might imply that shortest paths may not\nbe well-defiend. To be precise, a shortest path from s to t exists if and only if\nthere is at least one path from s to t, but there is no path from s to t that touches\na negative cycle. For any path from s to t that touches a negative cycle, there is\na shorter path from s to t that goes around the cycle one more time.” Thus, if\nat least one path from s to t touches a negative cycle, there is no shortest path\nfrom s to t.\n\nFigure 8.3. There is no shortest walk from s to t.\n\nIn part because we need to consider negative edge weights, this chapter\nexplicitly considers only directed graphs. All of the algorithms described here\nalso work for undirected graphs with essentially trivial modifications, if and\nonly if negative edges are prohibited. Correctly handling negative edges in\nundirected graphs is considerably more subtle. We cannot simply replace every\nundirected edge with a pair of directed edges, because this would transform any\nnegative edge into a short negative cycle. Subpaths of an undirected shortest path\nthat contains a negative edge are not necessarily shortest paths; consequently,\nthe set of all undirected shortest paths from a single source vertex may not\ndefine a tree, even if shortest paths are unique.\n\n*Technically, we should be discussing shortest walks here, rather than shortest paths, but the\nabuse of terminology is standard. If s can reach t, there must be a shortest simple path from s\nto t; it’s just NP-hard to compute (when there are negative cycles), by an easy reduction from the\nHamiltonian path problem. On the other hand, if there is a shortest walk from s to t, that walk\nmust be a simple path, and therefore must be the shortest simple path from s to t. Blerg.\n\n275",
+      "blocks": [
+        {
+          "block_id": "cee25350ea260004b37f375b40ebdb5830ab4656e443dcd74c02bcc360764ec8",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2172,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 4 页",
+      "locator": "page:4",
+      "content": "8. SHORTEST PATHS\n\n276\n\nFigure 8.4. An undirected graph where shortest paths from s are unique but do not define a tree.\n\nA complete treatment of undirected graphs with negative edges is beyond\nthe scope of this book. I will only mention, for people who want to follow up\nvia Google, that a single shortest path in an undirected graph with negative\nedges can be computed in O(VE + V7 logV) time, by a reduction to maximum\nweighted matching.\n\n8.3. The Only SSSP Algorithm\n\nJust like graph traversal and minimum spanning trees, many different SSSP\nalgorithms can be described as special cases of a single generic algorithm, first\nproposed by Lester Ford in 1956 and independently described by George Dantzig\nin 1957? and again by George Minty in 1958. Each vertex v in the graph stores\ntwo values, which (inductively) describe a tentative shortest path from s to v.\n\n。 dist(v) is the length of the tentative shortest s~»v path, or co if there is no\nsuch path.\n\n。 pred(v) is the predecessor of v in the tentative shortest s~»v path, or NULL\nif there is no such vertex.\n\nThe predecessor pointers automatically define a tentative shortest-path tree\nrooted at s; these pointers are exactly the same as the parent pointers in\nour generic graph traversal algorithm. At the beginning of the algorithm, we\ninitialize the distances and predecessors as follows:\n\nINITSSSP(s):\ndist(s) — 0\npred(s) <— NULL\n\nfor all vertices v # s\ndist(v) 二 co\npred(v) — NULL\n\nDuring the execution of the algorithm, an edge u-v is tense if dist(u)+w(u-v) <\ndist(v). If uv is tense, the tentative shortest path sv is clearly incorrect,\nbecause the path s~»u-—v is shorter. We can correct (or at least improve) this\nobvious overestimate by relaxing the edge as follows:\n\n3Specifically, Dantzig showed that the shortest path problem can be phrased as a linear\nprogramming problem, and then described an interpretation of his simplex method in terms of\nthe original graph. His description is (morally) equivalent to Ford’s relaxation strategy.",
+      "blocks": [
+        {
+          "block_id": "07fd06e0982de6d6a26d0cac92a0c89c1d5646da064d3dfc944ced035ad971ef",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2007,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 5 页",
+      "locator": "page:5",
+      "content": "8.3. The Only SSSP Algorithm\n\nRELAX(u—v):\n\ndist(v) < dist(u) + w(u-v)\n\npred(v) <u\n\nNow that everything is set up, Ford’s generic algorithm has a simple one-line\ndescription:\n\nRepeatedly relax tense edges, until there are no more tense edges.\n\nForDSSSP(s):\nINITSSSP(s)\n\nwhile there is at least one tense edge\nRELAX any tense edge\n\nIf FoRDSSSP eventually terminates (because there are no more tense edges),\nthen the predecessor pointers correctly define a shortest-path tree, and each\nvalue dist(v) is the actual shortest-path distance from s to v. In particular, if s\ncannot reach v, then dist(v) = oo, and if any negative cycle is reachable from s,\nthen the algorithm never terminates.\n\nThe correctness of Ford’s generic algorithm follows from the following series\nof simpler claims:\n\n1. At any moment during the execution of the algorithm, for every vertex v,\nthe distance dist(v) is either co or the length of a walk from s to v. This\nclaim can be proved by induction on the number of relaxations.\n\n2. If the graph has no negative cycles, then dist(v) is either oo or the length\nof some simple path from s to v. Specifically, if dist(v) is the length of\na walk from s to v that contains a directed cycle, that cycle must have\nnegative length. This claim implies that if G has no negative cycles, the\nrelaxation algorithm eventually halts, because there are only a finite\nnumber of simple paths in G.\n\n3. If no edge in G is tense, then for every vertex v, the distance dist(v)\nis the length of the predecessor path s—---pred(pred(v))—pred(v)>v.\nSpecifically, if v violates this condition but its predecessor pred(v) does\nnot, the edge pred(v)-v is tense.\n\n4. If no edge in G is tense, then for every vertex v, the path of predecessor\nedges s---—pred(pred(v))-pred(v)-v is in fact a shortest path from s\nto v. Specifically, if v violates this condition but its predecessor u in some\nshortest path does not, the edge u-v is tense. This claim also implies\nthat if G has a negative cycle, then some edge is always tense, so the\ngeneric algorithm never halts.\n\nSo far I haven’t said anything about how to find tense edges, or which tense\nedge(s) to relax if there is more than one. Just like whatever-first search, there\n\n277",
+      "blocks": [
+        {
+          "block_id": "38dab3236fe5e3fb60b8fe44aafad28d0fbcd1971c0d59274b1f8e652375d932",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2221,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 6 页",
+      "locator": "page:6",
+      "content": "8. SHORTEST PATHS\n\n278\n\nare several different instantiations of Ford’s generic relaxation algorithm. Unlike\nwhatever-first search, however, the efficiency and correctness of each search\nstrategy depends on the structure of the input graph.\n\nThe rest of this chapter considers the four most common instantiations\nof Ford’s algorithm, each of which is the best choice for a different class of\ninput graphs. I'll leave the remaining details of the generic correctness proof\nas exercises, and instead give (more informative, self-contained) correctness\nproofs for each of these four specific algorithms.\n\n8.4 Unweighted Graphs: Breadth-First Search\n\nIn the simplest special case of the shortest path problem, all edges have weight 1,\nand the length of a path is just the number of edges. This special case can be\nsolved by a species of our generic graph-traversal algorithm called breadth-first\nsearch. Breadth-first search is often attributed to Edward Moore, who described\nit in 1957 (as “Algorithm A”) as the first published method to find the shortest\npath through a maze.* Especially in the context of VLSI wiring and robot path\nplanning, breadth-first search is sometimes attributed to Chin Yang Lee, who\ndescribed several applications of Moore’s “Algorithm A” (with proper credit to\nMoore) in 1961. However, in 1945, more than a decade before Moore considered\nmazes, Konrad Zuse described an implementation of breadth-first search, as a\nmethod to count and label the components of a disconnected graph.°\n\n4Moore was motivated by a weakness in Claude Shannon’s maze-solving robot “Theseus”,\nwhich Shannon designed and constructed in 1950. (Theseus used a memoized version of depth-\nfirst search, implemented using electromechanical relays; this was almost certainly the first\nimplementation of depth-first search in graphs.) According to Moore, “When this machine was\nused with a maze which had more than one solution, a visitor asked why it had not been built\nto always find the shortest path. Shannon and I each attempted to find economical methods\nof doing this by machine. He found several methods suitable for analog computation,° and I\nobtained these algorithms.”\n\n5Analog methods for computing shortest paths through mazes have been proposed using\nball bearings, fluid/plasma flow, chemical reaction waves, chemotaxis, resistor networks, electric\ncircuits with LEDs, memristor networks, glow discharge in microfluidic chips, growing plants,\nslime mold, amoebas, ants, bees, nematodes, and tourists.\n\n°Konrad Zuse was one of the early pioneers of computing; he designed and built his first\nprogrammable computer (later dubbed the Z1) in the late 1930s from metal strips and rods in his\nparents’ living room; the Z1 and its original blueprints were destroyed by a British air raid in 1944.\nZuse’s 1945 PhD thesis describes the very first high-level programming language, called Plankalkiil.\nThe first complete example of a Plankalkiil program in Zuse’s thesis is an implementation of\nbreadth-first search to count components, along with a pseudocode explanation and an illustrated\nstep-by-step trace of the algorithm’s execution on a disconnected graph with eight vertices. Due\nto the collapse of the Nazi government, Zuse was unable to submit his PhD thesis, and Plankalkiil\nremained unpublished until 1972. The first Plankalkiil compiler was finally implemented in 1975\nby Joachim Hohmann.",
+      "blocks": [
+        {
+          "block_id": "2efd173f77bc2e386de5f4093636416d4d6d14b5a9c26883fd163596aa8b55fc",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 3398,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 7 页",
+      "locator": "page:7",
+      "content": "8.4. Unweighted Graphs: Breadth-First Search\n\nBreadth-first search maintains a first-in-first-out queue of vertices, which\ninitially contains only the source vertex s. At each iteration, the algorithm PuLLs\na vertex u from the front of the queue and examines each of its outgoing edges\nuv. Whenever the algorithm discovers an outgoing tense edge u-v, it relaxes\nthat edge and PusHes vertex v onto the queue. The algorithm ends when the\nqueue becomes empty.\n\nBFS(s ):\nINITSSSP(s )\n\nPusH(s)\n\nwhile the queue is not empty\nu <— PuLL()\nfor all edges u-v\nif dist(v) > dist(u) + 1        (if uv is tense))\ndist(v) < dist(u) + 1\npred(v) <u\nPusH(v)\n\n(relax u-v))\n\nBreadth-first search is somewhat easier to analyze if we break its execution\ninto phases, by introducing an imaginary token. Before we PULL any vertices,\nwe Pusu the token into the queue. The current phase ends when we PULL the\ntoken out of the queue; we begin the next phase when we Pusu the token into\nthe queue again. Thus, the first phase consists entirely of scanning the source\nvertex s. The algorithm ends when the queue contains only the token. The\nmodified algorithm is shown in Figure 8.5, and Figure 8.6 shows an example of\nthis algorithm in action. Let me emphasize that these modifications are merely\na convenience for analysis; with or without the token, the algorithm PusHes and\nPULLS vertices in the same order, scans edges in the same order, and outputs\nexactly the same distances and predecessors.\n\nBFSWITHTOKEN(s):\nINITSSSP(s)\n\nPusH(s)\nPusH(®)                     (start the first phase))\nwhile the queue contains at least one vertex\nu <— PuL.()\nifu=*\n\nPusH(®)        ((start the next phase))\nelse\n\nfor all edges u>v\nif dist(v) > dist(u) +1        (if uv is tense))\ndist(v) < dist(u) + 1\npred(v) <u\nPusH(v)\n\n(relax u>v))\n\nFigure 8.5. Breadth-first search with an end-of-phase token (»#); bold red lines are only for analysis.\n\n279",
+      "blocks": [
+        {
+          "block_id": "cca439f918c7b04c1ca984b7ee9f0879eac5d3393c156b51f2544644ccc53243",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1904,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 8 页",
+      "locator": "page:8",
+      "content": "8. SHORTEST PATHS\n\n280\n\nFigure 8.6. A complete run of breadth-first search in a directed graph. Vertices are pulled from the\nqueue in the orders *b d *#ca gf e#h x, where & is the end-of-phase token. Bold vertices are\nin the queue at the end of each phase. Bold edges describe the evolving shortest path tree.\n\nLet me emphasize that in the following lemma, dist(v) is just a variable\nmaintained by the algorithm. While dist(v) intuitively represents a tentative\nshortest-path distance, we cannot assume (yet) that dist(v) is ever actually equal\nto the true shortest-path distance from s to v. Don’t worry; we'll get there.\n\nLemma 8.1. For every integer i > 0 and every vertex v, at the end of the ith\nphase, either dist(v) = co or dist(v) < i, and v is in the queue if and only if\ndist(v) =i.\n\nProof: The proof proceeds by induction on i. The base case i = 0 is straight-\nforward: At the start of the first phase (“at the end of the zeroth phase”), the\nqueue contains only the start vertex s and the token **, and INITSSSP just set\ndist(s) — 0 and dist(v) — co forallv¥s.\n\nSo fix an integer i > 0. The inductive hypothesis implies that at the start of\nthe ith phase, the queue contains every vertex u with dist(u) = i—1, followed\nby the token %. In other words, the queue looks like this:\n\n> © i-l 1一1 … i-1l 人\n\nThus, before we PULL the token #% from the queue, ending the ith phase, we\nPULL every vertex u with dist(u) =i-—1.\n\nFor each such vertex u, we consider every outgoing edge uv. If u-v is\ntense, we set dist(v) < dist(u) + 1, so that dist(v) = i, and then immediately",
+      "blocks": [
+        {
+          "block_id": "d05bfa59768c4ce3f35ecb8998ad308e725fb1c400e5cbe7c5b7ffb585f551f3",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1576,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 9 页",
+      "locator": "page:9",
+      "content": "8.4. Unweighted Graphs: Breadth-First Search\n\nPusH v into the queue. These are the only assignments to distance labels\nduring the ith phase. Thus, by induction, during the entire ith phase, the queue\ncontains some vertices with distance label i—1, followed by the token, followed\nby some vertices with distance label i:\n\n>i. is i-l.i-1l >\n\nIn particular, just before the ith phase ends, the queue contains the token,\nfollowed by some vertices with distance label i.\n\n> itet*y>\n\nMoreover, vertex v appears in this final queue if and only if dist(v) was changed\nduring the ith phase. Thus, at the end of the ith phase, the queue contains every\nvertex v with dist(v) =i.                                                                    口\n\nLemma 8.1 implies that the main body of BFS assigns distance labels in non-\ndecreasing order; on the other hand, the distance label dist(v) of each vertex v\nnever increases. It follows that for each vertex v, the line “dist(v) < dist(u) + 1”\nis executed at most once, during phase dist(v). Similarly:\n\n。 Each predecessor pointer pred(v) is changed at most once, during phase\ndist(v).\n\n。 Each vertex v is PusHed into the queue at most once, during phase dist(v).\n\n。 Each vertex u is PuLLed from the queue at most once, during phase dist(u)+1.\n\n。 For each edge u-v, the comparison “is dist(v) > dist(u) + 1” is performed\nat most once, during phase dist(u) + 1.\n\nAltogether, these observations imply that breadth-first search runs in O(V + E)\ntime. Intuitively, we can think of the vertices in the queue as a “wavefront”\nexpanding monotonically outward from the source vertex s, passing over each\nvertex and edge of the graph at most once. This expanding wavefront analogy\nwas already proposed by Chin Yang Lee in 1961, inspired by visualizations\nproduced by his implementation of Moore’s Algorithm A.\n\nThese observations also imply that we can replace the condition “if dist(v) >\ndist(u) + 1” by the (arguably) simpler test “if dist(v) = co”. Then distances\nplay the same role as the marks maintained by other graph-traversal algorithms,\nwhich ensure that each vertex is visited only once. Specifically, a vertex is\n“marked” if and only if its distance label is finite.\n\nBut we still need to prove that the final distance labels are correct!\n\nTheorem 8.2. When BFS ends, dist(v) is the length of the shortest path in G\nfrom s to v, for every vertex v.\n\n281",
+      "blocks": [
+        {
+          "block_id": "e9074598bf223980348fc4e9ff2e1ad0a9bb6dff09c67210d585c662bd878193",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2392,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 10 页",
+      "locator": "page:10",
+      "content": "8. SHORTEST PATHS\n\n282\n\nProof: Fix an arbitrary vertex v, and consider an arbitrary path vyp>v,>--: vy\nin G, where vo = s and vw = v. I claim that dist(v;) < j for each index j; in\nparticular dist(v) < ¢. We can prove this claim by induction on j as follows.\n\n。 Trivially dist(v)) = dist(s) = 0.\n\n。 For any index j > 0, the induction hypothesis implies dist(v;_,) < j—1.\nImmediately after we PULL vertex v;_, from the queue, either dist(v;) <\ndist(v;_,) + 1 already, or we set dist(v;) < dist(v;_,) + 1. In either case, we\nhave dist(v;) < dist(v;_1) +1 <j.\nWe just proved that dist(v) is at most the length of an arbitrary path from s to v;\nit follows that dist(v) is at most the length of the shortest path from s to‘v.\n\nA similar induction proof implies that dist(v) is the length of the predecessor\npath s—---—pred(pred(v))—pred(v)-v, so this must be the shortest path. O\n\n8.5 Directed Acyclic Graphs: Depth-First Search\n\nShortest paths are also easy to compute in directed acyclic graphs, even when\nthe edges are weighted, and in particular, even when some edges have negative\nweight. (We don’t have to worry about negative cycles, because by definition,\ndags don’t have any cycles!) Indeed, this is a completely standard dynamic\nprogramming algorithm.\n\nLet G be a directed graph with weighted edges, and let s be the fixed start\nvertex. For any vertex v, let dist(v) denote the length of the shortest path in G\nfrom s to v. This function satisfies the following simple recurrence:\n\nifv=s\n\n|\ndist(v) =\n\nmin (dist(u) + w(u-v)) otherwise\nu-v\n\nIn fact, this identity holds for all directed graphs, but it is only a recurrence\nfor directed acyclic graphs. If the input graph G contained a cycle, a recursive\nevaluation of this function would fall into an infinite loop; however, because G\nis a dag, each recursive call visits an earlier vertex in topological order.\n\nThe dependency graph for this recurrence is the reversal of the input graph G:\nsubproblem dist(v) depends on dist(u) if and only if u-v is an edge in G. Thus,\nwe compute the distance of every in O(V + E) time by performing a depth-first\nsearch in the reversal of G and considering vertices in postorder. Equivalently,\nwe can consider the vertices in the original graph G in topological order, as\nshown in Figure 8.7.\n\nThe resulting dynamic-programming algorithm is another example of Ford’s\ngeneric relaxation algorithm! To make this connection clearer, we can move the\ninitialization dist(v) outside the main loop and add computation of predecessor\npointers, as shown in Figure 8.8. Figure 8.9 shows this algorithm in action.",
+      "blocks": [
+        {
+          "block_id": "e1e8b1eff998d90d478bbc74b4cad1ce04bf5590a70c78e53149b3ab03ab2f8e",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2593,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 11 页",
+      "locator": "page:11",
+      "content": "8.5. Directed Acyclic Graphs: Depth-First Search\n\nDaGSSSP(s):\n\nfor all vertices v in topological order\nifv=s\n\ndist(v) — 0\n\nelse\ndist(v) — co\nfor all edges u-v\nif dist(v) > dist(u) + w(u-v)            (if uv is tense))\ndist(v) <— dist(u) + w(u-v)               (relax u>v))\n\nFigure 8.7. Computing shortest paths in a dag using dynamic programming\n\nDaGSSSP(s):\nInITSSSP(s)\n\nfor all vertices v in topological order\nfor all edges u-v\nif uv is tense\nRELAX(u>Vv)\n\nFigure 8.8. Computing shortest paths in a dag using Ford's algorithm. (These are the same algorithm.)\n\nOz (co) > (cof > (00) (0) +o) ->(c0)  OF Ons Oe OunOnne)\n4 8   5 10 -3      8   5 10 -3\nOz (3% (o> ©) (<>) +)\n5   5 T0 =3\n\nFigure 8.9. Computing shortest paths in a dag, by relaxing incoming edges in topological order. In\neach iteration, bold edges indicate predecessors, and the bold vertex is about to be scanned. Compare\nwith Figure 8.10.\n\n283",
+      "blocks": [
+        {
+          "block_id": "92f57f51599a84a2c45fd70938d97b39bc963d81ca197921b10e4eb5e77fe333",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 907,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 12 页",
+      "locator": "page:12",
+      "content": "8. SHORTEST PATHS\n\n284\n\nDacSSSP differs from breadth-first search and other instances of Ford’s\nrelaxation strategy in one minor respect. Whenever these other shortest-path\nalgorithms consider a vertex, they attempt to relax each of its outgoing edges,\nintuitively pushing the wavefront forward from the source; whereas, DAGSSSP\nattempts to relax each of the incoming edges of each vertex, intuitively pulling\nthe wavefront forward.\n\nHowever, if we modify DacSSSP to relax outgoing edges instead of incoming\nedges, we obtain another algorithm that computes shortest paths in dags\nin O(V + E) time and that more closely resembles our other shortest-path\nalgorithms.\n\nPusHDaGSSSP(s):\nINITSSSP(s)\n\nfor all vertices u in topological order\n\nfor all outgoing edges uv\nif uv is tense\nRELAX(u>Vv)\n\nFigure 8.10 shows an execution of this modified algorithm on the same\ngraph as Figure 8.9. The correctness of PUSHDAGSSSP follows immediately\nfrom the correctness of Ford’s general relaxation strategy, but it’s not hard to\nprove correctness directly, by induction over the vertices in topological order.\n\n8.6 Best-First: Dijkstras Algorithm\n\nIf we replace the FIFO queue in breadth-first search with a priority queue, where\nthe key of a vertex v is its tentative distance dist(v), we obtain an algorithm\nfirst “published” in 1957 by a team of researchers at the Case Institute of\nTechnology led by Michael Leyzorek, in an annual project report for the Combat\nDevelopment Department of the US Army Electronic Proving Ground. The same\nalgorithm was independently discovered by Edsger Dijkstra in 1956 (but not\npublished until 1959), again by George Minty some time before 1960, and again\nby Peter Whiting and John Hillier in 1960. A nearly identical algorithm was\nalso described by George Dantzig in 1958. Although several early sources called\nit “Minty’s algorithm”, this approach is now universally known as “Dijkstra’s\nalgorithm”, in full accordance with Stigler’s Law.’ Pseudocode for this algorithm\nis shown in Figure 8.11.\n\nAn easy induction proof implies that, at all times during the execution of this\nalgorithm, an edge u-v is tense if and only if vertex u is either in the priority\n\n71 will follow this common convention, despite the historical inaccuracy, partly because I\ndon’t think anybody wants to read about the “Leyzorek-Gray-Johnson-Ladew-Meaker-Petry-Seitz-\nDantzig-Dijkstra-Minty-Whiting-Hillier algorithm”, and partly because papers that aren’t actually\npublished don’t count.",
+      "blocks": [
+        {
+          "block_id": "2edb3ef292b9fa28b5fb750cc4abe70de465981ee3a69a1042b931bd07efaf7c",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2485,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 13 页",
+      "locator": "page:13",
+      "content": "8.6. Best-First: Dijkstra’s Algorithm\n\n12\n\n7  <>  0\n入 co} > (cof > (00) (Co) +) ->(@)\n\n5               5       10      =3\n\nFigure 8.10. Computing shortest paths in a dag, by relaxing outgoing edges in topological order. In\neach iteration, bold edges indicate predecessors, and the bold vertex is about to be scanned. Compare\nwith Figure 8.9.\n\nDIJKSTRA(S):\nInITSSSP(s)\n\nINSERT(s, 0)\nwhile the priority queue is not empty\nu <— ExTRACTMIN( )\nfor all edges uv\nif uv is tense\nRELAx(u>Vv)\n\nif v is in the priority queue\nDECREASEKEY(y, dist(v))\n\nelse\n\nINSERT(y, dist(v))\n\nFigure 8.11. Dijkstra’s algorithm.\n\n285",
+      "blocks": [
+        {
+          "block_id": "c3416b0aa5c4f3dd157b8e2792425084b02671aa23a450bc21198a5d1b762b76",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 604,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 14 页",
+      "locator": "page:14",
+      "content": "8. SHORTEST PATHS\n\n286\n\nqueue or is the vertex most recently Extracted from the priority queue. Thus,\nDijkstra’s algorithm is an instance of Ford’s general strategy, which implies that\nit correctly computes shortest paths, provided there are no negative cycles in G.\n\nNo Negative Edges\n\nDijkstra’s algorithm is particularly well-behaved when the input graph has no\nnegative-weight edges. In this setting, the algorithm intuitively expands a\nwavefront outward from the source vertex s, passing over vertices in increasing\norder of their distance from s, similarly to breadth-first search. Figure 8.12\nshows the algorithm in action.\n\nFigure 8.12. The first four iterations of Dijkstra’s algorithm on a graph with no negative edges. In each\niteration, bold edges indicate predecessors; shaded vertices are in the priority queue; and the bold vertex\nis about to be scanned. The remaining iterations do not change the distances or the shortest-path tree.\n\nWe can derive a self-contained proof of correctness for Dijkstra’s algorithm\nin this setting by formalizing this wavefront intuition. For each integer 1, let u;\ndenote the vertex returned by the ith call to ExTRAcTMIn, and let di be the\nvalue of dist(u;) just after this Extraction. In particular, we have u; =s and\nd, = 0. We cannot assume at this point that the vertices ui are distinct; in\nprinciple, the same vertex might be Extracted more than once.\n\nLemma 8.3. If G has no negative-weight edges, then for all i < j, we have\nd; < dj.\n\nProof: Assume G has no negative weight edges. Fix an arbitrary index i; to\nprove the lemma, it suffices to prove that d;,,; = d;. There are two cases to\nconsider.",
+      "blocks": [
+        {
+          "block_id": "9fa9b1bcfb1c100b502907ce97009d32717e0045d47d23d5c3606ad6a1fb99f0",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1653,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 15 页",
+      "locator": "page:15",
+      "content": "8.6. Best-First: Dijkstras Algorithm\n\n。 If G contains the edge u;-u;,,, and this edge is relaxed during the ith\niteration of the main loop, then at the end of the ith iteration, we have\ndist(uj41) = dist(u;) + w(u;u;41) = dist(u;), because all edge weights are\nnon-negative.\n\n。 Otherwise, at the start of the ith iteration, u;,, must already be in the\npriority queue, and it must have priority dist(u;,,) > dist(u;), because u; is\nthe vertex returned by ExTRAcCTMIN. Moreover, dist(u; ) does not change\nduring the ith iteration.\n\nIn both cases, we conclude that d;,, = d;. The lemma now follows immediately\nby induction on 1.                                                                                  口\n\nLemma 8.4. If G has no negative-weight edges, each vertex of G is EXTRACTed\nfrom the priority queue at most once.\n\nProof: Suppose v is Extracted more than once. Specifically, suppose v is\nExTracted in the ith iteration of the main loop, reINsERTed during the jth\niteration, and reExTRACTed during the kth iteration, for some indices i < j < k.\nThen in the notation of the previous proof, we have v = u; = ug.\n\nThe distance label dist(v) never increases. Moreover, dist(v) strictly decreases\nduring the jth iteration, just before v is reINSERTed. It follows that di > d,.\nTherefore, by the previous lemma, G has at least one negative-weight edge. O\n\nLemma 8.4 immediately implies that each vertex is scanned at most once,\nand thus that each edge is relaxed at most once. However, unlike in breadth-first\nsearch, each distance label dist(v) can change multiple times. The first time\ndist(v) changes from co, we INSERT v into the priority queue; after that, each\nchange to dist(v) is followed by a call to DEcREASEKEyY. After v is ExTRACTed\nfrom the priority queue, its distance label never changes.\n\nThe rest of the correctness proof is almost identical to breadth-first search.\n\nTheorem 8.5. If G has no negative-weight edges, then when D1sKsTRA ends,\ndist(v) is the length of the shortest path in G from s to v, for every vertex v.\n\nProof: Fix an arbitrary vertex v, and consider an arbitrary path vyp>v,>--: vy\nin G, where vo = s and w = v. For any index j, let L; denote the length of the\nsubpath vov,—>---—v,;. We prove by induction that dist(v;) < L; for all j.\n\n。 Trivially dist(v) = dist(s) = 0 = Lo.\n\n。 For any index j > 0, the induction hypothesis implies dist(v;_,) < Lj-1.\nImmediately after we PULL vertex v;_ from the queue, either dist(v;) <\ndist(v;_,)+w(vj;_1>v;) already, or we set dist(v;) — dist(vj;_1)+w(vj_1>¥;).\nIn either case, we have\n\ndist(v;) < dist(vj4)+w(vj1>v;) < Lja+wOj;1-v;) = Lj.\n\n287",
+      "blocks": [
+        {
+          "block_id": "50a41e5f917029dd1f557218fb82a9777836876bd24b91d70b86494141213d80",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2623,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 16 页",
+      "locator": "page:16",
+      "content": "8. SHORTEST PATHS\n\n288\n\nWe just proved that dist(v) is at most the length of every path from s to v; it\nfollows that dist(v) is at most the length of the shortest path from s to v.\n\nOn the other hand, a similar induction proof implies that dist(v) is the length\nof the predecessor path s— ---—pred(pred(v))—pred(v)>v.                          口\n\nIt remains only to bound the algorithm’s running time. Altogether DIJKSTRA\nperforms at most E DECREASEKEyY operations, and at most V INSERT and\nExTRACTMIN operations. Thus, if we implement the underlying priority queue\nusing a standard binary heap, which supports each operation in O(log V) time,\nDisKsTRA runs in O(E log V) time.®\n\nIf we know in advance that our input graphs will never have negative edges,\nwe can simplify Dijkstra’s algorithm slightly, by INsERTing every vertex into the\npriority queue in the initialization phase, and then only calling DECREASEKEY in\nthe main loop, as shown in Figure 8.13. This is the version of Dijkstra’s algorithm\npresented by most algorithms textbooks, Wikipedia, and even Dijkstra’s original\npaper; it’s also the version of Dijkstra’s algorithm that I described as “best-first\nsearch” in Chapter 5.\n\nNONNEGATIVEDIJKSTRA(S ):\nINITSSSP(s )\n\nfor all vertices v\nINSERT(v, dist(v))\n\nwhile the priority queue is not empty\nu <— ExTRACTMIN( )\nfor all edges u-v\nif uv is tense\nRELAX(u>Vv)\nDECREASEKEY(v, dist(v ))\n\nFigure 8.13. Dijkstra’s algorithm very slightly simplified for graphs without negative edges. Differences\nfrom DIJKSTRA are bold red.\n\nYNegative Edges\n\nHowever, NONNEGATIVEDIJKSTRA does not correctly compute shortest paths\nin graphs with negative edges. Moreover, even when all edge weights are\n\n8Shortest-path papers from the 1950s never mentioned priority queues. Dijkstra proposed a\nbrute-force scan of all vertices on the wavefront at every iteration; his original algorithm runs\nin O(V2) time, which is actually faster than the binary-heap implementation when E = 2(V*)!\nMinty proposed a brute-force scan of all edges uv such that dist(u) is finite but dist(v) is not;\nthus, his original algorithm runs in O(VE) time. The use of a priority queue, implemented as\na binary heap, to obtain near-linear running time was proposed by Donald Johnson in 1977.\nThe running time can be improved to O(E + VlogV) using a more complex priority queue data\nstructure called a Fibonacci heaps. There are even faster algorithms, using even more sophisticated\npriority queues, for the special case of integer edge weights.",
+      "blocks": [
+        {
+          "block_id": "e1b78e22dfec054ee3481cf3f6528b59343c3ab692009fdb5bf0027c100179a0",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2505,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 17 页",
+      "locator": "page:17",
+      "content": "8.7. Relax ALL the Edges: Bellman-Ford\n\npositive, NONNEGATIVEDIJKSTRA is no faster than DIJKSTRA (either in theory\nor in practice). For both of these reasons, I think DIJKSTRA is more deserving\nof the name “Dijkstra’s algorithm” than NONNEGATIVEDIJKSTRA. Even Edsger\nDijkstra would have agreed that a correct algorithm that is sometimes (and in\npractice, rarely) slow is better than a fast algorithm that doesn’t always work!\n\nUnfortunately, when the input graph has negative edges, the familiar\n“expanding wavefront” intuition is no longer accurate. The same vertex can be\nExTRAcTed multiple times; the same edge can be relaxed multiple times; and\ndistances might not be discovered in increasing order. Figure 8.15 shows an\nexample execution where the top left vertex is EXTRACTED six times, and the\ntop three edges are each relaxed twice.\n\nFor graphs without negative cycles, but no other restrictions on edge weights,\nthe worst-case running time of DIJKSTRA is actually exponential. Figure 8.14\nshows particularly simple family of graphs (due to Douglas Shier and Christoph\nWitzgall) that forces DisksTRa to perform @(2\"/) relaxations.? A more complex\nfamily of graphs (which I’ll leave as an exercise) forces @(2” ) relaxations, which\nis the worst possible. In practice, however, Dijkstra’s algorithm is usually fast\neven for graphs with negative edges.\n\nLSet SPSL.\n\nFigure 8.14. A directed graph with negative edges that forces DIJKSTRA to run in exponential time.\n\n8.7 Relax ALL the Edges: Bellman-Ford\n\nThe simplest implementation of Ford’s generic shortest-path algorithm was\nfirst sketched by Alfonso Shimbel in 1954, described in more detail by Edward\nMoore in 1957, and independently rediscovered by Max Woodbury and George\nDantzig in 1957, by Richard Bellman in 1958, and by George Minty in 1958.\n(Neither Woodbury and Dantzig nor Minty published their algorithms.) In full\ncompliance with Stigler’s Law, the algorithm is almost universally known as\nBellman-Ford,’° because Bellman explicitly used Ford’s 1956 formulation of\n\n°Amusingly, Shier and Witzgall’s example is a dag with only O(V ) edges, which implies that\nshortest paths can be computed in only O(V) time, even if we didn’t already notice that the\nzig-zag path along the top is the shortest path tree.\n\n*°T will follow this common convention, despite the historical inaccuracy, partly because I\ndon’t think anyone really wants read about the “Shimbel / Moore / Woodbury-Dantzig / Bellman-\nFord / Kalaba / Minty algorithm”, and partly because I’m tired of people looking at me funny\nwhen I talk about “Shimbel’s algorithm”.\n\n289",
+      "blocks": [
+        {
+          "block_id": "21a48aa576412005ec199a7bb43b59cefde7257c66ea6e54e3c48aa85fddc673",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2601,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 18 页",
+      "locator": "page:18",
+      "content": "8. SHORTEST PATHS\n\nFigure 8.15. A complete run of Dijkstras algorithm on a graph with negative edges. At each iteration,\nbold edges indicate predecessors; shaded vertices are in the priority queue; and the bold vertex is the\nnext to be scanned. Compare with Figure 8.17.\n\n290",
+      "blocks": [
+        {
+          "block_id": "b3ae20995358fdd90294f9f763c3a30ab5786465fa8c4597bd40df89ec91458b",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 275,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 19 页",
+      "locator": "page:19",
+      "content": "8.7. Relax ALL the Edges: Bellman-Ford\n\n711 and a few\n\nrelaxing edges, although some authors refer to “Bellman-Kalaba\nearly sources refer to “Bellman-Shimbel”.\nThe Shimbel / Moore / Woodbury-Dantzig / Bellman-Ford / Kalaba / Minty /\n\nBrosh” algorithm can be summarized in one line:\n\nBELLMAN-ForD: Relax ALL the tense edges, then recurse.\n\nBELLMANFORD(s )\nINITSSSP(s)\n\nwhile there is at least one tense edge\n\nfor every edge u-v\nif uv is tense\nRELAX(u>v)\n\nThe following lemma is the key to proving both correctness and efficiency\nof Bellman-Ford. For every vertex v and non-negative integer i, let dist<;(v)\ndenote the length of the shortest walk in G from s to v consisting of at most i\nedges. In particular, diste,(s) = 0 and disteg(v) = co for all v #s.\n\nLemma 8.6. For every vertex v and non-negative integer i, after i iterations of\nthe main loop of BELLMANForD, we have dist(v) < dist<;(v).\n\nProof: The proof proceeds by induction on i. The base case i = 0 is trivial,\nso assume i > O. Fix a vertex v, and let W be the shortest walk from s to v\nconsisting of at most i edges (breaking ties arbitrarily). By definition, W has\nlength dist<;(v). There are two cases to consider.\n\n。 Suppose W has no edges. Then W must be the trivial walk from s to s, so\nv =s and dist<;(s) = 0. We set dist(s) < 0 in In1ITSSSP, and dist(s) can\nnever increase, so we always have dist(s) < 0.\n\n¢ Otherwise, let u-v be the last edge of W. The induction hypothesis implies\nthat after i—1 iterations, dist(u) < dist<;_,(u). During the ith iteration of\nthe outer loop, when we consider the edge u-v in the inner loop, either\ndist(v) < dist(u) + w(u-v) already, or we set dist(v) < dist(u) + w(u-v).\nIn both cases, we have dist(v) < dist<;_,(u) + w(u-v) = dist<;(v). As usual,\ndist(v) cannot increase (although dist(v) might decrease further before the\nith iteration of the outer loop ends).\n\n\"This name is most likely a reference to Richard Bellman and Robert Kalaba’s 1965 monograph\non dynamic programming and control theory, which describes Bellman’s algorithm. Bellman and\nKalaba also published an extension of Bellman’s algorithm in 1960 that computes kth shortest\npaths, for any constant k.\n\n”Go read everything in Hyperbole and a Half again. And then adopt another cat, so you can\nbuy it another copy of the book.\n\n291",
+      "blocks": [
+        {
+          "block_id": "11405ffc7b87c0ecb846f3e37cdeb5dbd804a6708056b0146243564e08a90866",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2302,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 20 页",
+      "locator": "page:20",
+      "content": "8. SHORTEST PATHS\n\n292\n\nIn both cases, we conclude that dist(v) < dist<;(v) at the end of the ith\niteration.                                                     口\n\nIf the input graph has no negative cycles, the shortest walk from s to any\nother vertex is a simple path with at most V — 1 edges; it follows that BELLMAN-\nForp halts with the correct shortest-path distances after at most V —1 iterations.\nSaid differently, if any edge is still tense after V — 1 iterations, then the input\ngraph must contain a negative cycle! Thus, we can rewrite the algorithm more\nconcretely as follows:\n\nBELLMANFoRD(s)\nINITSSSP(s )\n\nrepeat V — 1 times\nfor every edge uv\nif uv is tense\nRELAX(u-Vv)\n\nfor every edge uv\nif uv is tense\nreturn “Negative cycle!”\n\nEach iteration of the inner loop trivially requires O(E) time, so the overall\nalgorithm runs in O(VE) time. Thus, Bellman-Ford is always efficient, even if\nthe graph has negative edges, and in fact even if the graph has negative cycles.\n\nIf all edge weights are non-negative, however, Dijkstra’s algorithm is faster,\nat least in the worst case. (In practice, Dijkstra’s algorithm is often faster than\nBellman-Ford even for graphs with negative edges.)\n\nMoore's Improvement\n\nNeither Moore nor Bellman described the Bellman-Ford algorithm in the form I’ve\npresented here. Moore presented his version of the algorithm (\"Algorithm D\") in\nthe same paper that proposed breadth-first search (\"Algorithm A\") for unweighted\ngraphs; indeed, the two algorithms are nearly identical. Although Moore’s\nalgorithm has the same O(V E) worst-case running time as BELLMANForpD, it is\noften significantly faster in practice, intuitively because it avoids checking edges\nthat are “obviously” not tense.\n\nMoore derived his weighted shortest-path algorithm by making two modifi-\ncations to breadth-first search. First, replace each “+1” with “+w(u-v)\" in the\ninnermost loop, to take the edge weights into account. Second, check whether\na vertex is already in the FIFO queue before INSERTing it, so that the queue\nalways contains at most one copy of each vertex.’®\n\n*8Moore’s algorithm is still correct without this check, but the O(V E) time bound is not.",
+      "blocks": [
+        {
+          "block_id": "0f894babe8a81aef40936ab6b31a8b9b6e5b038d7127bb1b185370730ca6bafd",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2174,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 21 页",
+      "locator": "page:21",
+      "content": "8.7. Relax ALL the Edges: Bellman-Ford\n\n?\n\nFollowing our earlier analysis of breadth-first search, Ill introduce a “token’\n% to break the execution of the algorithm into phases. Just like breadth-first\nsearch, each phase begins when the token is PusHed into the queue, and ends\nwhen the token is PuLLed out of the queue again. Just like BFS, the algorithm\nends when the queue contains only the token. The resulting algorithm is shown\nin Figure 8.16.\n\nMoorg(s ):\nINITSSSP(s)\n\nPusH(s)\nPusH(®)                     ((start the first phase))\nwhile the queue contains at least one vertex\nu <— PuLL()\nifu=*\n\nPusH(®)        ((start the next phase))\nelse\nfor all edges u-v\nif uv is tense\nRELAx(u-v)\nif v is not already in the queue\nPusH(v)\n\nFigure 8.16. Moore's shortest-path algorithm. Bold red lines involving the token »# are only for analysis.\n\nBecause the queue contains at most one copy of each vertex at any time,\neach vertex is PuLLed from the queue at most once in each phase, and therefore\neach edge u-v is checked for tenseness at most once in each phase. Moreover,\nevery edge that is tense when a phase begins is relaxed during that phase.\n(Some edges that become tense during the phase might also be relaxed during\nthat phase, and some relaxed edges might become tense again in the same\nphase.) Thus, Moore can be viewed as a refinement of BELLMANForD that\nuses a queue to maintain tense edges, rather than testing every edge by brute\nforce. In particular, a similar inductive proof establishes the following analogue\nof Lemma 8.6:\n\nLemma 8.7. For every vertex v and non-negative integer i, after i phases of\nMooRE, we have dist(v) < dist<;(v).\n\nThus, if the input graph has no negative cycles, Moore halts after at most\nV —1 phases. In each phase, we scan each vertex at most once, so we relax\neach edge at most once, so the worst-case running time of a single phase is\nO(E). Thus, the overall running time of Moore is O(VE). In practice, however,\nMoore often computes shortest paths considerably faster than BELLMANForRD,\nbecause it only scans an edge u-v if dist(u) was changed in the previous phase.\n\nIf the input graph contains a negative cycle, Moore never halts. Fortunately,\nlike BELLMANFoRD, it is easy to modify Moore’s algorithm to report negative\n\n295",
+      "blocks": [
+        {
+          "block_id": "2f114644d5e942626f486f541dfee7d535273e908c98f3eaa872e0b311379140",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2267,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 22 页",
+      "locator": "page:22",
+      "content": "8. SHORTEST PATHS\n\n294\n\nFigure 8.17. A complete run of Moore's algorithm on a directed graph with negative edges. Nodes are\npulled from the queue in the orders a bc ud f ¥dexd &&, where wis the end-of-phase token. At\nthe start of each phase, bold edges indicate predecessors, and shaded vertices are in the vertex queue.\nCompare with Figures 8.6 and 8.15.\n\ncycles if they exist. Perhaps the easiest modification is to actually maintain a\ntoken, and count the number of times the token is PULLed from the queue. Then\nthe input graph contains a negative cycle if and only if the queue is non-empty\nimmediately after the token is PuLLed for the (V — 1)th time.\n\nDynamic Programming Formulation\n\nLike almost everything else with his name on it, Richard Bellman derived the\n“Bellman-Ford” shortest-path algorithm via dynamic programming. As usual, we\nneed to start with a recursive definition of shortest path distances. It’s tempting\nto use the same identity that we exploited for directed acyclic graphs:\n\nifv=s\n\n0\ndist(v) = |\n\nmin (dist(u) + w(u-v)) otherwise\nu-v\n\nUnfortunately, if the input graph is not a dag, this recurrence doesn’t work!\nSuppose the input graph contains the directed cycle u-v-w-u. To compute\ndist(w) we first need dist(v), and to compute dist(v) we first need dist(u), but\nto compute dist(u) we first need dist(w). If the input graph has any directed\ncycles, we get stuck in an infinite loop!",
+      "blocks": [
+        {
+          "block_id": "3a9f16b4878c25af96d3e0b9bc377bcd2462da139e993ffad1ff1a5d76fc7dfd",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1413,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 23 页",
+      "locator": "page:23",
+      "content": "8.7. Relax ALL the Edges: Bellman-Ford\n\nTo support a proper recurrence, we need to add an additional structural\nparameter to the distance function, which decreases monotonically at each\nrecursive call, defined so that the function is trivial to evaluate when the\nparameter reaches 0. Bellman chose the maximum number of edges as this\nadditional parameter.\n\nAs in our earlier analysis, let dist-;(v) denote the length of the shortest walk\nfrom s to v consisting of at most i edges. Bellman observed that this function\n\nobeys the following Bellman’s-equation recurrence:\n\n0                                             ifi=Oandv=s\ndist..(v)   co                    ifi=OandvFs\niste;(v) =                       .\n<               dist<;_(v)                        :\nmin      ;      一                       otherwise\nmin (dist<;_,(u) + w(u-v))\n\nLet’s assume that the graph has no negative cycles, so our goal is to compute\ndist <y_,(v) for every vertex v. Here is a straightforward dynamic-programming\nevaluation of this recurrence, where dist[i,v] stores the value of dist<;(v).\nCorrectness of the final shortest-path distances follows from the correctness of\nthe recurrence, and the O(VE) running time is obvious. This is essentially how\nBellman presented his shortest-path algorithm.\n\nBELLMANFORDDP(s )\ndist[0,s] <0\nfor every vertex v #5\ndist[0,v]< co\n\nfori 1toV—1\n\nfor every vertex v\ndist[i, v] <— dist[i—1,v]\nfor every edge u-v\nif dist[i, v] > distli—1,u]+w(u-v)\ndist[i, v] <— distli—1,u] +w(u-v)\n\nWe can transform this dynamic programming algorithm into our original\nformulation of BELLMANForD through a short series of minor optimizations.\nFirst, each iteration of the outermost loop considers each edge uv exactly once,\nbut the order in which we consider those edges doesn’t actually matter. Thus,\nwe can safely remove one level of indentation from the last three lines! The\nmodified algorithm may consider edges in a different order, but it still correctly\ncomputes dist<;(v) for all i and v.\n\n4 As we'll see in the next chapter, this is not the only reasonable choice.\n\n295",
+      "blocks": [
+        {
+          "block_id": "8029d50e18c25bb8e19fc6cae35a3fe7a8ad03ed3fe587a84e43558dd9a41599",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2077,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 24 页",
+      "locator": "page:24",
+      "content": "8. SHORTEST PATHS\n\n296\n\nBELLMANFORDDP2(s )\ndist[0,s] <0\nfor every vertex v #s\ndist[0,v]< co\n\nfori<1toV—1\n\nfor every vertex v\ndist[i, v] <— dist{i—1,v]\nfor every edge uv\nif dist[i, v] > dist{i—1,u]+w(u-v)\ndist[i, v] — dist{i—1,u]+w(u-v)\n\nNext we change the indices in the last two lines from i—1 to i. This\nchange may cause the distances dist[i, v] to approach the true shortest-path\ndistances more quickly than before, but the algorithm correctly computes the\ntrue shortest path distances. Instead of dist[i, v] = diste;(v), we now have\ndist[i, v] < dist<;(v) for all i and v, mirroring Lemmas 8.6 and 8.7.\n\nBELLMANFORDDP3(s )\ndist[0,s] <0\nfor every vertex v #5\ndist[0,v]< co\nfori 1toV—-1\nfor every vertex v\ndist[i, v] < dist{i—1,v]\nfor every edge u-v\nif distli, v] > dist[i, u] + w(u-v)       ((not i— 1!))\ndist[i, v] — distli,u]+w(u-v) ((not i—1/))\n\nBut this algorithm is a little silly. In the ith iteration of the outermost loop, we\nfirst copy the (i — 1)th row of the array dist[-,-] to the ith row, and then modify\nthe elements of the ith row. So we really don’t need a two-dimensional array at\nall; the iteration index i is completely redundant! In our final modification, we\nmaintain only a one-dimensional array of tentative distances.\n\nBELLMANFORDFINAL(S )\ndist[s ] — 0\nfor every vertex v #5\ndist v ] 和二 co\n\nforie1toV—1\nfor every edge uv\nif dist[v ] > distu] + w(u-v)\ndist[v ] — distlu] + w(u-v)\n\nThis final dynamic programming algorithm is almost identical to our original\n\nformulation of BELLMANForD! The first three lines initialize the shortest path\ndistances, and the last two lines relax the edge u-v if that edge is tense.",
+      "blocks": [
+        {
+          "block_id": "a37b7119f27b11cd2bf27481c9591aca186c8f2cf1dba6648eabd63c795e92ab",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1639,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 25 页",
+      "locator": "page:25",
+      "content": "Exercises\n\nBELLMANFORDFINAL is missing only two features of our earlier formulation: It\ndoes not maintain predecessor pointers or detect negative cycles. Fortunately,\nadding those features is straightforward.\n\nExercises\n\no. Let G be a directed graph with arbitrary edge weights (which may be positive,\nnegative, or zero), possibly with negative cycles, and let s be an arbitrary\nvertex of G.\n\n(a) Suppose every vertex v stores a number dist(v) (but no predecessor\npointers). Describe and analyze an algorithm to determine whether\ndist(v) is the shortest-path distance from s to v, for every vertex v.\n\n(b) Suppose instead that every vertex v # s stores a pointer pred(v) to\nanother vertex in G (but no distances). Describe and analyze an\nalgorithm to determine whether these predecessor pointers define a\nsingle-source shortest path tree rooted at s.\n\n1. A looped tree is a weighted, directed graph built from a binary tree by adding\nan edge from every leaf back to the root. Every edge has non-negative\nweight.\n\nA looped tree.\n\n(a) How much time would Dijkstra’s algorithm require to compute the\nshortest path between two vertices u and v in a looped tree with n\nnodes?\n\n(b) Describe and analyze a faster algorithm.\n\n2. Suppose we are given a directed graph G with weighted edges and two\nvertices s and t.\n\n(a) Describe and analyze an algorithm to find the shortest path from s\nto t when exactly one edge in G has negative weight. [Hint: Modify\nDijkstra’s algorithm. Or don't. ]\n\n297",
+      "blocks": [
+        {
+          "block_id": "b0e79d4696b0b665c00abf2226ed9cf1ceba7093aeae58517d6cd906e5f11f46",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1484,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 26 页",
+      "locator": "page:26",
+      "content": "8. SHORTEST PATHS\n\n298\n\n(b) Describe and analyze an algorithm to find the shortest path from s to t\nwhen exactly k edges in G have negative weight. How does the running\ntime of your algorithm depend on k?\n\n3. Suppose we are given an undirected graph G in which every vertex has a\n\npositive weight.\n\n(a) Describe and analyze an algorithm to find a spanning tree of G with\nminimum total weight. (The total weight of a spanning tree is the sum\nof the weights of its vertices.)\n\n(b) Describe and analyze an algorithm to find a path in G from one given\nvertex s to another given vertex t with minimum total weight. (The total\nweight of a path is the sum of the weights of its vertices.)\n\n[Hint: One of these problems is trivial. ]\n\n. For any edge e in any graph G, let G \\e denote the graph obtained by\ndeleting e from G. Suppose we are given a graph G and two vertices s\nand t. The replacement paths problem asks us to compute the shortest-path\ndistance from s to t in G \\ e, for every edge e of G. The output is an array\nof E distances, one for each edge of G.\n\n(a) Suppose G is a directed graph, and the shortest path from vertex s to\nvertex t passes through every vertex of G. Describe an algorithm to solve\nthis special case of the replacement paths problem in O(E log V) time.\n\n%(b) Describe an algorithm to solve the replacement paths problem for\narbitrary undirected graphs in O(E log V) time.\n\nIn both subproblems, you may assume that all edge weights are non-negative.\n[Hint: If we delete an edge of the original shortest path, how do the old\nand new shortest paths overlap?]\n\n. Let G = (V, E) beaconnected directed graph with non-negative edge weights,\nlet s and t be vertices of G, and let H be a subgraph of G obtained by deleting\nsome edges. Suppose we want to reinsert exactly one edge from G back\ninto H, so that the shortest path from s to t in the resulting graph is as short\nas possible. Describe and analyze an algorithm that chooses the best edge\nto reinsert, in O(E log V) time.\n\n6. (a) Describe and analyze a modification of Bellman-Ford that actually returns\n\na negative cycle if any such cycle is reachable from s, or a shortest-path\ntree if there is no such cycle. The modified algorithm should still run in\nO(VE) time.",
+      "blocks": [
+        {
+          "block_id": "484735c865e19fca8988dae7bd97908b3b9959d5a3c2f4dc6f5f6a1a4096907c",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2240,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 27 页",
+      "locator": "page:27",
+      "content": "Exercises\n\n(b) Describe and analyze a modification of Bellman-Ford that computes the\ncorrect shortest path distances from s to every other vertex of the input\ngraph, even if the graph contains negative cycles. Specifically, if any\nwalk from s to v contains a negative cycle, your algorithm should end\nwith dist(v) = 一co; otherwise, dist(v) should contain the length of the\nshortest path from s to v. The modified algorithm should still run in\nO(VE) time.\n\nY(c) Repeat parts (a) and (b), but for Ford’s generic relaxation algorithm.\nYou may assume that the unmodified algorithm halts in O(2” ) steps if\nthere is no negative cycle; your modified algorithms should also run in\nO(2”) time.\n\n7. Consider the following even looser variant of Ford’s generic relaxation\nalgorithm:\n\nFELLMANBORED(s):\nInITSSSP(s)\n\nfor i — 1 to whatever, man, I don’t care\n\ne; <— any edge inG\nif e; is tense\nRELAX(ei)\n\nProve that if FELLMANBORED examines the edges of any walk W starting\nfrom s, in order along W, then the last distance label in W is at most\nthe length of W. More formally: If the edges of any walk vyp>v,—:-:— vp,\nwhere Vp = s, define a subsequence of the edges e),e2,e3,... examined by\nFELLMANBORED, then we have dist(w ) < an w(v;_17;). [Hint: This\nproperty is almost easier to prove than it is to state correctly. ]\n\n8. This problem considers several ways to detect negative cycles using Ford’s\ngeneric relaxation algorithm.\n\n(a) Prove that if pred(s) ever changes after INITSSSP, then the input graph\ncontains a negative cycle through s.\n\n(b) Show that pred(s) might never change after INITSSSP, even when the\ninput graph contains a negative cycle through s.\n\n(c) Let P denote the current graph of predecessor edges pred(v)>v, and\nlet X denote the set of all currently tense edges; both of these sets evolve\nas the algorithm executes. Prove that the input graph has no negative\ncycles if and only if P UX is always a dag.\n\n(d) Let R denote the set of all edges that have been relaxed so far; this set\ngrows as the algorithm executes. Prove that the input graph has no\nnegative cycles if and only if R is always a dag.\n\n299",
+      "blocks": [
+        {
+          "block_id": "5101f65f63c039e1f4cfab2e30f2c6dbc7c0ccf0d9d09da3551bd7aeb6daac63",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2116,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 28 页",
+      "locator": "page:28",
+      "content": "8. SHORTEST PATHS\n\n300\n\nYo9.\n\n10.\n\n11.\n\n12.\n\nProve that Dijkstra’s algorithm performs (2” ) relaxations in the worst case\nwhen edges are allowed to have negative weight, even if the underlying\ngraph is acyclic. Specifically, for every positive integer n, construct a n-vertex\ndag G, with weighted edges, such that Dijkstra’s algorithm calls RELAx\nQ(2”) times when G,, is the input graph. [Hint: Binary counter. ]\n\nProve that Ford’s generic relaxation algorithm (and therefore Dijkstra’s\nalgorithm) halts after at most O(2” ) relaxations, unless the input graph\ncontains a negative cycle. [Hint: See Problem 8(d).]\n\nSuppose you are given a directed graph G in which every edge has negative\nweight, and a source vertex s. Describe and analyze an efficient algorithm\nthat computes the shortest-path distances from s to every other vertex in G.\nSpecifically, for every vertex t:\n\n。 If t is not reachable from s, your algorithm should report dist(t) = co\n\n。 If Ghas a cycle that is reachable from s, and t is reachable from that cycle,\nthen the shortest-path distance from s to t is not well-defined, because\nthere are paths (formally, walks) from s to t of arbitrarily large negative\nlength. In this case, your algorithm should report dist(t) = 一Co.\n\n。 If neither of the two previous conditions applies, your algorithm should\nreport the correct shortest-path distance from s to t.\n\nAlthough we typically speak of “the” shortest path between two nodes, single\ngraph could contain several minimum-length paths with the same endpoints.\nEven for weighted graphs, it is often desirable to choose a minimum-weight\npath with the fewest edges; call this a best path from s to t. Suppose we are\ngiven a directed graph G with positive edge weights and a source vertex s\nin G. Describe and analyze an algorithm to compute best paths in G from s\nto every other vertex.\n\naeae FR 可 eae ean\n\nee o1-0  a o1-0  he E10 ges ae\nARG) § Ae   ARS) AR\nVE BEY LEX, BEM\n\nFigure 8.18. Four (of many) equal-length shortest paths. The first path is the “best” shortest path.\n\n13.\n\nDescribe and analyze an algorithm to determine the number of shortest\npaths from a source vertex s to a target vertex t in an arbitrary directed\ngraph G with weighted edges. You may assume that all edge weights are\npositive and that all necessary arithmetic operations can be performed in",
+      "blocks": [
+        {
+          "block_id": "e15f79d164d0c1aab7e291639e06775a59a0490c8cdff537aeaa9004ce93cced",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2336,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 29 页",
+      "locator": "page:29",
+      "content": "Exercises\n\n14.\n\n15.\n\nO(1) time. [Hint: Compute shortest path distances from s to every other\nvertex. Throw away all edges that cannot be part of a shortest path from s\nto another vertex. What’s left? ]\n\nYou just discovered your best friend from elementary school on Twitbook.\nYou both want to meet as soon as possible, but you live in two different\ncites that are far apart. To minimize travel time, you agree to meet at an\nintermediate city, and then you simultaneously hop in your cars and start\ndriving toward each other. But where exactly should you meet?\n\nYou are given a weighted graph G = (V, FE), where the vertices V represent\ncities and the edges E represent roads that directly connect cities. Each\nedge e has a weight w(e) equal to the time required to travel between the\ntwo cities. You are also given a vertex p, representing your starting location,\nand a vertex q, representing your friend’s starting location.\n\nDescribe and analyze an algorithm to find the target vertex t that allows\nyou and your friend to meet as quickly as possible.\n\nYou are hired as a cyclist for the Giggle Highway View project, which will\nprovide street-level images along the entire US national highway system.\nAs a pilot project, you are asked to ride the Giggle Highway-View Fixed-\nGear Carbon-Fiber Bicycle from “the Giggleplex” in Portland, Oregon to\n“Gigglesburg” in Williamsburg, Brooklyn, New York.\n\nYou are a hopeless caffeine addict, but like most Giggle employees you\nare also a coffee snob; you only drink independently roasted, hand-pulled,\ndirect-trade, organic, shade-grown, single-origin espresso, unadulterated by\nmilk or sugar, thank you very much. After each espresso shot, you can bike\nup to L miles before suffering a caffeine-withdrawal migraine.\n\nGiggle helpfully provides you with a map of the United States, in the form\nof an undirected graph G, whose vertices represent coffee shops that sell\nindependently roasted hand-pulled direct-trade organic shade-grown single-\norigin espresso, and whose edges represent highway connections between\nthem. Each edge e is labeled with the length ¢(e) of the corresponding\nstretch of highway. Naturally, there are acceptable espresso stands at both\nGiggle offices, represented by two specific vertices s and t in the graph G.\n\n(a) Describe and analyze an algorithm to determine whether it is possible\nto bike from the Giggleplex to Gigglesburg without suffering a caffeine-\nwithdrawal migraine.\n\n(b) You discover that by wearing a more expensive fedora, you can increase\nthe distance L that you can bike between espresso shots. Describe\nand analyze and algorithm to find the minimum value of L that allows\n\n501",
+      "blocks": [
+        {
+          "block_id": "205e61c7e3d33e54f4a30cc48872cf456ce4903eb5c937f79f01f561d1182c60",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2663,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 30 页",
+      "locator": "page:30",
+      "content": "8. SHORTEST PATHS\n\n302\n\n16.\n\n17.\n\nyou to bike from the Giggleplex to Gigglesburg without suffering a\ncaffeine-withdrawal migraine.\n\n(c) When you report to your supervisor (whom Giggle recently hired away\nfrom their competitor Unter) that the ride is impossible, she demands\nto look at your map. “Oh, I see the problem; there are no Starbucks on\nthis map!” As you look on in horror, she hands you an updated graph G’\nthat includes a vertex for every Starbucks location in the United States,\nhelpfully marked in Starbucks Green (Pantone® 3425 C).\n\nDescribe and analyze an algorithm to find the minimum number\nof Starbucks locations you must visit to bike from the Giggleplex to\nGigglesburg without suffering a caffeine-withdrawal migraine. More\nformally, your algorithm should find the minimum number of green\nvertices on any path in G’ from s to t that uses only edges of length at\nmost L.\n\nSuppose you are given a directed graph G = (V,E) with non-negatively\nweighted edges and two vertices s and t. Describe and analyze an algorithm\nto find the shortest walk in G from s to t (possibly repeating vertices and/or\nedges) whose number of edges is divisible by 3.\n\nFor example, given the graph shown below, with the indicated vertices s\nand t, and with all edges having weight 1, your algorithm should return 6,\nwhich is the length of the walk s->w>y->x-s->w-t has length 6.\n\nee\n\nSuppose you are given a directed graph G with non-negatively weighted\nedges, where some edges are red and the remaining edges are blue. Describe\nan algorithm to find the shortest walk in G from one vertex s to another\nvertex t in which no three consecutive edges have the same color. That is, if\nthe walk contains two red edges in a row, the next edge must be blue, and if\nthe walk contains two blue edges in a row, the next edge must be red.\n\nFor example, given the following graph as input, where every red\nedge has weight 1 and every blue edge has weight 2, your algorithm\nshould return the integer 9, because the shortest legal walk from s to t is\ns-a—b=>d—c>a—b-c.",
+      "blocks": [
+        {
+          "block_id": "8227e659e5ea890812e9a9c8406afab63bd1a2868aa105a7850aa60cc8a6b35a",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2046,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 31 页",
+      "locator": "page:31",
+      "content": "Exercises\n\n18.\n\n19.\n\n20.\n\nConsider a directed graph G, where each edge has a non-negative weight,\nand each edge is colored either red, white, or blue. A walk in G is called\na French flag walk if its sequence of edge colors is red, white, blue, red,\nwhite, blue, and so on. More formally, a walk vv一…一VW is a French\nflag walk if, for every integer i, the edge v;—v,,, is red if i mod 3 = 0, white\nif i mod 3 = 1, and blue if i mod 3 = 2.\n\nDescribe an algorithm to find the shortest French flag walks from one\nstarting vertex s to every other vertex in G.\n\nThere are n galaxies connected by m intergalactic teleport-ways. Each\nteleport-way joins two galaxies and can be traversed in both directions. Also,\neach teleport-way e has an associated cost of c(e) dollars, where c(e) is a\npositive integer. A teleport-way can be used multiple times, but the toll must\nbe paid every time it is used.\n\nJudy wants to travel from galaxy s to galaxy t as cheaply as possible.\nHowever, she wants the total cost to be a multiple of five dollars, because\ncarrying small change is not pleasant either.\n\n(a) Describe and analyze an algorithm to compute the minimum total cost\nof traveling from galaxy s to galaxy t, subject to the restriction that the\ntotal cost is a multiple of five dollars.\n\n(b) Solve part (a), but now assume that Judy has a coupon that allows her\nto use exactly one teleport-way for free.\n\nAfter moving to a new city, you decide to choose a walking route from your\nhome to your new office. To get a good daily workout, your route must\nconsist of an uphill path (for exercise) followed by a downhill path (to cool\ndown), or just an uphill path, or just a downhill path. (You'll walk the same\npath home, so you'll get exercise one way or the other.) But you also want\nthe shortest path that satisfies these conditions, so that you actually get to\nwork on time.\n\nYour input consists of an undirected graph G, whose vertices represent\nintersections and whose edges represent road segments, along with a start\nvertex s and a target vertex t. Every vertex v has an associated value h(v),\nwhich is the height of that intersection above sea level, and each edge uv\nhas an associated value (uv), which is the length of that road segment.\n\n(a) Describe and analyze an algorithm to find the shortest uphill-downhill\nwalk from s to t. Assume all vertex heights are distinct.\n\n(b) Now suppose we allow some or all vertex heights to be equal. Describe\nand analyze an algorithm to find the shortest “uphill then downhill” walk\nfrom s to t; you may use flat edges in both the “uphill” and “downhill”\nportions of your walk.\n\n503",
+      "blocks": [
+        {
+          "block_id": "14c14254d8c333cd1ef52a41abc04cce55d2685064d01f9668c755c1f5574c2e",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2614,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 32 页",
+      "locator": "page:32",
+      "content": "8. SHORTEST PATHS\n\n504\n\n21.\n\n22.\n\n(c) Finally, suppose you discover that there is no path from s to t with the\nstructure you want. Describe an algorithm to find a path from s to t\nthat alternates between “uphill” and “downhill” subpaths as few times\nas possible, and has minimum length among all such paths.\n\nAfter graduating from Sham-Poobanana University you accept a job with\nAerophobes-A-Us, the leading traveling agency for people who hate to fly.\nYour job is to build a system to help customers plan airplane trips from one\ncity to another. All of your customers are afraid of flying (and by extension,\nairports), so any trip you plan needs to be as short as possible. You know all\nthe departure and arrival times of all the flights on the planet.\n\nSuppose one of your customers wants to fly from city X to city Y.\nDescribe an algorithm to find a sequence of flights that minimizes the total\ntime in transit—the length of time from the initial departure to the final\narrival, including time at intermediate airports waiting for connecting flights.\n\nIn Exercise 20 from Chapter 5, you designed an algorithm to decide whether\na given acute-angle maze is solvable. In this problem, you will design\nalgorithms to find the shortest walk through a given acute-angle maze, for\ntwo different definitions of \"length”.\n\nComplete each angle maze below by tracing a path from start to finish that\nhas only acute angles.\n\nStart                                                                                     Finish\nStart                                   Finish\n\nYour input is a connected undirected graph G whose vertices are points\nin the plane and whose edges are line segments. Edges do not intersect,\nexcept at their endpoints. For example, a drawing of the letter X would\nhave five vertices and four edges; the first maze above has 14 vertices and 21\nedges. You are also given two vertices Start and Finish.\n\nA walk from Start to Finish in G is valid if it contains only acute angles,\nor more formally, for any two consecutive edges u-v-—w, either Zuvw = 7\nor 0 < Zuvw < 7/2. Assume you can determine in O(1) time whether the\nangle between two given segments is straight, obtuse, right, or acute.\n\n(a) Describe an algorithm to compute a valid walk from Start to Finish that\ntraverses as few segments as possible. (If your walk traverses the same\nsegment twice, count it twice.)\n\n(b) Describe an algorithm to compute a valid walk from Start to Finish that\nmakes as few turns as possible. [Hint: This is not the same as part (a).]",
+      "blocks": [
+        {
+          "block_id": "2c523d14638e3cfc1d3334cc064793e2995072a30cc5ba9340d819dff13d5abb",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2531,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 33 页",
+      "locator": "page:33",
+      "content": "Exercises\n\n23.\n\n24.\n\n(c) Describe an algorithm to compute a valid walk from Start to Finish whose\ntotal Euclidean length is as small as possible. (Assume you can also\ncompute the length of any segment in O(1) time.)\n\nAfter a grueling midterm at the See-Bull Center for Fake News Detection,\nyou decide to take the bus home. Since you planned ahead, you have a\nschedule that lists the times and locations of every stop of every bus in\nSham-Poobanana. Unfortunately, no single bus visits both the See-Bull\nCenter and your home; you must change buses at least once. There are\nexactly b different buses. Each bus starts at 12:00:01AM, makes exactly n\nstops, and finally stops running at 11:59:59PM. Buses always run exactly on\nschedule, and you have an accurate watch. Finally, you are far too tired to\nwalk between bus stops.\n\n(a) Describe and analyze an algorithm to determine the sequence of bus\nrides that gets you home as early as possible. Your goal is to minimize\nyour arrival time, not the time you spend traveling.\n\n(b) Oh, no! The midterm was held on Halloween, and the streets are infested\nwith zombies! The Sham-Poobanana Mass Transit District doesn’t have\nthe funding to add additional buses or install zombie-proof bus stops,\nespecially for only one night a year. Describe and analyze an algorithm\nto determine a sequence of bus rides that minimizes the total time you\nspend waiting at bus stops; you don’t care how late you get home or\nhow much time you spend on buses. (Assume you can wait inside the\nSee-Bull Center until your first bus is just about to leave.)\n\nThe first morning after returning from a glorious spring break, Alice wakes\nto discover that her car won’t start, so she has to get to her classes at\nSham-Poobanana University by public transit. She has a complete transit\nschedule for Poobanana County. The bus routes are represented in the\nschedule by a directed graph G, whose vertices represent bus stops and\nwhose edges represent bus routes between those stops. For each edge uv,\nthe schedule records three positive real numbers:\n\n。 ¢(u-v) is the length of the bus ride from stop u to stop v (in minutes)\n。 f(u-v) is the first time (in minutes past 12am) that a bus leaves stop u\nfor stop v.\n\n¢ A(u-v) is the time between successive departures from stop u to stop v\n(in minutes).\n\nThus, the first bus for this route leaves u at time f(u-v) and arrives at v at\ntime f (u-v)+£(u-v), the second bus leaves u at time f (u>v)+A(u-v) and\narrives at v at time f (u>v)+A(u-v)+(u-v), the third bus leaves u at time\n\n305",
+      "blocks": [
+        {
+          "block_id": "ebff06a0e5a416d8e7be5266831af1fdb8437da4c729bb90451e6fd3a4b0ba90",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2539,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 34 页",
+      "locator": "page:34",
+      "content": "8. SHORTEST PATHS\n\n306\n\n25.\n\nf(u-v)+2-A(u-v) and arrives at v at time f(u-v)+2-A(u-v)+ (uv),\nand so on.\n\nAlice wants to leaves from stop s (her home) at a certain time and arrive\nat stop t (The See-Bull Center) as quickly as possible. If Alice arrives at a\nstop on one bus at the exact time that another bus is scheduled to leave, she\ncan catch the second bus. Because she’s a student at SPU, Alice can ride the\nbus for free, so she doesn’t care how many times she has to change buses.\n\nDescribe and analyze an algorithm to find the earliest time Alice can\nreach her destination. Your input consists of the directed graph G = (V, E),\nthe vertices s and t, the values (e), f(e), A(e) for each edge e € E, and\nAlice’s starting time (in minutes past 12am).\n\n[Hint: In this rare instance, it may be easier to modify the algorithm,\ninstead of modifying the input graph. ]\n\nMulder and Scully have computed, for every road in the United States,\nthe exact probability that someone driving on that road won’t be abducted\nby aliens. Agent Mulder needs to drive from Langley, Virginia to Area 51,\nNevada. What route should he take so that he has the least chance of being\nabducted?\n\nMore formally, you are given a directed graph G = (V, E), where every\nedge e has an independent safety probability p(e). The safety of a path is\nthe product of the safety probabilities of its edges. Design and analyze an\nalgorithm to determine the safest path from a given start vertex s to a given\ntarget vertex t. You may assume that all necessary arithmetic operations\ncan be performed in O(1) time.\n\nLas Vegas, NV\n\n0.5\nLangley, VA\n\nArea 51, AZ\n\nFor example, with the probabilities shown above, if Mulder tries to drive\ndirectly from Langley to Area 51, he has a 50% chance of getting there\nwithout being abducted. If he stops in Memphis, he has a 0.7 x 0.9 = 63%\nchance of arriving safely. If he stops first in Memphis and then in Las Vegas,\nhe has a 1—0.7 x 0.1 x 0.5 = 96.5% chance of being abducted! (That’s how\nthey got Elvis, you know.)",
+      "blocks": [
+        {
+          "block_id": "e7eb752fa3e5136ffcecbadeb80684dbbbe52d067811e18b4612897ed323dfd7",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2017,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    },
+    {
+      "section": "第 35 页",
+      "locator": "page:35",
+      "content": "Exercises\n\n*26. On an overnight camping trip in Sunnydale National Park, you are woken\nfrom a restless sleep by a scream. As you crawl out of your tent to investigate,\na terrified park ranger runs out of the woods, covered in blood and clutching\na crumpled piece of paper to his chest. As he reaches your tent, he gasps,\n“Get out... while... you...”, thrusts the paper into your hands, and falls to\nthe ground. Checking his pulse, you discover that the ranger is stone dead.\n\nYou look down at the paper and recognize a map of the park, drawn\nas an undirected graph, where vertices represent landmarks in the park,\nand edges represent trails between those landmarks. (Trails start and end\nat landmarks and do not cross.) You recognize one of the vertices as your\ncurrent location; several vertices on the boundary of the map are labeled\nEXIT.\n\nOn closer examination, you notice that someone (perhaps the poor dead\npark ranger) has written a real number between o and 1 next to each vertex\nand each edge. A scrawled note on the back of the map indicates that a\nnumber next to an edge is the probability of encountering a vampire along\nthe corresponding trail, and a number next to a vertex is the probability of\nencountering a vampire at the corresponding landmark. (Vampires can’t\nstand each others company, so you'll never see more than one vampire on\nthe same trail or at the same landmark.) The note warns you that stepping\noff the marked trails will result in a slow and painful death.\n\nYou glance down at the corpse at your feet. Yes, his death certainly\nlooked painful. Wait, was that a twitch? Are his teeth getting longer? After\ndriving a tent stake through the undead ranger’s heart, you wisely decide to\nimmediately leave the park as fast as possible.\n\nDescribe and analyze an efficient algorithm to find a path from your\ncurrent location to an arbitrary EXIT node, such that the total expected\nnumber of vampires encountered along the path is as small as possible. Be\nsure to account for both the vertex probabilities and the edge probabilities.\n[Hint: Even without the vertex probabilities, this is not the same as the\nprevious problem! ]\n\n507",
+      "blocks": [
+        {
+          "block_id": "e05e31ea5b3cf955886bb693c70f03d35269d252321702be587ec4c8afc81740",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 2154,
+          "heading_path": [],
+          "parent_key": "54859b85e42ad6c565da662d5027680519e70909f06c555d0f50fb84190ef856",
+          "indexable": true,
+          "coordinates": {
+            "points": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                3364.0
+              ],
+              [
+                2342.0,
+                0.0
+              ]
+            ],
+            "system": "PixelSpace",
+            "layout_width": 2342.0,
+            "layout_height": 3364.0
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "page:36:ocr_no_text"
+  ],
+  "total_chars": 72665,
+  "source_sha256": "1651550e14ec0d4b4d069841689bdc966311f4344c4a3db489805f0ab387d77b"
+}

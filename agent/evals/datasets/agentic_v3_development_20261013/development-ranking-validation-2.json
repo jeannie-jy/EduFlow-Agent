@@ -1,0 +1,9 @@
+{
+  "saved_annotation_v2_result_reproduced": true,
+  "standalone_local_query_runner_reproduced_metrics": true,
+  "unrun_context_stages_unknown": true,
+  "provider_calls": 0,
+  "local_reranker_calls": 11,
+  "annotation_input_sha256": "2093e7f1c90175b5c5f23e4b8550e9c20becdb92cba87e0be7e80a886e73fcfc",
+  "formal_acceptance_passed": false
+}

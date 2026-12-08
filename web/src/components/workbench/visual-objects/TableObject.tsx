@@ -45,6 +45,11 @@ export const TableObject = memo(function TableObject({
   return (
     <div className={cn("overflow-hidden rounded-lg border", className)}>
       <table className="w-full text-sm" aria-label={object.label ?? "数据表格"}>
+        {object.label && (
+          <caption className="caption-top border-b px-3 py-2 text-left text-xs text-muted-foreground">
+            {object.label}
+          </caption>
+        )}
         {headers.length > 0 && (
           <thead>
             <tr className="bg-muted/50">

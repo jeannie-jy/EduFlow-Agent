@@ -1,0 +1,23 @@
+{
+  "authorization_cny": 50,
+  "reserved_upper_cny": 0.0,
+  "original_reserved_upper_cny": 0.0,
+  "confirmed_usage_settlement_count": 0,
+  "stage_reserved_cny": {},
+  "allocation_policy": "additional-50cny-enablement-20261029",
+  "stage_caps_cny": {
+    "baseline": 18.0,
+    "candidate": 20.0,
+    "development": 5.0,
+    "embedding": 3.0,
+    "reserve": 4.0
+  },
+  "stage_remaining_cny": {
+    "baseline": 18.0,
+    "candidate": 20.0,
+    "development": 5.0,
+    "embedding": 3.0,
+    "reserve": 4.0
+  },
+  "provider_invoice_checked": false
+}

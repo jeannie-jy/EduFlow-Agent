@@ -1,0 +1,38 @@
+{
+  "schema_version": "additional-budget-development-execution-v1",
+  "revision": "4e72098abf34d3f6bd7d9b145601c08b11ad2e95",
+  "suite_sha256": "235eb03c46e2bca2f0b0cc0e7009ea4490c14aa21e1625e953d18e857a16b4b0",
+  "authorization_ledger_relative_path": "tmp/rag-teaching-additional-20261029/authorization-additional-50cny.sqlite3",
+  "authorization_ledger_sha256": "cf202c804dd8b51cf59b2443355ea7d2ba26ec033568b088e9a772cdd86c755c",
+  "accounting_before": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 1.489943,
+    "remaining_cny": {
+      "baseline": 18.0,
+      "candidate": 20.0,
+      "development": 3.517346,
+      "embedding": 2.992711,
+      "reserve": 4.0
+    }
+  },
+  "mode": "candidate",
+  "run_count": 1,
+  "case_count": 3,
+  "case_order": [
+    "dijkstra",
+    "bfs",
+    "bubble_sort"
+  ],
+  "hard_cap_including_embedding_cny": "1.50",
+  "network": false,
+  "allocation_changes": false,
+  "additional_authorization_cny": "0",
+  "automatic_reruns": 0,
+  "completion_guaranteed": false,
+  "independent_acceptance": false,
+  "authorization_granted": false,
+  "requires_explicit_execution_approval": true,
+  "purpose": "Fresh generation of three exposed development tasks after omitted-fact independent frames, source-excerpt highlight resolution and material comparison compiler boundary fixes. Nine-frame real-response replay and browser review passed. No independent tasks consumed; original ledger untouched."
+}

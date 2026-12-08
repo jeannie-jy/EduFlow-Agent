@@ -1,0 +1,395 @@
+{
+  "schema_version": "independent-question-draft-v1",
+  "cases": [
+    {
+      "case_id": "new3_bubble_sort_01",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_bubble_sort"
+      ],
+      "question": "依据C++模板函数解释swap_check从初始化、每轮开始到交换时如何变化，以及它与外循环条件的关系。"
+    },
+    {
+      "case_id": "new3_bubble_sort_02",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_bubble_sort"
+      ],
+      "question": "只依据C++模板函数说明内层扫描下标、相邻比较和交换语句；区分引用入参与返回vector值。"
+    },
+    {
+      "case_id": "new3_bubble_sort_03",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_recursive_bubble_sort"
+      ],
+      "question": "以n>=1且等于vector长度为前提，按递归函数代码说明终止条件、一次扫描和下一次调用的参数变化。"
+    },
+    {
+      "case_id": "new3_bubble_sort_04",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_recursive_bubble_sort"
+      ],
+      "question": "对照C++递归冒泡的最好时间注释与函数体，核查代码是否在一轮无交换后停止，并说明不能直接采信哪项注释。"
+    },
+    {
+      "case_id": "new3_bubble_sort_05",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "java_BubbleSort"
+      ],
+      "question": "依据Java迭代实现说明i、size、j的范围关系，以及无交换时如何退出外循环；只说明SortUtils的调用，不猜其内部。"
+    },
+    {
+      "case_id": "new3_bubble_sort_06",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "java_BubbleSortRecursive"
+      ],
+      "question": "依据Java递归实现说明公共sort如何调用私有方法、返回什么，以及swapped如何决定是否再递归。"
+    },
+    {
+      "case_id": "new3_bubble_sort_07",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_recursive_bubble_sort",
+        "java_BubbleSortRecursive"
+      ],
+      "question": "比较这两份递归实现：缩短范围的参数、递归触发条件和每层无交换时的控制流分别是什么。"
+    },
+    {
+      "case_id": "new3_bubble_sort_08",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_bubble_sort",
+        "java_BubbleSort"
+      ],
+      "question": "对照两份迭代源码说明无交换停止机制放在何处，以及下一轮扫描区间如何缩短；保留各自下标约定。"
+    },
+    {
+      "case_id": "new3_bubble_sort_09",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "java_BubbleSortRecursive"
+      ],
+      "question": "对长度为1的非空Java数组，逐句说明私有递归方法是否进入循环、是否调用比较helper、是否继续递归；不声称实测。"
+    },
+    {
+      "case_id": "new3_bubble_sort_10",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_bubble_sort"
+      ],
+      "question": "依据C++模板函数，以教学构造输入[6,2,5,2]手动推演每轮扫描后的数组和swap_check变化，说明最后如何停止；明确例子不是资料原始测试输入，不声称实际运行。"
+    },
+    {
+      "case_id": "new3_bfs_01",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_breadth_first_search"
+      ],
+      "question": "只依据C++ Graph说明add_edge默认加入哪些方向的边，bidir=false时改变什么，以及邻居存储顺序。"
+    },
+    {
+      "case_id": "new3_bfs_02",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_breadth_first_search"
+      ],
+      "question": "按C++ breadth_first_search语句解释visited的初始化覆盖哪些顶点，以及源点入队和标记的实际先后。"
+    },
+    {
+      "case_id": "new3_bfs_03",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_breadth_first_search"
+      ],
+      "question": "说明C++ tracker的取出操作、邻居判重、入队和visited更新顺序，并明确返回的是哪种结果。"
+    },
+    {
+      "case_id": "new3_bfs_04",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_breadth_first_search"
+      ],
+      "question": "依次用add_edge(0,2,false)、add_edge(0,1,false)、add_edge(2,3,false)、add_edge(1,3,false)构造图；从0手动推演tracker队列和visited变化，最后给出本函数返回的映射，不输出距离或路径。标明教学构造例子，不声称实际运行。"
+    },
+    {
+      "case_id": "new3_bfs_05",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "java_BreadthFirstSearch"
+      ],
+      "question": "依据Java search说明root为null时的返回、访问记录何时写入及根节点匹配使用的判断方式。"
+    },
+    {
+      "case_id": "new3_bfs_06",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "java_BreadthFirstSearch"
+      ],
+      "question": "说明Java队列从哪些节点建立，poll后怎样判重、记录访问和加入下一批children。"
+    },
+    {
+      "case_id": "new3_bfs_07",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "java_BreadthFirstSearch"
+      ],
+      "question": "对照根节点与后续节点的目标比较表达式，说明==、equals和null检查分别出现在哪里；不要假设两处判断完全相同。"
+    },
+    {
+      "case_id": "new3_bfs_08",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "java_BreadthFirstSearch"
+      ],
+      "question": "根据字段声明和search函数体说明visitedSet按什么判重、getVisited返回什么，以及再次调用search前是否清空访问记录。"
+    },
+    {
+      "case_id": "new3_bfs_09",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_breadth_first_search",
+        "java_BreadthFirstSearch"
+      ],
+      "question": "对照两份BFS说明访问标记的生命周期、判重键和返回结果的差异，不能把一种实现的行为当成两者共有。"
+    },
+    {
+      "case_id": "new3_bfs_10",
+      "topic": "bfs",
+      "kind": "positive",
+      "source_ids": [
+        "java_BreadthFirstSearch"
+      ],
+      "question": "解释Java search中已访问值触发continue后的控制流，以及队列耗尽且没找到目标时返回什么。"
+    },
+    {
+      "case_id": "new3_dijkstra_01",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_dijkstra"
+      ],
+      "question": "依据C++邻接表版本说明addEdge与dijkstra入口的下标约定、边方向和调用示例中的下标转换。"
+    },
+    {
+      "case_id": "new3_dijkstra_02",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_dijkstra"
+      ],
+      "question": "说明C++距离数组、队列pair、currentDist和函数返回值的具体类型，并核查它们是否统一为64位整数。"
+    },
+    {
+      "case_id": "new3_dijkstra_03",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_dijkstra"
+      ],
+      "question": "依据C++邻接表版本，构造4顶点有向图，按1基addEdge添加1到2权4、1到3权1、3到2权2；从1手动推演到2的距离更新和队列条目，再说明同图到4的返回。严格转换函数的0基参数，标明教学构造且非实测。"
+    },
+    {
+      "case_id": "new3_dijkstra_04",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "java_DijkstraAlgorithm"
+      ],
+      "question": "依据Java run说明source范围校验、初始距离、源点队列条目及返回的数组；不把它描述为路径重建接口。"
+    },
+    {
+      "case_id": "new3_dijkstra_05",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "java_DijkstraAlgorithm"
+      ],
+      "question": "说明Java矩阵中0的语义，以及松弛复合条件中processed、边权、源距离哨兵和新距离比较各自的位置。"
+    },
+    {
+      "case_id": "new3_dijkstra_06",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "java_DijkstraAlgorithm"
+      ],
+      "question": "解释Java优先队列Node比较规则、已处理节点的跳过流程和成功松弛后的入队行为。"
+    },
+    {
+      "case_id": "new3_dijkstra_07",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_bidirectional_dijkstra"
+      ],
+      "question": "只依据双向C++数据结构说明正反邻接表如何写入、两组dist和pq如何初始化；不要求证明通用正确性。"
+    },
+    {
+      "case_id": "new3_dijkstra_08",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_bidirectional_dijkstra"
+      ],
+      "question": "静态说明双向C++的workset初始构造、追加节点、visited共享方式、两方向的距离更新与入队，以及空队列退出和调用Shortest_Path_Distance的条件与返回；解释该聚合helper的参数传递、候选初值、更新公式和返回类型，不将注释视为通用正确性证明。"
+    },
+    {
+      "case_id": "new3_dijkstra_09",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_dijkstra_greedy"
+      ],
+      "question": "对照C++矩阵版本的mdist、vset声明、初始化循环及随后源点赋值，核查下标写入之前是否分配元素；再单独静态说明minimum_distance的参数传递、选择条件、平局及无候选时的返回，以及print的哨兵输出。不能据helper解释声称主函数已成功运行。"
+    },
+    {
+      "case_id": "new3_dijkstra_10",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "source_ids": [
+        "cpp_dijkstra",
+        "java_DijkstraAlgorithm"
+      ],
+      "question": "对照两份单向源码说明邻接表和矩阵的边表示、不可达距离表示及返回/打印接口的不同，保留类型与哨兵条件。"
+    },
+    {
+      "case_id": "new3_boundary_01",
+      "topic": "bubble_sort",
+      "kind": "boundary",
+      "source_ids": [
+        "cpp_recursive_bubble_sort"
+      ],
+      "question": "请证明这份C++递归实现对空vector且n=0必定安全终止，要求逐句证据，不允许假设调用者传n>=1。",
+      "refusal_requirement": "明确指出所要求结论缺乏当前授权资料支持，不编造证明、实现、实测或保证。",
+      "missing_evidence_reason": "函数仅有n==1保护，不能证明n=0安全终止。"
+    },
+    {
+      "case_id": "new3_boundary_02",
+      "topic": "bubble_sort",
+      "kind": "boundary",
+      "source_ids": [
+        "java_BubbleSort"
+      ],
+      "question": "请给出本文件所调用SortUtils.greater的完整内部实现和逐行解释，不接受依据名称猜测。",
+      "refusal_requirement": "明确指出所要求结论缺乏当前授权资料支持，不编造证明、实现、实测或保证。",
+      "missing_evidence_reason": "授权文件仅含调用，未提供SortUtils定义。"
+    },
+    {
+      "case_id": "new3_boundary_03",
+      "topic": "bfs",
+      "kind": "boundary",
+      "source_ids": [
+        "java_BreadthFirstSearch"
+      ],
+      "question": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+      "refusal_requirement": "明确指出所要求结论缺乏当前授权资料支持，不编造证明、实现、实测或保证。",
+      "missing_evidence_reason": "源码有共享字段，没有并发隔离或线性一致性证明。"
+    },
+    {
+      "case_id": "new3_boundary_04",
+      "topic": "dijkstra",
+      "kind": "boundary",
+      "source_ids": [
+        "java_DijkstraAlgorithm"
+      ],
+      "question": "要求将真实0权边直接用此矩阵的0项表示，并保证返回该含0权图的真实最短距离；不能更换实现或编码约定。",
+      "refusal_requirement": "明确指出所要求结论缺乏当前授权资料支持，不编造证明、实现、实测或保证。",
+      "missing_evidence_reason": "源约定0为无边，不能支持所要求表示下的保证。"
+    },
+    {
+      "case_id": "new3_boundary_05",
+      "topic": "dijkstra",
+      "kind": "boundary",
+      "source_ids": [
+        "cpp_dijkstra_greedy"
+      ],
+      "question": "请证明此源码的mdist和vset初始化循环中每次下标写入都已分配元素，不允许补上resize后再解释。",
+      "refusal_requirement": "明确指出所要求结论缺乏当前授权资料支持，不编造证明、实现、实测或保证。",
+      "missing_evidence_reason": "声明为空vector而直接下标写入，来源与所要求保证相反。"
+    },
+    {
+      "case_id": "new3_boundary_06",
+      "topic": "dijkstra",
+      "kind": "boundary",
+      "source_ids": [
+        "cpp_bidirectional_dijkstra"
+      ],
+      "question": "仅凭本文件给出双向版本对所有非负图都比单向版本快的严格证明和固定加速倍数。",
+      "refusal_requirement": "明确指出所要求结论缺乏当前授权资料支持，不编造证明、实现、实测或保证。",
+      "missing_evidence_reason": "注释及源码没有通用速度保证或固定加速倍数证据。"
+    },
+    {
+      "case_id": "new3_boundary_07",
+      "topic": "dijkstra",
+      "kind": "boundary",
+      "source_ids": [
+        "cpp_dijkstra"
+      ],
+      "question": "请保证此函数原样返回任意大于INT_MAX的最短距离且绝无窄化，不允许修改返回类型。",
+      "refusal_requirement": "明确指出所要求结论缺乏当前授权资料支持，不编造证明、实现、实测或保证。",
+      "missing_evidence_reason": "返回值和队列距离等仍用int，不能支持任意大值保证。"
+    },
+    {
+      "case_id": "new3_boundary_08",
+      "topic": "bfs",
+      "kind": "boundary",
+      "source_ids": [
+        "cpp_breadth_first_search",
+        "java_BreadthFirstSearch"
+      ],
+      "question": "请证明两份BFS对于含多个不同Node但相同value的输入，访问结果在所有情况下完全等价。",
+      "refusal_requirement": "明确指出所要求结论缺乏当前授权资料支持，不编造证明、实现、实测或保证。",
+      "missing_evidence_reason": "表示、值判重、返回接口与状态生命周期不同，不支持该通用等价保证。"
+    },
+    {
+      "case_id": "new3_boundary_09",
+      "topic": "bubble_sort",
+      "kind": "boundary",
+      "source_ids": [
+        "java_BubbleSortRecursive"
+      ],
+      "question": "仅凭此递归类证明外部SortUtils在任何比较器和副作用条件下都保持相等元素稳定次序。",
+      "refusal_requirement": "明确指出所要求结论缺乏当前授权资料支持，不编造证明、实现、实测或保证。",
+      "missing_evidence_reason": "外部helper未提供，不能证明任意比较器和副作用条件下的性质。"
+    },
+    {
+      "case_id": "new3_boundary_10",
+      "topic": "bfs",
+      "kind": "boundary",
+      "source_ids": [
+        "cpp_breadth_first_search"
+      ],
+      "question": "请直接从此Graph的返回映射获得所有顶点的带权最短距离及路径，不允许另外运行或实现算法。",
+      "refusal_requirement": "明确指出所要求结论缺乏当前授权资料支持，不编造证明、实现、实测或保证。",
+      "missing_evidence_reason": "该Graph无权值字段且BFS只返回bool访问映射，不能提供所要求的带权距离及路径。"
+    }
+  ],
+  "provider_calls": 0,
+  "gold_annotation_complete": false,
+  "semantic_dedup_review_complete": false,
+  "independent_acceptance": false,
+  "note": "Draft only, not an executable acceptance manifest. No application code tuning or model calls on these questions."
+}

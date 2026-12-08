@@ -74,6 +74,7 @@ export const ArrayObject = memo(function ArrayObject({
       role="list"
       aria-label={object.label ?? "数组"}
     >
+      {object.label && <div className="border-b px-3 py-2 text-xs text-muted-foreground">{object.label}</div>}
       <div className="flex w-max min-w-full items-stretch">
         {cellEntries.map((cell, idx) => (
           <div

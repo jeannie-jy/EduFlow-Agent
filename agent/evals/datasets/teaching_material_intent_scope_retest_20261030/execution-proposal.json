@@ -1,0 +1,73 @@
+{
+  "schema_version": "material-intent-scope-single-development-v1",
+  "revision": "c796e520c74b859adfdb9bc840dee0c80365712f",
+  "suite_sha256": "3cfa2897635531f6a3b7ebcb669e96bd1a2e341024d841e48229c6954606ac37",
+  "suite_path": "tmp\\teaching-material-intent-scope-retest-20261030\\suite.json",
+  "authorization_ledger_relative_path": "tmp\\rag-teaching-additional-20261029\\authorization-additional-50cny.sqlite3",
+  "authorization_ledger_sha256": "7d4d7320a6710bd6bc7bed32a86132db8f77260f59a96d4945273f1627889740",
+  "original_ledger_sha256": "0b480f69fee30c2695954851dc87dca88956b5fa89852dade950f922837df469",
+  "accounting_before": {
+    "available": true,
+    "policy": "visual-evidence-export-development-20261030",
+    "invoice_verified": false,
+    "occupied_cny": 29.4117715,
+    "remaining_cny": {
+      "baseline": 8.443807,
+      "candidate": 4.063766,
+      "development": 1.137361,
+      "embedding": 2.9432945,
+      "reserve": 4.0
+    }
+  },
+  "allocation_changes": false,
+  "additional_authorization_cny": "0",
+  "mode": "candidate",
+  "stage": "development",
+  "attempts": 1,
+  "cases": 3,
+  "case_order": [
+    "dev_bfs_parallel_boundary",
+    "dev_bubble_recursive_scope",
+    "dev_dijkstra_condition_scope"
+  ],
+  "hard_cap_including_embedding_cny": "1.10",
+  "network": false,
+  "automatic_reruns": 0,
+  "full_worst_case_envelope_covered": false,
+  "completion_guaranteed": false,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "exposed_sources_only": true,
+  "provider_calls": 0,
+  "authorization_granted": false,
+  "requires_explicit_execution_approval": true,
+  "credential_material_id": "792a0e2c-0b53-479f-ac89-fe4fa845a2e2",
+  "environment_readiness_sha256": "dfbfaa9ad47706ccdbe7a075685121847ef86d79ca412dcff1e68ebe03a73f81",
+  "prior_authorization_consumed": "957cfc8 baseline/candidate each once ended, conservative total 1.3023700 CNY; no reuse.",
+  "changes_to_verify": [
+    "Pure-material batches no longer force an execution graph; arrays/states must agree.",
+    "Scope repair deletes unsupported expansions instead of replacing them with limitations or distinctions."
+  ],
+  "offline_evidence": {
+    "batch_node_generator_fact_regressions_passed": 195,
+    "scope_regressions_passed": 46,
+    "counts_overlap_not_additive": true,
+    "ruff_passed": true,
+    "actual_java_rejections_replayed_unchanged": 2,
+    "new_model_behavior_verified": false,
+    "existing_warning": "Connection._cancel coroutine not awaited in combined suite"
+  },
+  "review_required": "Inspect real scope review and protected questions, visual review binding and rejected frame suppression; manually inspect sources and actual player frames. Workflow return and supported model verdict are insufficient.",
+  "pricing_checked_at_utc_date": "2026-10-30",
+  "pricing": {
+    "generation_input_cny_per_million": "3",
+    "generation_output_cny_per_million": "12",
+    "embedding_input_cny_per_million": "0.5",
+    "execution_date_recheck_required": true,
+    "sources": [
+      "https://api-docs.deepseek.com/quick_start/pricing/",
+      "https://help.aliyun.com/zh/model-studio/text-embedding-v4"
+    ]
+  },
+  "stop_rules": "One invocation only; per-request reservation, insufficient budget stops. No automatic rerun or supplemental invocation. Defaults remain disabled."
+}

@@ -107,6 +107,12 @@ def _lexical_search_terms(query: str) -> list[str]:
     for span in re.findall(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]+", normalized):
         if span in _LEXICAL_STOPWORDS:
             continue
+        # ASCII words already have explicit token boundaries. Splitting them
+        # into tiny n-grams makes unrelated identifiers match common words in
+        # the corpus (for example an unknown topic matching "hash table").
+        if span.isascii():
+            terms.add(span)
+            continue
         if len(span) <= 8:
             terms.add(span)
             continue
@@ -162,6 +168,11 @@ async def search_knowledge_pgvector(
         搜索结果列表，按相似度降序
     """
     settings = get_settings()
+    from services.retrieval_diagnostics import SearchResults
+
+    async def fallback(reason: str):
+        rows = await _fallback_keyword_search(query, top_k, subject, difficulty, session)
+        return SearchResults(rows, channels=["keyword"], degradation_reason=reason)
 
     # 1. 生成查询向量
     try:
@@ -173,7 +184,7 @@ async def search_knowledge_pgvector(
         raise
     except Exception as exc:
         logger.warning("Embedding 生成失败，回退到关键词匹配: %s", exc)
-        return await _fallback_keyword_search(query, top_k, subject, difficulty, session)
+        return await fallback(f"embedding_failed:{type(exc).__name__}")
 
     # 2. pgvector 余弦距离检索
     embedding_str = f"[{','.join(str(v) for v in embedding)}]"
@@ -223,21 +234,21 @@ async def search_knowledge_pgvector(
         # Roll it back before issuing the fallback query; otherwise PostgreSQL
         # rejects every subsequent statement with InFailedSQLTransactionError.
         await session.rollback()
-        return await _fallback_keyword_search(query, top_k, subject, difficulty, session)
+        return await fallback(f"vector_query_failed:{type(exc).__name__}")
 
     # A valid document can sit below the semantic threshold for a short or
     # paraphrased query. Use a bounded lexical pass before declaring that the
     # knowledge base has no evidence; unlike lowering the global threshold,
     # this only activates when vector retrieval produced no candidates.
     if not rows:
-        return await _fallback_keyword_search(query, top_k, subject, difficulty, session)
+        return await fallback("semantic_no_candidates")
 
-    return [
+    return SearchResults([
         {
             "id": str(row.id) if row.id else row.concept,
             "source_key": row.source_key,
             "concept": row.concept,
-            "content": row.content[:500] if row.content else "",
+            "content": row.content or "",
             "subject": row.subject,
             "difficulty": row.difficulty or 3,
             "similarity": round(row.similarity, 4) if row.similarity else 0.0,
@@ -245,7 +256,7 @@ async def search_knowledge_pgvector(
             "animation_types": _json_array_result(row.animation_types),
         }
         for row in rows
-    ]
+    ], channels=["semantic"])
 
 
 async def _fallback_keyword_search(

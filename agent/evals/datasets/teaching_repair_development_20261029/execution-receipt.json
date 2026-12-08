@@ -1,0 +1,108 @@
+{
+  "schema_version": "development-dual-mode-receipt-v1",
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "provider_invoice_checked": false,
+  "modes": {
+    "baseline": {
+      "expected_cases": 3,
+      "processed_cases": 3,
+      "completed_cases": 2,
+      "failed_cases": 1,
+      "run_complete": false,
+      "budget_stopped": false,
+      "database_cleaned": true,
+      "request_counts": {
+        "embedding": 58,
+        "generation": 23
+      },
+      "conservative_upper_cny_exact": "0.8002870",
+      "all_receipts_complete": true,
+      "raw_files_sha256": {
+        "cost-ledger.json": "3bcfd403a810d32f244ed2867dd0c9c9a216a06a09cfb31abb3167b5d7ad1680",
+        "migration.log": "314bb45df0ac2baec72699596c8e3cbd28a1ce36b79104ee763b7761c7ac1c86",
+        "report.json": "f18f432a766cee45b3745ab2e50ed3609a593686666fa6b31a197d308aaea542",
+        "response-0051.json": "7887cfe4751a6dea58b977a026278ae14d6d468976065def708f446c704d7b1b",
+        "response-0052.json": "b51f060f4ad77027e4f4f14d195f5b69686cfefbd7d4d1fe9e31c2e227e61e0f",
+        "response-0053.json": "28043ccc1d98b11580d4ce9dbba198294931d82af2937d203d8035f1d137efe0",
+        "response-0054.json": "e12e9e6c7af5cdf523bea93288f67ddb668fa9dd1a4ecd70cff04c0942480608",
+        "response-0059.json": "df8ce3c126599b8d554e225e6d1a11546b556a556df3765d64d03f2248ed1336",
+        "response-0060.json": "9c6cffce2b96ace7341aadda3bcac7920a356ed0372e1bf68927faa13d6cf110",
+        "response-0061.json": "93fe1ec50eb63572d01e08c8dc3dc432284081fb7109f4a841df918fc06ec0e2",
+        "response-0062.json": "8d32ad0fdf48942f0937ecca72f1b72796e4c320b54a6c01dd173ec27020a242",
+        "response-0063.json": "def969402cfab50aaaa5b7eae70359f4d8cb47249b6f8acaecb8f97e9252c0a5",
+        "response-0064.json": "90e9bdb563791887aaaedddeebfc0330871882115e6b2257b01ffa8a4aa7bd47",
+        "response-0065.json": "0ffc6a22f1d6a8083540b2190b1490ccc7daac3576c8d200ccf85f0666e6ae8e",
+        "response-0066.json": "b6fc35902fa703e882db86c09cc5ebb477e542092e42ed265128efbafc3a7313",
+        "response-0067.json": "85da555907133fbb65c1bc6d9983db3bd5dec1009941c94f87e3e4f8a8264866",
+        "response-0068.json": "f8c9c05e9d1a6c40dfa747cfa40a04d358d821bc7da865fef2a83d465d02294a",
+        "response-0069.json": "a092ee1cb2c1f5dea3aa7355ee639c6bdca055ffc465b63c15ec94c0515e391d",
+        "response-0070.json": "8440aba30fe7f2fac7d70a439c57da9e57f1547de2406456f8c1f7c181c05de5",
+        "response-0071.json": "6639152683402c2425985c2335c9a48b5f5bfb1499d7dc7c4b727d57b0c31199",
+        "response-0072.json": "aab6e331171d500ce2975f340a9a8bb0a06ced61e8c983d058209a04a4bfc834",
+        "response-0073.json": "4164db3ef77a6f16ba46faf48537652cc173900c4e205fbf9fc373f91f7c2f51",
+        "response-0078.json": "261d63190fda9673225147a8ae2ed49e84409a5f70452389024764a887700d6e",
+        "response-0079.json": "b14308591048db0fd9fdaf53553468a3a814ae58c754b4081ad564cdf5d56474",
+        "response-0080.json": "93ca320e98d2be314610c137d715e344c44fd23f44f68880e0addc083205e99e",
+        "response-0081.json": "832ebb2f2e28cd056bd221c667319d612d4ec137b39742de13b2f2817181864e",
+        "retest_bfs_discovery.json": "7ca1cc1b2d9c051b5705dcb8866ccb55231094e5f3d23e1b52ca2d4b77650d2a",
+        "retest_bubble_scope.json": "d905cab85ac0e8ac09b56b874b372530ec91244e45a53c39c9f8d4b40122ced5",
+        "retest_dijkstra_updates.json": "cf52d442f788329955286f1b197315d5cc16529250e1324764e7bf2c313923e7"
+      }
+    },
+    "candidate": {
+      "expected_cases": 3,
+      "processed_cases": 3,
+      "completed_cases": 3,
+      "failed_cases": 0,
+      "run_complete": true,
+      "budget_stopped": false,
+      "database_cleaned": true,
+      "request_counts": {
+        "embedding": 64,
+        "generation": 17
+      },
+      "conservative_upper_cny_exact": "0.5662480",
+      "all_receipts_complete": true,
+      "raw_files_sha256": {
+        "cost-ledger.json": "cb128dd7557411e5fc5bd16022f961cc8f1a7f39d11c169cb1515f223b830929",
+        "migration.log": "314bb45df0ac2baec72699596c8e3cbd28a1ce36b79104ee763b7761c7ac1c86",
+        "report.json": "69fe18c323c68247a126de208f131e58d4213e94062d7edc0c1732073706445c",
+        "response-0051.json": "9512fa976f34467fcfc590ddee830a011b7746d2d1b0f94dfc2110d7e74b5a7f",
+        "response-0052.json": "b6cd90ec88ef9f8d4ab13d4e7bd7ec00f5f70a7e49ff478a94ccf2c43716cdf9",
+        "response-0053.json": "0f79beb07d80b623974ce17b33c47cc94eb5a44b7677537387fbb30308d9b47e",
+        "response-0054.json": "7f75f629e6ba437e1d5d255d706e592bf4abcf9515397bf8bf85794453661d06",
+        "response-0061.json": "2d33a5ee43d0890c1f7759d3d5aae142ce7bc5faacadbca21fa46645c8c5aa81",
+        "response-0062.json": "fddc53709ed5dfa2b63433569e7a8801cc546fd0e0fa6144f09e1a9b34635f47",
+        "response-0063.json": "67890bdd813283b9a808e329b9ae60d9b344b4332d4140486c8e0b7691f5d9cd",
+        "response-0064.json": "c3b1ae93e4c9eadfe52231fdb2c9d5b93d20a226fce3ce0cf05ca18fe46f7a23",
+        "response-0065.json": "c740438bfc30ca6b6223c988a82a13edf89fbba3d26ab4da69779116ba2c966f",
+        "response-0070.json": "4b2c4a2552cacce68a3beb57a46d596631142d952c88bfaacf5fd06a42aaef63",
+        "response-0071.json": "29ad9251deefa7d07310cb44238eaf2f379e3b206708bbc8b3fbfc62d95f8433",
+        "response-0072.json": "aaf6d7a18e8c0668f35a1583174ddf14cbae8257d87b90ecbc98118bfb4084be",
+        "response-0073.json": "7d54c53d8e8314cf80f62de229e2164b3d7cae671c3e2e764b79fb85cf554bf7",
+        "response-0074.json": "9ea9f474ffd8069f12e66710e71041b6f3443f948fcd836391211484efe17452",
+        "response-0079.json": "117db2a9cd5b8373e3298505f1adcdd2619dc414c3769cd17f9682d4726f75a5",
+        "response-0080.json": "4d65b1f409a7e30b76c905f52fa523bf3c7245216f94518113b58712d53ea3d2",
+        "response-0081.json": "a90ebfb0a931dd36efa591ec667b49d9572845a932d9d06e6736e479606c4816",
+        "retest_bfs_discovery.json": "537f97aafd4153e02ec859412acfde1e3bd4466820c67c2e512ed60cb547fb79",
+        "retest_bubble_scope.json": "c36d384c41809376224875ec1bab64994bb48a754405654bda67e10b595ef8bc",
+        "retest_dijkstra_updates.json": "074a3aa94070f29aac874ab73b4bb2ff33596a5593a207478b75817b1b15be2c"
+      }
+    }
+  },
+  "accounting_after": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 14.0703845,
+    "remaining_cny": {
+      "baseline": 16.117956,
+      "candidate": 11.260088,
+      "development": 1.586348,
+      "embedding": 2.9652235,
+      "reserve": 4.0
+    }
+  },
+  "original_ledger_unchanged": true
+}

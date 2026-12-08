@@ -1,0 +1,65 @@
+{
+  "schema_version": "evidence-module-free-readiness-v1",
+  "status": "not_finally_accepted",
+  "code_revision": "4bf92e761e97fb83cf542ba2fe3c4bff3fe8cd9b",
+  "provider_calls_this_goal": 0,
+  "evidence_sha256": {
+    "tmp/ewbudgetfull.log": "20e66c15d092a9f305a822df3b9326d7dc81ec2b809df2aa77fa9a1b065a8382",
+    "tmp/efpg3/receipt.json": "60ce472f3e723ba555168ad3b9e8eedea75247fde761aa3974a7b8bbc6cc9373",
+    "tmp/efpg3/tests.log": "feb337d2842c0aeb356e105fa0aa5d43183d9f8ec972dbd38f798dc5df9483cf",
+    "tmp/ert3/receipt.json": "b6c11d16c09c70e84e52ec9dc8fe5aa8b4e6e60896a78e37fc593d2fbef3349e",
+    "tmp/evidence-final-cost/model-snapshot.json": "5fe567f26db701aa93e9afcdb29e31d6eb8b5217fa6d691eb9e97b02fd00170b",
+    "tmp/evidence-candidates-draft/all-v2.json": "7868d034f808785ac34ed379e5a630e0e5787e837890fe655a3cf55b03c212f6",
+    "tmp/evidence-candidates-draft/semantic-review-receipt.json": "f8bac322d2de3c1e8a2d927299545e1c5e4887c1319c1844643e76fefbdda0fb",
+    "tmp/evidence-exposure-recheck/directory-access-current.json": "54851d927cb1b37abafe96b3c7f9d9342d5722dd58096ccc02509c6f0790ebd7"
+  },
+  "engineering": {
+    "offline": {
+      "passed": 2333,
+      "skipped": 21,
+      "deselected": 9
+    },
+    "postgres": {
+      "passed": 17,
+      "skipped": 1,
+      "cleanup": true,
+      "unexecuted_parser_exchange": "outside_module_scope"
+    },
+    "isolated_runtime": {
+      "revision": "91f5144d4435d9234b4a56acdaeee46b97bfc854",
+      "api_worker_fingerprints_match_current": true,
+      "health_ready": true,
+      "cleanup": true,
+      "business_services_deployed": false
+    }
+  },
+  "corpus": {
+    "draft_cases": 40,
+    "positive": 30,
+    "boundary": 10,
+    "sources": 6,
+    "collections": 3,
+    "source_qualified_gold": 113,
+    "review_type": "self_source_review",
+    "independence_verified": false,
+    "formal_frozen": false,
+    "historical_directories_unreadable": 18
+  },
+  "money": {
+    "authorization_cny": 25.0,
+    "conservative_occupancy_cny": 24.489489,
+    "remaining_cny": 0.510511,
+    "new_paid_calls_authorized": false,
+    "supplier_invoice_verified": false
+  },
+  "unmet": [
+    "historical_source_exposure_audit",
+    "formal_pre_exposure_freeze",
+    "reviewed_stage_fee_envelopes_and_new_authorization",
+    "three_live_diagnostics",
+    "forty_case_live_formal_run",
+    "at_least_100_distinct_delivered_fact_reviews",
+    "all_formal_quality_gates",
+    "final_bound_acceptance_report"
+  ]
+}

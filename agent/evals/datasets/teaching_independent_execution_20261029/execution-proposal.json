@@ -1,0 +1,44 @@
+{
+  "schema_version": "independent-two-stage-execution-v1",
+  "revision": "be67d1eaa070f86239c789af86930cf9c503cfe6",
+  "manifest_sha256": "89ed96419136caa7f6436a0e8549d5550e327758a9487d69a3392f3000c6a6d6",
+  "original_manifest_sha256": "febf83b0ed297f0bb362ee58285a870654ea40a3271d91d4603e40b60ad47815",
+  "only_manifest_revision_fields_changed": true,
+  "cases_per_stage": 40,
+  "stages": [
+    "baseline",
+    "candidate"
+  ],
+  "attempts_per_stage": 1,
+  "budget_policy": "hard-cap-trial",
+  "explicit_trial_ceiling_cny": "15",
+  "hard_cap_per_stage_including_embedding_cny": "15",
+  "total_hard_cap_including_embedding_cny": "30",
+  "network": false,
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "additional_authorization_cny": "0",
+  "authorization_ledger_relative_path": "tmp\\rag-teaching-additional-20261029\\authorization-additional-50cny.sqlite3",
+  "authorization_ledger_sha256": "2a41dceecea482fb185cad9c1134cc7d5d75a5fd27115002b6667ac9808606bc",
+  "accounting_before": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 2.0616975,
+    "remaining_cny": {
+      "baseline": 18.0,
+      "candidate": 20.0,
+      "development": 2.94803,
+      "embedding": 2.9902725,
+      "reserve": 4.0
+    }
+  },
+  "full_worst_case_envelope_covered": false,
+  "completion_guaranteed": false,
+  "partial_run_is_not_acceptance": true,
+  "authorization_granted": false,
+  "requires_explicit_execution_approval": true,
+  "provider_calls": 0,
+  "scoring": "Require complete 40-task stage, bound source review of >=100 distinct facts, Recall@5>=90%, citation support>=95%, required coverage>=90%, delivery>=90%, boundaries 10/10. No tuning on held-out answers.",
+  "remaining_limits": "Development used real frozen model outputs with subsequent deterministic postprocess review; latest postprocess has no new generation run. Web source smoke is separate; this offline evaluation does not verify network generation or video/export/login."
+}

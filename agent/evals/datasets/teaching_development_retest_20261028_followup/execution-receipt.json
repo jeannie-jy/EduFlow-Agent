@@ -1,0 +1,70 @@
+{
+  "schema_version": "development-followup-execution-v1",
+  "suite_sha256": "50315fa6f2018b953b5af74c2324bb34d1bc2af27bf1cb9d91f2eb9cfb3865c5",
+  "revision": "3da7713771a3977791bb0eb088fd29a659ddc94d",
+  "mode": "candidate",
+  "authorization_applied": true,
+  "authorized_run_count": 1,
+  "executed_run_count": 1,
+  "automatic_reruns": 0,
+  "run_directory": "tmp/rag-retest-checkout-3da7713/tmp/teaching-retest-followup-candidate-1",
+  "report_sha256": "56f26918d4d34879cd1eed648b26039a21c2d0118fe9c81c4a7953fb07c065bc",
+  "cost_ledger_sha256": "f7b96d6cef50ee25725d81f1eb7657afb3cf75499b78b6abf007868305a2c23f",
+  "response_sha256": {
+    "response-0051.json": "99e840e432a2eba4ba30acc25a9b754db388df20d3fa5477f31777c7f19547e4",
+    "response-0052.json": "ae15afdd2c6e6d8a9f1fa5114cfe73190bf4bbbf9a303f89f9bfb874514424af"
+  },
+  "execution_log_sha256": "e724ea888ad642b60ce7ba37e6cbd4043e9d9811f1ddea50ae42c132fe501b62",
+  "expected_cases": 3,
+  "completed_cases": 0,
+  "attempted_cases": [
+    "retest_bubble_scope"
+  ],
+  "unattempted_cases": [
+    "retest_bfs_discovery",
+    "retest_dijkstra_updates"
+  ],
+  "run_complete": false,
+  "stop_reason": "task_scope_review_rejected",
+  "budget_stopped": false,
+  "conservative_usage_upper_cny_including_embedding": "0.022321000",
+  "provider_invoice_checked": false,
+  "hard_cap_cny_including_embedding": "1.5",
+  "provider_calls": {
+    "embedding": 50,
+    "generation": 2
+  },
+  "unknown_usage_count": 0,
+  "complete_usage_receipt_count": 52,
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "runtime_flags": {
+    "agentic_rag_enabled": true,
+    "agentic_open_rag_enabled": false,
+    "web_search_enabled": false,
+    "teaching_evidence_enabled": true
+  },
+  "database_cleaned": true,
+  "temporary_database_count_verified": 0,
+  "cleanup_verification": "Read-only pg_database count for public_teaching_% returned 0 after this run.",
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "semantic_review_complete": false,
+  "release_passed": false,
+  "new_independent_sources_consumed": false,
+  "local_reranker_and_fact_revision_reached": false,
+  "final_readonly_accounting": {
+    "available": true,
+    "policy": "teaching-retest-followup-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 47.862836,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 1.480038,
+      "embedding": 0.1926705,
+      "reserve": 0.4644555
+    }
+  }
+}

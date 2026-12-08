@@ -1,0 +1,33 @@
+{
+  "schema_version": "agentic-enablement-development-execution-proposal-v1",
+  "suite_sha256": "3f92a0f85fce09d50c3b713e7803d36f6b00e4b281ce8812b1d5243ecd80ef6d",
+  "revision": "fc24b69a8858516cf958fa0be7ff77935e872ef2",
+  "authorization_granted": false,
+  "requires_explicit_user_authorization": true,
+  "additional_authorization_cny": "0",
+  "allocation_changes": false,
+  "authorization_ledger_sha256": "40fe7dd1fad0c1c744affe4ad9d44f81b05e4caf7a16ae02a95766e0f9fc4f53",
+  "original_accounting": {
+    "available": true,
+    "policy": "teaching-retest-followup-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 47.862836,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 1.480038,
+      "embedding": 0.1926705,
+      "reserve": 0.4644555
+    }
+  },
+  "modes": [
+    "candidate"
+  ],
+  "run_count": 1,
+  "case_count": 3,
+  "hard_cap_including_embedding_cny": "1.45",
+  "stop_before_unreservable_request": true,
+  "completion_guaranteed": false,
+  "independent_acceptance": false,
+  "purpose": "Verify bounded scope replanning and complete available old-material teaching workflows with the updated per-case refusal diagnostics; no unseen sources or web calls."
+}

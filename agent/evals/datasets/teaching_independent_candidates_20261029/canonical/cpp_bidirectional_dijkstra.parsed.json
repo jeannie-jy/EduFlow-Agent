@@ -1,0 +1,312 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "4dc3393b27db373b12e40d2db316d2f32a951eb51f879db87e8fed4efaf0307a",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "/**\n * @file\n * @brief [Bidirectional Dijkstra Shortest Path Algorithm]\n * (https://www.coursera.org/learn/algorithms-on-graphs/lecture/7ml18/bidirectional-dijkstra)\n *\n * @author [Marinovksy](http://github.com/Marinovsky)\n *\n * @details\n * This is basically the same Dijkstra Algorithm but faster because it goes from\n * the source to the target and from target to the source and stops when\n * finding a vertex visited already by the direct search or the reverse one.\n * Here some simulations of it:\n * https://www.youtube.com/watch?v=DINCL5cd_w0&t=24s\n */\n\n#include <cassert>   /// for assert\n#include <cstdint>\n#include <iostream>  /// for io operations\n#include <limits>    /// for variable INF\n#include <queue>     /// for the priority_queue of distances\n#include <utility>   /// for make_pair function\n#include <vector>    /// for store the graph, the distances, and the path\n\nconstexpr int64_t INF = std::numeric_limits<int64_t>::max();\n\n/**\n * @namespace graph\n * @brief Graph Algorithms\n */\nnamespace graph {\n/**\n * @namespace bidirectional_dijkstra\n * @brief Functions for [Bidirectional Dijkstra Shortest Path]\n * (https://www.coursera.org/learn/algorithms-on-graphs/lecture/7ml18/bidirectional-dijkstra)\n * algorithm\n */\nnamespace bidirectional_dijkstra {\n/**\n * @brief Function that add edge between two nodes or vertices of graph\n *\n * @param adj1 adjacency list for the direct search\n * @param adj2 adjacency list for the reverse search\n * @param u any node or vertex of graph\n * @param v any node or vertex of graph\n */\nvoid addEdge(std::vector<std::vector<std::pair<uint64_t, uint64_t>>> *adj1,\n             std::vector<std::vector<std::pair<uint64_t, uint64_t>>> *adj2,\n             uint64_t u, uint64_t v, uint64_t w) {\n    (*adj1)[u - 1].push_back(std::make_pair(v - 1, w));\n    (*adj2)[v - 1].push_back(std::make_pair(u - 1, w));\n    // (*adj)[v - 1].push_back(std::make_pair(u - 1, w));\n}\n/**\n * @brief This function returns the shortest distance from the source\n * to the target if there is path between vertices 's' and 't'.\n *\n * @param workset_ vertices visited in the search\n * @param distance_ vector of distances from the source to the target and\n * from the target to the source\n *\n */\nuint64_t Shortest_Path_Distance(\n    const std::vector<uint64_t> &workset_,\n    const std::vector<std::vector<uint64_t>> &distance_) {\n    int64_t distance = INF;\n    for (uint64_t i : workset_) {\n        if (distance_[0][i] + distance_[1][i] < distance) {\n            distance = distance_[0][i] + distance_[1][i];\n        }\n    }\n    return distance;\n}\n\n/**\n * @brief Function runs the dijkstra algorithm for some source vertex and\n * target vertex in the graph and returns the shortest distance of target\n * from the source.\n *\n * @param adj1 input graph\n * @param adj2 input graph reversed\n * @param s source vertex\n * @param t target vertex\n *\n * @return shortest distance if target is reachable from source else -1 in\n * case if target is not reachable from source.\n */\nint Bidijkstra(std::vector<std::vector<std::pair<uint64_t, uint64_t>>> *adj1,\n               std::vector<std::vector<std::pair<uint64_t, uint64_t>>> *adj2,\n               uint64_t s, uint64_t t) {\n    /// n denotes the number of vertices in graph\n    uint64_t n = adj1->size();\n\n    /// setting all the distances initially to INF\n    std::vector<std::vector<uint64_t>> dist(2, std::vector<uint64_t>(n, INF));\n\n    /// creating a a vector of min heap using priority queue\n    /// pq[0] contains the min heap for the direct search\n    /// pq[1] contains the min heap for the reverse search\n\n    /// first element of pair contains the distance\n    /// second element of pair contains the vertex\n    std::vector<\n        std::priority_queue<std::pair<uint64_t, uint64_t>,\n                            std::vector<std::pair<uint64_t, uint64_t>>,\n                            std::greater<std::pair<uint64_t, uint64_t>>>>\n        pq(2);\n    /// vector for store the nodes or vertices in the shortest path\n    std::vector<uint64_t> workset(n);\n    /// vector for store the nodes or vertices visited\n    std::vector<bool> visited(n);\n\n    /// pushing the source vertex 's' with 0 distance in pq[0] min heap\n    pq[0].push(std::make_pair(0, s));\n\n    /// marking the distance of source as 0\n    dist[0][s] = 0;\n\n    /// pushing the target vertex 't' with 0 distance in pq[1] min heap\n    pq[1].push(std::make_pair(0, t));\n\n    /// marking the distance of target as 0\n    dist[1][t] = 0;\n\n    while (true) {\n        /// direct search\n\n        // If pq[0].size() is equal to zero then the node/ vertex is not\n        // reachable from s\n        if (pq[0].size() == 0) {\n            break;\n        }\n        /// second element of pair denotes the node / vertex\n        uint64_t currentNode = pq[0].top().second;\n\n        /// first element of pair denotes the distance\n        uint64_t currentDist = pq[0].top().first;\n\n        pq[0].pop();\n\n        /// for all the reachable vertex from the currently exploring vertex\n        /// we will try to minimize the distance\n        for (std::pair<int, int> edge : (*adj1)[currentNode]) {\n            /// minimizing distances\n            if (currentDist + edge.second < dist[0][edge.first]) {\n                dist[0][edge.first] = currentDist + edge.second;\n                pq[0].push(std::make_pair(dist[0][edge.first], edge.first));\n            }\n        }\n        // store the processed node/ vertex\n        workset.push_back(currentNode);\n\n        /// check if currentNode has already been visited\n        if (visited[currentNode] == 1) {\n            return Shortest_Path_Distance(workset, dist);\n        }\n        visited[currentNode] = true;\n        /// reversed search\n\n        // If pq[1].size() is equal to zero then the node/ vertex is not\n        // reachable from t\n        if (pq[1].size() == 0) {\n            break;\n        }\n        /// second element of pair denotes the node / vertex\n        currentNode = pq[1].top().second;\n\n        /// first element of pair denotes the distance\n        currentDist = pq[1].top().first;\n\n        pq[1].pop();\n\n        /// for all the reachable vertex from the currently exploring vertex\n        /// we will try to minimize the distance\n        for (std::pair<int, int> edge : (*adj2)[currentNode]) {\n            /// minimizing distances\n            if (currentDist + edge.second < dist[1][edge.first]) {\n                dist[1][edge.first] = currentDist + edge.second;\n                pq[1].push(std::make_pair(dist[1][edge.first], edge.first));\n            }\n        }\n        // store the processed node/ vertex\n        workset.push_back(currentNode);\n\n        /// check if currentNode has already been visited\n        if (visited[currentNode] == 1) {\n            return Shortest_Path_Distance(workset, dist);\n        }\n        visited[currentNode] = true;\n    }\n    return -1;\n}\n}  // namespace bidirectional_dijkstra\n}  // namespace graph\n\n/**\n * @brief Function to test the\n * provided algorithm above\n * @returns void\n */\nstatic void tests() {\n    std::cout << \"Initiatinig Predefined Tests...\" << std::endl;\n    std::cout << \"Initiating Test 1...\" << std::endl;\n    std::vector<std::vector<std::pair<uint64_t, uint64_t>>> adj1_1(\n        4, std::vector<std::pair<uint64_t, uint64_t>>());\n    std::vector<std::vector<std::pair<uint64_t, uint64_t>>> adj1_2(\n        4, std::vector<std::pair<uint64_t, uint64_t>>());\n    graph::bidirectional_dijkstra::addEdge(&adj1_1, &adj1_2, 1, 2, 1);\n    graph::bidirectional_dijkstra::addEdge(&adj1_1, &adj1_2, 4, 1, 2);\n    graph::bidirectional_dijkstra::addEdge(&adj1_1, &adj1_2, 2, 3, 2);\n    graph::bidirectional_dijkstra::addEdge(&adj1_1, &adj1_2, 1, 3, 5);\n\n    uint64_t s = 1, t = 3;\n    assert(graph::bidirectional_dijkstra::Bidijkstra(&adj1_1, &adj1_2, s - 1,\n                                                     t - 1) == 3);\n    std::cout << \"Test 1 Passed...\" << std::endl;\n\n    s = 4, t = 3;\n    std::cout << \"Initiating Test 2...\" << std::endl;\n    assert(graph::bidirectional_dijkstra::Bidijkstra(&adj1_1, &adj1_2, s - 1,\n                                                     t - 1) == 5);\n    std::cout << \"Test 2 Passed...\" << std::endl;\n\n    std::vector<std::vector<std::pair<uint64_t, uint64_t>>> adj2_1(\n        5, std::vector<std::pair<uint64_t, uint64_t>>());\n    std::vector<std::vector<std::pair<uint64_t, uint64_t>>> adj2_2(\n        5, std::vector<std::pair<uint64_t, uint64_t>>());\n    graph::bidirectional_dijkstra::addEdge(&adj2_1, &adj2_2, 1, 2, 4);\n    graph::bidirectional_dijkstra::addEdge(&adj2_1, &adj2_2, 1, 3, 2);\n    graph::bidirectional_dijkstra::addEdge(&adj2_1, &adj2_2, 2, 3, 2);\n    graph::bidirectional_dijkstra::addEdge(&adj2_1, &adj2_2, 3, 2, 1);\n    graph::bidirectional_dijkstra::addEdge(&adj2_1, &adj2_2, 2, 4, 2);\n    graph::bidirectional_dijkstra::addEdge(&adj2_1, &adj2_2, 3, 5, 4);\n    graph::bidirectional_dijkstra::addEdge(&adj2_1, &adj2_2, 5, 4, 1);\n    graph::bidirectional_dijkstra::addEdge(&adj2_1, &adj2_2, 2, 5, 3);\n    graph::bidirectional_dijkstra::addEdge(&adj2_1, &adj2_2, 3, 4, 4);\n\n    s = 1, t = 5;\n    std::cout << \"Initiating Test 3...\" << std::endl;\n    assert(graph::bidirectional_dijkstra::Bidijkstra(&adj2_1, &adj2_2, s - 1,\n                                                     t - 1) == 6);\n    std::cout << \"Test 3 Passed...\" << std::endl;\n    std::cout << \"All Test Passed...\" << std::endl << std::endl;\n}\n\n/**\n * @brief Main function\n * @returns 0 on exit\n */\nint main() {\n    tests();  // running predefined tests\n    uint64_t vertices = uint64_t();\n    uint64_t edges = uint64_t();\n    std::cout << \"Enter the number of vertices : \";\n    std::cin >> vertices;\n    std::cout << \"Enter the number of edges : \";\n    std::cin >> edges;\n\n    std::vector<std::vector<std::pair<uint64_t, uint64_t>>> adj1(\n        vertices, std::vector<std::pair<uint64_t, uint64_t>>());\n    std::vector<std::vector<std::pair<uint64_t, uint64_t>>> adj2(\n        vertices, std::vector<std::pair<uint64_t, uint64_t>>());\n\n    uint64_t u = uint64_t(), v = uint64_t(), w = uint64_t();\n    std::cout << \"Enter the edges by three integers in this form: u v w \"\n              << std::endl;\n    std::cout << \"Example: if there is and edge between node 1 and node 4 with \"\n                 \"weight 7 enter: 1 4 7, and then press enter\"\n              << std::endl;\n    while (edges--) {\n        std::cin >> u >> v >> w;\n        graph::bidirectional_dijkstra::addEdge(&adj1, &adj2, u, v, w);\n        if (edges != 0) {\n            std::cout << \"Enter the next edge\" << std::endl;\n        }\n    }\n\n    uint64_t s = uint64_t(), t = uint64_t();\n    std::cout\n        << \"Enter the source node and the target node separated by a space\"\n        << std::endl;\n    std::cout << \"Example: If the source node is 5 and the target node is 6 \"\n                 \"enter: 5 6 and press enter\"\n              << std::endl;\n    std::cin >> s >> t;\n    int dist =\n        graph::bidirectional_dijkstra::Bidijkstra(&adj1, &adj2, s - 1, t - 1);\n    if (dist == -1) {\n        std::cout << \"Target not reachable from source\" << std::endl;\n    } else {\n        std::cout << \"Shortest Path Distance : \" << dist << std::endl;\n    }\n\n    return 0;\n}\n",
+      "blocks": [
+        {
+          "block_id": "4a2b71723466a5e4509da946e190d246dcbd024ba4cc9356a9721852f0a35859",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 557,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "9d1aac20b366b06c564a534292f9a713a8ecd4a5ff93ab55e472bdf07aac9c64",
+          "kind": "paragraph",
+          "start": 559,
+          "end": 881,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "62fe97de63b6737f4f89f592dc563f79e0061a94fb13b628a18b608b7e672163",
+          "kind": "paragraph",
+          "start": 883,
+          "end": 943,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "be29b45a3f03ae9390e77b0377fc2131ecccf44d029a45627345e7cd535130fe",
+          "kind": "paragraph",
+          "start": 945,
+          "end": 2569,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "cc4f4fa2c65f41a0a7baa2125ec2ca5ae1b7cbd070914d9ad8d90f96d07b9e7a",
+          "kind": "paragraph",
+          "start": 2571,
+          "end": 3268,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "870d1c42330dbec980ecde1895d667fd79dccec7088f5ebf048b947f9685580e",
+          "kind": "paragraph",
+          "start": 3270,
+          "end": 3399,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "2dd53f67922f10dab1cb3e1db6e211fcf5a46c87d133d7c635f6c1500256cdc7",
+          "kind": "paragraph",
+          "start": 3401,
+          "end": 3578,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "1229e4fdbd19b12a9a97e5323bbac3e5ad36ea027134335171cd9e3abfc14f21",
+          "kind": "paragraph",
+          "start": 3580,
+          "end": 4114,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "851886fbe4dd1ad9423c26954a606eca9f1465ff708d5645072eeac595418bf4",
+          "kind": "paragraph",
+          "start": 4116,
+          "end": 4225,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "f50228c4eef94ed8829139690b4be18f7b55e8825d8828b2b8d96e1420ba152e",
+          "kind": "paragraph",
+          "start": 4227,
+          "end": 4290,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "c48455b9fed2ef164a6859e6eb8e6dbb109738fe0b985459328ec0b5a35bc95e",
+          "kind": "paragraph",
+          "start": 4292,
+          "end": 4401,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "f3f90b40a0f412360612ab60742317813d901a26d52f6e76ea36c70e03a99a1f",
+          "kind": "paragraph",
+          "start": 4403,
+          "end": 4466,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "b045d502e7b295e40182b4189b8731a9214ab739304812b3bc7c68ff7fd43d46",
+          "kind": "paragraph",
+          "start": 4468,
+          "end": 4512,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "d908183575081b3c72ae36fcb5ef924e260a2ee9916b82256ada0747d8a02356",
+          "kind": "paragraph",
+          "start": 4514,
+          "end": 4788,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "21838793f5a245d15d9d33afd72673bcc90bb59fed1b3ab8f552fa41fb7baedc",
+          "kind": "paragraph",
+          "start": 4790,
+          "end": 4894,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "07ca0e4a1136484045904f93c3b709c6c11cfc7bfbc4cf7d7d624f82b4cebe8f",
+          "kind": "paragraph",
+          "start": 4896,
+          "end": 4916,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "da57bed81997926da4a78bb39b0fb6f6f982bb19b117fc2dfe6331b722ddcf0d",
+          "kind": "paragraph",
+          "start": 4918,
+          "end": 5461,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "aa8606c1171b83f38f6c911701069c4b663ce1d4b13003b73bfcf40619ad02dd",
+          "kind": "paragraph",
+          "start": 5463,
+          "end": 5694,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "182e71ec738ba212cecf4174b51fee903e7211e3863b59a7459ba6566a058654",
+          "kind": "paragraph",
+          "start": 5696,
+          "end": 5961,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "4c1088161e11df0e835922cb5106ee3651c7481bff443dc8e62eb940d5313ad9",
+          "kind": "paragraph",
+          "start": 5963,
+          "end": 6058,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "c5bb4c2c3449f8860efc727a9137b6b9524dea9f787cbedd9697ba48ae07f601",
+          "kind": "paragraph",
+          "start": 6060,
+          "end": 6080,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "a7daca8dd9dc3fbf52eb9a6e13f0934110520ecfe6ffeea1ffe337e0182b45a7",
+          "kind": "paragraph",
+          "start": 6082,
+          "end": 6625,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "36aa7f4320694788112a55f6fab4ee2734684351fa54ba179a75926528e28a46",
+          "kind": "paragraph",
+          "start": 6627,
+          "end": 6914,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "20bcfe2d4230f6288dc295ec21acab582c8bf60e266ddba2c45918b54086dc36",
+          "kind": "paragraph",
+          "start": 6916,
+          "end": 7676,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "40a734d80f8fceab994c6c9ee97b0d65faa9e4fe0391dbadb1e5837be3c38390",
+          "kind": "paragraph",
+          "start": 7678,
+          "end": 7899,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "c54e814dd9afd5e27d3f29cde45ef5193ca7cf0cfa88cdb9a2290865d39c8b29",
+          "kind": "paragraph",
+          "start": 7901,
+          "end": 8167,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "009981568da0cbcc472920de1e58b46c0a20d70de12a91a78ac7deeed721ba7e",
+          "kind": "paragraph",
+          "start": 8169,
+          "end": 9059,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "dc70bd98494a66931a51a192c42c1d5517e2bb1092dac44c45fd31b61811a542",
+          "kind": "paragraph",
+          "start": 9061,
+          "end": 9394,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "2386b654497d386255c0fc1855077c1bc891c74db4114d3d53079a3f5d549786",
+          "kind": "paragraph",
+          "start": 9396,
+          "end": 9723,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "1b53e1af43a167d5b6700f3f34c8f37dcd73675f8ebca4f2cbae1f07111bd554",
+          "kind": "paragraph",
+          "start": 9725,
+          "end": 9986,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "d2b7b1e72a47d842ee28baa249596a50dd1e8ebd9376aa16243c53a8f93a0597",
+          "kind": "paragraph",
+          "start": 9988,
+          "end": 10551,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "33170df7f0eacf2c8f17fcbb205c2ae3514391424e2f83abdd70dd249d96c6c0",
+          "kind": "paragraph",
+          "start": 10553,
+          "end": 11161,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        },
+        {
+          "block_id": "3adfa118f0dea68785b47ff20841562b619df2bcf40987ccc44627006d084455",
+          "kind": "paragraph",
+          "start": 11163,
+          "end": 11178,
+          "heading_path": [],
+          "parent_key": "47e3f23c3370a07b179c9d01350975e4e38adbbfb6903d3dee0d9b4b94ef337d",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 11179
+}

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 // ============================================================================
 
 export interface ComparisonAlgorithm {
+  id?: string;
   name: string;
   description: string;
   pros: string[];
@@ -22,7 +23,7 @@ export interface ComparisonData {
   topic: string;
   algorithms: ComparisonAlgorithm[];
   dimensions: string[];
-  comparison_table: Record<string, string>[];
+  comparison_table: (Record<string, unknown> & { dimension: string; values?: Record<string, string> })[];
   scenario_analysis: string;
 }
 
@@ -52,7 +53,7 @@ export function ComparisonView({ data }: ComparisonViewProps) {
       <div>
         <h3 className="text-lg font-bold text-[var(--foreground)]">{topic}</h3>
         <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-          共对比 {algorithms.length} 个算法，{dimensions.length} 个维度
+          共对比 {algorithms.length} 个对象，{dimensions.length} 个维度
         </p>
       </div>
 
@@ -115,12 +116,12 @@ export function ComparisonView({ data }: ComparisonViewProps) {
                 <td className="px-4 py-2.5 font-medium text-[var(--foreground)]">
                   {row.dimension}
                 </td>
-                {algoNames.map((name) => (
+                {algorithms.map((algo) => (
                   <td
-                    key={name}
+                    key={algo.id ?? algo.name}
                     className="px-4 py-2.5 text-[var(--foreground)]/80"
                   >
-                    {row[name] ?? "—"}
+                    {String(row.values?.[algo.id ?? ""] ?? row[algo.name] ?? "—")}
                   </td>
                 ))}
               </tr>

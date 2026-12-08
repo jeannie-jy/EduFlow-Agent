@@ -1,0 +1,31 @@
+{
+  "status": "revalidation_failed_stopped",
+  "revision": "8619bb1ee1bcb9b58d995315eefb074681b75f9c",
+  "processed_diagnostics": 1,
+  "formal_cases_executed": 0,
+  "planning_failure": {
+    "code": "scope_repair_dropped_required_question",
+    "repair_attempts": 1,
+    "review_attempts": 1
+  },
+  "database_cleaned": true,
+  "conservative_run_cny": 0.068845,
+  "cumulative_authorization_cny": 42,
+  "cumulative_occupancy_cny": 24.7921945,
+  "remaining_cny": 17.2078055,
+  "provider_requests": 34,
+  "usage_complete": true,
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "source_review_status": "planning stopped before facts or visual generation",
+  "failure_analysis": "Protected question text and material kind were retained; the teacher quote contracted from the full sentence to a valid contained span. The server rejected before second review because its nesting check only allowed expansion.",
+  "no_automatic_retry": true,
+  "quality_passed": false,
+  "evidence_sha256": {
+    "report.json": "904ceb225fcb212ebd2c1498a6b40eb4d4f4997faf98aa276f9b10e9803c4d32",
+    "cost-ledger.json": "075c52aa73adc139eb769a13dc88ff7702fa8338ca16090936a91883a96b20b7",
+    "n25_ruby_bubble_05.json": "c662f22f051b0a07f314eea08e752ff33cfc8f4a3556b32deec12bf1aa7d3a9e"
+  },
+  "consent_sha256": "3cdc7824055b88c1b64b772627f0881a08a1c431d1c325e112f8b3737b19464b"
+}

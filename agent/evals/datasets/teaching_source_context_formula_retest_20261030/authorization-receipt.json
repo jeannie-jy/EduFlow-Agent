@@ -1,0 +1,13 @@
+{
+  "user_answer": "批准本次0.60元候选复验",
+  "received_at_utc": "2026-10-30T02:07:13.730859+00:00",
+  "revision": "c2cf2e4523609a2d180aa7f9bb1a48df9969595d",
+  "suite_sha256": "f72e945ad7734a2ba7bf41f40a6b375bd92e6a08b5a173eed1a36febb9aadfc1",
+  "proposal_sha256": "968ed80bd5dfbc45d54bbbe14a650a0c8ede028efb813d52aa082b8d67acbc39",
+  "hard_cap_including_embedding_cny": "0.60",
+  "attempts": 1,
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "network": false,
+  "independent_acceptance": false
+}

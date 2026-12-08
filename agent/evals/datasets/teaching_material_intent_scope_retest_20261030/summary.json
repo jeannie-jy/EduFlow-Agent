@@ -1,0 +1,102 @@
+{
+  "revision": "c796e520c74b859adfdb9bc840dee0c80365712f",
+  "completed_workflow_returns": 2,
+  "run_complete": false,
+  "estimated_conservative_cny": 0.536859,
+  "provider_invoice_checked": false,
+  "budget_stopped": false,
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "request_count": 81,
+  "complete_usage_count": 81,
+  "operations": {
+    "embedding": 63,
+    "generation": 18
+  },
+  "database_cleaned": true,
+  "temporary_database_remaining_count_verified": 0,
+  "original_ledger_unchanged": true,
+  "accounting_after": {
+    "available": true,
+    "policy": "visual-evidence-export-development-20261030",
+    "invoice_verified": false,
+    "occupied_cny": 29.9486305,
+    "remaining_cny": {
+      "baseline": 8.443807,
+      "candidate": 4.063766,
+      "development": 0.601927,
+      "embedding": 2.9418695,
+      "reserve": 4.0
+    }
+  },
+  "actual_visual_outcomes": {
+    "dev_bfs_parallel_boundary": {
+      "visual_audit": {
+        "status": "rejected",
+        "reviewed_artifact_binding": "20fb85224a05eca3dfaa02798d3b921b9dae181be16840c3ff2f3841cb9e41e2",
+        "artifact_binding": "8b099e36c7e44db95a641c25aac6257cccb62f9342db942cdf849fc9c1430328",
+        "review_input_sha256": "94a55328894eec01ee74a8f466583a0e23dc4615d15d50b797c3b0321bb8c546",
+        "reviews": [
+          {
+            "frame_id": "f_001",
+            "verdict": "supported",
+            "reason": "字段声明、search内对实例字段add、无static及无外部共享容器均由Fc899/F07d/Fe87及R1-R3支持；表格与高亮对应同一字段声明与add操作。"
+          },
+          {
+            "frame_id": "f_002",
+            "verdict": "unsupported",
+            "reason": "Fde895仅称所引search片段未出现同步手段，不能推出整个文件无锁/原子类/并发容器；表格“文件中的情况”超出引用范围，公式结论亦超出事实。"
+          }
+        ],
+        "semantic_entailment_verified": false,
+        "release_authority": false
+      },
+      "rejected_visuals_suppressed": true,
+      "missing_component_ids": [],
+      "generation_stop_reason": "visual_evidence_unverified",
+      "manual_semantic_and_pixel_acceptance_completed": false
+    },
+    "dev_bubble_recursive_scope": {
+      "visual_audit": {
+        "status": "advisory_supported",
+        "reviewed_artifact_binding": "b9bcc150af6d13dd66f853df6a2ce8f15752d9c9a6c998c250871096cdfeabe0",
+        "artifact_binding": "b9bcc150af6d13dd66f853df6a2ce8f15752d9c9a6c998c250871096cdfeabe0",
+        "review_input_sha256": "b1d5139e7abbc06822199b5985bf973fcb1ae16e26445bc34875ba95f62c2ab5",
+        "reviews": [
+          {
+            "frame_id": "f_001",
+            "verdict": "supported",
+            "reason": "代码块与R1一致，高亮第2-3行对应n==1判断；公式n==1⇒base case与事实Fe104一致，状态仅示意。"
+          },
+          {
+            "frame_id": "f_002",
+            "verdict": "supported",
+            "reason": "高亮第3-4行对应n==1时return，与R1及事实F45一致；表格标注教学构造示意，取值n=1与前提相符。"
+          },
+          {
+            "frame_id": "f_003",
+            "verdict": "supported",
+            "reason": "代码块与R4循环及R2递归调用一致，高亮覆盖扫描与n-1调用；参数表标注构造示意，与事实F520、F9bf相符。"
+          },
+          {
+            "frame_id": "evidence_004",
+            "verdict": "supported",
+            "reason": "表格仅复述事实Fc212原文，含初始n为元素个数且n>=1、每次减1收敛至n==1，与R1/R2引用一致。"
+          }
+        ],
+        "semantic_entailment_verified": false,
+        "release_authority": false
+      },
+      "rejected_visuals_suppressed": false,
+      "missing_component_ids": [
+        "g2.c1"
+      ],
+      "generation_stop_reason": null,
+      "manual_semantic_and_pixel_acceptance_completed": false
+    }
+  },
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "default_flags_changed": false,
+  "diagnosis": "BFS rejected for quoted-fragment claims broadened to whole-file claims. Bubble visuals advisory-supported but scan component g2.c1 missing; original module error incorrectly called this visual failure. Java planning rejected. Preserve all historical results."
+}

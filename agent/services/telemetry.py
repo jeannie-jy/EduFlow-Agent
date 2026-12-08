@@ -26,6 +26,8 @@ _http_durations: deque[float] = deque(maxlen=2000)
 class LLMBudgetExceededError(RuntimeError):
     """A workflow consumed its configured request-level LLM budget."""
 
+    code = "budget_exceeded"
+
 
 @dataclass
 class LLMBudgetState:
@@ -44,6 +46,17 @@ _llm_budget_var: contextvars.ContextVar[LLMBudgetState | None] = contextvars.Con
 _llm_budget_limits_var: contextvars.ContextVar[tuple[int, float] | None] = contextvars.ContextVar(
     "llm_budget_limits", default=None
 )
+_module_usage: contextvars.ContextVar[dict | None] = contextvars.ContextVar("module_usage", default=None)
+
+
+@contextmanager
+def measure_llm_usage() -> Iterator[dict]:
+    usage = {"calls": 0, "tokens": 0, "cost_usd": 0.0}
+    token = _module_usage.set(usage)
+    try:
+        yield usage
+    finally:
+        _module_usage.reset(token)
 
 
 def current_llm_budget_limits() -> tuple[int, float] | None:
@@ -74,6 +87,10 @@ def record_llm_call(
     endpoint: str | None = None,
     prompt_version: str | None = None,
 ) -> None:
+    if usage := _module_usage.get():
+        usage["calls"] += 1
+        usage["tokens"] += input_tokens + output_tokens
+        usage["cost_usd"] += estimated_cost_usd
     with _lock:
         _counters["llm_calls_total"] += 1
         _counters["llm_input_tokens_total"] += input_tokens

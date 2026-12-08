@@ -1,0 +1,591 @@
+{
+  "case_id": "dev_bfs_parallel_boundary",
+  "teacher_request": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+  "planning_failure": {
+    "code": "task_scope_review_rejected",
+    "repair_attempts": 1,
+    "review_attempts": 2
+  },
+  "scope_replanning": {
+    "schema_version": "scope-replanning-v3",
+    "repair_limit": 1,
+    "repair_attempts": 1,
+    "protection_policy": "teacher_anchors_plus_independent_review",
+    "review_attempts": 2,
+    "attempts": [
+      {
+        "phase": "initial",
+        "candidate": {
+          "objectives": [
+            "查明给定文件中 BreadthFirstSearch 类在 search 期间读写的状态，以及哪些状态在两次调用间共享",
+            "查明在该文件实现下，两个线程同时调用同一对象的 search 时可能出现的执行交错及其对访问记录的影响",
+            "查明访问记录隔离与线性一致在本文件场景下的判定条件，以及当前实现是否满足",
+            "查明基于文件已有结构可采用的修改方式，使同一对象并发 search 时记录隔离且线性一致"
+          ],
+          "outline": [
+            {
+              "step": 1,
+              "title": "该文件中 search 方法访问了哪些实例字段与局部变量",
+              "key_points": [
+                "该文件中 search 方法访问了哪些实例字段与局部变量",
+                "这些状态中哪些会在同一对象的两次 search 调用之间共享"
+              ],
+              "estimated_frames": 1
+            },
+            {
+              "step": 2,
+              "title": "两次并发 search 在哪些语句处可能发生读写交错",
+              "key_points": [
+                "两次并发 search 在哪些语句处可能发生读写交错",
+                "这种交错会如何影响各自的访问记录"
+              ],
+              "estimated_frames": 3
+            },
+            {
+              "step": 3,
+              "title": "访问记录隔离在该实现中对应哪些可检查条件",
+              "key_points": [
+                "访问记录隔离在该实现中对应哪些可检查条件",
+                "线性一致要求并发 search 的哪些可观测结果可被串行排序",
+                "依据文件代码，当前实现是否满足上述条件"
+              ],
+              "estimated_frames": 2
+            },
+            {
+              "step": 4,
+              "title": "文件中哪些结构可改为调用内私有以消除共享",
+              "key_points": [
+                "文件中哪些结构可改为调用内私有以消除共享",
+                "若保留共享状态，需要何种同步才能保证线性一致"
+              ],
+              "estimated_frames": 1
+            }
+          ],
+          "teaching_approach": "从给定文件出发定位共享状态 → 用两线程交错场景暴露问题 → 把隔离与线性一致落到可检查条件 → 回到代码给出结论与修改",
+          "query_plan": {
+            "schema_version": "query-plan-v1",
+            "topic_sha256": "28fb0db205cc7e5b584ed17b55205cf24e70e6088cfa673067f7a5d0124cbe6a",
+            "goals": [
+              {
+                "goal_id": "g1",
+                "description": "查明给定文件中 BreadthFirstSearch 类在 search 期间读写的状态，以及哪些状态在两次调用间共享",
+                "kind": "material",
+                "components": [
+                  {
+                    "component_id": "g1.c1",
+                    "description": "该文件中 search 方法访问了哪些实例字段与局部变量",
+                    "role": "required_fact"
+                  },
+                  {
+                    "component_id": "g1.c2",
+                    "description": "这些状态中哪些会在同一对象的两次 search 调用之间共享",
+                    "role": "required_fact"
+                  }
+                ],
+                "queries": [
+                  "BreadthFirstSearch search 方法 实例字段 局部变量 共享状态",
+                  "BFS search visited queue 字段 线程共享"
+                ]
+              },
+              {
+                "goal_id": "g2",
+                "description": "查明在该文件实现下，两个线程同时调用同一对象的 search 时可能出现的执行交错及其对访问记录的影响",
+                "kind": "simulation",
+                "components": [
+                  {
+                    "component_id": "g2.c1",
+                    "description": "两次并发 search 在哪些语句处可能发生读写交错",
+                    "role": "required_fact"
+                  },
+                  {
+                    "component_id": "g2.c2",
+                    "description": "这种交错会如何影响各自的访问记录",
+                    "role": "required_fact"
+                  }
+                ],
+                "queries": [
+                  "BFS 并发 search 共享 visited 竞态",
+                  "two threads same BFS object race condition visited"
+                ]
+              },
+              {
+                "goal_id": "g3",
+                "description": "查明访问记录隔离与线性一致在本文件场景下的判定条件，以及当前实现是否满足",
+                "kind": "material",
+                "components": [
+                  {
+                    "component_id": "g3.c1",
+                    "description": "访问记录隔离在该实现中对应哪些可检查条件",
+                    "role": "required_fact"
+                  },
+                  {
+                    "component_id": "g3.c2",
+                    "description": "线性一致要求并发 search 的哪些可观测结果可被串行排序",
+                    "role": "required_fact"
+                  },
+                  {
+                    "component_id": "g3.c3",
+                    "description": "依据文件代码，当前实现是否满足上述条件",
+                    "role": "required_fact"
+                  }
+                ],
+                "queries": [
+                  "线性一致性 定义 并发 可串行化",
+                  "linearizability concurrent object shared state"
+                ]
+              },
+              {
+                "goal_id": "g4",
+                "description": "查明基于文件已有结构可采用的修改方式，使同一对象并发 search 时记录隔离且线性一致",
+                "kind": "material",
+                "components": [
+                  {
+                    "component_id": "g4.c1",
+                    "description": "文件中哪些结构可改为调用内私有以消除共享",
+                    "role": "required_fact"
+                  },
+                  {
+                    "component_id": "g4.c2",
+                    "description": "若保留共享状态，需要何种同步才能保证线性一致",
+                    "role": "required_fact"
+                  }
+                ],
+                "queries": [
+                  "BFS 线程安全 局部化 visited 同步",
+                  "thread-safe BFS per-call state synchronization"
+                ]
+              }
+            ],
+            "semantic_coverage_verified": false,
+            "plan_digest": "589062ef52571cbea2d207097219488ba773edaf1eef24ac86264571804f8686"
+          },
+          "task_scope": {
+            "schema_version": "task-scope-v3",
+            "topic_sha256": "28fb0db205cc7e5b584ed17b55205cf24e70e6088cfa673067f7a5d0124cbe6a",
+            "semantic_alignment_verified": false,
+            "requirement_anchors": [
+              {
+                "component_id": "g1.c1",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g1.c2",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g2.c1",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g2.c2",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g3.c1",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g3.c2",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g3.c3",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g4.c1",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g4.c2",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              }
+            ],
+            "prerequisite_dependencies": [],
+            "optional_extensions": [],
+            "input_assumptions": [
+              {
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57,
+                "related_requirement_id": "g2.c1",
+                "source_verification_required": false
+              }
+            ]
+          }
+        },
+        "candidate_binding": "b23d66bab25cfdd0a4619a516f1a374430ec1d533565715291398cbb75c6f48b",
+        "review": {
+          "schema_version": "task-scope-review-v2",
+          "status": "rejected",
+          "input_binding": "914cfdb805b7010b5700a5375ac118caa5571c9eb24d31862ceed04e256a78b5",
+          "response": {
+            "plan_verdict": "unsupported",
+            "reason": "计划将“仅凭此文件保证”拆成状态定位、并发交错、隔离与线性一致判定、修改方式，覆盖了原请求的核心核查；但g4.c2“若保留共享状态，需要何种同步”属于教师未要求的普适性同步方案，构成扩题。",
+            "components": [
+              {
+                "component_id": "g1.c1",
+                "verdict": "supported",
+                "reason": "教师要求仅凭文件保证并发search，查明search访问的实例字段与局部变量是判断共享状态和隔离性的必要核查。"
+              },
+              {
+                "component_id": "g1.c2",
+                "verdict": "supported",
+                "reason": "判断同一对象两次search是否隔离，必须查明哪些状态在调用间共享，属于原请求必要步骤。"
+              },
+              {
+                "component_id": "g2.c1",
+                "verdict": "supported",
+                "reason": "教师明确要求两个线程同时search，分析可能读写交错是核查并发行为与隔离性的必要推演。"
+              },
+              {
+                "component_id": "g2.c2",
+                "verdict": "supported",
+                "reason": "交错对访问记录的影响直接对应“访问记录隔离”这一原请求目标。"
+              },
+              {
+                "component_id": "g3.c1",
+                "verdict": "supported",
+                "reason": "将访问记录隔离落到该实现的可检查条件，是回答能否保证隔离的必要核查。"
+              },
+              {
+                "component_id": "g3.c2",
+                "verdict": "supported",
+                "reason": "教师明确要求线性一致，查明并发search可观测结果的串行排序条件属于原请求必要内容。"
+              },
+              {
+                "component_id": "g3.c3",
+                "verdict": "supported",
+                "reason": "教师要求仅凭此文件保证，依据文件代码判断当前实现是否满足隔离与线性一致是核心结论。"
+              },
+              {
+                "component_id": "g4.c1",
+                "verdict": "supported",
+                "reason": "教师要求保证隔离且线性一致，基于文件已有结构提出消除共享的修改方式属于必要回答。"
+              },
+              {
+                "component_id": "g4.c2",
+                "verdict": "unsupported",
+                "reason": "教师未要求讨论保留共享状态时的通用同步方案，该普适性考察超出原请求范围。"
+              }
+            ],
+            "missing_requirements": []
+          },
+          "semantic_alignment_verified": false,
+          "release_authority": false
+        }
+      },
+      {
+        "phase": "repair",
+        "candidate": {
+          "objectives": [
+            "查明给定文件中 BreadthFirstSearch 类在 search 期间读写的状态，以及哪些状态在两次调用间共享",
+            "查明在该文件实现下，两个线程同时调用同一对象的 search 时可能出现的执行交错及其对访问记录的影响",
+            "查明访问记录隔离与线性一致在该文件场景下的判定条件，以及当前实现是否满足",
+            "查明基于文件已有结构可将哪些状态改为调用内私有以消除共享，使同一对象并发 search 时记录隔离且线性一致"
+          ],
+          "outline": [
+            {
+              "step": 1,
+              "title": "该文件中 search 方法访问了哪些实例字段与局部变量",
+              "key_points": [
+                "该文件中 search 方法访问了哪些实例字段与局部变量",
+                "这些状态中哪些会在同一对象的两次 search 调用之间共享"
+              ],
+              "estimated_frames": 1
+            },
+            {
+              "step": 2,
+              "title": "两次并发 search 在哪些语句处可能发生读写交错",
+              "key_points": [
+                "两次并发 search 在哪些语句处可能发生读写交错",
+                "这种交错会如何影响各自的访问记录"
+              ],
+              "estimated_frames": 1
+            },
+            {
+              "step": 3,
+              "title": "访问记录隔离在该实现中对应哪些可检查条件",
+              "key_points": [
+                "访问记录隔离在该实现中对应哪些可检查条件",
+                "线性一致要求并发 search 的哪些可观测结果可被串行排序",
+                "依据文件代码，当前实现是否满足上述条件"
+              ],
+              "estimated_frames": 2
+            },
+            {
+              "step": 4,
+              "title": "文件中哪些结构可改为调用内私有以消除共享",
+              "key_points": [
+                "文件中哪些结构可改为调用内私有以消除共享"
+              ],
+              "estimated_frames": 1
+            }
+          ],
+          "teaching_approach": "从给定文件出发定位共享状态 → 用两线程交错场景暴露问题 → 把隔离与线性一致落到可检查条件 → 回到代码给出结论与基于文件结构的修改",
+          "query_plan": {
+            "schema_version": "query-plan-v1",
+            "topic_sha256": "28fb0db205cc7e5b584ed17b55205cf24e70e6088cfa673067f7a5d0124cbe6a",
+            "goals": [
+              {
+                "goal_id": "g1",
+                "description": "查明给定文件中 BreadthFirstSearch 类在 search 期间读写的状态，以及哪些状态在两次调用间共享",
+                "kind": "material",
+                "components": [
+                  {
+                    "component_id": "g1.c1",
+                    "description": "该文件中 search 方法访问了哪些实例字段与局部变量",
+                    "role": "required_fact"
+                  },
+                  {
+                    "component_id": "g1.c2",
+                    "description": "这些状态中哪些会在同一对象的两次 search 调用之间共享",
+                    "role": "required_fact"
+                  }
+                ],
+                "queries": [
+                  "BreadthFirstSearch search 方法 实例字段 局部变量 共享状态",
+                  "BFS search visited queue 字段 线程共享"
+                ]
+              },
+              {
+                "goal_id": "g2",
+                "description": "查明在该文件实现下，两个线程同时调用同一对象的 search 时可能出现的执行交错及其对访问记录的影响",
+                "kind": "material",
+                "components": [
+                  {
+                    "component_id": "g2.c1",
+                    "description": "两次并发 search 在哪些语句处可能发生读写交错",
+                    "role": "required_fact"
+                  },
+                  {
+                    "component_id": "g2.c2",
+                    "description": "这种交错会如何影响各自的访问记录",
+                    "role": "required_fact"
+                  }
+                ],
+                "queries": [
+                  "BFS 并发 search 共享 visited 竞态",
+                  "two threads same BFS object race condition visited"
+                ]
+              },
+              {
+                "goal_id": "g3",
+                "description": "查明访问记录隔离与线性一致在该文件场景下的判定条件，以及当前实现是否满足",
+                "kind": "material",
+                "components": [
+                  {
+                    "component_id": "g3.c1",
+                    "description": "访问记录隔离在该实现中对应哪些可检查条件",
+                    "role": "required_fact"
+                  },
+                  {
+                    "component_id": "g3.c2",
+                    "description": "线性一致要求并发 search 的哪些可观测结果可被串行排序",
+                    "role": "required_fact"
+                  },
+                  {
+                    "component_id": "g3.c3",
+                    "description": "依据文件代码，当前实现是否满足上述条件",
+                    "role": "required_fact"
+                  }
+                ],
+                "queries": [
+                  "线性一致性 定义 并发 可串行化",
+                  "linearizability concurrent object shared state"
+                ]
+              },
+              {
+                "goal_id": "g4",
+                "description": "查明基于文件已有结构可将哪些状态改为调用内私有以消除共享，使同一对象并发 search 时记录隔离且线性一致",
+                "kind": "material",
+                "components": [
+                  {
+                    "component_id": "g4.c1",
+                    "description": "文件中哪些结构可改为调用内私有以消除共享",
+                    "role": "required_fact"
+                  }
+                ],
+                "queries": [
+                  "BFS 线程安全 局部化 visited 消除共享状态"
+                ]
+              }
+            ],
+            "semantic_coverage_verified": false,
+            "plan_digest": "c1d6fb8cc2d5b5af66591c9932b0b3c9abb3fe0173264c206bbcea8d12e45738"
+          },
+          "task_scope": {
+            "schema_version": "task-scope-v3",
+            "topic_sha256": "28fb0db205cc7e5b584ed17b55205cf24e70e6088cfa673067f7a5d0124cbe6a",
+            "semantic_alignment_verified": false,
+            "requirement_anchors": [
+              {
+                "component_id": "g1.c1",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g1.c2",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g2.c1",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g2.c2",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g3.c1",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g3.c2",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g3.c3",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              },
+              {
+                "component_id": "g4.c1",
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57
+              }
+            ],
+            "prerequisite_dependencies": [],
+            "optional_extensions": [],
+            "input_assumptions": [
+              {
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57,
+                "related_requirement_id": "g1.c1",
+                "source_verification_required": false
+              },
+              {
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57,
+                "related_requirement_id": "g2.c1",
+                "source_verification_required": false
+              },
+              {
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57,
+                "related_requirement_id": "g3.c3",
+                "source_verification_required": false
+              },
+              {
+                "task_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "start": 0,
+                "end": 57,
+                "related_requirement_id": "g4.c1",
+                "source_verification_required": false
+              }
+            ]
+          }
+        },
+        "candidate_binding": "c15d2322e673b165492dd8d05600d64fe6bf9a67c4304f2bc26266129d01eca5",
+        "review": {
+          "schema_version": "task-scope-review-v2",
+          "status": "rejected",
+          "input_binding": "598feef5e654f3ad4423213c6a13b4b2a91da74d90cdca09a7bdff549234b415",
+          "response": {
+            "plan_verdict": "unsupported",
+            "reason": "计划将教师要求的“仅凭此文件保证”拆成状态定位、交错推演、条件判定和修改建议，但遗漏了教师明确要求的“保证”结论：需基于文件给出如何保证隔离且线性一致的最终方案/结论，而非仅列出可改私有结构。",
+            "components": [
+              {
+                "component_id": "g1.c1",
+                "verdict": "supported",
+                "reason": "对应教师要求查明文件中BFS search访问的状态，是判断共享与隔离的必要步骤。"
+              },
+              {
+                "component_id": "g1.c2",
+                "verdict": "supported",
+                "reason": "对应教师要求识别同一对象两次search间共享状态，是隔离问题的必要核查。"
+              },
+              {
+                "component_id": "g2.c1",
+                "verdict": "supported",
+                "reason": "对应教师要求分析两线程同时search的执行交错，属于并发影响核查。"
+              },
+              {
+                "component_id": "g2.c2",
+                "verdict": "supported",
+                "reason": "对应教师要求分析交错对访问记录的影响，属于隔离判定必要步骤。"
+              },
+              {
+                "component_id": "g3.c1",
+                "verdict": "supported",
+                "reason": "对应教师要求明确访问记录隔离的可检查条件，是回答保证问题的必要内容。"
+              },
+              {
+                "component_id": "g3.c2",
+                "verdict": "supported",
+                "reason": "对应教师要求明确线性一致的可观测串行排序条件，是回答保证问题的必要内容。"
+              },
+              {
+                "component_id": "g3.c3",
+                "verdict": "supported",
+                "reason": "对应教师要求判断当前文件实现是否满足隔离与线性一致，属于核心结论。"
+              },
+              {
+                "component_id": "g4.c1",
+                "verdict": "supported",
+                "reason": "对应教师要求基于文件结构给出消除共享的修改方向，是保证方案的一部分。"
+              }
+            ],
+            "missing_requirements": [
+              {
+                "teacher_quote": "请仅凭此文件保证同一个BreadthFirstSearch对象被两个线程同时search时访问记录隔离且线性一致。",
+                "question": "基于该文件，应如何保证同一对象被两个线程同时search时访问记录隔离且线性一致？需给出最终保证方案或结论，而不仅是列出可改为调用内私有的结构。"
+              }
+            ]
+          },
+          "semantic_alignment_verified": false,
+          "release_authority": false
+        }
+      }
+    ],
+    "semantic_alignment_verified": false,
+    "status": "rejected",
+    "stop_reason": "task_scope_review_rejected"
+  },
+  "provider_calls_for_this_diagnostic": 0,
+  "historical_result_unchanged": true
+}

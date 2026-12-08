@@ -151,6 +151,39 @@ async def test_material_parse_endpoint_is_idempotent_while_queued():
 
 
 @pytest.mark.asyncio
+async def test_failed_material_parse_retry_creates_new_job_without_reusing_attempt_numbers():
+    from api.materials import parse_material
+    from db.models import BackgroundJob, Material
+
+    material_id = uuid.uuid4()
+    owner_id = uuid.uuid4()
+    material = Material(
+        id=material_id, owner_id=owner_id, original_filename="lesson.md",
+        stored_filename="uploaded.md", media_type="text/markdown", size_bytes=10,
+        status="parse_failed", parsed_result=None,
+    )
+    failed = BackgroundJob(
+        id=uuid.uuid4(), owner_id=owner_id, project_id=None,
+        kind="material_parse", idempotency_key=f"{material_id}:unstructured-v2",
+        payload={"material_id": str(material_id), "parser_version": "unstructured-v2"},
+        status="failed", attempt_count=3,
+    )
+    session = MagicMock()
+    session.get = AsyncMock(return_value=material)
+    session.scalar = AsyncMock(return_value=failed)
+    session.flush = AsyncMock()
+    user = SimpleNamespace(id=owner_id)
+
+    result = await parse_material(str(material_id), session, user, user)
+
+    assert failed.status == "failed" and failed.attempt_count == 3
+    retry = session.add.call_args.args[0]
+    assert retry.id != failed.id
+    assert retry.idempotency_key.startswith(f"{material_id}:unstructured-v2:retry:")
+    assert result["job_id"] == str(retry.id)
+
+
+@pytest.mark.asyncio
 async def test_material_worker_parses_and_commits_only_while_holding_lease():
     from services.task_worker import TASK_WORKER_ID, _execute_material_parse
 
@@ -171,7 +204,7 @@ async def test_material_worker_parses_and_commits_only_while_holding_lease():
     write_material = SimpleNamespace(parsed_result=None, status="parse_queued")
     write_session = MagicMock()
 
-    async def write_get(model, _identity):
+    async def write_get(model, _identity, **_kwargs):
         return queued_job if "BackgroundJob" in str(model) else write_material
 
     write_session.get = write_get
@@ -258,7 +291,7 @@ async def test_material_worker_exchanges_signed_request_with_parser_sandbox(tmp_
 
 
 @pytest.mark.asyncio
-async def test_feedback_worker_runs_canonical_reflection_graph_and_commits_result():
+async def test_feedback_worker_runs_frames_module_and_commits_result():
     from services.task_worker import TASK_WORKER_ID, _execute_feedback_reflection
 
     project_id = uuid.uuid4()
@@ -270,13 +303,13 @@ async def test_feedback_worker_runs_canonical_reflection_graph_and_commits_resul
             {"frame_id": "f2", "title": "preserve"},
         ]
     }
-    project_read = SimpleNamespace(id=project_id, dsl_snapshot=original)
+    project_read = SimpleNamespace(id=project_id, dsl_snapshot=original, current_version_id=None)
     feedback_read = SimpleNamespace(
         id=feedback_id, type="correction", content="fix", rating=None
     )
     read_session = MagicMock()
 
-    async def read_get(model, identity):
+    async def read_get(model, identity, **kwargs):
         return feedback_read if "Feedback" in str(model) else project_read
 
     read_session.get = read_get
@@ -291,11 +324,11 @@ async def test_feedback_worker_runs_canonical_reflection_graph_and_commits_resul
         lease_expires_at=None,
         completed_at=None,
     )
-    project_write = SimpleNamespace(id=project_id, dsl_snapshot=original)
+    project_write = SimpleNamespace(id=project_id, dsl_snapshot=original, current_version_id=None)
     feedback_write = SimpleNamespace(resolved=False)
     write_session = MagicMock()
 
-    async def write_get(model, identity):
+    async def write_get(model, identity, **kwargs):
         name = str(model)
         if "BackgroundJob" in name:
             return queued_job
@@ -307,24 +340,26 @@ async def test_feedback_worker_runs_canonical_reflection_graph_and_commits_resul
     write_session.execute = AsyncMock()
     write_session.commit = AsyncMock()
 
-    graph = MagicMock()
     revised = {
         "frames": [
             {"frame_id": "f1", "title": "fixed"},
             {"frame_id": "f2", "title": "preserve"},
         ]
     }
-    traced_invoke = AsyncMock(
-        return_value={
-            "dsl": revised,
-            "quality_report": {"overall_score": 0.9},
-        }
-    )
+    observed = {}
+
+    async def dispatch(project_id, state, modules, **kwargs):
+        observed.update(project_id=project_id, state=state, modules=modules)
+        yield {"event": "done", "data": json.dumps({
+            "module_outputs": {"frames": revised},
+            "module_quality": {"frames": {"overall_score": 0.9}},
+        })}
+
     contexts = [_context(read_session), _context(write_session)]
     with (
         patch("db.database.async_session_factory", side_effect=contexts),
-        patch("agents.graph.get_graph_async", new=AsyncMock(return_value=graph)),
-        patch("services.workflow_trace.invoke_graph_traced", new=traced_invoke),
+        patch("services.module_dispatcher.dispatch_modules", new=dispatch),
+        patch("services.project_persistence.require_frame_baseline", new=AsyncMock()) as baseline,
         patch(
             "services.generate_service._workflow_llm_budget", return_value=nullcontext()
         ),
@@ -343,12 +378,13 @@ async def test_feedback_worker_runs_canonical_reflection_graph_and_commits_resul
             }
         )
 
-    state = traced_invoke.await_args.args[1]
-    assert state["workflow_entry"] == "reflection"
+    state = observed["state"]
+    assert state["workflow_entry"] == "modules"
     assert state["user_feedback"]["frame_id"] == "f1"
     assert state["locked_frame_ids"] == ["f2"]
-    assert traced_invoke.await_args.kwargs["entrypoint"] == "reflection"
-    assert traced_invoke.await_args.kwargs["project_id"] == str(project_id)
+    assert observed["modules"] == ["frames"]
+    assert observed["project_id"] == str(project_id)
+    baseline.assert_awaited_once()
     persist.assert_awaited_once()
     save.assert_awaited_once()
     assert project_write.dsl_snapshot["frames"][0]["title"] == "fixed"

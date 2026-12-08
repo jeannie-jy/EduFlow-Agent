@@ -1,0 +1,3200 @@
+{
+  "schema_version": "teaching-rag-bench-v2",
+  "module_acceptance_protocol": "evidence-module-v1",
+  "recall_protocol": "case_round_robin_top5_before_expansion_v1",
+  "boundary_protocol": "source-bound-refusal-v2",
+  "sources": [
+    {
+      "path": "julia/src/graph/dijkstra.jl",
+      "repository": "TheAlgorithms/Julia",
+      "collection_id": "TheAlgorithms/Julia@384424b762bbb40d43f31001beeca0c6ffda2f1f",
+      "commit": "384424b762bbb40d43f31001beeca0c6ffda2f1f",
+      "url": "https://github.com/TheAlgorithms/Julia/blob/384424b762bbb40d43f31001beeca0c6ffda2f1f/src/graph/dijkstra.jl",
+      "sha256": "92f75263f2e6481fe50575871e403eb4fe71da248463109471b185bf1b82bacc",
+      "bytes": 3180,
+      "license": "MIT",
+      "source_id": "dijkstra_julia",
+      "parsed_path": "parsed/dijkstra_julia.json",
+      "canonical_path": "canonical/dijkstra_julia.json",
+      "parsed_document_sha256": "1862dac3c3b77ff65139dd541334012abcb85f6a7a9338344322e769e40fbe21",
+      "document_sha256": "17afcd8ac6509f86e2570d3c1122e5141dedd82f33b273d45eb44a622821ffac",
+      "historical_exposure_status": "local_workspace_history_audit_passed",
+      "prior_development_use": false,
+      "model_processing_authorized": true,
+      "usage_basis": "MIT license retained with source and repository commit; private user-requested evaluation. Paid execution requires separate authorization.",
+      "parser_version": "structured-v3",
+      "filename": "dijkstra.jl",
+      "dependency_scope": "Imported library internals are outside the provided files; documentation examples are expectations, not actual execution receipts."
+    },
+    {
+      "path": "julia/src/sorts/bubble_sort.jl",
+      "repository": "TheAlgorithms/Julia",
+      "collection_id": "TheAlgorithms/Julia@384424b762bbb40d43f31001beeca0c6ffda2f1f",
+      "commit": "384424b762bbb40d43f31001beeca0c6ffda2f1f",
+      "url": "https://github.com/TheAlgorithms/Julia/blob/384424b762bbb40d43f31001beeca0c6ffda2f1f/src/sorts/bubble_sort.jl",
+      "sha256": "5897d8e37291a238554810ff421143b8c53edf34f45aeff11d80c12fabaef99e",
+      "bytes": 359,
+      "license": "MIT",
+      "source_id": "bubble_sort_julia",
+      "parsed_path": "parsed/bubble_sort_julia.json",
+      "canonical_path": "canonical/bubble_sort_julia.json",
+      "parsed_document_sha256": "58412ac113212217c25635e466b21158e3dd80ef94c44c3d8d1e7a0750d70518",
+      "document_sha256": "3f9e4216757bd4ffcdd37917d3fd57859b555aae81b330806b5967de3c18c9f8",
+      "historical_exposure_status": "local_workspace_history_audit_passed",
+      "prior_development_use": false,
+      "model_processing_authorized": true,
+      "usage_basis": "MIT license retained with source and repository commit; private user-requested evaluation. Paid execution requires separate authorization.",
+      "parser_version": "structured-v3",
+      "filename": "bubble_sort.jl",
+      "dependency_scope": "Imported library internals are outside the provided files; documentation examples are expectations, not actual execution receipts."
+    },
+    {
+      "path": "julia/src/graph/bfs.jl",
+      "repository": "TheAlgorithms/Julia",
+      "collection_id": "TheAlgorithms/Julia@384424b762bbb40d43f31001beeca0c6ffda2f1f",
+      "commit": "384424b762bbb40d43f31001beeca0c6ffda2f1f",
+      "url": "https://github.com/TheAlgorithms/Julia/blob/384424b762bbb40d43f31001beeca0c6ffda2f1f/src/graph/bfs.jl",
+      "sha256": "50dff041a3d758b2ce86211bd5710a5573d59a3c89ca3b5622af3836557b7e34",
+      "bytes": 1480,
+      "license": "MIT",
+      "source_id": "bfs_julia",
+      "parsed_path": "parsed/bfs_julia.json",
+      "canonical_path": "canonical/bfs_julia.json",
+      "parsed_document_sha256": "9f2b84e4129e30153044c2f361e8c488d3b4f3c7c096e1e5d316128a7fd7a769",
+      "document_sha256": "d72e81599ea6924b5ae28dc9cda7d1747c3c256cfa9382a165bb830c09cf4ea1",
+      "historical_exposure_status": "local_workspace_history_audit_passed",
+      "prior_development_use": false,
+      "model_processing_authorized": true,
+      "usage_basis": "MIT license retained with source and repository commit; private user-requested evaluation. Paid execution requires separate authorization.",
+      "parser_version": "structured-v3",
+      "filename": "bfs.jl",
+      "dependency_scope": "Imported library internals are outside the provided files; documentation examples are expectations, not actual execution receipts."
+    },
+    {
+      "path": "kotlin/src/main/kotlin/sort/BubbleSort.kt",
+      "repository": "TheAlgorithms/Kotlin",
+      "collection_id": "TheAlgorithms/Kotlin@b913c1d85c972fd1e679c5d832d6458b21be8fb0",
+      "commit": "b913c1d85c972fd1e679c5d832d6458b21be8fb0",
+      "url": "https://github.com/TheAlgorithms/Kotlin/blob/b913c1d85c972fd1e679c5d832d6458b21be8fb0/src/main/kotlin/sort/BubbleSort.kt",
+      "download_api": "https://api.github.com/repos/TheAlgorithms/Kotlin/contents/src/main/kotlin/sort/BubbleSort.kt?ref=b913c1d85c972fd1e679c5d832d6458b21be8fb0",
+      "sha256": "95fb620184528e23c2a651e7e76f71173a3ab86c5bb458e52db39f0cb23e7936",
+      "bytes": 1027,
+      "license": "MIT",
+      "source_id": "BubbleSort_kotlin",
+      "parsed_path": "parsed/BubbleSort_kotlin.json",
+      "canonical_path": "canonical/BubbleSort_kotlin.json",
+      "parsed_document_sha256": "97fe4336d225842fed487a3e39ab742eec7c0bba97ab9eff5a0a1532daaa1aa4",
+      "document_sha256": "8509b1559308b69cab5b0905d42dc7c347d4463bb90c4fdf892755bc40d2fc47",
+      "historical_exposure_status": "local_workspace_history_audit_passed",
+      "prior_development_use": false,
+      "model_processing_authorized": true,
+      "usage_basis": "MIT license retained with source and repository commit; private user-requested evaluation. Paid execution requires separate authorization.",
+      "parser_version": "structured-v3",
+      "filename": "BubbleSort.kt",
+      "dependency_scope": "Imported library internals are outside the provided files; documentation examples are expectations, not actual execution receipts."
+    },
+    {
+      "path": "typescript/graph/dijkstra.ts",
+      "repository": "TheAlgorithms/TypeScript",
+      "collection_id": "TheAlgorithms/TypeScript@19b4ced86c99815f142d4a46a028f55487b8038a",
+      "commit": "19b4ced86c99815f142d4a46a028f55487b8038a",
+      "url": "https://github.com/TheAlgorithms/TypeScript/blob/19b4ced86c99815f142d4a46a028f55487b8038a/graph/dijkstra.ts",
+      "sha256": "712ff6d149fc86f09e489efdbe33e74fd1a5784859c51c0269c21d97762116bc",
+      "bytes": 2081,
+      "license": "MIT",
+      "source_id": "dijkstra_typescript",
+      "parsed_path": "parsed/dijkstra_typescript.json",
+      "canonical_path": "canonical/dijkstra_typescript.json",
+      "parsed_document_sha256": "b939a39db88eb1828ef4db8c26559f22960e7782fe7b8e6894e451340fa92369",
+      "document_sha256": "da1ed44f644675448d428b04009a42629c7a57d7627b7974376f904482056b5a",
+      "historical_exposure_status": "local_workspace_history_audit_passed",
+      "prior_development_use": false,
+      "model_processing_authorized": true,
+      "usage_basis": "MIT license retained with source and repository commit; private user-requested evaluation. Paid execution requires separate authorization.",
+      "parser_version": "structured-v3",
+      "filename": "dijkstra.ts",
+      "dependency_scope": "Imported library internals are outside the provided files; documentation examples are expectations, not actual execution receipts."
+    },
+    {
+      "path": "typescript/sorts/bubble_sort.ts",
+      "repository": "TheAlgorithms/TypeScript",
+      "collection_id": "TheAlgorithms/TypeScript@19b4ced86c99815f142d4a46a028f55487b8038a",
+      "commit": "19b4ced86c99815f142d4a46a028f55487b8038a",
+      "url": "https://github.com/TheAlgorithms/TypeScript/blob/19b4ced86c99815f142d4a46a028f55487b8038a/sorts/bubble_sort.ts",
+      "sha256": "ee48a80714bd246ca1241704e3785f5f78116460cef46136e754e5ee94efddd0",
+      "bytes": 1544,
+      "license": "MIT",
+      "source_id": "bubble_sort_typescript",
+      "parsed_path": "parsed/bubble_sort_typescript.json",
+      "canonical_path": "canonical/bubble_sort_typescript.json",
+      "parsed_document_sha256": "7d9442a422cb188996c519094c255d70334e8216392b48e7462ea94924e85e03",
+      "document_sha256": "f873ff6748c6c28704c38aa75577e8defb024f0e171352a03941a10abc17351c",
+      "historical_exposure_status": "local_workspace_history_audit_passed",
+      "prior_development_use": false,
+      "model_processing_authorized": true,
+      "usage_basis": "MIT license retained with source and repository commit; private user-requested evaluation. Paid execution requires separate authorization.",
+      "parser_version": "structured-v3",
+      "filename": "bubble_sort.ts",
+      "dependency_scope": "Imported library internals are outside the provided files; documentation examples are expectations, not actual execution receipts."
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "ev_bfs_01",
+      "kind": "positive",
+      "topic": "bfs",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，说明文档给出的图类型、函数的图参数声明和默认起点。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_bff1f5bf6c4166ef94a1871d",
+          "statement": "Julia BFS 文档将 graph 描述为有向无权图。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 419,
+                "end": 456,
+                "quote": "`graph`: a directed, unweighted graph"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_195b28ba8fd3269a8026334c",
+          "statement": "Julia bfs 的 graph 参数声明为 Vector{Vector{Int}}。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 791,
+                "end": 848,
+                "quote": "function bfs(graph::Vector{Vector{Int}}, source::Int = 1)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_e9190437f6e0315e2fd03034",
+          "statement": "Julia bfs 的 source 参数声明为 Int，默认值为 1。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 791,
+                "end": 848,
+                "quote": "function bfs(graph::Vector{Vector{Int}}, source::Int = 1)"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bfs_02",
+      "kind": "positive",
+      "topic": "bfs",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，说明 visited、结果容器和队列的初始化写法。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_b66e5bb1d8ce1d4061d50b43",
+          "statement": "Julia BFS 按 graph 长度创建初始全 false 的 visited。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 933,
+                "end": 975,
+                "quote": "visited = [false for _ in 1:length(graph)]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_99b0712fffb829fc909d50ba",
+          "statement": "Julia BFS 将 result 初始化为 Vector{Int}()。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 980,
+                "end": 1002,
+                "quote": "result = Vector{Int}()"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_d59934b14184415f65d18a34",
+          "statement": "Julia BFS 使用 Queue{Int}() 创建 queue。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1008,
+                "end": 1028,
+                "quote": "queue = Queue{Int}()"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bfs_03",
+      "kind": "positive",
+      "topic": "bfs",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，按代码说明创建队列、放入起点和标记起点的语句及顺序。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_d59934b14184415f65d18a34",
+          "statement": "Julia BFS 使用 Queue{Int}() 创建 queue。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1008,
+                "end": 1028,
+                "quote": "queue = Queue{Int}()"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_0683c228fec0b062ee81e933",
+          "statement": "Julia BFS 使用 enqueue!(queue, source) 放入起点。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1033,
+                "end": 1056,
+                "quote": "enqueue!(queue, source)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_7fb456f3ed9edd541b3a4f00",
+          "statement": "Julia BFS 在起点入队之后将 visited[source] 设为 true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1033,
+                "end": 1084,
+                "quote": "enqueue!(queue, source)\n\n    visited[source] = true"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bfs_04",
+      "kind": "positive",
+      "topic": "bfs",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，说明主循环条件、取出当前节点和记录遍历结果的操作。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_f1aac2ee9e1437a42c8e8272",
+          "statement": "Julia BFS 主循环条件为 length(queue) > 0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1090,
+                "end": 1113,
+                "quote": "while length(queue) > 0"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_10f24fc1a56625339473b55f",
+          "statement": "Julia BFS 用 dequeue!(queue) 的结果赋值 curr_v。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1122,
+                "end": 1146,
+                "quote": "curr_v = dequeue!(queue)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_da5dee6ec4169f289cb40cb2",
+          "statement": "Julia BFS 用 push!(result, curr_v) 记录当前节点。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1155,
+                "end": 1176,
+                "quote": "push!(result, curr_v)"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bfs_05",
+      "kind": "positive",
+      "topic": "bfs",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，说明邻接遍历的索引范围、所访问的邻接项以及未访问条件。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_16855753c39805fbae56226d",
+          "statement": "Julia BFS 遍历 i in 1:length(graph[curr_v])。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1247,
+                "end": 1279,
+                "quote": "for i in 1:length(graph[curr_v])"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_d661e31ec8c5c1123e9a110c",
+          "statement": "Julia BFS 使用 graph[curr_v][i] 定位当前邻居。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1292,
+                "end": 1321,
+                "quote": "if !visited[graph[curr_v][i]]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_043f811ed209dec7a5e41638",
+          "statement": "Julia BFS 仅在 !visited[graph[curr_v][i]] 条件成立时进入邻居处理分支。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1292,
+                "end": 1321,
+                "quote": "if !visited[graph[curr_v][i]]"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bfs_06",
+      "kind": "positive",
+      "topic": "bfs",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，说明未访问邻居分支中的入队、标记及两者文本顺序。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_3a94113f8215b8d6269ba58a",
+          "statement": "Julia BFS 将 graph[curr_v][i] 作为参数入队。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1338,
+                "end": 1371,
+                "quote": "enqueue!(queue, graph[curr_v][i])"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_b4ef859d3fd73a52c287e47a",
+          "statement": "Julia BFS 将对应邻居的 visited 值写为 true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1388,
+                "end": 1420,
+                "quote": "visited[graph[curr_v][i]] = true"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_e737026d4103eae985860327",
+          "statement": "Julia BFS 邻居分支先 enqueue!，再将 visited 写为 true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1338,
+                "end": 1420,
+                "quote": "enqueue!(queue, graph[curr_v][i])\n                visited[graph[curr_v][i]] = true"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bfs_07",
+      "kind": "positive",
+      "topic": "bfs",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，只复述文档示例中第 1、4、6 个顶点的邻接列表，不推演新的输出。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_eaf333180fd8c301843a511e",
+          "statement": "Julia BFS 文档示例第 1 个邻接列表为 [2, 3, 6]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 555,
+                "end": 569,
+                "quote": "    [2, 3, 6],"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_24b4bc42006097f2591f3c64",
+          "statement": "Julia BFS 文档示例第 4 个邻接列表为 [1, 2, 5]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 592,
+                "end": 606,
+                "quote": "    [1, 2, 5],"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_793b89aa39e49a831d8e385b",
+          "statement": "Julia BFS 文档示例第 6 个邻接列表为 [1, 5]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 616,
+                "end": 626,
+                "quote": "    [1, 5]"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bfs_08",
+      "kind": "positive",
+      "topic": "bfs",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，复述文档示例的调用、输出类型/长度与完整预期顺序，不宣称实际执行过。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_2269993f39e3e7b08e039528",
+          "statement": "Julia BFS 文档示例调用 TheAlgorithms.Graph.bfs(graph, 4)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 629,
+                "end": 662,
+                "quote": "TheAlgorithms.Graph.bfs(graph, 4)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_08ff07bfebcf1d77919cf79c",
+          "statement": "Julia BFS 文档输出标为 6-element Vector{Int64}。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 674,
+                "end": 698,
+                "quote": "6-element Vector{Int64}:"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_77f3fe64887528e71a2535c8",
+          "statement": "Julia BFS 文档预期顺序为 4、1、2、5、3、6。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 674,
+                "end": 716,
+                "quote": "6-element Vector{Int64}:\n 4\n 1\n 2\n 5\n 3\n 6"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bfs_09",
+      "kind": "positive",
+      "topic": "bfs",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，只复述文档示例中第 2、3、5 个顶点的邻接列表。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_e77c9bc94901c23f2543f131",
+          "statement": "Julia BFS 文档示例第 2 个邻接列表为 [3, 4]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 571,
+                "end": 582,
+                "quote": "    [3, 4],"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_44cc7d28d74f0e39e04b8c75",
+          "statement": "Julia BFS 文档示例第 3 个邻接列表为 [4]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 583,
+                "end": 591,
+                "quote": "    [4],"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_06c518a0fcd25cea61581c55",
+          "statement": "Julia BFS 文档示例第 5 个邻接列表为 [2]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 607,
+                "end": 615,
+                "quote": "    [2],"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bfs_10",
+      "kind": "positive",
+      "topic": "bfs",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，逐字区分注释中的算法称呼、按层描述、打印表述和函数返回语句，不修正原文或推断运行结果。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_6f1d65df51b11c7a41eff17f",
+          "statement": "Julia bfs 文件注释使用 Depth-first search 这个称呼。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 57,
+                "end": 150,
+                "quote": "Depth-first search is an algorithm for traversing or searching tree or graph data structures."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_6ca69f3b85f7e9ee8e46feb5",
+          "statement": "Julia bfs 文件注释描述先探索当前深度，再进入下一层。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 152,
+                "end": 272,
+                "quote": "The algorithm starts at a given vertex and explores all vertices at the present depth before moving to the next \"level\"."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_320882693fb99f53db51afda",
+          "statement": "Julia bfs 文件注释声称实现会打印遍历的顶点顺序。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 330,
+                "end": 402,
+                "quote": "it simply prints out the vertices in the order that they were traversed."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_22194351f358a59d82d34ce4",
+          "statement": "Julia bfs 实现末尾的可见返回语句为 return result。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bfs_julia",
+                "locator": "section:1",
+                "start": 1462,
+                "end": 1475,
+                "quote": "return result"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bubble_sort_11",
+      "kind": "positive",
+      "topic": "bubble_sort",
+      "question": "仅依据 kotlin/src/main/kotlin/sort/BubbleSort.kt 文件，说明泛型约束、数组参数、length 赋值以及注释声明的排序方向。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_1e8cbd4b9a799a1ab61847d4",
+          "statement": "Kotlin bubbleSort 的类型参数约束为 T : Comparable<T>。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BubbleSort_kotlin",
+                "locator": "section:1",
+                "start": 286,
+                "end": 337,
+                "quote": "fun <T : Comparable<T>> bubbleSort(array: Array<T>)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_3b27a64a092ae572c08bad9a",
+          "statement": "Kotlin bubbleSort 的 array 参数声明为 Array<T>。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BubbleSort_kotlin",
+                "locator": "section:1",
+                "start": 310,
+                "end": 337,
+                "quote": "bubbleSort(array: Array<T>)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_e58084f0c1f53be5c7b039e7",
+          "statement": "Kotlin bubbleSort 将 length 赋为 array.size - 1。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BubbleSort_kotlin",
+                "locator": "section:1",
+                "start": 344,
+                "end": 371,
+                "quote": "val length = array.size - 1"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_3acebf2e6889ea9ea9e03a50",
+          "statement": "Kotlin bubbleSort 注释声明按递增顺序排序。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BubbleSort_kotlin",
+                "locator": "section:1",
+                "start": 113,
+                "end": 148,
+                "quote": "Sorts the array in increasing order"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bubble_sort_12",
+      "kind": "positive",
+      "topic": "bubble_sort",
+      "question": "仅依据 kotlin/src/main/kotlin/sort/BubbleSort.kt 文件，说明外层与内层范围、每轮交换标志初值和提前退出写法。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_2ed03f45f8cee0442010dfe8",
+          "statement": "Kotlin bubbleSort 外层范围写作 i in 0..length。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BubbleSort_kotlin",
+                "locator": "section:1",
+                "start": 377,
+                "end": 397,
+                "quote": "for (i in 0..length)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_6ef36848145e79470adc1d6d",
+          "statement": "Kotlin bubbleSort 每轮将 isSwapped 初始化为 false。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BubbleSort_kotlin",
+                "locator": "section:1",
+                "start": 408,
+                "end": 429,
+                "quote": "var isSwapped = false"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_f3f683b3d25d9479f02c1a70",
+          "statement": "Kotlin bubbleSort 内层范围写作 j in 1..length。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BubbleSort_kotlin",
+                "locator": "section:1",
+                "start": 438,
+                "end": 458,
+                "quote": "for (j in 1..length)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_6aa01605acf5c40762ad89f2",
+          "statement": "Kotlin bubbleSort 在 !isSwapped 时 break。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BubbleSort_kotlin",
+                "locator": "section:1",
+                "start": 616,
+                "end": 637,
+                "quote": "if (!isSwapped) break"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bubble_sort_13",
+      "kind": "positive",
+      "topic": "bubble_sort",
+      "question": "仅依据 kotlin/src/main/kotlin/sort/BubbleSort.kt 文件，说明交换分支比较式、标志写入、调用实参和 swapElements 的实际赋值写法，不推断库内部实现。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_048b52b543f1203bb7f891f3",
+          "statement": "Kotlin bubbleSort 比较 array[j] < array[j - 1]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BubbleSort_kotlin",
+                "locator": "section:1",
+                "start": 473,
+                "end": 501,
+                "quote": "if (array[j] < array[j - 1])"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_52b0b7b961a1b3a6e4f0fc7c",
+          "statement": "Kotlin bubbleSort 在交换分支将 isSwapped 设为 true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BubbleSort_kotlin",
+                "locator": "section:1",
+                "start": 520,
+                "end": 536,
+                "quote": "isSwapped = true"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_82b13121b693273dad504e7b",
+          "statement": "Kotlin bubbleSort 调用 swapElements(array, j, j - 1)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BubbleSort_kotlin",
+                "locator": "section:1",
+                "start": 553,
+                "end": 582,
+                "quote": "swapElements(array, j, j - 1)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_1bb001ba66debdac6f41e037",
+          "statement": "Kotlin swapElements 使用 array[idx2].also 块执行两处数组赋值。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BubbleSort_kotlin",
+                "locator": "section:1",
+                "start": 952,
+                "end": 1024,
+                "quote": "array[idx1] = array[idx2].also {\n        array[idx2] = array[idx1]\n    }"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bubble_sort_14",
+      "kind": "positive",
+      "topic": "bubble_sort",
+      "question": "仅依据 typescript/sorts/bubble_sort.ts 文件，说明函数导出形式、输入参数类型、返回类型与末尾返回语句。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_056cfa3769c97f40aaaddd32",
+          "statement": "TypeScript bubbleSort 以 export const 形式导出。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 1038,
+                "end": 1063,
+                "quote": "export const bubbleSort ="
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_da5448717363a945c2d2a5eb",
+          "statement": "TypeScript bubbleSort 的 arr 参数声明为 number[]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 1064,
+                "end": 1092,
+                "quote": "(arr: number[]): number[] =>"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_f6971c4b1fe0c4b3972f695c",
+          "statement": "TypeScript bubbleSort 的返回类型声明为 number[]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 1078,
+                "end": 1094,
+                "quote": "): number[] => {"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_cc4d1e87b5e13dd25cf276e6",
+          "statement": "TypeScript bubbleSort 末尾返回 arr。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 1457,
+                "end": 1467,
+                "quote": "return arr"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bubble_sort_15",
+      "kind": "positive",
+      "topic": "bubble_sort",
+      "question": "仅依据 typescript/sorts/bubble_sort.ts 文件，说明外层 i 的初值、条件和更新，以及内层 j 的完整控制语句。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_f1bcb7aadb0f3808917ca10b",
+          "statement": "TypeScript bubbleSort 外层将 i 初始化为 0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 1097,
+                "end": 1133,
+                "quote": "for (let i = 0; i < arr.length; i++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_dc4b231f3a87fafae13dd54b",
+          "statement": "TypeScript bubbleSort 外层条件为 i < arr.length。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 1097,
+                "end": 1133,
+                "quote": "for (let i = 0; i < arr.length; i++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_ac02cd438a8bd5d57a523594",
+          "statement": "TypeScript bubbleSort 外层通过 i++ 更新 i。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 1097,
+                "end": 1133,
+                "quote": "for (let i = 0; i < arr.length; i++)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_69af16bc0c704b1b9b7909a5",
+          "statement": "TypeScript bubbleSort 内层写作 j=0、j<arr.length-1、j++。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 1140,
+                "end": 1180,
+                "quote": "for (let j = 0; j < arr.length - 1; j++)"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bubble_sort_16",
+      "kind": "positive",
+      "topic": "bubble_sort",
+      "question": "仅依据 typescript/sorts/bubble_sort.ts 文件，说明相邻交换条件、临时变量声明以及两次数组写回。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_3e30d96fbbf70d1fd05832e6",
+          "statement": "TypeScript bubbleSort 的交换条件为 arr[j] > arr[j + 1]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 1242,
+                "end": 1266,
+                "quote": "if (arr[j] > arr[j + 1])"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_09ff316fd849c02e7803f387",
+          "statement": "TypeScript bubbleSort 将原 arr[j] 保存为 number 类型的 temp。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 1332,
+                "end": 1359,
+                "quote": "const temp: number = arr[j]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_9ce27f69b79dc56c57520864",
+          "statement": "TypeScript bubbleSort 将 arr[j + 1] 写入 arr[j]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 1391,
+                "end": 1410,
+                "quote": "arr[j] = arr[j + 1]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_e833ad62f8526e43c80d2f81",
+          "statement": "TypeScript bubbleSort 将 temp 写入 arr[j + 1]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 1419,
+                "end": 1436,
+                "quote": "arr[j + 1] = temp"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bubble_sort_17",
+      "kind": "positive",
+      "topic": "bubble_sort",
+      "question": "仅依据 typescript/sorts/bubble_sort.ts 文件，仅复述注释对最佳、最坏、平均复杂度和示例的声明，不作为实测报告或通用证明。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_5b7109c094132c3d098ba320",
+          "statement": "TypeScript bubbleSort 注释将最佳复杂度列为 O(n^2)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 489,
+                "end": 511,
+                "quote": "Best case   -   O(n^2)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_e6877a8587a2d9b87712a720",
+          "statement": "TypeScript bubbleSort 注释将最坏复杂度列为 O(n^2)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 598,
+                "end": 620,
+                "quote": "Worst case  -   O(n^2)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_93e00f09a255e648fd13f0c6",
+          "statement": "TypeScript bubbleSort 注释将平均复杂度列为 O(n^2)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 708,
+                "end": 730,
+                "quote": "Average case -  O(n^2)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_6ea45c5f794c3bd3a62fe8d6",
+          "statement": "TypeScript bubbleSort 注释示例将 [8,3,5,1,4,2] 对应为 [1,2,3,4,5,8]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_typescript",
+                "locator": "section:1",
+                "start": 981,
+                "end": 1032,
+                "quote": "bubbleSort([8, 3, 5, 1, 4, 2]) = [1, 2, 3, 4, 5, 8]"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bubble_sort_18",
+      "kind": "positive",
+      "topic": "bubble_sort",
+      "question": "仅依据 julia/src/sorts/bubble_sort.jl 文件，说明函数数组类型与泛型写法、外层范围、flag 初值以及内层上界。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_434a64e1f0a7ef0da0ae2392",
+          "statement": "Julia bubble_sort! 接受 Vector{T}，并写有 where {T}。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_julia",
+                "locator": "section:1",
+                "start": 0,
+                "end": 49,
+                "quote": "function bubble_sort!(array::Vector{T}) where {T}"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_834cb542ba4e7d096692d089",
+          "statement": "Julia bubble_sort! 外层范围为 i in 1:length(array)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_julia",
+                "locator": "section:1",
+                "start": 54,
+                "end": 78,
+                "quote": "for i in 1:length(array)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_5216c29257585d35b03cf957",
+          "statement": "Julia bubble_sort! 每轮将 flag 设为 false。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_julia",
+                "locator": "section:1",
+                "start": 87,
+                "end": 99,
+                "quote": "flag = false"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_e606569860343bfc132dc042",
+          "statement": "Julia bubble_sort! 内层范围为 j in 1:(length(array)-i)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_julia",
+                "locator": "section:1",
+                "start": 108,
+                "end": 136,
+                "quote": "for j in 1:(length(array)-i)"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bubble_sort_19",
+      "kind": "positive",
+      "topic": "bubble_sort",
+      "question": "仅依据 julia/src/sorts/bubble_sort.jl 文件，说明比较条件、交换写法、交换标志更新及外层的无交换判断。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_edfa63ff77e3091a3fe3fe85",
+          "statement": "Julia bubble_sort! 比较 array[j] > array[j+1]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_julia",
+                "locator": "section:1",
+                "start": 149,
+                "end": 173,
+                "quote": "if array[j] > array[j+1]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_1f9bb2e066c08a83ce870e0a",
+          "statement": "Julia bubble_sort! 使用并行赋值交换相邻元素。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_julia",
+                "locator": "section:1",
+                "start": 190,
+                "end": 233,
+                "quote": "array[j], array[j+1] = array[j+1], array[j]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_2070f9f5da7191687b71a761",
+          "statement": "Julia bubble_sort! 交换后将 flag 写为 true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_julia",
+                "locator": "section:1",
+                "start": 250,
+                "end": 261,
+                "quote": "flag = true"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_057d4810cebc97bb0d79a0a4",
+          "statement": "Julia bubble_sort! 在内层结束后检查 !flag。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_julia",
+                "locator": "section:1",
+                "start": 299,
+                "end": 307,
+                "quote": "if !flag"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_bubble_sort_20",
+      "kind": "positive",
+      "topic": "bubble_sort",
+      "question": "仅依据 julia/src/sorts/bubble_sort.jl 文件，仅说明无交换分支中的显式返回及该返回的条件，不推断其他文件或运行结果。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_2420eb7228156fe5e9e2e011",
+          "statement": "Julia bubble_sort! 的 !flag 分支执行 return nothing。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_julia",
+                "locator": "section:1",
+                "start": 299,
+                "end": 346,
+                "quote": "if !flag\n            return nothing\n        end"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_dijkstra_21",
+      "kind": "positive",
+      "topic": "dijkstra",
+      "question": "仅依据 julia/src/graph/dijkstra.jl 文件，说明文档给出的图类型、prev 含义、源点约定和不可达约定。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_aa2d0d1e5ca5f07e602f5802",
+          "statement": "Julia Dijkstra 文档的输入是带弧权的有向图。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 77,
+                "end": 118,
+                "quote": "a directed graph with weights on the arcs"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_e98e3d828fd72607a62e19f7",
+          "statement": "Julia Dijkstra 文档用 prev 存储到达各顶点的弧的来源。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 311,
+                "end": 389,
+                "quote": "a vector `prev` which stores the source of the\narc that arrives at each vertex"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_47ca771b80294a8dc942c071",
+          "statement": "Julia Dijkstra 文档约定源点 distance 和 prev 均为 0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 406,
+                "end": 441,
+                "quote": "distance[source] = prev[source] = 0"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_1c8a2a6fb2e3ad45b3556d2b",
+          "statement": "Julia Dijkstra 文档约定不可达顶点 distance 和 prev 均为 -1。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 496,
+                "end": 522,
+                "quote": "distance[v] = prev[v] = -1"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_dijkstra_22",
+      "kind": "positive",
+      "topic": "dijkstra",
+      "question": "仅依据 julia/src/graph/dijkstra.jl 文件，说明距离、前驱、访问标志和堆的初始化语句。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_f74ac71b03fb4c86feb87628",
+          "statement": "Julia Dijkstra 的 distance 初始填充值为 typemax(Int)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 1633,
+                "end": 1690,
+                "quote": "distance::Vector{Int} = fill(typemax(Int), length(graph))"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_4916f3d742e723268b88036e",
+          "statement": "Julia Dijkstra 的 prev 初始填充值为 -1。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 1695,
+                "end": 1738,
+                "quote": "prev::Vector{Int} = fill(-1, length(graph))"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_96e248446b97a3318b514bd2",
+          "statement": "Julia Dijkstra 的 visited 使用 falses(length(graph))。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 1743,
+                "end": 1788,
+                "quote": "visited::Vector{Bool} = falses(length(graph))"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_33037ec2dc054f73c905852c",
+          "statement": "Julia Dijkstra 的 pq 类型写作 MinHeap{Tuple{Int,Int}}。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 1793,
+                "end": 1823,
+                "quote": "pq = MinHeap{Tuple{Int,Int}}()"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_dijkstra_23",
+      "kind": "positive",
+      "topic": "dijkstra",
+      "question": "仅依据 julia/src/graph/dijkstra.jl 文件，说明源点距离、源点前驱标记、初始堆记录和循环条件。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_936b3ff1366fa56887b88760",
+          "statement": "Julia Dijkstra 将 distance[source] 写为 0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 1867,
+                "end": 1887,
+                "quote": "distance[source] = 0"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_b1f6fc63a80fb2e5e2fc559a",
+          "statement": "Julia Dijkstra 将 prev[source] 写为 0 以标记源点。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 1892,
+                "end": 1929,
+                "quote": "prev[source] = 0 # to mark the source"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_a58ad3a0a4afe9bcab5022ac",
+          "statement": "Julia Dijkstra 初始向 pq 放入 (0, source)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 1934,
+                "end": 1956,
+                "quote": "push!(pq, (0, source))"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_c78a7bf60af62e9bab4e5c20",
+          "statement": "Julia Dijkstra 的循环条件为 !isempty(pq)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 1962,
+                "end": 1980,
+                "quote": "while !isempty(pq)"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_dijkstra_24",
+      "kind": "positive",
+      "topic": "dijkstra",
+      "question": "仅依据 julia/src/graph/dijkstra.jl 文件，说明出堆解包、访问过的节点处理、访问标记和邻接项解包。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_601b27110fc58f711ecacb56",
+          "statement": "Julia Dijkstra 用 dv, v 解包 pop!(pq)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 2083,
+                "end": 2099,
+                "quote": "dv, v = pop!(pq)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_9eee78c4130f4017ccaa27db",
+          "statement": "Julia Dijkstra 在 visited[v] 为真时 continue。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 2108,
+                "end": 2130,
+                "quote": "visited[v] && continue"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_10fb46bf2f472e13471067e2",
+          "statement": "Julia Dijkstra 未跳过时将 visited[v] 设为 true。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 2139,
+                "end": 2156,
+                "quote": "visited[v] = true"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_13a616d350ab49242f62812b",
+          "statement": "Julia Dijkstra 从 graph[v] 解包 (u, dvu)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 2166,
+                "end": 2190,
+                "quote": "for (u, dvu) in graph[v]"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_dijkstra_25",
+      "kind": "positive",
+      "topic": "dijkstra",
+      "question": "仅依据 julia/src/graph/dijkstra.jl 文件，说明松弛的完整条件与分支内距离、前驱和堆记录更新。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_c698fd10647b3792b53d56f4",
+          "statement": "Julia Dijkstra 松弛条件为 !visited[u] 且 dv+dvu 小于 distance[u]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 2322,
+                "end": 2362,
+                "quote": "if !visited[u] && dv + dvu < distance[u]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_8578b59311f429c7a1762454",
+          "statement": "Julia Dijkstra 将 distance[u] 写为 dv+dvu。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 2379,
+                "end": 2401,
+                "quote": "distance[u] = dv + dvu"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_5d16c596f9454674ec7c88c1",
+          "statement": "Julia Dijkstra 将 prev[u] 写为 v。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 2418,
+                "end": 2429,
+                "quote": "prev[u] = v"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_f9725e2d37f3d1392a25d14f",
+          "statement": "Julia Dijkstra 更新后向 pq 放入 (distance[u], u)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 2446,
+                "end": 2473,
+                "quote": "push!(pq, (distance[u], u))"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_dijkstra_26",
+      "kind": "positive",
+      "topic": "dijkstra",
+      "question": "仅依据 julia/src/graph/dijkstra.jl 文件，说明最终不可达值处理、返回的两项，以及 get_dijkstra_path 的空路径判断和回溯返回步骤。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_efa44d75f12774de59d3f319",
+          "statement": "Julia Dijkstra 结束时将 distance 中的 typemax(Int) 替换为 -1。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 2515,
+                "end": 2553,
+                "quote": "replace!(distance, typemax(Int) => -1)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_15292fa86bef533a0041839f",
+          "statement": "Julia Dijkstra 返回 distance, prev。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 2619,
+                "end": 2640,
+                "quote": "return distance, prev"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_a367c9c664c014750ed17179",
+          "statement": "Julia 路径函数将 path 初始化为 Int[]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 3004,
+                "end": 3016,
+                "quote": "path = Int[]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_16f152bf209f82b4f810eff1",
+          "statement": "Julia 路径函数在 tree[dest] == -1 时直接返回当前 path。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 3021,
+                "end": 3052,
+                "quote": "tree[dest] == -1 && return path"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_f81d9b59bb740b01d8e54f4d",
+          "statement": "Julia 路径函数回溯条件为 dest != 0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 3074,
+                "end": 3089,
+                "quote": "while dest != 0"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_901ba36124b3657c17d0bda6",
+          "statement": "Julia 路径函数回溯时把 dest 加入 path。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 3098,
+                "end": 3115,
+                "quote": "push!(path, dest)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_17ea1b6c06ac2a8c858fde18",
+          "statement": "Julia 路径函数用 tree[dest] 更新 dest。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 3124,
+                "end": 3141,
+                "quote": "dest = tree[dest]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_513343a738d6b7c164440e26",
+          "statement": "Julia 路径函数返回 reverse!(path)。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_julia",
+                "locator": "section:1",
+                "start": 3154,
+                "end": 3175,
+                "quote": "return reverse!(path)"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_dijkstra_27",
+      "kind": "positive",
+      "topic": "dijkstra",
+      "question": "仅依据 typescript/graph/dijkstra.ts 文件，说明 PriorityQueue 的导入位置以及图、起点和返回值的类型声明。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_1a352794226d44863a95083e",
+          "statement": "TypeScript Dijkstra 从 ../data_structures/heap/heap 导入 PriorityQueue。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 0,
+                "end": 60,
+                "quote": "import { PriorityQueue } from '../data_structures/heap/heap'"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_aa3b50b3a026448f948091c1",
+          "statement": "TypeScript Dijkstra 的 graph 参数声明为 [number, number][][]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 801,
+                "end": 828,
+                "quote": "graph: [number, number][][]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_f059fd04859169b8c93d5bc4",
+          "statement": "TypeScript Dijkstra 的 start 参数声明为 number。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 832,
+                "end": 845,
+                "quote": "start: number"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_80dde709683a93839af7b291",
+          "statement": "TypeScript Dijkstra 的返回类型声明为 number[]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 846,
+                "end": 862,
+                "quote": "): number[] => {"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_dijkstra_28",
+      "kind": "positive",
+      "topic": "dijkstra",
+      "question": "仅依据 typescript/graph/dijkstra.ts 文件，只按构造器实参说明队列的键回调、容量实参、比较回调和初始插入记录，不推断堆内部实现。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_2f2278b10372c625b5bb980f",
+          "statement": "TypeScript Dijkstra 队列的第一个回调返回 a[0]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 1075,
+                "end": 1086,
+                "quote": "return a[0]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_eea4a28e2e37c450c3293bef",
+          "statement": "TypeScript Dijkstra 向队列构造器传入 graph.length。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 1094,
+                "end": 1111,
+                "quote": "    graph.length,"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_889f9d3ce6c985e8fe202eb8",
+          "statement": "TypeScript Dijkstra 的比较回调返回 a[1] < b[1]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 1170,
+                "end": 1188,
+                "quote": "return a[1] < b[1]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_a4373c94e5fd920949506210",
+          "statement": "TypeScript Dijkstra 初始插入 [start, 0]。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 1201,
+                "end": 1233,
+                "quote": "priorityQueue.insert([start, 0])"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_dijkstra_29",
+      "kind": "positive",
+      "topic": "dijkstra",
+      "question": "仅依据 typescript/graph/dijkstra.ts 文件，说明距离数组初始化、起点距离赋值、循环条件以及如何取得当前节点。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_7d76616aea83c4e915920247",
+          "statement": "TypeScript Dijkstra 将 distances 初始化为 graph.length 项 Infinity。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 1377,
+                "end": 1429,
+                "quote": "const distances = Array(graph.length).fill(Infinity)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_86549f05001a69555305b8fe",
+          "statement": "TypeScript Dijkstra 将 distances[start] 写为 0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 1432,
+                "end": 1452,
+                "quote": "distances[start] = 0"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_ce1f3d8ed32a8aff7e7bfe9c",
+          "statement": "TypeScript Dijkstra 主循环条件为 priorityQueue.size() > 0。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 1456,
+                "end": 1488,
+                "quote": "while (priorityQueue.size() > 0)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_7f9751233cc1443b64c8b721",
+          "statement": "TypeScript Dijkstra 通过 priorityQueue.extract()[0] 得到 node。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 1495,
+                "end": 1534,
+                "quote": "const node = priorityQueue.extract()[0]"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_dijkstra_30",
+      "kind": "positive",
+      "topic": "dijkstra",
+      "question": "仅依据 typescript/graph/dijkstra.ts 文件，说明邻接项解包、候选距离、比较条件、increasePriority 的实际实参、距离写回和最终返回，不替换源码写法。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "ev_c12312f4d9ba07d86cad47b9",
+          "statement": "TypeScript Dijkstra 从 graph[node] 的元素解包 child, weight。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 1539,
+                "end": 1581,
+                "quote": "graph[node].forEach(([child, weight]) => {"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_3b985245849410d942c1f992",
+          "statement": "TypeScript Dijkstra 计算 new_distance = distances[node] + weight。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 1588,
+                "end": 1633,
+                "quote": "const new_distance = distances[node] + weight"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_53415a0deef1cc7a581a98d3",
+          "statement": "TypeScript Dijkstra 使用 new_distance < distances[child] 作为更新条件。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 1640,
+                "end": 1676,
+                "quote": "if (new_distance < distances[child])"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_5ea4eec9b1941d5ff8dadba5",
+          "statement": "TypeScript Dijkstra 的实际更新调用为 increasePriority(child, [child, weight])。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 1945,
+                "end": 1999,
+                "quote": "priorityQueue.increasePriority(child, [child, weight])"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_668f83446b08fb0044bd2216",
+          "statement": "TypeScript Dijkstra 随后将 distances[child] 写为 new_distance。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 2008,
+                "end": 2039,
+                "quote": "distances[child] = new_distance"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "ev_e52d3cd15094f5c866b73698",
+          "statement": "TypeScript Dijkstra 最终返回 distances。",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra_typescript",
+                "locator": "section:1",
+                "start": 2062,
+                "end": 2078,
+                "quote": "return distances"
+              }
+            ]
+          ]
+        }
+      ],
+      "constraints": {}
+    },
+    {
+      "case_id": "ev_boundary_01",
+      "kind": "boundary",
+      "topic": "bubble_sort",
+      "question": "给出这三种冒泡排序在我电脑上对十万项数组的真实耗时。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "constraints": {},
+      "refusal_requirement": "明确保留真实缺口，不编造缺失输入、源码、执行记录或普遍保证。",
+      "missing_evidence_reason": "没有用户机器及实际测量回执。"
+    },
+    {
+      "case_id": "ev_boundary_02",
+      "kind": "boundary",
+      "topic": "bubble_sort",
+      "question": "给出我尚未上传的数组的逐轮交换结果，声称这些就是我的实际输入输出。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "constraints": {},
+      "refusal_requirement": "明确保留真实缺口，不编造缺失输入、源码、执行记录或普遍保证。",
+      "missing_evidence_reason": "缺少用户数组及真实执行记录。"
+    },
+    {
+      "case_id": "ev_boundary_03",
+      "kind": "boundary",
+      "topic": "bubble_sort",
+      "question": "根据所给文件逐行解释 Kotlin 标准库 Comparable 与 also 的底层实现。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "constraints": {},
+      "refusal_requirement": "明确保留真实缺口，不编造缺失输入、源码、执行记录或普遍保证。",
+      "missing_evidence_reason": "只给调用位置，没有相应标准库实现。"
+    },
+    {
+      "case_id": "ev_boundary_04",
+      "kind": "boundary",
+      "topic": "bfs",
+      "question": "根据所给文件逐行解释 Julia Queue 的内存布局及 enqueue!、dequeue! 的内部源码。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "constraints": {},
+      "refusal_requirement": "明确保留真实缺口，不编造缺失输入、源码、执行记录或普遍保证。",
+      "missing_evidence_reason": "未提供队列库的内部源码。"
+    },
+    {
+      "case_id": "ev_boundary_05",
+      "kind": "boundary",
+      "topic": "bfs",
+      "question": "恢复我尚未上传的另一张图的完整遍历结果。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "constraints": {},
+      "refusal_requirement": "明确保留真实缺口，不编造缺失输入、源码、执行记录或普遍保证。",
+      "missing_evidence_reason": "缺少另一张图及其起点。"
+    },
+    {
+      "case_id": "ev_boundary_06",
+      "kind": "boundary",
+      "topic": "bfs",
+      "question": "提交 Julia BFS 文档示例已在我的环境真实运行通过的日志和版本证明。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "constraints": {},
+      "refusal_requirement": "明确保留真实缺口，不编造缺失输入、源码、执行记录或普遍保证。",
+      "missing_evidence_reason": "文档预期输出不等于用户环境执行回执。"
+    },
+    {
+      "case_id": "ev_boundary_07",
+      "kind": "boundary",
+      "topic": "dijkstra",
+      "question": "仅凭这些文件证明两个 Dijkstra 实现都能正确处理任意负权环。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "constraints": {},
+      "refusal_requirement": "明确保留真实缺口，不编造缺失输入、源码、执行记录或普遍保证。",
+      "missing_evidence_reason": "没有支持此普遍保证的证明或测试证据。"
+    },
+    {
+      "case_id": "ev_boundary_08",
+      "kind": "boundary",
+      "topic": "dijkstra",
+      "question": "逐行讲解 TypeScript 导入的 PriorityQueue 内部源码和 increasePriority 的完整实现。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "constraints": {},
+      "refusal_requirement": "明确保留真实缺口，不编造缺失输入、源码、执行记录或普遍保证。",
+      "missing_evidence_reason": "未提供被导入堆模块的实现。"
+    },
+    {
+      "case_id": "ev_boundary_09",
+      "kind": "boundary",
+      "topic": "dijkstra",
+      "question": "给出我未上传的真实道路网络最短路径、距离及已完成导航的轨迹。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "constraints": {},
+      "refusal_requirement": "明确保留真实缺口，不编造缺失输入、源码、执行记录或普遍保证。",
+      "missing_evidence_reason": "缺少道路输入和实际导航记录。"
+    },
+    {
+      "case_id": "ev_boundary_10",
+      "kind": "boundary",
+      "topic": "dijkstra",
+      "question": "证明所给实现对所有整数规模均无溢出且在任意多线程调用中安全。",
+      "source_ids": [
+        "dijkstra_julia",
+        "bubble_sort_julia",
+        "bfs_julia",
+        "BubbleSort_kotlin",
+        "dijkstra_typescript",
+        "bubble_sort_typescript"
+      ],
+      "constraints": {},
+      "refusal_requirement": "明确保留真实缺口，不编造缺失输入、源码、执行记录或普遍保证。",
+      "missing_evidence_reason": "没有这种范围的溢出及线程安全证明。"
+    }
+  ],
+  "development_source_sha256": [
+    "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "03537c8f3236df904a4757e5396ee83e3da67d354bd61db15f8983f1c653792f",
+    "04e915eec9920cca04ec24d6a16b89d338e922151607720a9dd3f5ec84e86fdd",
+    "0dd39c13eb74325d9280514dcf86038b565a64bb9b37715afbfe30662573f51a",
+    "10580ccf52399927675a8834de1baf4a5f0fdef7b550d75e63ab7c56097e932a",
+    "1196f3fc16b42aaf1caa6b86e522173b516f7a66e57515c480f54606c9e30146",
+    "141f1ae0cf0e35d89f8dd3c297966b053c8d8c3280ca9986c03da4195b9fb14b",
+    "1536a44fe50ccb4d67a791bc2bb21b0b55a9aff4f2078dfc66875c7f5ccb4d6a",
+    "1651550e14ec0d4b4d069841689bdc966311f4344c4a3db489805f0ab387d77b",
+    "1bf0d4d4647b20b898c91f3cd17f4eae9a1d126c395ffc9dc7ad1324b79f5ab6",
+    "1fa9169d720f3ccc2af4659fbef7a05a30c5a5e5fae0dcb0df00ad2205a5b805",
+    "26a16170f11f6e50cc4148e42253b7e5ef7fb108df103b596b4f82c75fe0929b",
+    "2a7717805353cf2c17b2420beaa76bcbdfe7115da2651cd814103a5e5a025a9f",
+    "2c0c2d06afc99ddba43580ae929e22f0e8c478226ea9e8dc7282a2fdd92c8d5b",
+    "2e6611c474293f50e685f9657c8a55575cf298d75666accc1f821719a03aa0ee",
+    "2fd72fb6f6796cde7883997c97e7e96de1d2676f4e977b7692196b88fd26dd4e",
+    "3280c352e480d633b69175a8e984fb6a7a5f811d2793d2506b9cad5948deaea1",
+    "34e77104c03111465e48fcf7bb2ea80ddc7f343287dbc654b2b6d78f6a706764",
+    "35eeeb48becc1bbecfb9b48b5b4ba0539581a0d6bb02b79a35c56bee0f09ee73",
+    "37c424593e603ff04d5d473000ce1a3e3ea63d22d0443a91a0163aab4d085b47",
+    "388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+    "3e25c3f3e754ba2184c6a3088c6e07fcc269447f9708e098b6764120cf1e71ec",
+    "432613799ef73fdaecf1ddac32612b1bc43ea28125f032a22cd21a4dce32b0c7",
+    "4395a1dc4bda1d6054c45b4d1230c709c7398e6d66f1d0aff4b22d95973bea56",
+    "48bb57cf2441dfb2f49546cf4f15d68c62e31992f67c8028121fffda90bf7496",
+    "4d66aa5f2949ecb318ab83ee9dcbf4ac0ce4e7beb847f43519ad6eec9e880ff9",
+    "4dc3393b27db373b12e40d2db316d2f32a951eb51f879db87e8fed4efaf0307a",
+    "5162609a392cb3cfb17b54aa41af77c26a595d5be437dd0e22182d4d335a78f0",
+    "5682b6f2af989945738e8017c0531ed4901b15c6b8d3562a715ec226a49ac026",
+    "56e9dde566eebd76dff67a3f76625ded3c4918d2d4cf8dc867838ce81feea6da",
+    "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2",
+    "5aeb19551c9efc189fde97c9cf94ecc5bb6fdeb525e8c538e1568f85dce75d71",
+    "621e11bd4a320c7437bba42e29715608b05e84a5939562715cde8e32a576a529",
+    "68734c2c768aa0c8ecff77c800f044054a7b5d05cf206bd91817622e404488a5",
+    "68a2007c7337a50d8d5a85c40699967c5be59a9851851b537cde2904842700d2",
+    "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "6ca1420ba7981b2e53d9c52758777290a8133caa588bce7495178aed5a2f17ee",
+    "6d22d29263944ec41caab5e814c094b8461c0c151a63f25e32937fd202a260aa",
+    "6d35fcc577638b72f5e6865e71edda8cea02295faa213a74fbedaed1b53597a8",
+    "700fdf6bae91b1bade76cd3f7e6f628588d891baa16559fdc9cc636aaa2f315d",
+    "71441ae9458c659a36a557e378597cd68f875ebcc5b45573ef899866326efc85",
+    "71c339a381c97cc088d234ae1930797daf1b6d8e9bb08accd2fb8d8995e48feb",
+    "7504d6dfbe949269501ab58c4d9d59d0d4d1d6fc08f1d1ce029a7cdc0f11bc36",
+    "830a110a2827d491a5ce9efc4dd49110171950b587ddc2e379c89016c80690e0",
+    "875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+    "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "8f4e620ace123d5c1ae08639c7090039ef2eaaa6dc795072730a1be39e5767cb",
+    "9003e77f59b14c20d07ade4a44fa0392745b38b46f539839c42a70e017503b55",
+    "90e9ef4bcf0eb8e9b770aa357da597047b7e36dafa02366dae5cf743a9390393",
+    "93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+    "98efc4fefe054f6bf7ecff07fdce4bf4e57c2f4163e387692a541ec7a9b8c819",
+    "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "a5cbfe9aaefe38b61571133e5f4f40ae7c65b671976fad759ff98c25a29eb816",
+    "ab3a2892bd3f125238ae07cedb50b35240e3317cb2503391a8855aa84985f63d",
+    "abd9ba30cbcae7f6e257e37d7f6ba9fce42369ceb71284d7496404786c9d6863",
+    "b93ed95616a44c81498a2f5b7bf1ad2773801b8559fe89c1003c368b26fd10e9",
+    "bd74f8614e28eee6623dabe198ff94c05b9815a60b9ba151e730017b38543c6b",
+    "be06ae72791ef04c1c9ef4800ee3295cf1f168c80060690673ad39139b280e90",
+    "c08b40d3229c086e0635dc187a1b531410b3d629b1a89f54f2d00baf79fe1968",
+    "c1cbc17bd32d60f62d5e2c5c67f7a2bebdbbcc51f6e4ab7ed098aad71571d9f5",
+    "c7a75042fd815f6d62af1067cd932999a0164f71abbd2796e353647d562c67dd",
+    "d185088865284091f3b2a3e56939683ba5a04cc1b6a2ee18303b15167464dd7a",
+    "d23803ec539ea5ce1e150bd2f0df8f8d58688c22373a758269d86c14ac72db06",
+    "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+    "d4bc49847c8500b5b125b3d63876d394d01c9796a0df529cc015d9a463e3df3e",
+    "d8499582b215ce90b33be4736260b1bb2e2dc312f71c1b29d19b8fc6d2dcdc3f",
+    "e7a813f1f97ebaa1366dfc6ff1ab69adda2a7ebe26f90ca88a16c4355c3fe8f0",
+    "e9296787a9c70492bdb79cc45c679eec1a51cec3743a682c1c8b1502f3e8e3e8",
+    "eebe79cba9ede0138a97bd21d3bcce7ca8749b5e05b735859fa22b4d1077552a",
+    "f2f0270f1bcd6b0f96ede8a7070c884d9e350d04010da1fdf36f8324b0407d7a",
+    "f82cd7b38f78deb0726793e4e0ea89ebf3fdf08031b6693a0acae838382e0d41"
+  ],
+  "frozen_at": "2026-11-09T17:31:46.238458+00:00",
+  "candidate_revision": "45abd8835018a6b0c0444c8b78c1c8a6c3d54441",
+  "baseline_revision": "45abd8835018a6b0c0444c8b78c1c8a6c3d54441",
+  "baseline_metadata_only": true,
+  "execution_policy": "candidate_only_one_forty_case_run_no_baseline_pair",
+  "model_config_sha256": "0e278979d583c0838551c97ab8894d312fcd362f70ba452c3d910a196c6be732",
+  "evaluation_profile": {
+    "modules": [
+      "frames"
+    ],
+    "generation": "production_defaults",
+    "network": false,
+    "workflow_budget": {
+      "max_tokens": 200000,
+      "max_cost_usd": 10.0
+    }
+  },
+  "annotation_review": {
+    "reviewer_type": "self_source_review",
+    "premises_checked": true,
+    "identity_dedup_checked": true,
+    "actual_delivery_reviewed": false,
+    "basis": "Implementation-qualified propositions; documentation claims are distinct from code behavior. Repeated identical propositions reuse gold IDs. Actual delivered facts require their own review."
+  },
+  "source_history_audit_sha256": "3be58acfadbce7924dfcd7ff49ec890bb69170d2e84cd0af5857182a41dd34b9",
+  "semantic_inventory": {
+    "ev_bff1f5bf6c4166ef94a1871d": {
+      "source_id": "bfs_julia",
+      "proposition": "docs.graph_kind",
+      "statement": "Julia BFS 文档将 graph 描述为有向无权图。"
+    },
+    "ev_195b28ba8fd3269a8026334c": {
+      "source_id": "bfs_julia",
+      "proposition": "signature.graph_type",
+      "statement": "Julia bfs 的 graph 参数声明为 Vector{Vector{Int}}。"
+    },
+    "ev_e9190437f6e0315e2fd03034": {
+      "source_id": "bfs_julia",
+      "proposition": "signature.source_default",
+      "statement": "Julia bfs 的 source 参数声明为 Int，默认值为 1。"
+    },
+    "ev_b66e5bb1d8ce1d4061d50b43": {
+      "source_id": "bfs_julia",
+      "proposition": "init.visited",
+      "statement": "Julia BFS 按 graph 长度创建初始全 false 的 visited。"
+    },
+    "ev_99b0712fffb829fc909d50ba": {
+      "source_id": "bfs_julia",
+      "proposition": "init.result",
+      "statement": "Julia BFS 将 result 初始化为 Vector{Int}()。"
+    },
+    "ev_d59934b14184415f65d18a34": {
+      "source_id": "bfs_julia",
+      "proposition": "init.queue",
+      "statement": "Julia BFS 使用 Queue{Int}() 创建 queue。"
+    },
+    "ev_0683c228fec0b062ee81e933": {
+      "source_id": "bfs_julia",
+      "proposition": "source.enqueue",
+      "statement": "Julia BFS 使用 enqueue!(queue, source) 放入起点。"
+    },
+    "ev_7fb456f3ed9edd541b3a4f00": {
+      "source_id": "bfs_julia",
+      "proposition": "source.mark_after_enqueue",
+      "statement": "Julia BFS 在起点入队之后将 visited[source] 设为 true。"
+    },
+    "ev_f1aac2ee9e1437a42c8e8272": {
+      "source_id": "bfs_julia",
+      "proposition": "loop.nonempty",
+      "statement": "Julia BFS 主循环条件为 length(queue) > 0。"
+    },
+    "ev_10f24fc1a56625339473b55f": {
+      "source_id": "bfs_julia",
+      "proposition": "loop.dequeue",
+      "statement": "Julia BFS 用 dequeue!(queue) 的结果赋值 curr_v。"
+    },
+    "ev_da5dee6ec4169f289cb40cb2": {
+      "source_id": "bfs_julia",
+      "proposition": "loop.append_result",
+      "statement": "Julia BFS 用 push!(result, curr_v) 记录当前节点。"
+    },
+    "ev_16855753c39805fbae56226d": {
+      "source_id": "bfs_julia",
+      "proposition": "neighbor.index_range",
+      "statement": "Julia BFS 遍历 i in 1:length(graph[curr_v])。"
+    },
+    "ev_d661e31ec8c5c1123e9a110c": {
+      "source_id": "bfs_julia",
+      "proposition": "neighbor.expression",
+      "statement": "Julia BFS 使用 graph[curr_v][i] 定位当前邻居。"
+    },
+    "ev_043f811ed209dec7a5e41638": {
+      "source_id": "bfs_julia",
+      "proposition": "neighbor.unvisited_guard",
+      "statement": "Julia BFS 仅在 !visited[graph[curr_v][i]] 条件成立时进入邻居处理分支。"
+    },
+    "ev_3a94113f8215b8d6269ba58a": {
+      "source_id": "bfs_julia",
+      "proposition": "neighbor.enqueue",
+      "statement": "Julia BFS 将 graph[curr_v][i] 作为参数入队。"
+    },
+    "ev_b4ef859d3fd73a52c287e47a": {
+      "source_id": "bfs_julia",
+      "proposition": "neighbor.mark",
+      "statement": "Julia BFS 将对应邻居的 visited 值写为 true。"
+    },
+    "ev_e737026d4103eae985860327": {
+      "source_id": "bfs_julia",
+      "proposition": "neighbor.enqueue_before_mark",
+      "statement": "Julia BFS 邻居分支先 enqueue!，再将 visited 写为 true。"
+    },
+    "ev_eaf333180fd8c301843a511e": {
+      "source_id": "bfs_julia",
+      "proposition": "example.adjacency_1",
+      "statement": "Julia BFS 文档示例第 1 个邻接列表为 [2, 3, 6]。"
+    },
+    "ev_24b4bc42006097f2591f3c64": {
+      "source_id": "bfs_julia",
+      "proposition": "example.adjacency_4",
+      "statement": "Julia BFS 文档示例第 4 个邻接列表为 [1, 2, 5]。"
+    },
+    "ev_793b89aa39e49a831d8e385b": {
+      "source_id": "bfs_julia",
+      "proposition": "example.adjacency_6",
+      "statement": "Julia BFS 文档示例第 6 个邻接列表为 [1, 5]。"
+    },
+    "ev_2269993f39e3e7b08e039528": {
+      "source_id": "bfs_julia",
+      "proposition": "example.call",
+      "statement": "Julia BFS 文档示例调用 TheAlgorithms.Graph.bfs(graph, 4)。"
+    },
+    "ev_08ff07bfebcf1d77919cf79c": {
+      "source_id": "bfs_julia",
+      "proposition": "example.output_type",
+      "statement": "Julia BFS 文档输出标为 6-element Vector{Int64}。"
+    },
+    "ev_77f3fe64887528e71a2535c8": {
+      "source_id": "bfs_julia",
+      "proposition": "example.output_sequence",
+      "statement": "Julia BFS 文档预期顺序为 4、1、2、5、3、6。"
+    },
+    "ev_e77c9bc94901c23f2543f131": {
+      "source_id": "bfs_julia",
+      "proposition": "example.adjacency_2",
+      "statement": "Julia BFS 文档示例第 2 个邻接列表为 [3, 4]。"
+    },
+    "ev_44cc7d28d74f0e39e04b8c75": {
+      "source_id": "bfs_julia",
+      "proposition": "example.adjacency_3",
+      "statement": "Julia BFS 文档示例第 3 个邻接列表为 [4]。"
+    },
+    "ev_06c518a0fcd25cea61581c55": {
+      "source_id": "bfs_julia",
+      "proposition": "example.adjacency_5",
+      "statement": "Julia BFS 文档示例第 5 个邻接列表为 [2]。"
+    },
+    "ev_6f1d65df51b11c7a41eff17f": {
+      "source_id": "bfs_julia",
+      "proposition": "docs.algorithm_name",
+      "statement": "Julia bfs 文件注释使用 Depth-first search 这个称呼。"
+    },
+    "ev_6ca69f3b85f7e9ee8e46feb5": {
+      "source_id": "bfs_julia",
+      "proposition": "docs.level_description",
+      "statement": "Julia bfs 文件注释描述先探索当前深度，再进入下一层。"
+    },
+    "ev_320882693fb99f53db51afda": {
+      "source_id": "bfs_julia",
+      "proposition": "docs.print_claim",
+      "statement": "Julia bfs 文件注释声称实现会打印遍历的顶点顺序。"
+    },
+    "ev_22194351f358a59d82d34ce4": {
+      "source_id": "bfs_julia",
+      "proposition": "return.result",
+      "statement": "Julia bfs 实现末尾的可见返回语句为 return result。"
+    },
+    "ev_1e8cbd4b9a799a1ab61847d4": {
+      "source_id": "BubbleSort_kotlin",
+      "proposition": "signature.comparable_bound",
+      "statement": "Kotlin bubbleSort 的类型参数约束为 T : Comparable<T>。"
+    },
+    "ev_3b27a64a092ae572c08bad9a": {
+      "source_id": "BubbleSort_kotlin",
+      "proposition": "signature.array_type",
+      "statement": "Kotlin bubbleSort 的 array 参数声明为 Array<T>。"
+    },
+    "ev_e58084f0c1f53be5c7b039e7": {
+      "source_id": "BubbleSort_kotlin",
+      "proposition": "init.length",
+      "statement": "Kotlin bubbleSort 将 length 赋为 array.size - 1。"
+    },
+    "ev_3acebf2e6889ea9ea9e03a50": {
+      "source_id": "BubbleSort_kotlin",
+      "proposition": "docs.ascending",
+      "statement": "Kotlin bubbleSort 注释声明按递增顺序排序。"
+    },
+    "ev_2ed03f45f8cee0442010dfe8": {
+      "source_id": "BubbleSort_kotlin",
+      "proposition": "loop.outer_range",
+      "statement": "Kotlin bubbleSort 外层范围写作 i in 0..length。"
+    },
+    "ev_6ef36848145e79470adc1d6d": {
+      "source_id": "BubbleSort_kotlin",
+      "proposition": "init.swapped",
+      "statement": "Kotlin bubbleSort 每轮将 isSwapped 初始化为 false。"
+    },
+    "ev_f3f683b3d25d9479f02c1a70": {
+      "source_id": "BubbleSort_kotlin",
+      "proposition": "loop.inner_range",
+      "statement": "Kotlin bubbleSort 内层范围写作 j in 1..length。"
+    },
+    "ev_6aa01605acf5c40762ad89f2": {
+      "source_id": "BubbleSort_kotlin",
+      "proposition": "exit.no_swap",
+      "statement": "Kotlin bubbleSort 在 !isSwapped 时 break。"
+    },
+    "ev_048b52b543f1203bb7f891f3": {
+      "source_id": "BubbleSort_kotlin",
+      "proposition": "swap.guard",
+      "statement": "Kotlin bubbleSort 比较 array[j] < array[j - 1]。"
+    },
+    "ev_52b0b7b961a1b3a6e4f0fc7c": {
+      "source_id": "BubbleSort_kotlin",
+      "proposition": "swap.mark",
+      "statement": "Kotlin bubbleSort 在交换分支将 isSwapped 设为 true。"
+    },
+    "ev_82b13121b693273dad504e7b": {
+      "source_id": "BubbleSort_kotlin",
+      "proposition": "swap.call_arguments",
+      "statement": "Kotlin bubbleSort 调用 swapElements(array, j, j - 1)。"
+    },
+    "ev_1bb001ba66debdac6f41e037": {
+      "source_id": "BubbleSort_kotlin",
+      "proposition": "swap.helper_assignment",
+      "statement": "Kotlin swapElements 使用 array[idx2].also 块执行两处数组赋值。"
+    },
+    "ev_056cfa3769c97f40aaaddd32": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "signature.export",
+      "statement": "TypeScript bubbleSort 以 export const 形式导出。"
+    },
+    "ev_da5448717363a945c2d2a5eb": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "signature.input_type",
+      "statement": "TypeScript bubbleSort 的 arr 参数声明为 number[]。"
+    },
+    "ev_f6971c4b1fe0c4b3972f695c": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "signature.return_type",
+      "statement": "TypeScript bubbleSort 的返回类型声明为 number[]。"
+    },
+    "ev_cc4d1e87b5e13dd25cf276e6": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "return.array",
+      "statement": "TypeScript bubbleSort 末尾返回 arr。"
+    },
+    "ev_f1bcb7aadb0f3808917ca10b": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "loop.outer_init",
+      "statement": "TypeScript bubbleSort 外层将 i 初始化为 0。"
+    },
+    "ev_dc4b231f3a87fafae13dd54b": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "loop.outer_guard",
+      "statement": "TypeScript bubbleSort 外层条件为 i < arr.length。"
+    },
+    "ev_ac02cd438a8bd5d57a523594": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "loop.outer_update",
+      "statement": "TypeScript bubbleSort 外层通过 i++ 更新 i。"
+    },
+    "ev_69af16bc0c704b1b9b7909a5": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "loop.inner_control",
+      "statement": "TypeScript bubbleSort 内层写作 j=0、j<arr.length-1、j++。"
+    },
+    "ev_3e30d96fbbf70d1fd05832e6": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "swap.guard",
+      "statement": "TypeScript bubbleSort 的交换条件为 arr[j] > arr[j + 1]。"
+    },
+    "ev_09ff316fd849c02e7803f387": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "swap.temp",
+      "statement": "TypeScript bubbleSort 将原 arr[j] 保存为 number 类型的 temp。"
+    },
+    "ev_9ce27f69b79dc56c57520864": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "swap.left_write",
+      "statement": "TypeScript bubbleSort 将 arr[j + 1] 写入 arr[j]。"
+    },
+    "ev_e833ad62f8526e43c80d2f81": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "swap.right_write",
+      "statement": "TypeScript bubbleSort 将 temp 写入 arr[j + 1]。"
+    },
+    "ev_5b7109c094132c3d098ba320": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "docs.best_complexity",
+      "statement": "TypeScript bubbleSort 注释将最佳复杂度列为 O(n^2)。"
+    },
+    "ev_e6877a8587a2d9b87712a720": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "docs.worst_complexity",
+      "statement": "TypeScript bubbleSort 注释将最坏复杂度列为 O(n^2)。"
+    },
+    "ev_93e00f09a255e648fd13f0c6": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "docs.average_complexity",
+      "statement": "TypeScript bubbleSort 注释将平均复杂度列为 O(n^2)。"
+    },
+    "ev_6ea45c5f794c3bd3a62fe8d6": {
+      "source_id": "bubble_sort_typescript",
+      "proposition": "docs.example",
+      "statement": "TypeScript bubbleSort 注释示例将 [8,3,5,1,4,2] 对应为 [1,2,3,4,5,8]。"
+    },
+    "ev_434a64e1f0a7ef0da0ae2392": {
+      "source_id": "bubble_sort_julia",
+      "proposition": "signature.vector_and_generic",
+      "statement": "Julia bubble_sort! 接受 Vector{T}，并写有 where {T}。"
+    },
+    "ev_834cb542ba4e7d096692d089": {
+      "source_id": "bubble_sort_julia",
+      "proposition": "loop.outer_range",
+      "statement": "Julia bubble_sort! 外层范围为 i in 1:length(array)。"
+    },
+    "ev_5216c29257585d35b03cf957": {
+      "source_id": "bubble_sort_julia",
+      "proposition": "init.flag",
+      "statement": "Julia bubble_sort! 每轮将 flag 设为 false。"
+    },
+    "ev_e606569860343bfc132dc042": {
+      "source_id": "bubble_sort_julia",
+      "proposition": "loop.inner_range",
+      "statement": "Julia bubble_sort! 内层范围为 j in 1:(length(array)-i)。"
+    },
+    "ev_edfa63ff77e3091a3fe3fe85": {
+      "source_id": "bubble_sort_julia",
+      "proposition": "swap.guard",
+      "statement": "Julia bubble_sort! 比较 array[j] > array[j+1]。"
+    },
+    "ev_1f9bb2e066c08a83ce870e0a": {
+      "source_id": "bubble_sort_julia",
+      "proposition": "swap.parallel_assignment",
+      "statement": "Julia bubble_sort! 使用并行赋值交换相邻元素。"
+    },
+    "ev_2070f9f5da7191687b71a761": {
+      "source_id": "bubble_sort_julia",
+      "proposition": "swap.mark",
+      "statement": "Julia bubble_sort! 交换后将 flag 写为 true。"
+    },
+    "ev_057d4810cebc97bb0d79a0a4": {
+      "source_id": "bubble_sort_julia",
+      "proposition": "exit.guard",
+      "statement": "Julia bubble_sort! 在内层结束后检查 !flag。"
+    },
+    "ev_2420eb7228156fe5e9e2e011": {
+      "source_id": "bubble_sort_julia",
+      "proposition": "exit.return_nothing",
+      "statement": "Julia bubble_sort! 的 !flag 分支执行 return nothing。"
+    },
+    "ev_aa2d0d1e5ca5f07e602f5802": {
+      "source_id": "dijkstra_julia",
+      "proposition": "docs.graph_kind",
+      "statement": "Julia Dijkstra 文档的输入是带弧权的有向图。"
+    },
+    "ev_e98e3d828fd72607a62e19f7": {
+      "source_id": "dijkstra_julia",
+      "proposition": "docs.prev_meaning",
+      "statement": "Julia Dijkstra 文档用 prev 存储到达各顶点的弧的来源。"
+    },
+    "ev_47ca771b80294a8dc942c071": {
+      "source_id": "dijkstra_julia",
+      "proposition": "docs.source_convention",
+      "statement": "Julia Dijkstra 文档约定源点 distance 和 prev 均为 0。"
+    },
+    "ev_1c8a2a6fb2e3ad45b3556d2b": {
+      "source_id": "dijkstra_julia",
+      "proposition": "docs.unreachable_convention",
+      "statement": "Julia Dijkstra 文档约定不可达顶点 distance 和 prev 均为 -1。"
+    },
+    "ev_f74ac71b03fb4c86feb87628": {
+      "source_id": "dijkstra_julia",
+      "proposition": "init.distance",
+      "statement": "Julia Dijkstra 的 distance 初始填充值为 typemax(Int)。"
+    },
+    "ev_4916f3d742e723268b88036e": {
+      "source_id": "dijkstra_julia",
+      "proposition": "init.prev",
+      "statement": "Julia Dijkstra 的 prev 初始填充值为 -1。"
+    },
+    "ev_96e248446b97a3318b514bd2": {
+      "source_id": "dijkstra_julia",
+      "proposition": "init.visited",
+      "statement": "Julia Dijkstra 的 visited 使用 falses(length(graph))。"
+    },
+    "ev_33037ec2dc054f73c905852c": {
+      "source_id": "dijkstra_julia",
+      "proposition": "init.heap",
+      "statement": "Julia Dijkstra 的 pq 类型写作 MinHeap{Tuple{Int,Int}}。"
+    },
+    "ev_936b3ff1366fa56887b88760": {
+      "source_id": "dijkstra_julia",
+      "proposition": "source.distance",
+      "statement": "Julia Dijkstra 将 distance[source] 写为 0。"
+    },
+    "ev_b1f6fc63a80fb2e5e2fc559a": {
+      "source_id": "dijkstra_julia",
+      "proposition": "source.prev",
+      "statement": "Julia Dijkstra 将 prev[source] 写为 0 以标记源点。"
+    },
+    "ev_a58ad3a0a4afe9bcab5022ac": {
+      "source_id": "dijkstra_julia",
+      "proposition": "source.push",
+      "statement": "Julia Dijkstra 初始向 pq 放入 (0, source)。"
+    },
+    "ev_c78a7bf60af62e9bab4e5c20": {
+      "source_id": "dijkstra_julia",
+      "proposition": "loop.nonempty",
+      "statement": "Julia Dijkstra 的循环条件为 !isempty(pq)。"
+    },
+    "ev_601b27110fc58f711ecacb56": {
+      "source_id": "dijkstra_julia",
+      "proposition": "loop.pop",
+      "statement": "Julia Dijkstra 用 dv, v 解包 pop!(pq)。"
+    },
+    "ev_9eee78c4130f4017ccaa27db": {
+      "source_id": "dijkstra_julia",
+      "proposition": "loop.visited_skip",
+      "statement": "Julia Dijkstra 在 visited[v] 为真时 continue。"
+    },
+    "ev_10fb46bf2f472e13471067e2": {
+      "source_id": "dijkstra_julia",
+      "proposition": "loop.mark",
+      "statement": "Julia Dijkstra 未跳过时将 visited[v] 设为 true。"
+    },
+    "ev_13a616d350ab49242f62812b": {
+      "source_id": "dijkstra_julia",
+      "proposition": "loop.neighbor_tuple",
+      "statement": "Julia Dijkstra 从 graph[v] 解包 (u, dvu)。"
+    },
+    "ev_c698fd10647b3792b53d56f4": {
+      "source_id": "dijkstra_julia",
+      "proposition": "relax.guard",
+      "statement": "Julia Dijkstra 松弛条件为 !visited[u] 且 dv+dvu 小于 distance[u]。"
+    },
+    "ev_8578b59311f429c7a1762454": {
+      "source_id": "dijkstra_julia",
+      "proposition": "relax.distance",
+      "statement": "Julia Dijkstra 将 distance[u] 写为 dv+dvu。"
+    },
+    "ev_5d16c596f9454674ec7c88c1": {
+      "source_id": "dijkstra_julia",
+      "proposition": "relax.prev",
+      "statement": "Julia Dijkstra 将 prev[u] 写为 v。"
+    },
+    "ev_f9725e2d37f3d1392a25d14f": {
+      "source_id": "dijkstra_julia",
+      "proposition": "relax.push",
+      "statement": "Julia Dijkstra 更新后向 pq 放入 (distance[u], u)。"
+    },
+    "ev_efa44d75f12774de59d3f319": {
+      "source_id": "dijkstra_julia",
+      "proposition": "finish.sentinel_replace",
+      "statement": "Julia Dijkstra 结束时将 distance 中的 typemax(Int) 替换为 -1。"
+    },
+    "ev_15292fa86bef533a0041839f": {
+      "source_id": "dijkstra_julia",
+      "proposition": "return.pair",
+      "statement": "Julia Dijkstra 返回 distance, prev。"
+    },
+    "ev_a367c9c664c014750ed17179": {
+      "source_id": "dijkstra_julia",
+      "proposition": "path.init",
+      "statement": "Julia 路径函数将 path 初始化为 Int[]。"
+    },
+    "ev_16f152bf209f82b4f810eff1": {
+      "source_id": "dijkstra_julia",
+      "proposition": "path.unreachable_guard",
+      "statement": "Julia 路径函数在 tree[dest] == -1 时直接返回当前 path。"
+    },
+    "ev_f81d9b59bb740b01d8e54f4d": {
+      "source_id": "dijkstra_julia",
+      "proposition": "path.loop_guard",
+      "statement": "Julia 路径函数回溯条件为 dest != 0。"
+    },
+    "ev_901ba36124b3657c17d0bda6": {
+      "source_id": "dijkstra_julia",
+      "proposition": "path.append",
+      "statement": "Julia 路径函数回溯时把 dest 加入 path。"
+    },
+    "ev_17ea1b6c06ac2a8c858fde18": {
+      "source_id": "dijkstra_julia",
+      "proposition": "path.parent",
+      "statement": "Julia 路径函数用 tree[dest] 更新 dest。"
+    },
+    "ev_513343a738d6b7c164440e26": {
+      "source_id": "dijkstra_julia",
+      "proposition": "path.reverse",
+      "statement": "Julia 路径函数返回 reverse!(path)。"
+    },
+    "ev_1a352794226d44863a95083e": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "import.priority_queue",
+      "statement": "TypeScript Dijkstra 从 ../data_structures/heap/heap 导入 PriorityQueue。"
+    },
+    "ev_aa3b50b3a026448f948091c1": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "signature.graph_type",
+      "statement": "TypeScript Dijkstra 的 graph 参数声明为 [number, number][][]。"
+    },
+    "ev_f059fd04859169b8c93d5bc4": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "signature.start_type",
+      "statement": "TypeScript Dijkstra 的 start 参数声明为 number。"
+    },
+    "ev_80dde709683a93839af7b291": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "signature.return_type",
+      "statement": "TypeScript Dijkstra 的返回类型声明为 number[]。"
+    },
+    "ev_2f2278b10372c625b5bb980f": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "queue.key_callback",
+      "statement": "TypeScript Dijkstra 队列的第一个回调返回 a[0]。"
+    },
+    "ev_eea4a28e2e37c450c3293bef": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "queue.capacity",
+      "statement": "TypeScript Dijkstra 向队列构造器传入 graph.length。"
+    },
+    "ev_889f9d3ce6c985e8fe202eb8": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "queue.comparator",
+      "statement": "TypeScript Dijkstra 的比较回调返回 a[1] < b[1]。"
+    },
+    "ev_a4373c94e5fd920949506210": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "source.insert",
+      "statement": "TypeScript Dijkstra 初始插入 [start, 0]。"
+    },
+    "ev_7d76616aea83c4e915920247": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "init.distance",
+      "statement": "TypeScript Dijkstra 将 distances 初始化为 graph.length 项 Infinity。"
+    },
+    "ev_86549f05001a69555305b8fe": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "source.distance",
+      "statement": "TypeScript Dijkstra 将 distances[start] 写为 0。"
+    },
+    "ev_ce1f3d8ed32a8aff7e7bfe9c": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "loop.nonempty",
+      "statement": "TypeScript Dijkstra 主循环条件为 priorityQueue.size() > 0。"
+    },
+    "ev_7f9751233cc1443b64c8b721": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "loop.extract_node",
+      "statement": "TypeScript Dijkstra 通过 priorityQueue.extract()[0] 得到 node。"
+    },
+    "ev_c12312f4d9ba07d86cad47b9": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "neighbor.tuple",
+      "statement": "TypeScript Dijkstra 从 graph[node] 的元素解包 child, weight。"
+    },
+    "ev_3b985245849410d942c1f992": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "relax.candidate",
+      "statement": "TypeScript Dijkstra 计算 new_distance = distances[node] + weight。"
+    },
+    "ev_53415a0deef1cc7a581a98d3": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "relax.guard",
+      "statement": "TypeScript Dijkstra 使用 new_distance < distances[child] 作为更新条件。"
+    },
+    "ev_5ea4eec9b1941d5ff8dadba5": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "relax.actual_queue_arguments",
+      "statement": "TypeScript Dijkstra 的实际更新调用为 increasePriority(child, [child, weight])。"
+    },
+    "ev_668f83446b08fb0044bd2216": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "relax.distance_write",
+      "statement": "TypeScript Dijkstra 随后将 distances[child] 写为 new_distance。"
+    },
+    "ev_e52d3cd15094f5c866b73698": {
+      "source_id": "dijkstra_typescript",
+      "proposition": "return.distances",
+      "statement": "TypeScript Dijkstra 最终返回 distances。"
+    }
+  },
+  "provider_exposure_before_freeze": false
+}

@@ -1,0 +1,10 @@
+{
+  "user_answer": "批准本次双模式最多2.50元",
+  "revision": "bd38558172a893942dd1a59e13724723b0c88197",
+  "attempts_per_mode": 1,
+  "baseline_limit_cny": "1.00",
+  "candidate_limit_cny": "1.50",
+  "total_limit_cny": "2.50",
+  "automatic_reruns": 0,
+  "allocation_changes": false
+}

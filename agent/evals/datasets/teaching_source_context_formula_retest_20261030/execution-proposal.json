@@ -1,0 +1,73 @@
+{
+  "schema_version": "material-intent-scope-single-development-v1",
+  "revision": "c2cf2e4523609a2d180aa7f9bb1a48df9969595d",
+  "suite_sha256": "f72e945ad7734a2ba7bf41f40a6b375bd92e6a08b5a173eed1a36febb9aadfc1",
+  "suite_path": "tmp\\teaching-source-context-formula-retest-20261030\\suite.json",
+  "authorization_ledger_relative_path": "tmp\\rag-teaching-additional-20261029\\authorization-additional-50cny.sqlite3",
+  "authorization_ledger_sha256": "eafdd39cdf5e2f6b5eec3aab6199cac47abfb993da3ffc1289bb57ba1fa6d4ff",
+  "original_ledger_sha256": "0b480f69fee30c2695954851dc87dca88956b5fa89852dade950f922837df469",
+  "accounting_before": {
+    "available": true,
+    "policy": "visual-evidence-export-development-20261030",
+    "invoice_verified": false,
+    "occupied_cny": 29.9486305,
+    "remaining_cny": {
+      "baseline": 8.443807,
+      "candidate": 4.063766,
+      "development": 0.601927,
+      "embedding": 2.9418695,
+      "reserve": 4.0
+    }
+  },
+  "allocation_changes": false,
+  "additional_authorization_cny": "0",
+  "mode": "candidate",
+  "stage": "development",
+  "attempts": 1,
+  "cases": 3,
+  "case_order": [
+    "dev_bfs_parallel_boundary",
+    "dev_bubble_recursive_scope",
+    "dev_dijkstra_condition_scope"
+  ],
+  "hard_cap_including_embedding_cny": "0.60",
+  "network": false,
+  "automatic_reruns": 0,
+  "full_worst_case_envelope_covered": false,
+  "completion_guaranteed": false,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "exposed_sources_only": true,
+  "provider_calls": 0,
+  "authorization_granted": false,
+  "requires_explicit_execution_approval": true,
+  "credential_material_id": "792a0e2c-0b53-479f-ac89-fe4fa845a2e2",
+  "environment_readiness_sha256": "dfbfaa9ad47706ccdbe7a075685121847ef86d79ca412dcff1e68ebe03a73f81",
+  "prior_authorization_consumed": "c796e52 candidate once ended, conservative total 0.536859 CNY; no reuse.",
+  "changes_to_verify": [
+    "Fact repair identifies unmatched expression literals and must not append them to source conditions.",
+    "Planner, replan and independent review distinguish source reading context from independent teaching prerequisites."
+  ],
+  "offline_evidence": {
+    "fact_math_selector_regressions_passed": 66,
+    "scope_node_regressions_passed": 105,
+    "counts_overlap_not_additive": true,
+    "ruff_passed": true,
+    "actual_java_rejections_replayed_unchanged": 2,
+    "new_model_behavior_verified": false,
+    "existing_warning": "Connection._cancel coroutine not awaited in combined suite"
+  },
+  "review_required": "Inspect real scope review and protected questions, visual review binding and rejected frame suppression; manually inspect sources and actual player frames. Workflow return and supported model verdict are insufficient.",
+  "pricing_checked_at_utc_date": "2026-10-30",
+  "pricing": {
+    "generation_input_cny_per_million": "3",
+    "generation_output_cny_per_million": "12",
+    "embedding_input_cny_per_million": "0.5",
+    "execution_date_recheck_required": true,
+    "sources": [
+      "https://api-docs.deepseek.com/quick_start/pricing/",
+      "https://help.aliyun.com/zh/model-studio/text-embedding-v4"
+    ]
+  },
+  "stop_rules": "One invocation only; per-request reservation, insufficient budget stops. No automatic rerun or supplemental invocation. Defaults remain disabled."
+}

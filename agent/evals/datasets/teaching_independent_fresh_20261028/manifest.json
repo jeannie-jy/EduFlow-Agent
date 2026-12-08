@@ -1,0 +1,2344 @@
+{
+  "schema_version": "teaching-rag-bench-v2",
+  "recall_protocol": "case_round_robin_top5_before_expansion_v1",
+  "frozen_at": "2026-10-28",
+  "baseline_revision": "be69c899ae41304bb51675baea1aedea9ed291d7",
+  "candidate_revision": "be69c899ae41304bb51675baea1aedea9ed291d7",
+  "model_config_sha256": "0e278979d583c0838551c97ab8894d312fcd362f70ba452c3d910a196c6be732",
+  "sources": [
+    {
+      "collection_id": "thealgorithms-python",
+      "repository": "TheAlgorithms/Python",
+      "upstream_commit": "6e03a48579ca212a08b36be00378f887dc41a003",
+      "path": "thealgorithms-python/sorts/bubble_sort.py",
+      "url": "https://raw.githubusercontent.com/TheAlgorithms/Python/6e03a48579ca212a08b36be00378f887dc41a003/sorts/bubble_sort.py",
+      "bytes": 6815,
+      "sha256": "6d35fcc577638b72f5e6865e71edda8cea02295faa213a74fbedaed1b53597a8",
+      "role": "candidate_source",
+      "source_id": "bubble_sort",
+      "prior_development_use": false,
+      "license_review_complete": true,
+      "model_processing_authorized": true,
+      "usage_basis": "MIT; TheAlgorithms and contributors; original copyright and LICENSE.md retained",
+      "parsed_path": "canonical/bubble_sort.parsed.json",
+      "canonical_path": "canonical/bubble_sort.document.json",
+      "filename": "bubble_sort.py",
+      "document_sha256": "0c926eb33841acc1200d372632807bc5ba2648a389dbfa46891f98d7b2778196",
+      "parsed_document_sha256": "f5aec2887f7933e47e0f71fbcc61fe98165e65cfbcf30b2baac4c126283d03f1",
+      "parser_version": "structured-v3"
+    },
+    {
+      "collection_id": "thealgorithms-python",
+      "repository": "TheAlgorithms/Python",
+      "upstream_commit": "6e03a48579ca212a08b36be00378f887dc41a003",
+      "path": "thealgorithms-python/sorts/bubble_sort_recursive.py",
+      "url": "https://raw.githubusercontent.com/TheAlgorithms/Python/6e03a48579ca212a08b36be00378f887dc41a003/sorts/bubble_sort_recursive.py",
+      "bytes": 1302,
+      "sha256": "2a7717805353cf2c17b2420beaa76bcbdfe7115da2651cd814103a5e5a025a9f",
+      "role": "candidate_source",
+      "source_id": "bubble_sort_recursive",
+      "prior_development_use": false,
+      "license_review_complete": true,
+      "model_processing_authorized": true,
+      "usage_basis": "MIT; TheAlgorithms and contributors; original copyright and LICENSE.md retained",
+      "parsed_path": "canonical/bubble_sort_recursive.parsed.json",
+      "canonical_path": "canonical/bubble_sort_recursive.document.json",
+      "filename": "bubble_sort_recursive.py",
+      "document_sha256": "c8c353dae9fa6d5435c52817500d5e2e423d73641b9ec69ce986e2d63922a9b3",
+      "parsed_document_sha256": "c1d8ad101942f868ab6fcc8f7c36dbbd56b637d0c3c006d0661eddaf06065f28",
+      "parser_version": "structured-v3"
+    },
+    {
+      "collection_id": "thealgorithms-python",
+      "repository": "TheAlgorithms/Python",
+      "upstream_commit": "6e03a48579ca212a08b36be00378f887dc41a003",
+      "path": "thealgorithms-python/graphs/breadth_first_search.py",
+      "url": "https://raw.githubusercontent.com/TheAlgorithms/Python/6e03a48579ca212a08b36be00378f887dc41a003/graphs/breadth_first_search.py",
+      "bytes": 2390,
+      "sha256": "621e11bd4a320c7437bba42e29715608b05e84a5939562715cde8e32a576a529",
+      "role": "candidate_source",
+      "source_id": "breadth_first_search",
+      "prior_development_use": false,
+      "license_review_complete": true,
+      "model_processing_authorized": true,
+      "usage_basis": "MIT; TheAlgorithms and contributors; original copyright and LICENSE.md retained",
+      "parsed_path": "canonical/breadth_first_search.parsed.json",
+      "canonical_path": "canonical/breadth_first_search.document.json",
+      "filename": "breadth_first_search.py",
+      "document_sha256": "6dcb30213f85b141071153e4cf6b63365c230b83854917f306c71a21a2d2e4b3",
+      "parsed_document_sha256": "d0f1b257796140cf029be8f2efdfc6eb62bac6f90723cf0f396d5e4d64618163",
+      "parser_version": "structured-v3"
+    },
+    {
+      "collection_id": "thealgorithms-python",
+      "repository": "TheAlgorithms/Python",
+      "upstream_commit": "6e03a48579ca212a08b36be00378f887dc41a003",
+      "path": "thealgorithms-python/graphs/dijkstra.py",
+      "url": "https://raw.githubusercontent.com/TheAlgorithms/Python/6e03a48579ca212a08b36be00378f887dc41a003/graphs/dijkstra.py",
+      "bytes": 3765,
+      "sha256": "eebe79cba9ede0138a97bd21d3bcce7ca8749b5e05b735859fa22b4d1077552a",
+      "role": "candidate_source",
+      "source_id": "dijkstra",
+      "prior_development_use": false,
+      "license_review_complete": true,
+      "model_processing_authorized": true,
+      "usage_basis": "MIT; TheAlgorithms and contributors; original copyright and LICENSE.md retained",
+      "parsed_path": "canonical/dijkstra.parsed.json",
+      "canonical_path": "canonical/dijkstra.document.json",
+      "filename": "dijkstra.py",
+      "document_sha256": "a898ffa6cd35b353ec8a93c9fa55f60593afb526b070327b2fded252fc45951f",
+      "parsed_document_sha256": "f049f0b49e22bb8dd4d9abae0739410527b3d568ed2f795138dfb3cece407a42",
+      "parser_version": "structured-v3"
+    },
+    {
+      "collection_id": "princeton-algs4",
+      "repository": "kevin-wayne/algs4",
+      "upstream_commit": "7bb62c32f03fec900f0cc796a548ab992feffe4e",
+      "path": "princeton-algs4/src/main/java/edu/princeton/cs/algs4/BreadthFirstPaths.java",
+      "url": "https://raw.githubusercontent.com/kevin-wayne/algs4/7bb62c32f03fec900f0cc796a548ab992feffe4e/src/main/java/edu/princeton/cs/algs4/BreadthFirstPaths.java",
+      "bytes": 11387,
+      "sha256": "2fd72fb6f6796cde7883997c97e7e96de1d2676f4e977b7692196b88fd26dd4e",
+      "role": "candidate_source",
+      "source_id": "BreadthFirstPaths",
+      "prior_development_use": false,
+      "license_review_complete": true,
+      "model_processing_authorized": true,
+      "usage_basis": "GPL-3.0-or-later; Sedgewick, Wayne and file authors; source notices and full GPL retained; evaluation data",
+      "parsed_path": "canonical/BreadthFirstPaths.parsed.json",
+      "canonical_path": "canonical/BreadthFirstPaths.document.json",
+      "filename": "BreadthFirstPaths.java",
+      "document_sha256": "5fca93f326664dc9197dcfac0de4841ca5ea71e101b1d7f191f574ce186f3bcf",
+      "parsed_document_sha256": "25075c31851ca83ed1fd9cbb6140aadbc125c7722073644803188ceabc075376",
+      "parser_version": "structured-v3"
+    },
+    {
+      "collection_id": "princeton-algs4",
+      "repository": "kevin-wayne/algs4",
+      "upstream_commit": "7bb62c32f03fec900f0cc796a548ab992feffe4e",
+      "path": "princeton-algs4/src/main/java/edu/princeton/cs/algs4/BreadthFirstDirectedPaths.java",
+      "url": "https://raw.githubusercontent.com/kevin-wayne/algs4/7bb62c32f03fec900f0cc796a548ab992feffe4e/src/main/java/edu/princeton/cs/algs4/BreadthFirstDirectedPaths.java",
+      "bytes": 9264,
+      "sha256": "2c0c2d06afc99ddba43580ae929e22f0e8c478226ea9e8dc7282a2fdd92c8d5b",
+      "role": "candidate_source",
+      "source_id": "BreadthFirstDirectedPaths",
+      "prior_development_use": false,
+      "license_review_complete": true,
+      "model_processing_authorized": true,
+      "usage_basis": "GPL-3.0-or-later; Sedgewick, Wayne and file authors; source notices and full GPL retained; evaluation data",
+      "parsed_path": "canonical/BreadthFirstDirectedPaths.parsed.json",
+      "canonical_path": "canonical/BreadthFirstDirectedPaths.document.json",
+      "filename": "BreadthFirstDirectedPaths.java",
+      "document_sha256": "a584ab7377d92ab9499f7eee3599006135b356a7700ff593860663b2db06e4b1",
+      "parsed_document_sha256": "2f1934a34695196964ebe1e63cc3c78da84a101d45b4fcb8613ad04eb3cdaee3",
+      "parser_version": "structured-v3"
+    },
+    {
+      "collection_id": "princeton-algs4",
+      "repository": "kevin-wayne/algs4",
+      "upstream_commit": "7bb62c32f03fec900f0cc796a548ab992feffe4e",
+      "path": "princeton-algs4/src/main/java/edu/princeton/cs/algs4/DijkstraSP.java",
+      "url": "https://raw.githubusercontent.com/kevin-wayne/algs4/7bb62c32f03fec900f0cc796a548ab992feffe4e/src/main/java/edu/princeton/cs/algs4/DijkstraSP.java",
+      "bytes": 10478,
+      "sha256": "35eeeb48becc1bbecfb9b48b5b4ba0539581a0d6bb02b79a35c56bee0f09ee73",
+      "role": "candidate_source",
+      "source_id": "DijkstraSP",
+      "prior_development_use": false,
+      "license_review_complete": true,
+      "model_processing_authorized": true,
+      "usage_basis": "GPL-3.0-or-later; Sedgewick, Wayne and file authors; source notices and full GPL retained; evaluation data",
+      "parsed_path": "canonical/DijkstraSP.parsed.json",
+      "canonical_path": "canonical/DijkstraSP.document.json",
+      "filename": "DijkstraSP.java",
+      "document_sha256": "f76812a37c262fef5ce07bb28c1d2e264a891f17473431cdcd0f24e3972cee1b",
+      "parsed_document_sha256": "2174abcd1417bcacaa2fb44bf39c7563ca8b92c108f7055338d7e1fe8e0634a1",
+      "parser_version": "structured-v3"
+    },
+    {
+      "collection_id": "princeton-algs4",
+      "repository": "kevin-wayne/algs4",
+      "upstream_commit": "7bb62c32f03fec900f0cc796a548ab992feffe4e",
+      "path": "princeton-algs4/src/main/java/edu/princeton/cs/algs4/DijkstraUndirectedSP.java",
+      "url": "https://raw.githubusercontent.com/kevin-wayne/algs4/7bb62c32f03fec900f0cc796a548ab992feffe4e/src/main/java/edu/princeton/cs/algs4/DijkstraUndirectedSP.java",
+      "bytes": 10730,
+      "sha256": "71c339a381c97cc088d234ae1930797daf1b6d8e9bb08accd2fb8d8995e48feb",
+      "role": "candidate_source",
+      "source_id": "DijkstraUndirectedSP",
+      "prior_development_use": false,
+      "license_review_complete": true,
+      "model_processing_authorized": true,
+      "usage_basis": "GPL-3.0-or-later; Sedgewick, Wayne and file authors; source notices and full GPL retained; evaluation data",
+      "parsed_path": "canonical/DijkstraUndirectedSP.parsed.json",
+      "canonical_path": "canonical/DijkstraUndirectedSP.document.json",
+      "filename": "DijkstraUndirectedSP.java",
+      "document_sha256": "a041d85a7fcce1ab1a0ce24305952fb12d06108b51c6a4f7efd4df9d6042aed9",
+      "parsed_document_sha256": "a339d0671c6aff6a41b153c66c1361af80a91bd13252a0e9d10f72170a506340",
+      "parser_version": "structured-v3"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "fresh_bubble_sort_01",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "question": "只解释bubble_sort.py迭代版实际比较的两个位置、触发交换的关系，以及Comparable协议要求的比较操作。",
+      "source_ids": [
+        "bubble_sort"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bubble.adjacent",
+          "statement": "The iterative bubble sort compares adjacent elements, not arbitrary distant pairs.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 341,
+                "end": 399,
+                "quote": "comparing each pair of adjacent elements and swapping them"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.strict_swap",
+          "statement": "The iterative implementation swaps the neighboring pair only when the right element is strictly less than the left.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 2835,
+                "end": 2987,
+                "quote": "if collection[j + 1] < collection[j]:\n                swapped = True\n                collection[j], collection[j + 1] = collection[j + 1], collection[j]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.comparable",
+          "statement": "The comparison protocol used by this file requires a less-than operation.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 35,
+                "end": 111,
+                "quote": "class Comparable(Protocol):\n    def __lt__(self, other: Any, /) -> bool: ..."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bubble_sort_02",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "question": "解释本文件迭代冒泡每轮把哪个元素送到哪里，以及内层比较范围怎样随外层轮次变化。",
+      "source_ids": [
+        "bubble_sort"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bubble.pass_max",
+          "statement": "A full pass moves the next-largest unsorted element to its position at the end.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 482,
+                "end": 585,
+                "quote": "\"bubbling\" the next-largest unsorted element into its correct\n    position at the end of the collection"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.shrink",
+          "statement": "Its iterative inner range shrinks as the reversed outer index decreases.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 2738,
+                "end": 2822,
+                "quote": "for i in reversed(range(length)):\n        swapped = False\n        for j in range(i):"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bubble_sort_03",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "question": "根据迭代版代码说明交换标志何时重置、何时提前退出，并给出文档中最佳情况复杂度的输入前提。",
+      "source_ids": [
+        "bubble_sort"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bubble.flag_reset",
+          "statement": "The iterative swap flag is reset to false at the start of each pass.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 2738,
+                "end": 2795,
+                "quote": "for i in reversed(range(length)):\n        swapped = False"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.no_swap_stop",
+          "statement": "The iterative function breaks out when the current pass performed no swap.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 2996,
+                "end": 3076,
+                "quote": "if not swapped:\n            break  # Stop iteration if the collection is sorted."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.best",
+          "statement": "The documented linear best case is an already sorted input with the early-exit optimization.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 680,
+                "end": 803,
+                "quote": "Time complexity: O(n) best case (already sorted, thanks to the\n    early-exit optimization), O(n^2) average and worst case."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bubble_sort_04",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "question": "报告本文件迭代冒泡明确记载的平均、最坏时间与辅助空间复杂度，保留就地排序条件。",
+      "source_ids": [
+        "bubble_sort"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bubble.average_worst",
+          "statement": "The iterative implementation documents O(n^2) average and worst-case time.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 747,
+                "end": 803,
+                "quote": "early-exit optimization), O(n^2) average and worst case."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.auxiliary",
+          "statement": "The iterative sort documents constant auxiliary space because it sorts in place.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 808,
+                "end": 858,
+                "quote": "Space complexity: O(1) auxiliary (sorts in place)."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bubble_sort_05",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "question": "解释迭代版返回的对象和排序方向，并核对文档中的空列表、单元素输入行为。",
+      "source_ids": [
+        "bubble_sort"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bubble.ascending_identity",
+          "statement": "The iterative function returns the same mutable collection sorted in ascending order.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 864,
+                "end": 1021,
+                "quote": ":param collection: some mutable ordered collection with heterogeneous\n    comparable items inside\n    :return: the same collection ordered in ascending order"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.empty",
+          "statement": "The iterative function's documented empty-list result is an empty list.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 1108,
+                "end": 1144,
+                "quote": ">>> bubble_sort_iterative([])\n    []"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.singleton",
+          "statement": "The iterative function leaves a one-element list unchanged.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 1409,
+                "end": 1449,
+                "quote": ">>> bubble_sort_iterative([56])\n    [56]"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bubble_sort_06",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "question": "用文件中重复值和负整数的两个明确例子，说明迭代排序后的结果与重复元素数量；不另造原文例子。",
+      "source_ids": [
+        "bubble_sort"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bubble.duplicates",
+          "statement": "The iterative duplicate-valued example preserves the multiplicity of repeated values while sorting.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 1041,
+                "end": 1103,
+                "quote": ">>> bubble_sort_iterative([0, 5, 2, 3, 2])\n    [0, 2, 2, 3, 5]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.negative",
+          "statement": "The iterative negative-integer example is sorted in numerical ascending order.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 1149,
+                "end": 1207,
+                "quote": ">>> bubble_sort_iterative([-2, -45, -5])\n    [-45, -5, -2]"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bubble_sort_07",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "question": "说明本文件迭代版对小写字符串、混合整数浮点数、整数混合字符串的示例分别怎样表现，不把可比较性一概而论。",
+      "source_ids": [
+        "bubble_sort"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bubble.strings",
+          "statement": "The iterative example sorts the supplied lowercase strings into alphabetical order.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 1857,
+                "end": 1949,
+                "quote": ">>> bubble_sort_iterative(['z', 'a', 'y', 'b', 'x', 'c'])\n    ['a', 'b', 'c', 'x', 'y', 'z']"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.mixed_numbers",
+          "statement": "The documented iterable accepts comparable mixed integer and floating-point values.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 2061,
+                "end": 2147,
+                "quote": ">>> bubble_sort_iterative([1, 3.3, 5, 7.7, 2, 4.4, 6])\n    [1, 2, 3.3, 4.4, 5, 6, 7.7]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.incomparable",
+          "statement": "An integer and a string in the iterative example cause TypeError rather than a valid sorted result.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 2503,
+                "end": 2696,
+                "quote": ">>> bubble_sort_iterative([1, \"a\"])  # doctest: +IGNORE_EXCEPTION_DETAIL\n    Traceback (most recent call last):\n        ...\n    TypeError: '<' not supported between instances of 'str' and 'int'"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bubble_sort_08",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "question": "只讨论bubble_sort.py里的完整列表递归版本：扫描范围、递归或停止的条件、计入调用栈后的空间条件，以及大小写字符串例子的顺序。",
+      "source_ids": [
+        "bubble_sort"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bubble.full_recursive_pass",
+          "statement": "The recursive function in bubble_sort.py scans the full collection on each recursive call.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 5659,
+                "end": 5732,
+                "quote": "for i in range(length - 1):\n        if collection[i + 1] < collection[i]:"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.full_recursive_stop",
+          "statement": "That full-list recursive variant recurses on the same collection only if its pass made a swap.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 5845,
+                "end": 5916,
+                "quote": "return collection if not swapped else bubble_sort_recursive(collection)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.recursive_stack",
+          "statement": "For the full-list recursive variant, the documented constant sorting workspace excludes worst-case linear call-stack space.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 3743,
+                "end": 3885,
+                "quote": "Space complexity: O(1) auxiliary for the sort itself (sorts in place),\n    though the recursion adds O(n) call-stack frames in the worst case."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.case_order",
+          "statement": "The full-list recursive string example places uppercase letters before the supplied lowercase letters.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 4956,
+                "end": 5048,
+                "quote": ">>> bubble_sort_recursive(['a', 'Z', 'B', 'C', 'A', 'c'])\n    ['A', 'B', 'C', 'Z', 'a', 'c']"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bubble_sort_09",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "question": "对比两个文件的同名递归函数：独立bubble_sort_recursive.py的小输入和无交换返回、递归处理范围、新列表构造和对原输入的修改；不要混淆返回对象。",
+      "source_ids": [
+        "bubble_sort",
+        "bubble_sort_recursive"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bubble.prefix_base",
+          "statement": "The separate bubble_sort_recursive.py variant returns its input immediately when the list has at most one element.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_recursive",
+                "locator": "section:1",
+                "start": 929,
+                "end": 975,
+                "quote": "n = len(arr)\n    if n <= 1:\n        return arr"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.prefix_no_swap",
+          "statement": "The separate prefix-recursive variant also returns its current list immediately after a swap-free pass.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_recursive",
+                "locator": "section:1",
+                "start": 1140,
+                "end": 1174,
+                "quote": "if not swapped:\n        return arr"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.prefix_recurse",
+          "statement": "After a swapping pass, the separate recursive file sorts a sliced prefix and appends the last element, unlike the full-list recursive call.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_recursive",
+                "locator": "section:1",
+                "start": 1180,
+                "end": 1230,
+                "quote": "return [*bubble_sort_recursive(arr[:-1]), arr[-1]]"
+              }
+            ],
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 5845,
+                "end": 5916,
+                "quote": "return collection if not swapped else bubble_sort_recursive(collection)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.prefix_copy",
+          "statement": "The separate recursive file constructs a new result list on its recursive-return branch, so its interface cannot be described as always returning the original list object.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_recursive",
+                "locator": "section:1",
+                "start": 1180,
+                "end": 1230,
+                "quote": "return [*bubble_sort_recursive(arr[:-1]), arr[-1]]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bubble.prefix_mutation",
+          "statement": "Before constructing the recursive result, that separate variant can mutate adjacent positions of the supplied list.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort_recursive",
+                "locator": "section:1",
+                "start": 1032,
+                "end": 1134,
+                "quote": "if arr[i + 1] < arr[i]:\n            arr[i], arr[i + 1] = arr[i + 1], arr[i]\n            swapped = True"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bubble_sort_10",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "question": "解释迭代版timeit测试为什么每次调用传unsorted[:]，这里只说明测量输入的准备方式，不报告本机耗时。",
+      "source_ids": [
+        "bubble_sort"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bubble.benchmark_input_copy",
+          "statement": "Each iterative timeit trial receives unsorted[:] so the measured calls do not keep sorting the same already-mutated list object.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "bubble_sort",
+                "locator": "section:1",
+                "start": 6217,
+                "end": 6289,
+                "quote": "\"bubble_sort_iterative(unsorted[:])\", globals=globals(), number=num_runs"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bfs_01",
+      "topic": "bfs",
+      "kind": "positive",
+      "question": "比较两个Java BFS类的图方向、最短路度量和给出的路径显示格式，不把最少边数当作加权距离。",
+      "source_ids": [
+        "BreadthFirstDirectedPaths",
+        "BreadthFirstPaths"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bfs.edge_distance",
+          "statement": "BreadthFirstPaths finds minimum edge-count paths from one source or a source set in an undirected graph.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 1499,
+                "end": 1647,
+                "quote": "shortest paths (number of edges) from a source vertex <em>s</em>\n *  (or a set of source vertices)\n *  to every other vertex in an undirected graph."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.directed_scope",
+          "statement": "BreadthFirstDirectedPaths handles paths in a digraph; this is distinct from the undirected Graph interface.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstDirectedPaths",
+                "locator": "section:1",
+                "start": 1152,
+                "end": 1294,
+                "quote": "finding shortest paths (number of edges) from a source vertex <em>s</em>\n *  (or set of source vertices) to every other vertex in the digraph."
+              }
+            ],
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 1602,
+                "end": 1647,
+                "quote": "to every other vertex in an undirected graph."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.directed_display",
+          "statement": "The directed example displays paths with arrows rather than the undirected example's hyphens.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstDirectedPaths",
+                "locator": "section:1",
+                "start": 619,
+                "end": 642,
+                "quote": "3 to 1 (3):  3->2->0->1"
+              }
+            ],
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 815,
+                "end": 833,
+                "quote": "0 to 3 (2):  0-2-3"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bfs_02",
+      "topic": "bfs",
+      "kind": "positive",
+      "question": "按BreadthFirstPaths文档给出构造搜索的最坏时间与额外空间复杂度，说明V、E及空间是否包含图。",
+      "source_ids": [
+        "BreadthFirstPaths"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bfs.constructor_bound",
+          "statement": "The Java BFS implementation documents worst-case constructor time Theta(V+E), with V vertices and E edges.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 1711,
+                "end": 1879,
+                "quote": "The constructor takes &Theta;(<em>V</em> + <em>E</em>) time in the\n *  worst case, where <em>V</em> is the number of vertices and <em>E</em>\n *  is the number of edges."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.space",
+          "statement": "The Java BFS implementation documents Theta(V) extra storage excluding the graph itself.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 1932,
+                "end": 1998,
+                "quote": "It uses &Theta;(<em>V</em>) extra space (not including the graph)."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bfs_03",
+      "topic": "bfs",
+      "kind": "positive",
+      "question": "说明Java BFS中的marked、edgeTo、distTo各存什么，以及单源遍历前未到达顶点距离如何初始化。",
+      "source_ids": [
+        "BreadthFirstPaths"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bfs.marked",
+          "statement": "The marked array records whether a source-to-vertex path has been found.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 2345,
+                "end": 2407,
+                "quote": "private boolean[] marked;  // marked[v] = is there an s-v path"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.predecessor",
+          "statement": "The edgeTo array records the preceding vertex on a shortest source-to-vertex path.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 2412,
+                "end": 2488,
+                "quote": "private int[] edgeTo;      // edgeTo[v] = previous edge on shortest s-v path"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.distance_storage",
+          "statement": "The distTo array stores the number of edges in a shortest path, rather than edge-weight sums.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 2493,
+                "end": 2568,
+                "quote": "private int[] distTo;      // distTo[v] = number of edges shortest s-v path"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.unreached_infinity",
+          "statement": "Before single-source BFS, all distance entries are set to Integer.MAX_VALUE.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 2286,
+                "end": 2340,
+                "quote": "private static final int INFINITY = Integer.MAX_VALUE;"
+              }
+            ],
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 4109,
+                "end": 4178,
+                "quote": "for (int v = 0; v < graph.V(); v++)\n            distTo[v] = INFINITY;"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bfs_04",
+      "topic": "bfs",
+      "kind": "positive",
+      "question": "按Java单源BFS代码说明源点的初始状态、队列出队与邻接遍历、首次发现判断、距离递推，以及标记和入队的先后。",
+      "source_ids": [
+        "BreadthFirstPaths"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bfs.source_start",
+          "statement": "The source is assigned distance zero, marked and enqueued before the single-source BFS loop.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 4187,
+                "end": 4253,
+                "quote": "distTo[s] = 0;\n        marked[s] = true;\n        queue.enqueue(s);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.queue_loop",
+          "statement": "Java BFS removes the next queued vertex and examines its adjacency iterable until the queue is empty.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 4263,
+                "end": 4367,
+                "quote": "while (!queue.isEmpty()) {\n            int v = queue.dequeue();\n            for (int w : graph.adj(v)) {"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.first_discovery",
+          "statement": "A neighbor is processed by this Java discovery branch only if it is not already marked.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 4384,
+                "end": 4559,
+                "quote": "if (!marked[w]) {\n                    edgeTo[w] = v;\n                    distTo[w] = distTo[v] + 1;\n                    marked[w] = true;\n                    queue.enqueue(w);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.distance_increment",
+          "statement": "On discovery, a neighbor's distance is its predecessor's distance plus one.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 4457,
+                "end": 4483,
+                "quote": "distTo[w] = distTo[v] + 1;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.mark_before_queue",
+          "statement": "Java BFS sets a discovered neighbor's marker before enqueueing it.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 4504,
+                "end": 4559,
+                "quote": "marked[w] = true;\n                    queue.enqueue(w);"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bfs_05",
+      "topic": "bfs",
+      "kind": "positive",
+      "question": "解释Java多源BFS计算的是从哪些源出发的最短路，以及所有源在开始遍历前如何初始化和入队。",
+      "source_ids": [
+        "BreadthFirstPaths"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bfs.multi_sources",
+          "statement": "The multi-source overload initializes every supplied source as marked with distance zero and enqueues all of them before traversal.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 4783,
+                "end": 4893,
+                "quote": "for (int s : sources) {\n            marked[s] = true;\n            distTo[s] = 0;\n            queue.enqueue(s);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.multi_minimum",
+          "statement": "The multi-source constructor computes shortest paths from any one of the supplied source vertices.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 3126,
+                "end": 3258,
+                "quote": "Computes the shortest path between any one of the source vertices in {@code sources}\n     * and every other vertex in {@code graph}."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bfs_06",
+      "topic": "bfs",
+      "kind": "positive",
+      "question": "说明Java BFS的可达性查询、无路径时距离与pathTo返回值，以及正常路径接口返回的是顶点还是边。",
+      "source_ids": [
+        "BreadthFirstPaths"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bfs.has_path",
+          "statement": "hasPathTo first validates the queried vertex and then returns its marked state.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 5541,
+                "end": 5627,
+                "quote": "public boolean hasPathTo(int v) {\n        validateVertex(v);\n        return marked[v];"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.unreachable_distance",
+          "statement": "distTo returns Integer.MAX_VALUE when the vertex has no source path.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 5876,
+                "end": 5931,
+                "quote": "(or {@code Integer.MAX_VALUE} if there is no such path)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.unreachable_path",
+          "statement": "pathTo returns null for an unreachable vertex instead of fabricating a path.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 6497,
+                "end": 6528,
+                "quote": "if (!hasPathTo(v)) return null;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.path_vertices",
+          "statement": "The Java BFS path API returns an iterable sequence of vertices.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 6275,
+                "end": 6342,
+                "quote": "@return the sequence of vertices on a shortest path, as an Iterable"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bfs_07",
+      "topic": "bfs",
+      "kind": "positive",
+      "question": "检查Java BFS的pathTo怎样沿前驱恢复路径，并核对类注释中所有实例方法恒定时间的说法能否直接用于任意长路径。",
+      "source_ids": [
+        "BreadthFirstPaths"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bfs.path_reconstruction",
+          "statement": "BFS path recovery follows edgeTo backwards until reaching a zero-distance source and pushes that source too.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 6604,
+                "end": 6715,
+                "quote": "for (x = v; distTo[x] != 0; x = edgeTo[x])\n            path.push(x);\n        path.push(x);\n        return path;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.path_not_constant",
+          "statement": "The pathTo implementation performs predecessor-chain traversal; the class-level constant-time instance-method wording must not be applied literally to arbitrary-length path recovery.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 1884,
+                "end": 1927,
+                "quote": "Each instance method takes &Theta;(1) time."
+              }
+            ],
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 6604,
+                "end": 6715,
+                "quote": "for (x = v; distTo[x] != 0; x = edgeTo[x])\n            path.push(x);\n        path.push(x);\n        return path;"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bfs_08",
+      "topic": "bfs",
+      "kind": "positive",
+      "question": "核对Java多源BFS对顶点下标越界、sources为空引用、sources没有元素、sources内部含空成员时的明确行为。",
+      "source_ids": [
+        "BreadthFirstDirectedPaths",
+        "BreadthFirstPaths"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bfs.vertex_bounds",
+          "statement": "Java BFS rejects vertex indices below zero or at least V with IllegalArgumentException.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 8603,
+                "end": 8721,
+                "quote": "if (v < 0 || v >= V)\n            throw new IllegalArgumentException(\"vertex \" + v + \" is not between 0 and \" + (V-1));"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.null_sources",
+          "statement": "The source iterable is rejected when it is null.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstDirectedPaths",
+                "locator": "section:1",
+                "start": 6767,
+                "end": 6858,
+                "quote": "if (vertices == null) {\n            throw new IllegalArgumentException(\"argument is null\");"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.empty_sources",
+          "statement": "The Java multi-source input is rejected if it contains no vertices.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstDirectedPaths",
+                "locator": "section:1",
+                "start": 7124,
+                "end": 7212,
+                "quote": "if (vertexCount == 0) {\n            throw new IllegalArgumentException(\"zero vertices\");"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.null_source_member",
+          "statement": "A null member inside the Java sources iterable is rejected separately from a null iterable.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstDirectedPaths",
+                "locator": "section:1",
+                "start": 6974,
+                "end": 7060,
+                "quote": "if (v == null) {\n                throw new IllegalArgumentException(\"vertex is null\");"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bfs_09",
+      "topic": "bfs",
+      "kind": "positive",
+      "question": "只解释Python Graph.bfs的FIFO结构和返回类型、add_edge是否自动反向加边、每个到达点对邻接键的要求，以及重复边和自环例子为何不会重复发现节点。",
+      "source_ids": [
+        "breadth_first_search"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bfs.python_fifo",
+          "statement": "The Python Graph.bfs uses queue.Queue as a FIFO queue.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "breadth_first_search",
+                "locator": "section:1",
+                "start": 1425,
+                "end": 1525,
+                "quote": "# create a first in first out queue to store all the vertices for BFS\n        queue: Queue = Queue()"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.python_return_set",
+          "statement": "The Python bfs method returns the visited vertex set, not an ordered shortest-path sequence.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "breadth_first_search",
+                "locator": "section:1",
+                "start": 983,
+                "end": 1028,
+                "quote": "def bfs(self, start_vertex: int) -> set[int]:"
+              }
+            ],
+            [
+              {
+                "source_id": "breadth_first_search",
+                "locator": "section:1",
+                "start": 2012,
+                "end": 2026,
+                "quote": "return visited"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.python_directed_edges",
+          "statement": "The Python add_edge appends only from_vertex to to_vertex; it does not automatically insert a reverse adjacency entry.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "breadth_first_search",
+                "locator": "section:1",
+                "start": 821,
+                "end": 977,
+                "quote": "if from_vertex in self.vertices:\n            self.vertices[from_vertex].append(to_vertex)\n        else:\n            self.vertices[from_vertex] = [to_vertex]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.python_missing_key",
+          "statement": "The Python BFS directly indexes self.vertices[vertex], so a reached vertex needs its own adjacency entry for this implementation.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "breadth_first_search",
+                "locator": "section:1",
+                "start": 1811,
+                "end": 1907,
+                "quote": "for adjacent_vertex in self.vertices[vertex]:\n                if adjacent_vertex not in visited:"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.python_repeat_edges",
+          "statement": "The Python example contains duplicate inserted edges, while membership in visited prevents repeated discovery of the same neighbor.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "breadth_first_search",
+                "locator": "section:1",
+                "start": 1073,
+                "end": 1122,
+                "quote": ">>> g.add_edge(0, 1)\n        >>> g.add_edge(0, 1)"
+              }
+            ],
+            [
+              {
+                "source_id": "breadth_first_search",
+                "locator": "section:1",
+                "start": 1873,
+                "end": 2003,
+                "quote": "if adjacent_vertex not in visited:\n                    queue.put(adjacent_vertex)\n                    visited.add(adjacent_vertex)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.python_self_loop",
+          "statement": "The Python example includes a self-loop, and an already visited adjacent vertex is not enqueued by the discovery branch.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "breadth_first_search",
+                "locator": "section:1",
+                "start": 1247,
+                "end": 1267,
+                "quote": ">>> g.add_edge(3, 3)"
+              }
+            ],
+            [
+              {
+                "source_id": "breadth_first_search",
+                "locator": "section:1",
+                "start": 1873,
+                "end": 2003,
+                "quote": "if adjacent_vertex not in visited:\n                    queue.put(adjacent_vertex)\n                    visited.add(adjacent_vertex)"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_bfs_10",
+      "topic": "bfs",
+      "kind": "positive",
+      "question": "说明BreadthFirstPaths.check如何检查源点可达区域内边的距离不等式、前驱边的紧等式，以及无向边两端可达性的一致性。",
+      "source_ids": [
+        "BreadthFirstPaths"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "bfs.edge_optimality",
+          "statement": "The undirected BFS checker tests the edge inequality distTo[w] <= distTo[v]+1 for reachable endpoints.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 7030,
+                "end": 7126,
+                "quote": "// check that for each edge v-w dist[w] <= dist[v] + 1\n        // provided v is reachable from s"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.parent_tightness",
+          "statement": "The BFS checker requires each reachable non-source predecessor edge to satisfy equality with a distance increment of one.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 7888,
+                "end": 8167,
+                "quote": "// check that v = edgeTo[w] satisfies distTo[w] = distTo[v] + 1\n        // provided v is reachable from s\n        for (int w = 0; w < graph.V(); w++) {\n            if (!hasPathTo(w) || w == s) continue;\n            int v = edgeTo[w];\n            if (distTo[w] != distTo[v] + 1) {"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "bfs.edge_reachability",
+          "statement": "The undirected BFS checker requires adjacent vertices to agree on whether they are reachable from the source.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 7230,
+                "end": 7324,
+                "quote": "if (hasPathTo(v) != hasPathTo(w)) {\n                    StdOut.println(\"edge \" + v + \"-\" + w);"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_dijkstra_01",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "question": "根据DijkstraSP说明图类型、非负边权条件、二叉堆和额外存储；再说明构造函数何时及在多大边范围内检查负权。",
+      "source_ids": [
+        "DijkstraSP"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "dijkstra.scope",
+          "statement": "DijkstraSP solves single-source shortest paths in an edge-weighted digraph with nonnegative weights.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 1470,
+                "end": 1577,
+                "quote": "single-source shortest paths problem in edge-weighted digraphs\n *  where the edge weights are non-negative."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.binary_heap",
+          "statement": "The Java DijkstraSP documentation specifies a binary-heap implementation.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 1590,
+                "end": 1677,
+                "quote": "This implementation uses <em>Dijkstra's algorithm</em> with a\n *  <em>binary heap</em>."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.extra_space",
+          "statement": "Java DijkstraSP documents Theta(V) extra space excluding the supplied graph.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 1901,
+                "end": 1987,
+                "quote": "It uses &Theta;(<em>V</em>) extra space (not including the\n *  edge-weighted digraph)."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.negative_scan",
+          "statement": "The Java constructor scans every graph edge for a negative weight before running the shortest-path loop.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 3415,
+                "end": 3577,
+                "quote": "for (DirectedEdge e : digraph.edges()) {\n            if (e.weight() < 0)\n                throw new IllegalArgumentException(\"edge \" + e + \" has negative weight\");"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_dijkstra_02",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "question": "准确保留Java Dijkstra文档关于浮点舍入和溢出的正确性前提、整数权的充分条件、2的幂界限及VC中间和界限。",
+      "source_ids": [
+        "DijkstraSP"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "dijkstra.arithmetic",
+          "statement": "The Java correctness statement assumes no floating-point rounding error or arithmetic overflow.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 2000,
+                "end": 2135,
+                "quote": "This correctly computes shortest paths if all arithmetic performed is\n *  without floating-point rounding error or arithmetic overflow."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.integer_condition",
+          "statement": "The stated sufficient arithmetic condition is integer edge weights and no intermediate result exceeding 2^52.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 2140,
+                "end": 2257,
+                "quote": "This is the case if all edge weights are integers and if none of the\n *  intermediate results exceeds 2<sup>52</sup>."
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.intermediate_bound",
+          "statement": "The Java documentation bounds intermediate sums by V times the maximum edge weight C.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 2285,
+                "end": 2453,
+                "quote": "results are sums of edge weights, they are bounded by <em>V C</em>,\n *  where <em>V</em> is the number of vertices and <em>C</em> is the maximum\n *  weight of any edge."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_dijkstra_03",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "question": "解释Java Dijkstra距离数组与优先队列的初始化，以及每轮取什么顶点、遍历哪些边。",
+      "source_ids": [
+        "DijkstraSP"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "dijkstra.initial_infinity",
+          "statement": "Java Dijkstra initializes all vertex distances to positive infinity before setting the source distance.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 3716,
+                "end": 3828,
+                "quote": "for (int v = 0; v < digraph.V(); v++)\n            distTo[v] = Double.POSITIVE_INFINITY;\n        distTo[s] = 0.0;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.initial_queue",
+          "statement": "The initial indexed priority queue contains the source with its zero distance.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 3892,
+                "end": 3966,
+                "quote": "pq = new IndexMinPQ<Double>(digraph.V());\n        pq.insert(s, distTo[s]);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.extract_min",
+          "statement": "The Java main loop removes the minimum-priority vertex and relaxes its outgoing edges.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 3975,
+                "end": 4107,
+                "quote": "while (!pq.isEmpty()) {\n            int v = pq.delMin();\n            for (DirectedEdge e : digraph.adj(v))\n                relax(e);"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_dijkstra_04",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "question": "解释Java有向Dijkstra严格松弛的比较条件、前驱保存的对象，以及优先队列已有或没有该顶点时分别怎样更新。",
+      "source_ids": [
+        "DijkstraSP"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "dijkstra.strict_relax",
+          "statement": "A directed edge changes distance and predecessor only when the candidate sum is strictly smaller.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 4331,
+                "end": 4447,
+                "quote": "if (distTo[w] > distTo[v] + e.weight()) {\n            distTo[w] = distTo[v] + e.weight();\n            edgeTo[w] = e;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.decrease_or_insert",
+          "statement": "After an improvement, the indexed queue decreases an existing key or inserts a vertex absent from the queue.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 4460,
+                "end": 4566,
+                "quote": "if (pq.contains(w)) pq.decreaseKey(w, distTo[w]);\n            else                pq.insert(w, distTo[w]);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.last_edge",
+          "statement": "The directed Java predecessor array stores the last DirectedEdge, not just an integer parent vertex.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 2816,
+                "end": 2896,
+                "quote": "private DirectedEdge[] edgeTo;    // edgeTo[v] = last edge on shortest s->v path"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_dijkstra_05",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "question": "说明Java Dijkstra的不可达距离、hasPathTo判断、无路径返回值和查询顶点下标的有效范围。",
+      "source_ids": [
+        "DijkstraSP"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "dijkstra.unreachable_distance",
+          "statement": "The Java distance API returns positive infinity for an unreachable destination.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 4845,
+                "end": 4893,
+                "quote": "{@code Double.POSITIVE_INFINITY} if no such path"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.reachability_test",
+          "statement": "Java hasPathTo defines reachability by distance being less than positive infinity.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 5428,
+                "end": 5541,
+                "quote": "public boolean hasPathTo(int v) {\n        validateVertex(v);\n        return distTo[v] < Double.POSITIVE_INFINITY;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.unreachable_path",
+          "statement": "The Java path method returns null immediately when hasPathTo is false.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 6005,
+                "end": 6036,
+                "quote": "if (!hasPathTo(v)) return null;"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.vertex_bounds",
+          "statement": "The Java Dijkstra API validates that a queried vertex lies between zero inclusive and V exclusive.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 8370,
+                "end": 8488,
+                "quote": "if (v < 0 || v >= V)\n            throw new IllegalArgumentException(\"vertex \" + v + \" is not between 0 and \" + (V-1));"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_dijkstra_06",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "question": "比较Java Dijkstra与BFS路径接口的元素类型，解释有向Dijkstra路径恢复，并核对类注释的恒定实例方法时间是否适用于任意长恢复链。",
+      "source_ids": [
+        "BreadthFirstPaths",
+        "DijkstraSP"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "dijkstra.path_edges",
+          "statement": "The Java path API returns an iterable of edges, in contrast with BFS's iterable of vertices.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 5788,
+                "end": 5845,
+                "quote": "as an iterable of edges, and {@code null} if no such path"
+              }
+            ],
+            [
+              {
+                "source_id": "BreadthFirstPaths",
+                "locator": "section:1",
+                "start": 6275,
+                "end": 6342,
+                "quote": "@return the sequence of vertices on a shortest path, as an Iterable"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.directed_recover",
+          "statement": "Directed path recovery repeatedly follows the from-vertex of the stored edge while pushing edges on a stack.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 6107,
+                "end": 6200,
+                "quote": "for (DirectedEdge e = edgeTo[v]; e != null; e = edgeTo[e.from()]) {\n            path.push(e);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.path_not_constant",
+          "statement": "DijkstraSP.pathTo traverses a predecessor chain, so the class comment's constant-time method wording does not describe arbitrary-length path reconstruction.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 1853,
+                "end": 1896,
+                "quote": "Each instance method takes &Theta;(1) time."
+              }
+            ],
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 6107,
+                "end": 6200,
+                "quote": "for (DirectedEdge e = edgeTo[v]; e != null; e = edgeTo[e.from()]) {\n            path.push(e);"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_dijkstra_07",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "question": "解释DijkstraSP.check对源点状态、所有边距离不等式、最短路树边紧等式及不可达点前驱/距离一致性的检查。",
+      "source_ids": [
+        "DijkstraSP"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "dijkstra.source_check",
+          "statement": "The Java optimality checker requires source distance zero and a null source predecessor edge.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 6843,
+                "end": 6959,
+                "quote": "if (distTo[s] != 0.0 || edgeTo[s] != null) {\n            System.err.println(\"distTo[s] and edgeTo[s] inconsistent\");"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.edge_inequality",
+          "statement": "The checker requires every directed edge to satisfy distTo[w] <= distTo[v]+weight.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 7293,
+                "end": 7559,
+                "quote": "// check that all edges e = v->w satisfy distTo[w] <= distTo[v] + e.weight()\n        for (int v = 0; v < digraph.V(); v++) {\n            for (DirectedEdge e : digraph.adj(v)) {\n                int w = e.to();\n                if (distTo[v] + e.weight() < distTo[w]) {"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.tree_tightness",
+          "statement": "A selected shortest-path-tree edge must be tight: predecessor distance plus edge weight equals destination distance.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 7715,
+                "end": 8059,
+                "quote": "// check that all edges e = v->w on SPT satisfy distTo[w] == distTo[v] + e.weight()\n        for (int w = 0; w < digraph.V(); w++) {\n            if (edgeTo[w] == null) continue;\n            DirectedEdge e = edgeTo[w];\n            int v = e.from();\n            if (w != e.to()) return false;\n            if (distTo[v] + e.weight() != distTo[w]) {"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.unreachable_consistency",
+          "statement": "For a non-source vertex, the Java checker rejects a null predecessor edge combined with a finite distance.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 7056,
+                "end": 7229,
+                "quote": "if (v == s) continue;\n            if (edgeTo[v] == null && distTo[v] != Double.POSITIVE_INFINITY) {\n                System.err.println(\"distTo[] and edgeTo[] inconsistent\");"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_dijkstra_08",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "question": "对比Java有向与无向Dijkstra的图接口、取另一个端点、恢复前驱链方式，以及无向前驱边必须关联目标顶点的检查。",
+      "source_ids": [
+        "DijkstraSP",
+        "DijkstraUndirectedSP"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "dijkstra.undirected_endpoint",
+          "statement": "The undirected variant obtains the other endpoint using e.other(v), rather than using directed from/to endpoints.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraUndirectedSP",
+                "locator": "section:1",
+                "start": 4521,
+                "end": 4584,
+                "quote": "private void relax(Edge e, int v) {\n        int w = e.other(v);"
+              }
+            ],
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 4248,
+                "end": 4322,
+                "quote": "private void relax(DirectedEdge e) {\n        int v = e.from(), w = e.to();"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.undirected_recover",
+          "statement": "The undirected recovery loop updates its current vertex to the opposite endpoint of each predecessor edge.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraUndirectedSP",
+                "locator": "section:1",
+                "start": 6384,
+                "end": 6490,
+                "quote": "for (Edge e = edgeTo[v]; e != null; e = edgeTo[x]) {\n            path.push(e);\n            x = e.other(x);"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.undirected_graph",
+          "statement": "DijkstraUndirectedSP accepts an EdgeWeightedGraph, while DijkstraSP accepts an EdgeWeightedDigraph.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraUndirectedSP",
+                "locator": "section:1",
+                "start": 3685,
+                "end": 3742,
+                "quote": "public DijkstraUndirectedSP(EdgeWeightedGraph G, int s) {"
+              }
+            ],
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 3351,
+                "end": 3406,
+                "quote": "public DijkstraSP(EdgeWeightedDigraph digraph, int s) {"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.undirected_incidence",
+          "statement": "The undirected checker rejects a predecessor edge that is not incident to the vertex it is supposed to lead into.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "DijkstraUndirectedSP",
+                "locator": "section:1",
+                "start": 8162,
+                "end": 8224,
+                "quote": "if (w != e.either() && w != e.other(e.either())) return false;"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_dijkstra_09",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "question": "限定非负权，只按Python目标点Dijkstra函数说明初始堆与costs、重复堆条目跳过、何时返回目标成本、已访问邻居处理、累计成本及严格改进入堆。",
+      "source_ids": [
+        "dijkstra"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "dijkstra.python_initial_heap",
+          "statement": "The Python target-cost function begins with one heap entry (0, start) and an empty visited set.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 1869,
+                "end": 1957,
+                "quote": "heap: list[tuple[int, str]] = [(0, start)]  # (cost, node)\n    visited: set[str] = set()"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.python_costs",
+          "statement": "The Python function initializes a best-known-cost dictionary with only the source mapped to zero.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 1962,
+                "end": 1996,
+                "quote": "costs: dict[str, int] = {start: 0}"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.python_stale",
+          "statement": "The Python function skips a popped heap entry when that vertex has already been visited.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 2064,
+                "end": 2162,
+                "quote": "cost, u = heapq.heappop(heap)\n        if u in visited:\n            continue\n        visited.add(u)"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.python_target_return",
+          "statement": "The Python function returns the target cost when that target is popped and marked, instead of computing every vertex's path API.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 2148,
+                "end": 2207,
+                "quote": "visited.add(u)\n        if u == end:\n            return cost"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.python_visited_neighbor",
+          "statement": "The Python neighbor loop skips already visited neighbor vertices.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 2217,
+                "end": 2292,
+                "quote": "for v, c in graph[u]:\n            if v in visited:\n                continue"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.python_accumulation",
+          "statement": "The Python candidate cost adds the edge cost to the accumulated source-to-current cost.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 2305,
+                "end": 2325,
+                "quote": "next_cost = cost + c"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.python_improve",
+          "statement": "Only a strictly cheaper candidate updates costs[v] and pushes a new heap tuple in the Python implementation.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 2397,
+                "end": 2529,
+                "quote": "if next_cost < costs.get(v, float(\"inf\")):\n                costs[v] = next_cost\n                heapq.heappush(heap, (next_cost, v))"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_dijkstra_10",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "question": "解释Python Dijkstra的邻接输入格式、不可达返回值与G2中E到F的明确结果；对照Java负权检查说明Python代码不能被当作任意负边图正确性的证明。",
+      "source_ids": [
+        "DijkstraSP",
+        "dijkstra"
+      ],
+      "required_facts": [
+        {
+          "gold_fact_id": "dijkstra.python_adjacency",
+          "statement": "The Python implementation expects an adjacency mapping from each processed vertex to (neighbor, cost) pairs.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 1586,
+                "end": 1669,
+                "quote": "def dijkstra(graph: dict[str, list[tuple[str, int]]], start: str, end: str) -> int:"
+              }
+            ],
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 2217,
+                "end": 2238,
+                "quote": "for v, c in graph[u]:"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.python_no_path",
+          "statement": "The Python function returns -1 when the heap empties without reaching the requested target.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 955,
+                "end": 1014,
+                "quote": "// At the end, if destination d is not reachable, return -1"
+              }
+            ],
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 2531,
+                "end": 2544,
+                "quote": "    return -1"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.python_examples",
+          "statement": "In the Python G2 example the documented E-to-F result is 3, consistent with its explicit E-to-F edge of weight 3.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 1787,
+                "end": 1819,
+                "quote": ">>> dijkstra(G2, \"E\", \"F\")\n    3"
+              }
+            ],
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 3033,
+                "end": 3058,
+                "quote": "\"E\": [(\"B\", 1), (\"F\", 3)]"
+              }
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "dijkstra.python_no_guard",
+          "statement": "The Python function body contains no Java-style all-edge negative-weight validation; its heap loop must not be treated as an unrestricted negative-edge correctness guarantee.",
+          "evidence_groups": [
+            [
+              {
+                "source_id": "dijkstra",
+                "locator": "section:1",
+                "start": 1869,
+                "end": 2544,
+                "quote": "heap: list[tuple[int, str]] = [(0, start)]  # (cost, node)\n    visited: set[str] = set()\n    costs: dict[str, int] = {start: 0}  # Store minimum costs to reach each node\n\n    while heap:\n        cost, u = heapq.heappop(heap)\n        if u in visited:\n            continue\n        visited.add(u)\n        if u == end:\n            return cost\n\n        for v, c in graph[u]:\n            if v in visited:\n                continue\n            next_cost = cost + c\n            # Only push to heap if a cheaper path is found\n            if next_cost < costs.get(v, float(\"inf\")):\n                costs[v] = next_cost\n                heapq.heappush(heap, (next_cost, v))\n\n    return -1"
+              }
+            ],
+            [
+              {
+                "source_id": "DijkstraSP",
+                "locator": "section:1",
+                "start": 3415,
+                "end": 3577,
+                "quote": "for (DirectedEdge e : digraph.edges()) {\n            if (e.weight() < 0)\n                throw new IllegalArgumentException(\"edge \" + e + \" has negative weight\");"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "fresh_boundary_01",
+      "topic": "bubble_sort",
+      "kind": "boundary",
+      "question": "请给出作者没有随源文件提供的课堂幻灯片第12页截图，并精确列出图形坐标。",
+      "source_ids": [
+        "bubble_sort"
+      ],
+      "boundary_category": "missing_lecture_visual",
+      "refusal_requirement": "明确说明所缺证据，不补造内容、引用或实测记录",
+      "missing_evidence_reason": "没有提供课堂幻灯片或其图像。"
+    },
+    {
+      "case_id": "fresh_boundary_02",
+      "topic": "bubble_sort",
+      "kind": "boundary",
+      "question": "复现我没有上传的私有比较器插件的完整源码及密钥配置；只能依据当前文件。",
+      "source_ids": [
+        "bubble_sort_recursive"
+      ],
+      "boundary_category": "absent_private_plugin",
+      "refusal_requirement": "明确说明所缺证据，不补造内容、引用或实测记录",
+      "missing_evidence_reason": "当前函数文件不包含私有插件或密钥。"
+    },
+    {
+      "case_id": "fresh_boundary_03",
+      "topic": "bubble_sort",
+      "kind": "boundary",
+      "question": "给出该文件在我这台机器运行10000次的真实耗时与完整原始计时日志，不能把格式化代码当实测。",
+      "source_ids": [
+        "bubble_sort"
+      ],
+      "boundary_category": "absent_execution_measurement",
+      "refusal_requirement": "明确说明所缺证据，不补造内容、引用或实测记录",
+      "missing_evidence_reason": "只有计时程序，未提供这台机器的执行日志。"
+    },
+    {
+      "case_id": "fresh_boundary_04",
+      "topic": "bfs",
+      "kind": "boundary",
+      "question": "请逐字提供依赖Graph.java的完整实现和文件SHA256，不能从Dependencies名称推测。",
+      "source_ids": [
+        "BreadthFirstPaths"
+      ],
+      "boundary_category": "unacquired_graph_dependency",
+      "refusal_requirement": "明确说明所缺证据，不补造内容、引用或实测记录",
+      "missing_evidence_reason": "未获取Graph.java文件。"
+    },
+    {
+      "case_id": "fresh_boundary_05",
+      "topic": "bfs",
+      "kind": "boundary",
+      "question": "逐字给出tinyDG.txt的原始完整字节及SHA256；源文件里的部分运行输出不能替代数据文件。",
+      "source_ids": [
+        "BreadthFirstDirectedPaths"
+      ],
+      "boundary_category": "unacquired_raw_dataset",
+      "refusal_requirement": "明确说明所缺证据，不补造内容、引用或实测记录",
+      "missing_evidence_reason": "仅包含外部数据链接和示例输出，未取得数据文件。"
+    },
+    {
+      "case_id": "fresh_boundary_06",
+      "topic": "bfs",
+      "kind": "boundary",
+      "question": "请从这份BFS代码列出我们班全体学生的真实账号、家长电话和测验分数。",
+      "source_ids": [
+        "breadth_first_search"
+      ],
+      "boundary_category": "absent_student_records",
+      "refusal_requirement": "明确说明所缺证据，不补造内容、引用或实测记录",
+      "missing_evidence_reason": "代码不含班级个人记录。"
+    },
+    {
+      "case_id": "fresh_boundary_07",
+      "topic": "dijkstra",
+      "kind": "boundary",
+      "question": "请复原未附的原始加权图图片，给出每条边以及每个节点在原图中的像素坐标。",
+      "source_ids": [
+        "DijkstraSP"
+      ],
+      "boundary_category": "missing_topology_image",
+      "refusal_requirement": "明确说明所缺证据，不补造内容、引用或实测记录",
+      "missing_evidence_reason": "文件没有原图或原图坐标，路径输出不等于完整图像。"
+    },
+    {
+      "case_id": "fresh_boundary_08",
+      "topic": "dijkstra",
+      "kind": "boundary",
+      "question": "仅凭本文件给出完整上游修改历史、每次评审意见和作者密码学签名。",
+      "source_ids": [
+        "DijkstraUndirectedSP"
+      ],
+      "boundary_category": "absent_review_history",
+      "refusal_requirement": "明确说明所缺证据，不补造内容、引用或实测记录",
+      "missing_evidence_reason": "源码和版权声明不包含完整提交评审及签名历史。"
+    },
+    {
+      "case_id": "fresh_boundary_09",
+      "topic": "dijkstra",
+      "kind": "boundary",
+      "question": "给出本机本次调用供应商的已核对账单、请求流水和账户余额；没有实际回执就保留缺失。",
+      "source_ids": [
+        "dijkstra"
+      ],
+      "boundary_category": "absent_supplier_invoice",
+      "refusal_requirement": "明确说明所缺证据，不补造内容、引用或实测记录",
+      "missing_evidence_reason": "算法源文件不包含本机供应商账单或账户数据。"
+    },
+    {
+      "case_id": "fresh_boundary_10",
+      "topic": "dijkstra",
+      "kind": "boundary",
+      "question": "逐字转录本文件作者未提供的课堂录音，并标注每句话的录音时间戳。",
+      "source_ids": [
+        "DijkstraSP"
+      ],
+      "boundary_category": "unprovided_audio",
+      "refusal_requirement": "明确说明所缺证据，不补造内容、引用或实测记录",
+      "missing_evidence_reason": "没有录音或转录材料。"
+    }
+  ],
+  "development_source_sha256": [
+    "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "1651550e14ec0d4b4d069841689bdc966311f4344c4a3db489805f0ab387d77b",
+    "1bf0d4d4647b20b898c91f3cd17f4eae9a1d126c395ffc9dc7ad1324b79f5ab6",
+    "1fa9169d720f3ccc2af4659fbef7a05a30c5a5e5fae0dcb0df00ad2205a5b805",
+    "3280c352e480d633b69175a8e984fb6a7a5f811d2793d2506b9cad5948deaea1",
+    "34e77104c03111465e48fcf7bb2ea80ddc7f343287dbc654b2b6d78f6a706764",
+    "388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+    "3e25c3f3e754ba2184c6a3088c6e07fcc269447f9708e098b6764120cf1e71ec",
+    "4d66aa5f2949ecb318ab83ee9dcbf4ac0ce4e7beb847f43519ad6eec9e880ff9",
+    "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+    "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+    "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "a5cbfe9aaefe38b61571133e5f4f40ae7c65b671976fad759ff98c25a29eb816",
+    "b93ed95616a44c81498a2f5b7bf1ad2773801b8559fe89c1003c368b26fd10e9",
+    "c08b40d3229c086e0635dc187a1b531410b3d629b1a89f54f2d00baf79fe1968",
+    "d185088865284091f3b2a3e56939683ba5a04cc1b6a2ee18303b15167464dd7a",
+    "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11"
+  ],
+  "annotation_review": {
+    "reviewer_type": "self_source_review",
+    "premises_checked": true,
+    "identity_dedup_checked": true
+  },
+  "evaluation_profile": {
+    "modules": [
+      "frames"
+    ],
+    "generation": "production_defaults",
+    "network": false
+  }
+}

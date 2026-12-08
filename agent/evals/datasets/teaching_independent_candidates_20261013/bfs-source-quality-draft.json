@@ -1,0 +1,70 @@
+{
+  "status": "partial_source_quality_review_not_frozen_acceptance",
+  "source_id": "ImplementingBreadthFirstSearch",
+  "document_sha256": "1de3ecf8f9139b683af1990dfe71674ecaa82e67f1c4084da26ebdbe0db90d75",
+  "reviewer_type": "self_source_review",
+  "code_sha256": "fa2539bef865a99a6e7f963f00aaeb98a27ae85236a99a45ff9ee625847c4bc3",
+  "issue": "Listing 2 omits marking start gray before enqueue, although the prose says it does. Generalizing this listing to a graph with a self-loop at the source fails; this is not a demonstrated defect for the intended loop-free word-ladder graph.",
+  "evidence": [
+    {
+      "source_id": "ImplementingBreadthFirstSearch",
+      "locator": "section:1",
+      "start": 1467,
+      "end": 1535,
+      "quote": "All the vertices are initialized to white when they are\nconstructed."
+    },
+    {
+      "source_id": "ImplementingBreadthFirstSearch",
+      "locator": "section:1",
+      "start": 3307,
+      "end": 3414,
+      "quote": "BFS begins at the starting vertex ``start`` and paints it gray to\nshow that it is currently being explored."
+    },
+    {
+      "source_id": "ImplementingBreadthFirstSearch",
+      "locator": "section:1",
+      "start": 2312,
+      "end": 2868,
+      "quote": "    def bfs(start):\n        start.distance = 0\n        start.previous = None\n        vert_queue = Queue()\n        vert_queue.enqueue(start)\n        while vert_queue.size() > 0:\n            current = vert_queue.dequeue()\n            for neighbor in current.get_neighbors():\n                if neighbor.color == \"white\":\n                    neighbor.color = \"gray\"\n                    neighbor.distance = current.distance + 1\n                    neighbor.previous = current\n                    vert_queue.enqueue(neighbor)\n            current.color = \"black\""
+    }
+  ],
+  "control": {
+    "edges": [
+      [
+        "s",
+        "v"
+      ],
+      [
+        "v",
+        "s"
+      ]
+    ],
+    "dequeue_sequence": [
+      "s",
+      "v"
+    ],
+    "source_final_distance": 0,
+    "source_final_previous": null
+  },
+  "counterexample": {
+    "conditional_runtime": "FIFO Queue; all vertices initially white; self-loop allowed; fields and getters as listed",
+    "edges": [
+      [
+        "s",
+        "s"
+      ]
+    ],
+    "dequeue_sequence": [
+      "s",
+      "s"
+    ],
+    "source_final_distance": 1,
+    "source_final_previous": "s",
+    "previous_pointer_cycle": true,
+    "example_provenance": "constructed source-review witness, not from the chapter"
+  },
+  "annotation_action": "Do not generalize the unmodified listing to self-loop graphs while claiming source distance zero, unique start processing or acyclic predecessors. Distinguish word-ladder scope, prose-level algorithm and listing-level claims; source discrepancy can support a boundary case.",
+  "complete_source_quality_review": false,
+  "formal_acceptance_passed": false,
+  "provider_calls": 0
+}

@@ -221,13 +221,19 @@ class TestPhaseDConcurrency:
         codes = {r["starter_code"] for r in results}
         assert len(codes) == 5
 
-    async def test_dispatcher_error_isolation_phase_d(self, mock_llm):
+    async def test_dispatcher_error_isolation_phase_d(self, mock_llm, monkeypatch):
         from services.module_dispatcher import dispatch_modules
 
+        async def smoke_passes(*args):
+            return None
+
+        monkeypatch.setattr("services.module_smoke.verify_module_code", smoke_passes)
         call_order = []
         def llm(**kw):
             schema = kw.get("output_schema", {})
             props = schema.get("properties", {})
+            if "issues" in props:
+                return {"issues": []}
             if "items" in props:
                 call_order.append("misconception")
                 raise RuntimeError("Misconception failed")
@@ -239,6 +245,8 @@ class TestPhaseDConcurrency:
                     {"id": "n3", "name": "E", "type": "extension", "description": "d"},
                     {"id": "n4", "name": "A", "type": "application", "description": "d"},
                 ], "edges": []}
+            if "full_solution" not in props:
+                return {}
             call_order.append("sandbox")
             return {"language": "python", "starter_code": "def f(): pass",
                     "full_solution": "def f():\n    return 1",

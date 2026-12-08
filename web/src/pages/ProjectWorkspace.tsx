@@ -48,8 +48,17 @@ import {
   listMaterials,
   uploadMaterial,
   parseMaterial,
-  getBackgroundJob,
+  getMaterialParseStatus,
   deleteMaterial,
+  listTeacherLibrary,
+  enableTeacherLibrary,
+  queueMaterialIndex,
+  queueMaterialEmbedding,
+  retryMaterialIndex,
+  getMaterialIndexStatus,
+  listProjectLibraryMaterials,
+  attachLibraryMaterial,
+  detachLibraryMaterial,
   type MaterialItem,
 } from "@/services";
 import { recordModelProcessingConsent } from "@/services/account";
@@ -64,8 +73,25 @@ import { StepIndicator, type StepId } from "@/components/workbench/StepIndicator
 
 type SSEPhase = "idle" | "connecting" | "planning" | "waiting_approval" | "generating" | "validating" | "reviewing" | "done" | "error";
 
-const MATERIAL_PARSE_POLL_INTERVAL_MS = 500;
-const MATERIAL_PARSE_MAX_POLLS = 60;
+const MATERIAL_PARSE_POLL_INTERVAL_MS = 1000;
+const MATERIAL_INDEX_MAX_POLLS = 660;
+
+function materialJobError(code: string | null | undefined): string {
+  const labels: Record<string, string> = {
+    material_dependency_missing: "解析组件缺失，请检查服务部署",
+    material_ocr_no_text: "OCR 未识别到文字，请检查扫描件清晰度",
+    material_no_extractable_text: "资料中没有可提取文字",
+    material_corrupt_or_oversized: "文件损坏或内容不受支持",
+    material_result_too_large: "解析结果超过支持上限",
+    material_index_too_large: "资料内容超过索引上限",
+    material_parse_timeout: "解析超时，可稍后重试",
+    material_embedding_consent_required: "语义索引需要单独授权",
+    material_embedding_content_changed: "课件内容已变化，请重新确认语义索引授权",
+    material_embedding_chunk_limit: "课件片段数超过本次授权上限，未调用 Embedding",
+    material_embedding_failed_requires_confirmation: "语义索引失败；可能已有部分费用，请检查模型连接后重新授权，不会自动付费重试",
+  };
+  return code ? labels[code] ?? code : "课件解析失败";
+}
 
 function materialStatusLabel(status: MaterialItem["status"]): string {
   if (status === "uploaded") return "待解析";
@@ -125,7 +151,8 @@ export function ProjectWorkspace() {
     // project only persisted its teaching plan). In that case the results
     // panel must explain the empty state instead of silently sending the user
     // back to step one while the header still says “已完成”.
-    if (project.status === "done") {
+    if (project.status === "done" || project.status === "partial" || project.status === "review_pending" ||
+        (project.status === "failed" && Object.keys(project.dsl?.module_errors ?? {}).length > 0)) {
       setCurrentStep("results");
       setCompletedSteps(["select", "plan"]);
     } else {
@@ -167,6 +194,8 @@ export function ProjectWorkspace() {
           {project?.status && (
             <Badge variant="outline" className="shrink-0 text-[10px]">
               {project.status === "done" ? "已完成" :
+               project.status === "partial" ? "部分完成" :
+               project.status === "review_pending" ? "成果待核对" :
                project.status === "failed" ? "生成失败" :
                project.status === "draft" ? "草稿" :
                project.status === "planning" ? "规划中" :
@@ -244,12 +273,24 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
   const [phase, setPhase] = useState<SSEPhase>("idle");
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState("");
+  const approvalIdentityRef = useRef<{ approval_id: string; plan_digest: string } | undefined>(undefined);
   const [teachingPlan, setTeachingPlan] = useState<Record<string, unknown> | null>(null);
   const [qualityReport, setQualityReport] = useState<Record<string, unknown> | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [allowMaterialModelProcessing, setAllowMaterialModelProcessing] = useState(false);
   const [materials, setMaterials] = useState<MaterialItem[]>([]);
+  const [showExistingMaterials, setShowExistingMaterials] = useState(false);
+  const [uploadedMaterialIds, setUploadedMaterialIds] = useState<string[]>([]);
+  const [parseTasks, setParseTasks] = useState<Record<string, { status: string; error?: string; disconnected?: boolean }>>({});
   const [selectedMaterialIds, setSelectedMaterialIds] = useState<string[]>([]);
+  const [selectedLibraryIds, setSelectedLibraryIds] = useState<string[]>([]);
+  const [linkedLibraryIds, setLinkedLibraryIds] = useState<string[]>([]);
+  const [libraryIndexStatus, setLibraryIndexStatus] = useState<Record<string, string>>({});
+  const [libraryIndexErrors, setLibraryIndexErrors] = useState<Record<string, string | null>>({});
+  const [libraryRebuildStatus, setLibraryRebuildStatus] = useState<Record<string, { status: string; error: string | null }>>({});
+  const [indexingMaterialId, setIndexingMaterialId] = useState<string | null>(null);
+  const [materialsOnly, setMaterialsOnly] = useState(false);
+  const [allowWebSearch, setAllowWebSearch] = useState(isNew);
   const [materialError, setMaterialError] = useState<string | null>(null);
   const [uploadingMaterial, setUploadingMaterial] = useState(false);
   const [removingMaterialId, setRemovingMaterialId] = useState<string | null>(null);
@@ -290,7 +331,51 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
       });
   }, [projectId]);
 
-  // 加载当前账户已有课件，上传入口和历史课件共用同一份列表。
+  useEffect(() => {
+    let cancelled = false;
+    listTeacherLibrary().then((res) => {
+      if (cancelled) return;
+      const known = new Set(res.items.map((item) => item.id));
+      setMaterials((current) => current.map((item) => (
+        known.has(item.id) ? { ...item, is_library: true } : item
+      )));
+      setLibraryIndexStatus(Object.fromEntries(
+        res.items.map((item) => [
+          item.id,
+          item.index_status === "published" ? "published" : item.job_status || item.index_status,
+        ]),
+      ));
+      setLibraryIndexErrors(Object.fromEntries(res.items.map((item) => [
+        item.id, item.job_status === "failed" ? item.index_error : null,
+      ])));
+      setLibraryRebuildStatus(Object.fromEntries(res.items.map((item) => [
+        item.id, { status: item.rebuild_status || "not_started", error: item.rebuild_error || null },
+      ])));
+    }).catch(() => { /* A missing session must not block ordinary uploads. */ });
+    return () => { cancelled = true; };
+  }, [projectId]);
+
+  useEffect(() => {
+    if (isNew || !projectId) return;
+    let cancelled = false;
+    listProjectLibraryMaterials(projectId).then((res) => {
+      if (cancelled) return;
+      const ids = res.items.map((item) => item.material_id);
+      setSelectedLibraryIds(ids);
+      setLinkedLibraryIds(ids);
+    }).catch(() => { /* The project may not have linked materials yet. */ });
+    return () => { cancelled = true; };
+  }, [isNew, projectId]);
+
+  useEffect(() => {
+    setShowExistingMaterials(false);
+    setUploadedMaterialIds([]);
+    setSelectedMaterialIds([]);
+    setSelectedLibraryIds([]);
+    setLinkedLibraryIds([]);
+  }, [projectId]);
+
+  // 账户历史用于显式复用；不自动显示为每个推演的课件。
   useEffect(() => {
     let cancelled = false;
     listMaterials()
@@ -312,7 +397,45 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     if (Array.isArray(ids)) {
       setSelectedMaterialIds(ids.filter((id): id is string => typeof id === "string"));
     }
+    setMaterialsOnly((constraints as { knowledge_scope?: unknown }).knowledge_scope === "selected_materials");
+    setAllowWebSearch((constraints as { allow_web_search?: unknown }).allow_web_search === true);
   }, [isNew, project?.dsl]);
+
+  const handleIndexLibraryMaterial = useCallback(async (id: string, retry = false, embed = false) => {
+    if (embed && !window.confirm("启用语义索引会将本课件的文本发送给你在模型接入中启用的 text-embedding-v4，可能产生费用。本次最多处理 128 个片段；失败后不会自动付费重试。是否授权？")) return;
+    setMaterialError(null);
+    setIndexingMaterialId(id);
+    try {
+      if (!retry) await enableTeacherLibrary(id);
+      setMaterials((current) => current.map((item) => (
+        item.id === id ? { ...item, is_library: true } : item
+      )));
+      const queued = embed ? await queueMaterialEmbedding(id) : retry ? await retryMaterialIndex(id) : await queueMaterialIndex(id);
+      setLibraryIndexErrors((current) => ({ ...current, [id]: null }));
+      setLibraryIndexStatus((current) => ({ ...current, [id]: queued.status }));
+      if (queued.status === "completed") {
+        setLibraryIndexStatus((current) => ({ ...current, [id]: "published" }));
+        return;
+      }
+      for (let attempt = 0; attempt < MATERIAL_INDEX_MAX_POLLS; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, MATERIAL_PARSE_POLL_INTERVAL_MS));
+        const status = await getMaterialIndexStatus(id);
+        setLibraryIndexStatus((current) => ({
+          ...current, [id]: status.status === "completed" ? "published" : status.status,
+        }));
+        if (status.status === "completed") return;
+        if (status.status === "failed") {
+          setLibraryIndexErrors((current) => ({ ...current, [id]: status.error_class }));
+          throw new Error(materialJobError(status.error_class));
+        }
+      }
+      setMaterialError("资料索引仍在后台运行，请稍后刷新查看状态");
+    } catch (err) {
+      setMaterialError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "资料索引失败");
+    } finally {
+      setIndexingMaterialId(null);
+    }
+  }, []);
 
   const updateMaterialStatus = useCallback((id: string, status: MaterialItem["status"]) => {
     setMaterials((current) => current.map((material) => (
@@ -320,31 +443,63 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     )));
   }, []);
 
+  const pendingParseKey = materials.filter((item) => item.status === "parse_queued").map((item) => item.id).sort().join(",");
+  useEffect(() => {
+    if (!pendingParseKey) return;
+    let cancelled = false;
+    let polling = false;
+    const poll = async () => {
+      if (polling) return;
+      polling = true;
+      await Promise.all(pendingParseKey.split(",").map(async (id) => {
+        try {
+          const task = await getMaterialParseStatus(id);
+          if (cancelled) return;
+          setParseTasks((current) => ({ ...current, [id]: {
+            status: task.status,
+            error: task.status === "failed" || task.status === "cancelled" ? materialJobError(task.error_code) : undefined,
+          } }));
+          if (task.status === "completed") {
+            updateMaterialStatus(id, "parsed");
+            setLibraryRebuildStatus((current) => ({ ...current, [id]: { status: "completed", error: null } }));
+          }
+          else if (task.status === "failed" || task.status === "cancelled") updateMaterialStatus(id, "parse_failed");
+          else if (task.status === "not_started") updateMaterialStatus(id, "uploaded");
+        } catch {
+          if (!cancelled) setParseTasks((current) => ({ ...current, [id]: {
+            ...current[id], status: current[id]?.status ?? "queued", disconnected: true,
+          } }));
+        }
+      }));
+      polling = false;
+    };
+    const timer = setInterval(() => void poll(), MATERIAL_PARSE_POLL_INTERVAL_MS);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [pendingParseKey, updateMaterialStatus]);
+
+  const currentMaterialIds = new Set([...uploadedMaterialIds, ...selectedMaterialIds, ...selectedLibraryIds, ...linkedLibraryIds]);
+  const visibleMaterials = materials.filter((item) => showExistingMaterials || currentMaterialIds.has(item.id));
+  const existingMaterialCount = materials.filter((item) => !currentMaterialIds.has(item.id)).length;
+
   const handleParseMaterial = useCallback(async (id: string) => {
     setMaterialError(null);
     updateMaterialStatus(id, "parse_queued");
+    setParseTasks((current) => ({ ...current, [id]: { status: "queued" } }));
     try {
       const parse = await parseMaterial(id);
       if (parse.status === "done" || parse.status === "completed") {
         updateMaterialStatus(id, "parsed");
+        setLibraryRebuildStatus((current) => ({ ...current, [id]: { status: "completed", error: null } }));
         return true;
       }
       if (!parse.job_id) throw new Error("课件解析任务未创建");
-
-      for (let attempt = 0; attempt < MATERIAL_PARSE_MAX_POLLS; attempt += 1) {
-        await new Promise((resolve) => setTimeout(resolve, MATERIAL_PARSE_POLL_INTERVAL_MS));
-        const job = await getBackgroundJob(parse.job_id);
-        if (job.status === "completed") {
-          updateMaterialStatus(id, "parsed");
-          return true;
-        }
-        if (job.status === "failed" || job.status === "cancelled") {
-          throw new Error(job.error_code || "课件解析失败");
-        }
-      }
-      throw new Error("课件解析超时，请稍后重试");
+      updateMaterialStatus(id, "parse_queued");
+      setParseTasks((current) => ({ ...current, [id]: { status: parse.status } }));
+      return true;
     } catch (err) {
       updateMaterialStatus(id, "parse_failed");
+      setParseTasks((current) => ({ ...current, [id]: { status: "failed", error: err instanceof Error ? err.message : "课件解析失败" } }));
+      setLibraryRebuildStatus((current) => ({ ...current, [id]: { status: "failed", error: err instanceof Error ? err.message : null } }));
       setMaterialError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "课件解析失败");
       return false;
     }
@@ -356,11 +511,11 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     try {
       const uploaded = await uploadMaterial(file);
       const material: MaterialItem = { ...uploaded, status: "uploaded" };
+      setUploadedMaterialIds((current) => [...current, material.id]);
       setMaterials((current) => [material, ...current.filter((item) => item.id !== material.id)]);
-      const parsed = await handleParseMaterial(material.id);
-      if (parsed) {
-        setSelectedMaterialIds((current) => current.includes(material.id) ? current : [...current, material.id]);
-      }
+      void handleParseMaterial(material.id).then((parsed) => {
+        if (parsed) setSelectedMaterialIds((current) => current.includes(material.id) ? current : [...current, material.id]);
+      });
     } catch (err) {
       setMaterialError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "课件上传失败");
     } finally {
@@ -375,6 +530,13 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
       await deleteMaterial(id);
       setMaterials((current) => current.filter((material) => material.id !== id));
       setSelectedMaterialIds((current) => current.filter((materialId) => materialId !== id));
+      setSelectedLibraryIds((current) => current.filter((materialId) => materialId !== id));
+      setLinkedLibraryIds((current) => current.filter((materialId) => materialId !== id));
+      setLibraryIndexStatus((current) => {
+        const next = { ...current };
+        delete next[id];
+        return next;
+      });
     } catch (err) {
       setMaterialError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : "课件删除失败");
     } finally {
@@ -420,6 +582,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     startedRef.current = true;
     setPhase("connecting");
     setMessage("正在恢复生成进度…");
+    approvalIdentityRef.current = project.plan_approval;
     setTeachingPlan((project.teaching_plan as Record<string, unknown> | null) ?? null);
     onStepChange("plan");
 
@@ -433,6 +596,8 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
         else setPhase("generating");
       },
       onWaitingApproval: (event: SSEWaitingApprovalEvent) => {
+        approvalIdentityRef.current = event.approval_id && event.plan_digest
+          ? { approval_id: event.approval_id, plan_digest: event.plan_digest } : undefined;
         setPhase("waiting_approval");
         setProgress(event.pct);
         setMessage(event.message);
@@ -518,7 +683,14 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
   const handleStart = useCallback(async (selected: string[]) => {
     if (startedRef.current) return;
     const attempt = ++generationAttemptRef.current;
-    if (allowMaterialModelProcessing) {
+    if (materialsOnly && (
+      !allowMaterialModelProcessing || selectedLibraryIds.length === 0
+      || selectedLibraryIds.some((id) => libraryIndexStatus[id] !== "published")
+    )) {
+      setErrorMsg("仅依据指定资料需要授权模型处理，并至少选入一份已索引的资料");
+      return;
+    }
+    if (allowMaterialModelProcessing && !materialsOnly) {
       const pendingMaterial = selectedMaterialIds.some((id) => (
         materials.find((material) => material.id === id)?.status !== "parsed"
       ));
@@ -534,6 +706,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     resetTimeout();
 
     let effectiveProjectId = projectId;
+    const effectiveMaterialIds = materialsOnly ? [] : selectedMaterialIds;
 
     if (isNew) {
       try {
@@ -545,7 +718,9 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
           difficulty: "intermediate",
           constraints: {
             allow_material_model_processing: allowMaterialModelProcessing,
-            material_ids: selectedMaterialIds,
+            material_ids: effectiveMaterialIds,
+            knowledge_scope: materialsOnly ? "selected_materials" : "open",
+            allow_web_search: !materialsOnly && allowWebSearch,
           },
         });
         effectiveProjectId = res.id;
@@ -581,13 +756,24 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
           if (!(err instanceof ApiError && err.status === 401)) throw err;
         }
       }
+      if (effectiveProjectId) {
+        for (const id of linkedLibraryIds.filter((item) => !selectedLibraryIds.includes(item))) {
+          await detachLibraryMaterial(id, effectiveProjectId);
+        }
+        for (const id of selectedLibraryIds.filter((item) => !linkedLibraryIds.includes(item))) {
+          await attachLibraryMaterial(id, effectiveProjectId);
+        }
+        setLinkedLibraryIds([...selectedLibraryIds]);
+      }
       const generation = await startGeneration(
         effectiveProjectId,
         "modules",
         selected,
         {
           allow_material_model_processing: allowMaterialModelProcessing,
-          material_ids: selectedMaterialIds,
+          material_ids: effectiveMaterialIds,
+          knowledge_scope: materialsOnly ? "selected_materials" : "open",
+          allow_web_search: !materialsOnly && allowWebSearch,
         },
       );
       if (attempt !== generationAttemptRef.current) {
@@ -620,6 +806,8 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
           }
         },
         onWaitingApproval: (event: SSEWaitingApprovalEvent) => {
+        approvalIdentityRef.current = event.approval_id && event.plan_digest
+          ? { approval_id: event.approval_id, plan_digest: event.plan_digest } : undefined;
           if (timeoutRef.current) clearTimeout(timeoutRef.current);
           setPhase("waiting_approval");
           setProgress(event.pct);
@@ -647,7 +835,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
       if (err instanceof NetworkError) setErrorMsg("无法连接到服务器");
       else setErrorMsg(err instanceof Error ? err.message : "生成启动失败");
     }
-  }, [projectId, onDone, isNew, title, topic, onStepChange, onCreated, refreshProject, resetTimeout, allowMaterialModelProcessing, selectedMaterialIds, materials, discardCreatedProject]);
+  }, [projectId, onDone, isNew, title, topic, onStepChange, onCreated, refreshProject, resetTimeout, allowMaterialModelProcessing, selectedMaterialIds, selectedLibraryIds, linkedLibraryIds, libraryIndexStatus, materialsOnly, allowWebSearch, materials, discardCreatedProject]);
 
   const handleCancelGeneration = useCallback(async () => {
     generationAttemptRef.current += 1;
@@ -698,7 +886,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     const pid = realIdRef.current || projectId;
     if (!pid) return;
     try {
-      const res = await approvePlan(pid, selectedModules.length > 0 ? selectedModules : undefined);
+      const res = await approvePlan(pid, selectedModules.length > 0 ? selectedModules : undefined, approvalIdentityRef.current);
       setPhase("reviewing");
       setErrorMsg(null);
       abortRef.current?.abort();
@@ -761,7 +949,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
     const pid = realIdRef.current || projectId;
     if (!pid) return;
     try {
-      const res = await rejectPlan(pid, feedback);
+      const res = await rejectPlan(pid, feedback, approvalIdentityRef.current);
       streamFromUrl(res.stream_url, {
         onDone: () => {},
         onError: () => {},
@@ -838,7 +1026,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
               ref={materialInputRef}
               type="file"
               className="hidden"
-              accept=".pdf,.pptx,.txt,.md,.py,.c,.java,.cpp"
+              accept=".pdf,.pptx,.docx,.txt,.md,.py,.c,.java,.cpp"
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 event.target.value = "";
@@ -852,13 +1040,32 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
               </p>
             )}
 
-            {materials.length > 0 ? (
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+              <span>默认显示本推演已选或刚上传的课件，已有课件需手动选入。</span>
+              {(existingMaterialCount > 0 || showExistingMaterials) && (
+                <Button type="button" variant="outline" size="sm" aria-expanded={showExistingMaterials}
+                  onClick={() => setShowExistingMaterials((value) => !value)}>
+                  {showExistingMaterials ? "收起已有课件" : `从已有课件选择（${existingMaterialCount}）`}
+                </Button>
+              )}
+            </div>
+            {visibleMaterials.length > 0 ? (
               <div className="mt-4 space-y-2">
-                {materials.map((material) => {
+                {visibleMaterials.map((material) => {
                   const selected = selectedMaterialIds.includes(material.id);
                   const canSelect = material.status === "parsed";
+                  const task = parseTasks[material.id];
+                  const parseStage = material.status === "parsed" ? 3 : task?.status === "running" ? 2 : 1;
+                  const parseFailed = material.status === "parse_failed";
+                  const parseMessage = task?.disconnected ? "暂时无法获取进度，将继续查询；任务未被标为失败"
+                    : parseFailed ? task?.error || "解析失败，请重试"
+                    : material.status === "parsed" ? "解析成功，可以选入本推演"
+                    : material.status === "uploaded" ? "已上传，等待开始解析"
+                    : task?.status === "running" ? "正在解析文本 / OCR（按需），完成后可选入"
+                    : "已上传，等待后台解析服务领取任务";
                   return (
-                    <div key={material.id} className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2">
+                    <div key={material.id} className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2">
+                    <div className="flex items-center justify-between gap-3">
                       <label className="flex min-w-0 items-center gap-3">
                         <input
                           type="checkbox"
@@ -902,17 +1109,89 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
                         </Button>
                       </div>
                     </div>
+                    <div className="mt-3 space-y-1">
+                      <div role="progressbar" aria-label={`${material.filename}解析进度`}
+                        aria-valuemin={0} aria-valuemax={3} aria-valuenow={parseFailed ? 1 : parseStage}
+                        aria-valuetext={parseMessage} className="h-2 overflow-hidden rounded-full bg-[var(--muted)]">
+                        <div className={`h-full rounded-full transition-all ${parseFailed ? "bg-red-500" : material.status === "parse_queued" ? "animate-pulse bg-[var(--primary)]" : "bg-[var(--primary)]"}`}
+                          style={{ width: `${parseStage / 3 * 100}%` }} />
+                      </div>
+                      <div className="flex justify-between text-[10px] text-muted-foreground">
+                        <span>1. 已上传 / 排队</span><span>2. 解析中</span><span>3. 完成</span>
+                      </div>
+                      <p role={parseFailed ? "alert" : "status"} className={`text-xs ${parseFailed ? "text-red-600" : "text-muted-foreground"}`}>
+                        {parseMessage}
+                      </p>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-2 text-xs">
+                      {libraryIndexStatus[material.id] === "published" ? (
+                        <label className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={selectedLibraryIds.includes(material.id)}
+                            onChange={() => setSelectedLibraryIds((current) => (
+                              current.includes(material.id)
+                                ? current.filter((id) => id !== material.id)
+                                : [...current, material.id]
+                            ))}
+                          />
+                          选入资料库检索（可跨项目复用）
+                        </label>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={material.status !== "parsed" || indexingMaterialId !== null || !["pdf", "pptx", "docx", "md", "txt"].includes(material.type)}
+                          onClick={() => void handleIndexLibraryMaterial(material.id, libraryIndexStatus[material.id] === "failed")}
+                        >
+                          {indexingMaterialId === material.id ? "索引中…" : libraryIndexStatus[material.id] === "failed" ? "重试关键词索引" : material.is_library ? "关键词索引（免费）" : "加入资料库并建立关键词索引"}
+                        </Button>
+                      )}
+                      <Button type="button" variant="outline" size="sm"
+                        disabled={material.status !== "parsed" || indexingMaterialId !== null || !["pdf", "pptx", "docx", "md", "txt"].includes(material.type)}
+                        onClick={() => void handleIndexLibraryMaterial(material.id, false, true)}>
+                        启用语义索引（需授权，可能收费）
+                      </Button>
+                      {libraryIndexStatus[material.id] && libraryIndexStatus[material.id] !== "published" && (
+                        <span className="text-muted-foreground">索引状态：{({ queued: "排队中", running: "索引中", failed: "索引失败", draft: "待索引" } as Record<string, string>)[libraryIndexStatus[material.id]] || "待索引"}</span>
+                      )}
+                      {libraryIndexStatus[material.id] === "published" && libraryIndexErrors[material.id] && (
+                        <Button type="button" variant="outline" size="sm" onClick={() => void handleIndexLibraryMaterial(material.id, true)}>
+                          重试新版索引：{materialJobError(libraryIndexErrors[material.id])}
+                        </Button>
+                      )}
+                      {libraryRebuildStatus[material.id]?.status === "failed" && (
+                        <Button type="button" variant="outline" size="sm" onClick={() => void handleParseMaterial(material.id)}>
+                          重试新版解析：{materialJobError(libraryRebuildStatus[material.id].error)}
+                        </Button>
+                      )}
+                    </div>
+                    </div>
                   );
                 })}
               </div>
             ) : (
               <p className="mt-4 rounded-lg border border-dashed border-[var(--border)] px-3 py-3 text-xs text-muted-foreground">
-                尚未添加课件。你也可以直接使用下方的通用知识生成内容。
+                本推演尚未选入课件。可上传新文件或从已有课件选择，也可以直接使用通用知识生成。
               </p>
             )}
             <p className="mt-3 text-xs text-muted-foreground">
-              只有勾选下方授权后，选中的课件片段才会发送给模型；未选中的课件不会参与本次生成。
+              下方授权仅用于本次生成；语义索引需单独确认发送资料给 Embedding 服务。未选中的课件不会参与本次生成。
             </p>
+            <label className="mt-3 flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={materialsOnly}
+                onChange={(event) => setMaterialsOnly(event.target.checked)}
+              />
+              <span>仅依据本项目选入的资料生成；资料证据不足时提示补充，不编造确定性内容。</span>
+            </label>
+            <label className="mt-3 flex items-start gap-2 text-sm">
+              <input type="checkbox" checked={!materialsOnly && allowWebSearch} disabled={materialsOnly}
+                onChange={(event) => setAllowWebSearch(event.target.checked)} />
+              <span>证据不足时允许联网补充公开来源，并保存本项目引用的正文片段。仅资料模式禁止联网。</span>
+            </label>
           </div>
           <div className="rounded-xl border border-[var(--border)] p-4">
             <p className="text-sm font-medium text-[var(--foreground)] mb-3">选择产出形式</p>
@@ -989,7 +1268,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
               <AlertTriangle size={20} className="text-amber-500 mt-0.5 shrink-0" />
               <div>
                 <h3 className="font-semibold text-amber-800 mb-1">确认教学计划</h3>
-                <p className="text-sm text-amber-600">AI 已生成教学计划，请审核后决定是否继续</p>
+                <p className="text-sm text-amber-600">{approvalIdentityRef.current ? "AI 已生成教学计划，请审核后决定是否继续" : "流程已升级，请主动重新生成计划后审批；重新生成可能产生模型费用。"}</p>
               </div>
             </div>
           </div>
@@ -1017,7 +1296,9 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
           </details>
 
           <div className="flex gap-3 justify-center">
+            {!approvalIdentityRef.current && <Button onClick={() => void handleStart(selectedModules)}>重新生成计划</Button>}
             <Button
+              disabled={!approvalIdentityRef.current}
               onClick={handleApprove}
               className="gap-2"
             >
@@ -1025,6 +1306,7 @@ function PlanTabContent({ projectId, project, currentStep, onStepChange, onDone,
             </Button>
             <Button
               variant="outline"
+              disabled={!approvalIdentityRef.current}
               onClick={() => {
                 const feedback = prompt("请输入修改意见（可选）：") || "";
                 handleReject(feedback);

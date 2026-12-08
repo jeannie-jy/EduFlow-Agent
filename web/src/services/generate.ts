@@ -55,7 +55,12 @@ export interface ModuleCostEstimate {
   hard_limit_tokens: number;
 }
 
-export interface ApprovePlanRequest {
+export interface PlanApprovalIdentity {
+  approval_id: string;
+  plan_digest: string;
+}
+
+export interface ApprovePlanRequest extends PlanApprovalIdentity {
   modules?: string[];
 }
 
@@ -274,15 +279,17 @@ export interface ApprovePlanResponse {
   available_modules?: ModuleInfo[];
 }
 
-export function approvePlan(projectId: string, modules?: string[]) {
+export function approvePlan(projectId: string, modules?: string[], identity?: PlanApprovalIdentity) {
   return api.post<ApprovePlanResponse>(`/projects/${projectId}/generate/approve`, {
+    ...identity,
     modules: modules ?? null,
   } as ApprovePlanRequest);
 }
 
-export function rejectPlan(projectId: string, feedback: string) {
+export function rejectPlan(projectId: string, feedback: string, identity?: PlanApprovalIdentity) {
   return api.post<GenerateResponse>(`/projects/${projectId}/generate/reject`, {
     feedback,
+    ...identity,
   });
 }
 

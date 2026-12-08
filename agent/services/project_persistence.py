@@ -25,6 +25,18 @@ from api.deps import parse_project_id
 logger = logging.getLogger(__name__)
 
 
+def module_delivery_status(snapshot: dict) -> str:
+    """Judge delivery across all retained artifacts, including earlier batches."""
+    from services.delivery_presentation import delivery_view
+
+    snapshot = delivery_view(snapshot)
+    if snapshot.get("module_errors"):
+        return "partial" if snapshot.get("module_outputs") else "failed"
+    if snapshot.get("module_drafts"):
+        return "review_pending"
+    return "done" if snapshot.get("module_outputs") else "failed"
+
+
 async def persist_frames_to_table(
     project_id: str,
     frames: list[dict[str, Any]],
@@ -82,6 +94,8 @@ def merge_dsl_snapshot(
     knowledge_graph: dict[str, Any] | None = None,
     selected_modules: list[str] | None = None,
     module_dependencies: dict[str, list[str]] | None = None,
+    module_quality: dict[str, dict] | None = None,
+    module_diagnostics: dict[str, dict] | None = None,
 ) -> dict[str, Any]:
     """合并生成产物到 dsl_snapshot（返回新字典以触发 JSONB 变更检测）。
 
@@ -93,11 +107,20 @@ def merge_dsl_snapshot(
     if dsl is not None:
         snap.update(dsl)
     if teaching_plan is not None:
-        snap["teaching_plan"] = teaching_plan
+        if dsl is not None and dsl.get("teaching_evidence_pack") and dsl.get("teaching_plan"):
+            snap["teaching_plan"] = {**teaching_plan, "evidence_lesson": dsl["teaching_plan"]}
+        else:
+            snap["teaching_plan"] = teaching_plan
     if quality_report is not None:
         snap["quality_report"] = quality_report
     if knowledge_graph is not None:
-        snap["knowledge_graph"] = knowledge_graph
+        if (snap.get("citation_audit") or {}).get("status") == "unverified":
+            # A source catalog is retrieval context, not evidence for a rejected
+            # artifact. Do not undo the citation gate during checkpoint merges.
+            snap["knowledge_graph"] = {"concepts": [], "edges": [], "sources": [],
+                                       "evidence_status": "citation_unverified"}
+        else:
+            snap["knowledge_graph"] = knowledge_graph
     if selected_modules is not None:
         snap["selected_modules"] = list(dict.fromkeys(selected_modules))
     if module_dependencies is not None:
@@ -127,8 +150,27 @@ def merge_dsl_snapshot(
         existing_errs.update(module_errors)
         # A successful retry supersedes a historical error for that module.
         for module_id in (module_outputs or {}):
-            existing_errs.pop(module_id, None)
+            if module_id not in module_errors:
+                existing_errs.pop(module_id, None)
+        if (teaching_plan and teaching_plan.get("scope_replanning", {}).get("status") == "advisory_accepted"
+                and "planning" not in module_errors):
+            existing_errs.pop("planning", None)
         snap["module_errors"] = existing_errs
+    if module_quality is not None:
+        snap["module_quality"] = {**(snap.get("module_quality") or {}), **module_quality}
+    if module_diagnostics is not None or (module_outputs and snap.get("module_diagnostics")):
+        diagnostics = {**(snap.get("module_diagnostics") or {}), **(module_diagnostics or {})}
+        snap["module_diagnostics"] = {key: value for key, value in diagnostics.items()
+                                      if key not in (module_outputs or {})}
+    if dsl is not None and "video" not in (module_outputs or {}):
+        video = (snap.get("module_outputs") or {}).get("video")
+        from services.teaching_evidence import digest
+
+        if isinstance(video, dict) and (
+            video.get("source_frames_version") != dsl.get("artifact_version")
+            or (video.get("source_dsl_sha256") and video["source_dsl_sha256"] != digest(dsl))
+        ):
+            snap["stale_module_ids"] = list(dict.fromkeys([*(snap.get("stale_module_ids") or []), "video"]))
     # PostgreSQL JSONB rejects Python's non-standard NaN/Infinity encoding.
     # Keep this boundary defensive because snapshots may also come from
     # plugins, migrations, and generators that do not use ModuleDispatcher.
@@ -237,6 +279,35 @@ async def load_canonical_project_dsl(project, session: AsyncSession) -> dict[str
     rows = list(result.scalars().all())
     if rows:
         canonical_frames = [frame_row_to_dsl(frame) for frame in rows]
+        stored_frames = {
+            str(frame.get("frame_id")): frame
+            for frame in snapshot.get("frames", [])
+            if isinstance(frame, dict) and frame.get("frame_id")
+        }
+        citation_stale = False
+        for frame in canonical_frames:
+            stored = stored_frames.get(frame["frame_id"], {})
+            if stored.get("fact_ids"):
+                if all(frame.get(key) == stored.get(key) for key in
+                       ("title", "learning_goal", "narration", "visual_objects", "state_snapshot", "animations")):
+                    frame["fact_ids"] = deepcopy(stored["fact_ids"])
+                    if "example_provenance" in stored:
+                        frame["example_provenance"] = deepcopy(stored["example_provenance"])
+                else:
+                    citation_stale = True
+            refs = stored.get("citation_refs")
+            if not isinstance(refs, list) or not refs:
+                continue
+            if frame["narration"] == stored.get("narration"):
+                frame["citation_refs"] = deepcopy(refs)
+                for key in ("citation_support", "sentence_citation_refs"):
+                    if key in stored:
+                        frame[key] = deepcopy(stored[key])
+            else:
+                # Edited frame text must not inherit the old sentence proofs.
+                citation_stale = True
+        if citation_stale:
+            snapshot["citation_audit"] = {"status": "stale_after_frame_edit"}
         snapshot["frames"] = canonical_frames
         module_outputs = deepcopy(snapshot.get("module_outputs") or {})
         frames_output = module_outputs.get("frames")
@@ -247,3 +318,28 @@ async def load_canonical_project_dsl(project, session: AsyncSession) -> dict[str
             snapshot["module_outputs"] = module_outputs
         return snapshot
     return resolve_export_dsl(snapshot)
+
+
+class FrameVersionConflict(ValueError):
+    """The current frame inputs changed while a candidate was being prepared."""
+
+
+def frame_baseline(project, canonical_dsl: dict) -> str:
+    from services.teaching_evidence import digest
+
+    return digest({
+        "version_id": str(project.current_version_id),
+        "frames": canonical_dsl.get("frames"),
+        "parameters": canonical_dsl.get("parameters"),
+        "constraints": canonical_dsl.get("constraints"),
+        "citation_audit": canonical_dsl.get("citation_audit"),
+        "knowledge_graph": canonical_dsl.get("knowledge_graph"),
+        "teaching_plan": canonical_dsl.get("teaching_plan"),
+    })
+
+
+async def require_frame_baseline(session, project, expected: str) -> None:
+    """Call while holding the project row lock, before writing any frame."""
+    current = await load_canonical_project_dsl(project, session)
+    if current is None or frame_baseline(project, current) != expected:
+        raise FrameVersionConflict("frame_version_conflict")

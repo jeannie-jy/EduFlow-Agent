@@ -1,0 +1,9 @@
+{
+  "reference_owner_projection_verified": true,
+  "transaction_read_only": true,
+  "transaction_rolled_back": true,
+  "model_configuration_matches_proposal": true,
+  "provider_calls": 0,
+  "business_database_written": false,
+  "supplier_credentials_verified": false
+}

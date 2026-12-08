@@ -1,0 +1,38 @@
+{
+  "schema_version": "web-body-replay-v1",
+  "raw_response_sha256": "7aa0b4e53cf29ff9b50a0418e323d41a5ed03db4592672e516689cbe1ba7cf97",
+  "provider_calls": 0,
+  "reranker_rerun": false,
+  "independent_quality_acceptance": false,
+  "all_snapshot_identities_valid": true,
+  "pages": [
+    {
+      "url": "https://www.codecademy.com/article/breadth-first-search-bfs-algorithm",
+      "raw_chars": 13346,
+      "body_start": 0,
+      "body_end": 10459,
+      "snapshot_chunks": 11
+    },
+    {
+      "url": "https://www.edureka.co/blog/breadth-first-search-algorithm",
+      "raw_chars": 36640,
+      "body_start": 7851,
+      "body_end": 36640,
+      "snapshot_chunks": 29
+    },
+    {
+      "url": "https://www.hackerearth.com/practice/algorithms/graphs/breadth-first-search/tutorial",
+      "raw_chars": 18459,
+      "body_start": 7082,
+      "body_end": 18459,
+      "snapshot_chunks": 12
+    },
+    {
+      "url": "https://www.geeksforgeeks.org/dsa/breadth-first-search-or-bfs-for-a-graph",
+      "raw_chars": 34940,
+      "body_start": 1148,
+      "body_end": 34940,
+      "snapshot_chunks": 34
+    }
+  ]
+}

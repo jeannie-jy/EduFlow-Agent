@@ -23,6 +23,9 @@ export interface SSEProgressEvent {
 
 /** 等待审批事件（Human-in-the-Loop） */
 export interface SSEWaitingApprovalEvent {
+  approval_id?: string;
+  plan_digest?: string;
+  approval_protocol?: string;
   phase: "waiting_approval";
   message: string;
   pct: number;

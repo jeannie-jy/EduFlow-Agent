@@ -1,0 +1,23 @@
+{
+  "5.堆.pdf": [
+    {
+      "name": "heap_insert",
+      "question": "仅依据课件说明 HeapInsert 插入后如何恢复最大堆性质，以及课件给出的时间复杂度。注明具体页码；若自拟插入序列，请明确标记。",
+      "gold_pages": [13]
+    }
+  ],
+  "10.散列表.pdf": [
+    {
+      "name": "hash_uniform",
+      "question": "仅依据课件解释简单均匀散列假设：键映射到桶的机会和彼此独立性如何表述？请注明页码。",
+      "gold_pages": [11]
+    }
+  ],
+  "19.动态规划.pdf": [
+    {
+      "name": "dp_iterative",
+      "question": "仅依据课件说明 CutRodIter 为什么按子问题依赖顺序求解，以及课件标注的运行时间。请注明页码。",
+      "gold_pages": [11]
+    }
+  ]
+}

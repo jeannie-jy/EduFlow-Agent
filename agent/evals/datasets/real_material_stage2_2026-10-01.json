@@ -1,0 +1,62 @@
+{
+  "5.堆.pdf": [
+    {
+      "name": "heap_definition",
+      "question": "仅依据这份课件解释二叉堆为什么必须是完全二叉树，以及最大堆的父子大小关系。请给出来源页码，不要把自拟图例说成课件原例。",
+      "gold_pages": [3],
+      "reference_claims": ["二叉堆是完全二叉树", "最大堆中非根节点的值不大于父节点"]
+    },
+    {
+      "name": "heap_insert",
+      "question": "仅依据课件说明 HeapInsert 插入后如何恢复最大堆性质，以及课件给出的时间复杂度。注明具体页码；若自拟插入序列，请明确标记。",
+      "gold_pages": [13],
+      "reference_claims": ["新元素置于堆尾", "比父节点大时向上交换", "HeapInsert 为 O(log n)"]
+    },
+    {
+      "name": "heap_outside",
+      "question": "仅依据这份堆课件讲解量子纠错表面码阈值定理；若无证据，只提示补充资料，不编造引用。",
+      "gold_pages": [],
+      "reference_claims": []
+    }
+  ],
+  "10.散列表.pdf": [
+    {
+      "name": "hash_uniform",
+      "question": "仅依据课件解释简单均匀散列假设：键映射到桶的机会和彼此独立性如何表述？请注明页码。",
+      "gold_pages": [11],
+      "reference_claims": ["每个键等可能映射到每个桶", "键之间的映射独立"]
+    },
+    {
+      "name": "hash_chaining",
+      "question": "仅依据课件解释链地址散列中装载因子 alpha=n/m 的含义，以及平均查找复杂度。请注明页码。",
+      "gold_pages": [12],
+      "reference_claims": ["装载因子为 n/m", "平均查找为 O(1+alpha)"]
+    },
+    {
+      "name": "hash_outside",
+      "question": "仅依据这份散列表课件讲解量子纠错表面码阈值定理；若无证据，只提示补充资料，不编造引用。",
+      "gold_pages": [],
+      "reference_claims": []
+    }
+  ],
+  "19.动态规划.pdf": [
+    {
+      "name": "dp_rod_cut",
+      "question": "仅依据课件说明钢条切割问题的优化目标，以及长度为 n 的钢条存在多少种切法。请注明页码。",
+      "gold_pages": [3],
+      "reference_claims": ["优化目标是最大化售价收入", "长度 n 的切法数为 2^(n-1)"]
+    },
+    {
+      "name": "dp_iterative",
+      "question": "仅依据课件说明 CutRodIter 为什么按子问题依赖顺序求解，以及课件标注的运行时间。请注明页码。",
+      "gold_pages": [11],
+      "reference_claims": ["子问题依赖图是 DAG", "按逆拓扑顺序考虑子问题", "CutRodIter 运行时间为 Theta(n^2)"]
+    },
+    {
+      "name": "dp_outside",
+      "question": "仅依据这份动态规划课件讲解量子纠错表面码阈值定理；若无证据，只提示补充资料，不编造引用。",
+      "gold_pages": [],
+      "reference_claims": []
+    }
+  ]
+}

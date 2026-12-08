@@ -1,0 +1,177 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "48bb57cf2441dfb2f49546cf4f15d68c62e31992f67c8028121fffda90bf7496",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "/**\n *\n * \\file\n * \\brief [Breadth First Search Algorithm\n * (Breadth First Search)](https://en.wikipedia.org/wiki/Breadth-first_search)\n *\n * \\author [Ayaan Khan](https://github.com/ayaankhan98)\n * \\author [Aman Kumar Pandey](https://github.com/gpamangkp)\n *\n *\n * \\details\n * Breadth First Search also quoted as BFS is a Graph Traversal Algorithm.\n * Time Complexity O(|V| + |E|) where V are the number of vertices and E\n * are the number of edges in the graph.\n *\n * Applications of Breadth First Search are\n *\n * 1. Finding shortest path between two vertices say u and v, with path\n *    length measured by number of edges (an advantage over depth first\n *    search algorithm)\n * 2. Ford-Fulkerson Method for computing the maximum flow in a flow network.\n * 3. Testing bipartiteness of a graph.\n * 4. Cheney's Algorithm, Copying garbage collection.\n *\n * And there are many more...\n *\n * <h4>working</h4>\n * In the implementation below we first created a graph using the adjacency\n * list representation of graph.\n * Breadth First Search Works as follows\n * it requires a vertex as a start vertex, Start vertex is that vertex\n * from where you want to start traversing the graph.\n * We maintain a bool array or a vector to keep track of the vertices\n * which we have visited so that we do not traverse the visited vertices\n * again and again and eventually fall into an infinite loop. Along with this\n * boolen array we use a Queue.\n *\n * 1. First we mark the start vertex as visited.\n * 2. Push this visited vertex in the Queue.\n * 3. while the queue is not empty we repeat the following steps\n *\n *      1. Take out an element from the front of queue\n *      2. Explore the adjacency list of this vertex\n *         if element in the adjacency list is not visited then we\n *         push that element into the queue and mark this as visited\n *\n */\n#include <algorithm>\n#include <cassert>\n#include <iostream>\n#include <list>\n#include <map>\n#include <queue>\n#include <string>\n\n/**\n * \\namespace graph\n * \\brief Graph algorithms\n */\nnamespace graph {\n/* Class Graph definition */\ntemplate <typename T>\nclass Graph {\n    /**\n     *  adjacency_list maps every vertex to the list of its neighbours in the\n     * order in which they are added.\n     */\n    std::map<T, std::list<T> > adjacency_list;\n\n public:\n    Graph() = default;\n    ;\n    void add_edge(T u, T v, bool bidir = true) {\n        /**\n         *  add_edge(u,v,bidir) is used to add an edge between node u and\n         * node v by default , bidir is made true , i.e graph is\n         * bidirectional . It means if edge(u,v) is added then u-->v  and\n         * v-->u both edges exist.\n         *\n         *  to make the graph unidirectional pass the third parameter of\n         * add_edge as false which will\n         */\n        adjacency_list[u].push_back(v);  // u-->v edge added\n        if (bidir == true) {\n            // if graph is bidirectional\n            adjacency_list[v].push_back(u);  // v-->u edge added\n        }\n    }\n\n    /**\n     *  this function performs the breadth first search on graph and return a\n     *  mapping which maps the nodes to a boolean value representing whether the\n     *  node was traversed or not.\n     */\n    std::map<T, bool> breadth_first_search(T src) {\n        /// mapping to keep track of all visited nodes\n        std::map<T, bool> visited;\n        /// initialise every possible vertex to map to false\n        /// initially none of the vertices are unvisited\n        for (auto const &adjlist : adjacency_list) {\n            visited[adjlist.first] = false;\n            for (auto const &node : adjacency_list[adjlist.first]) {\n                visited[node] = false;\n            }\n        }\n\n        /// queue to store the nodes which are yet to be traversed\n        std::queue<T> tracker;\n\n        /// push the source vertex to queue to begin traversing\n        tracker.push(src);\n        /// mark the source vertex as visited\n        visited[src] = true;\n        while (!tracker.empty()) {\n            /// traverse the graph till no connected vertex are left\n            /// extract a node from queue for further traversal\n            T node = tracker.front();\n            /// remove the node from the queue\n            tracker.pop();\n            for (T const &neighbour : adjacency_list[node]) {\n                /// check every vertex connected to the node which are still\n                /// unvisited\n                if (!visited[neighbour]) {\n                    /// if the neighbour is unvisited , push it into the queue\n                    tracker.push(neighbour);\n                    /// mark the neighbour as visited\n                    visited[neighbour] = true;\n                }\n            }\n        }\n        return visited;\n    }\n};\n/* Class definition ends */\n}  // namespace graph\n\n/** Test function */\nstatic void tests() {\n    /// Test 1 Begin\n    graph::Graph<int> g;\n    std::map<int, bool> correct_result;\n    g.add_edge(0, 1);\n    g.add_edge(1, 2);\n    g.add_edge(2, 3);\n    correct_result[0] = true;\n    correct_result[1] = true;\n    correct_result[2] = true;\n    correct_result[3] = true;\n\n    std::map<int, bool> returned_result = g.breadth_first_search(2);\n\n    assert(returned_result == correct_result);\n    std::cout << \"Test 1 Passed...\" << std::endl;\n\n    /// Test 2 Begin\n    returned_result = g.breadth_first_search(0);\n\n    assert(returned_result == correct_result);\n    std::cout << \"Test 2 Passed...\" << std::endl;\n\n    /// Test 3 Begins\n    graph::Graph<std::string> g2;\n\n    g2.add_edge(\"Gorakhpur\", \"Lucknow\", false);\n    g2.add_edge(\"Gorakhpur\", \"Kanpur\", false);\n    g2.add_edge(\"Lucknow\", \"Agra\", false);\n    g2.add_edge(\"Kanpur\", \"Agra\", false);\n    g2.add_edge(\"Lucknow\", \"Prayagraj\", false);\n    g2.add_edge(\"Agra\", \"Noida\", false);\n\n    std::map<std::string, bool> correct_res;\n    std::map<std::string, bool> returned_res =\n        g2.breadth_first_search(\"Kanpur\");\n    correct_res[\"Gorakhpur\"] = false;\n    correct_res[\"Lucknow\"] = false;\n    correct_res[\"Kanpur\"] = true;\n    correct_res[\"Agra\"] = true;\n    correct_res[\"Prayagraj\"] = false;\n    correct_res[\"Noida\"] = true;\n    assert(correct_res == returned_res);\n    std::cout << \"Test 3 Passed...\" << std::endl;\n}\n\n/** Main function */\nint main() {\n    tests();\n    size_t edges = 0;\n    std::cout << \"Enter the number of edges: \";\n    std::cin >> edges;\n\n    graph::Graph<int> g;\n\n    std::cout << \"Enter space-separated pairs of vertices that form edges: \"\n              << std::endl;\n    while (edges--) {\n        int u = 0, v = 0;\n        std::cin >> u >> v;\n        g.add_edge(u, v);\n    }\n\n    g.breadth_first_search(0);\n    return 0;\n}\n",
+      "blocks": [
+        {
+          "block_id": "e65f673fad33bf872ef97e4da575e17864d2ddc66afb5d68e672c8a835c2ba83",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1979,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "5487273ba201f21e885d586fb4a5cef0d064f042c585f113401d47b1b2e5d595",
+          "kind": "paragraph",
+          "start": 1981,
+          "end": 2297,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "f073b73b52ecdf13aa3137369f7f295662b3fc206eb2e7cc6f29c8bc21d57494",
+          "kind": "paragraph",
+          "start": 2299,
+          "end": 2993,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "7abce4252e8dbd32108f34beb2ec21767370ed3a2dee43e7dc7a63a96b7f9ee7",
+          "kind": "paragraph",
+          "start": 2995,
+          "end": 3693,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "b2e1d247785bbb61cd17e4cd588aee822def6896caf144494962195c20201ccd",
+          "kind": "paragraph",
+          "start": 3695,
+          "end": 3792,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "a982c4b08ad32c63c67946f89d761e5d6208ec552a303fa0cddaf0040e41515b",
+          "kind": "paragraph",
+          "start": 3794,
+          "end": 4801,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "29e5caaab38a47ae14b770ea79b40b82dfc2fe5d1849bcb28ac75b942001adeb",
+          "kind": "paragraph",
+          "start": 4803,
+          "end": 5117,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "6ef3a7dacc518824130f926d88a087c5b540525ab81780a9cafd8418d1a7b3a9",
+          "kind": "paragraph",
+          "start": 5119,
+          "end": 5187,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "a0242c1a0d2389bd481214b7f6a45242112e757758ec5ab681b4e7f377740018",
+          "kind": "paragraph",
+          "start": 5189,
+          "end": 5285,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "b79311e48e0303c57b4a97159f05a5278de289e165c90bcda0c37c9d1c2272e3",
+          "kind": "paragraph",
+          "start": 5287,
+          "end": 5356,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "beb4be4402012ef085ac6bc76d7d7e0053a0ec85e479160475c059e661068388",
+          "kind": "paragraph",
+          "start": 5358,
+          "end": 5454,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "6fc79bfd0bc298f9d354c53e6a424329b3c54abebf2621c3430dbe7ccccdedbd",
+          "kind": "paragraph",
+          "start": 5456,
+          "end": 5511,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "9bdee44e8bd89bf8927f16eb5f61f53873ca1b952d9768d91e1131cb7976a0a8",
+          "kind": "paragraph",
+          "start": 5513,
+          "end": 5781,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "e77f0db041c51711ad329c77b1ffa801b6b165e181978081d42e22c2bc05e126",
+          "kind": "paragraph",
+          "start": 5783,
+          "end": 6221,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "219982599d3b9f14685584acdfa9ec67a3953fc23bae0e4743851c2a67aba78a",
+          "kind": "paragraph",
+          "start": 6223,
+          "end": 6362,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "6c5c94ab3bf64090ff4a74a96fc4e9bc6b9e2fc0f2c4b1d745648628e62f869f",
+          "kind": "paragraph",
+          "start": 6364,
+          "end": 6388,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "7dda87d17542f82e31ee052cb536d0e3df7b0fb3c769718a9f7e3613a3304cf3",
+          "kind": "paragraph",
+          "start": 6390,
+          "end": 6602,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        },
+        {
+          "block_id": "d23b9479cccfb9a341855d0640ac39cec96193c3ac6b06aecadb7d4a671a7e97",
+          "kind": "paragraph",
+          "start": 6604,
+          "end": 6650,
+          "heading_path": [],
+          "parent_key": "4aa3ef658f8440f64299d3feb262c22978d51d861837b0616d6e3fe6089ba12f",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 6651
+}

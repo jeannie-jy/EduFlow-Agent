@@ -1,0 +1,267 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "37c424593e603ff04d5d473000ce1a3e3ea63d22d0443a91a0163aab4d085b47",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "/**\n * @file\n * @brief [Dijkstra](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm) algorithm\n * implementation\n * @details\n * _Quote from Wikipedia._\n * \n * **Dijkstra's algorithm** is an algorithm for finding the\n * shortest paths between nodes in a weighted graph, which may represent, for\n * example, road networks. It was conceived by computer scientist Edsger W.\n * Dijkstra in 1956 and published three years later.\n *\n * @author [David Leal](https://github.com/Panquesito7)\n * @author [Arpan Jain](https://github.com/arpanjain97)\n */\n\n#include <cassert>   /// for assert\n#include <climits>   /// for INT_MAX\n#include <iostream>  /// for IO operations\n#include <vector>    /// for std::vector\n\n/**\n * @namespace\n * @brief Greedy Algorithms\n */\nnamespace greedy_algorithms {\n/**\n * @namespace\n * @brief Functions for the [Dijkstra](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm) algorithm implementation\n */\nnamespace dijkstra {\n/**\n * @brief Wrapper class for storing a graph\n */\nclass Graph {\n public:\n    int vertexNum = 0;\n    std::vector<std::vector<int>> edges{};\n\n    /**\n     * @brief Constructs a graph\n     * @param V number of vertices of the graph\n     */\n    explicit Graph(const int V) {\n        // Initialize the array edges\n        this->edges = std::vector<std::vector<int>>(V, std::vector<int>(V, 0));\n        for (int i = 0; i < V; i++) {\n            edges[i] = std::vector<int>(V, 0);\n        }\n\n        // Fills the array with zeros\n        for (int i = 0; i < V; i++) {\n            for (int j = 0; j < V; j++) {\n                edges[i][j] = 0;\n            }\n        }\n\n        this->vertexNum = V;\n    }\n\n    /**\n     * @brief Adds an edge to the graph\n     * @param src the graph the edge should be added to\n     * @param dst the position where the edge should be added to\n     * @param weight the weight of the edge that should be added\n     * @returns void\n     */\n    void add_edge(int src, int dst, int weight) {\n        this->edges[src][dst] = weight;\n    }\n};\n\n/**\n * @brief Utility function that finds\n * the vertex with the minimum distance in `mdist`.\n *\n * @param mdist array of distances to each vertex\n * @param vset array indicating inclusion in the shortest path tree\n * @param V the number of vertices in the graph\n * @returns index of the vertex with the minimum distance\n */\nint minimum_distance(std::vector<int> mdist, std::vector<bool> vset, int V) {\n    int minVal = INT_MAX, minInd = 0;\n    for (int i = 0; i < V; i++) {\n        if (!vset[i] && (mdist[i] < minVal)) {\n            minVal = mdist[i];\n            minInd = i;\n        }\n    }\n\n    return minInd;\n}\n\n/**\n * @brief Utility function to print the distances to vertices.\n *\n * This function prints the distances to each vertex in a tabular format. If the\n * distance is equal to INT_MAX, it is displayed as \"INF\".\n *\n * @param dist An array representing the distances to each vertex.\n * @param V The number of vertices in the graph.\n * @return void\n */\nvoid print(std::vector<int> dist, int V) {\n    std::cout << \"\\nVertex  Distance\\n\";\n    for (int i = 0; i < V; i++) {\n        if (dist[i] < INT_MAX) {\n            std::cout << i << \"\\t\" << dist[i] << \"\\n\";\n        }\n        else {\n            std::cout << i << \"\\tINF\" << \"\\n\";\n        }\n    }\n}\n\n/**\n * @brief The main function that finds the shortest path from a given source\n * to all other vertices using Dijkstra's Algorithm.\n * @note This doesn't work on negative weights.\n * @param graph the graph to be processed\n * @param src the source of the given vertex\n * @returns void\n */\nvoid dijkstra(Graph graph, int src) {\n    int V = graph.vertexNum;\n    std::vector<int> mdist{};  // Stores updated distances to the vertex\n    std::vector<bool> vset{};  // `vset[i]` is true if the vertex `i` is included in the shortest path tree\n\n    // Initialize `mdist and `vset`. Set the distance of the source as zero\n    for (int i = 0; i < V; i++) {\n        mdist[i] = INT_MAX;\n        vset[i] = false;\n    }\n\n    mdist[src] = 0;\n\n    // iterate to find the shortest path\n    for (int count = 0; count < V - 1; count++) {\n        int u = minimum_distance(mdist, vset, V);\n\n        vset[u] = true;\n\n        for (int v = 0; v < V; v++) {\n            if (!vset[v] && graph.edges[u][v] &&\n                mdist[u] + graph.edges[u][v] < mdist[v]) {\n                mdist[v] = mdist[u] + graph.edges[u][v];\n            }\n        }\n    }\n\n    print(mdist, V);\n}\n}  // namespace dijkstra\n}  // namespace greedy_algorithms\n\n/**\n * @brief Self-test implementations\n * @returns void\n */\nstatic void tests() {\n    greedy_algorithms::dijkstra::Graph graph(8);\n\n    // 1st test.\n    graph.add_edge(6, 2, 4);\n    graph.add_edge(2, 6, 4);\n\n    assert(graph.edges[6][2] == 4);\n\n    // 2nd test.\n    graph.add_edge(0, 1, 1);\n    graph.add_edge(1, 0, 1);\n\n    assert(graph.edges[0][1] == 1);\n\n    // 3rd test.\n    graph.add_edge(0, 2, 7);\n    graph.add_edge(2, 0, 7);\n    graph.add_edge(1, 2, 1);\n    graph.add_edge(2, 1, 1);\n\n    assert(graph.edges[0][2] == 7);\n\n    // 4th test.\n    graph.add_edge(1, 3, 3);\n    graph.add_edge(3, 1, 3);\n    graph.add_edge(1, 4, 2);\n    graph.add_edge(4, 1, 2);\n    graph.add_edge(2, 3, 2);\n\n    assert(graph.edges[1][3] == 3);\n\n    std::cout << \"All tests have successfully passed!\\n\";\n}\n\n/**\n * @brief Main function\n * @returns 0 on exit\n */\nint main() {\n    tests();  // run self-test implementations\n    return 0;\n}\n",
+      "blocks": [
+        {
+          "block_id": "3002fbe44cc752c7cee222e3d3b03bd6f285bfa73a037f5fe3199be9a07432f0",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 544,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "0e212fc4604d3d3baeda0332dd69022aa1478b6019e38c7253f2c1a27476b226",
+          "kind": "paragraph",
+          "start": 546,
+          "end": 702,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "dcddc36becc5b5386e3aa15b87b0e0113367b03b9606cc2572595e373b9a8d83",
+          "kind": "paragraph",
+          "start": 704,
+          "end": 1085,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "3e84cd6ea7c0428e1da85349b78223ae1e36db3baa40860a3ebaccc1dafa43a7",
+          "kind": "paragraph",
+          "start": 1087,
+          "end": 1430,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "7c8c42ad382765112cc80ee32d9eed0c869e0c589c744ecc84e584611a0011aa",
+          "kind": "paragraph",
+          "start": 1432,
+          "end": 1606,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "9d499c9b63c6d811f20785e6023fc9ce53dbe78b95d858b685145e1b0aa24ac8",
+          "kind": "paragraph",
+          "start": 1608,
+          "end": 1642,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "0fbac032b3820f950633d4adc552fd51ecdbfd67aeee8d7baf12f610e101ef9e",
+          "kind": "paragraph",
+          "start": 1644,
+          "end": 2005,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "ca7aabd09b274023915f998e86d71b1452c9c17b313baa57d8a13b36890d3fde",
+          "kind": "paragraph",
+          "start": 2007,
+          "end": 2599,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "ad78ceb3d7a17baaff031515e48fccebccee775b90a8202f75ba5c31cf5d14e9",
+          "kind": "paragraph",
+          "start": 2601,
+          "end": 2621,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "ae9f9ff3b17b8eb977953518d77b8b1f2f5f5acf8ccc59894b302566db05f046",
+          "kind": "paragraph",
+          "start": 2623,
+          "end": 3267,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "b5d75cbdc2469bbf7cc213ec7d00e143e1300420da01a1cc341820403a7d938a",
+          "kind": "paragraph",
+          "start": 3269,
+          "end": 3806,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "9d776526f218c5300206d37536ad545319e13c6a73246e16c6588147886299ad",
+          "kind": "paragraph",
+          "start": 3808,
+          "end": 3976,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "e69e604c4f284ebb9ea82c145e9d39ecd5fbd6a7ef01d0d33bfbb6ca9f70c9ce",
+          "kind": "paragraph",
+          "start": 3978,
+          "end": 3997,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "89db6bf5e74c9a3e1bdccdc27c7c13c03cc2f9548387142a7ec4111de42c8c3e",
+          "kind": "paragraph",
+          "start": 3999,
+          "end": 4139,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "aea3ae89dda3934926546bd2c4954bcace5839acb311c40bfee0352258f3b601",
+          "kind": "paragraph",
+          "start": 4141,
+          "end": 4164,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "8d7a383aabc8c54d09dad6a5ffc6fd2e67f3733dcbaae284e3a4aa696b8709dc",
+          "kind": "paragraph",
+          "start": 4166,
+          "end": 4398,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "ebfde5f2c435b829df460d86b4dcf0b52072ea0ee925026f543dad4453f1a964",
+          "kind": "paragraph",
+          "start": 4400,
+          "end": 4481,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "49d091b2e428b4418ef92f15dcf38fa76ca314c2bad21e19ddcceef92cf2055f",
+          "kind": "paragraph",
+          "start": 4483,
+          "end": 4614,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "4b4a9b7163d0b48027ae297c1b4efbea73a347d3bc44c78e3dc317bff0ea261a",
+          "kind": "paragraph",
+          "start": 4616,
+          "end": 4690,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "a68692127117c150c092882902be25b0df11612842856389faf1544566a22bb7",
+          "kind": "paragraph",
+          "start": 4692,
+          "end": 4727,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "218dc99394200febcf518049feac8f2ad8739df781f63db2b7de784662e066e3",
+          "kind": "paragraph",
+          "start": 4729,
+          "end": 4803,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "644a13a74a925ebf9d390be16c8b4056f9c283ebd37c5a2cbde6d7b94018cdc7",
+          "kind": "paragraph",
+          "start": 4805,
+          "end": 4840,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "0a1bab333fcbf2136c41328a720370468794f1212d9ae2b4f80c37b5a25af025",
+          "kind": "paragraph",
+          "start": 4842,
+          "end": 4974,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "d80589044cd92897c2fdd7e9e07b294fe300e29ae823bff28a101a18d8d7f1b1",
+          "kind": "paragraph",
+          "start": 4976,
+          "end": 5011,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "8bbf474a7413108dec47311a5d7b98402305ea5d821420b8b80c15deaa15e5dc",
+          "kind": "paragraph",
+          "start": 5013,
+          "end": 5174,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "be2619169ed2d7fa16993234c6ce57d457641201a3ec54d32a11a003d51b5e3b",
+          "kind": "paragraph",
+          "start": 5176,
+          "end": 5211,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "a2fbd13beb0113f81cecbd457b3cad37da56a4cea6caac6af4eaa93846b4ca56",
+          "kind": "paragraph",
+          "start": 5213,
+          "end": 5272,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        },
+        {
+          "block_id": "e28de9cd379ce0a7b8847fe4fae92739d167f1c5d634a952b89d6992cc40c9e8",
+          "kind": "paragraph",
+          "start": 5274,
+          "end": 5403,
+          "heading_path": [],
+          "parent_key": "229fb5e27f1a309b36eea1e5f8465974a8085c98131c9106d51bb8a3c7be6a83",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 5404
+}

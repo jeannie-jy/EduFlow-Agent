@@ -1,0 +1,34 @@
+{
+  "review_date": "2026-10-01",
+  "review_scope": "Two official pages; administrator-authored Chinese summaries only, no copied source text or examples",
+  "sources": [
+    {
+      "url": "https://www.postgresql.org/docs/16/indexes-types.html",
+      "institution": "PostgreSQL Global Development Group",
+      "title": "PostgreSQL 16 索引类型",
+      "section": "11.2 Index Types; 11.2.1 B-Tree; 11.2.2 Hash; 11.2.5 GIN; 11.2.6 BRIN",
+      "document_version": "PostgreSQL 16 documentation, reviewed 2026-10-01",
+      "author": "PostgreSQL Global Development Group",
+      "license": "PostgreSQL documentation legal notice",
+      "license_url": "https://www.postgresql.org/docs/16/legalnotice.html",
+      "license_review": "The official legal notice permits use and modification of the documentation subject to retaining notices when making copies. This record stores an original paraphrase and a link, not a copy of the page.",
+      "original_summary": "PostgreSQL 16 的 CREATE INDEX 默认采用 B-tree；B-tree 适合等值和范围条件。Hash 索引针对等值比较。GIN 是为数组等多组成值建立条目倒排关系的框架；BRIN 汇总连续物理块范围，适合与物理顺序相关性较强的数据。选型应依据查询谓词与数据特征，而不是把所有索引类型视为可互换。",
+      "fact_review": "The index-types page explicitly supports the default B-tree, equality/range B-tree, equality-only Hash, GIN multi-component, and BRIN block-range claims. No performance benchmark or undocumented guarantee is asserted.",
+      "published_at": null
+    },
+    {
+      "url": "https://docs.python.org/3.14/library/bisect.html",
+      "institution": "Python Software Foundation",
+      "title": "Python 3.14 bisect 插入点与插入成本",
+      "section": "bisect_left; bisect_right; insort_left; Performance Notes",
+      "document_version": "Python 3.14.8 documentation, reviewed 2026-10-01",
+      "author": "Python Software Foundation",
+      "license": "Python Software Foundation License Version 2",
+      "license_url": "https://docs.python.org/3.14/license.html",
+      "license_review": "The documentation page identifies PSF License Version 2 and gives Zero-Clause BSD as an additional license for examples and code. This record contains an original paraphrase with attribution and no copied example code.",
+      "original_summary": "bisect_left 在已排序序列中返回应插在相等元素之前的位置，bisect_right 返回应插在相等元素之后的位置；这些函数寻找插入点，不用相等性比较判定是否命中。insort 先定位插入点再修改列表：定位可用对数时间，但列表插入为线性时间，因此整个插入操作仍为 O(n)。该模块文档还提醒并发操作同一序列并非线程安全。",
+      "fact_review": "The versioned bisect page supports the left/right insertion rules, ordering-only comparison, O(n) insertion dominated by list movement, and thread-safety warning. No code example is reproduced.",
+      "published_at": null
+    }
+  ]
+}

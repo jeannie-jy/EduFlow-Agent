@@ -1,0 +1,73 @@
+{
+  "schema_version": "web-source-smoke-proposal-v1",
+  "revision": "a2e918cb8b271dbb5a6bf62782aec6b298702dd8",
+  "query_plan": {
+    "schema_version": "query-plan-v1",
+    "topic_sha256": "b68ae3131fade45eb4e5bb6cfb568098e54708c394e9521beec73f01218dc1f5",
+    "goals": [
+      {
+        "goal_id": "g1",
+        "description": "BFS队列的处理顺序",
+        "kind": "material",
+        "components": [
+          {
+            "component_id": "g1.c1",
+            "description": "BFS队列按什么顺序安排待处理顶点",
+            "role": "required_fact"
+          }
+        ],
+        "queries": [
+          "BFS queue order"
+        ]
+      }
+    ],
+    "semantic_coverage_verified": false,
+    "plan_digest": "a7299bfa4128f2ece1e85182b00cc5ea6c84bca8decb951a2ec08218378560b2"
+  },
+  "public_query": "breadth-first search algorithm explanation prerequisites pseudocode",
+  "model_config_sha256": "0e278979d583c0838551c97ab8894d312fcd362f70ba452c3d910a196c6be732",
+  "authorization_ledger_sha256": "b654f21b0e39cbcecb215690ec5631913491f9dd52518c5b43f29e9979cb5190",
+  "original_accounting": {
+    "available": true,
+    "policy": "teaching-retest-followup-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 48.764193,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 0.583464,
+      "embedding": 0.1878875,
+      "reserve": 0.4644555
+    }
+  },
+  "combined_limit_cny": "0.35",
+  "network_limits": {
+    "search": 1,
+    "extract": 1,
+    "max_urls": 5,
+    "credits": 2
+  },
+  "tavily_credit_upper_cny": "0.08",
+  "pricing_checked_at": "2026-10-29",
+  "pricing_sources": [
+    "https://docs.tavily.com/documentation/api-credits",
+    "https://api-docs.deepseek.com/quick_start/pricing/",
+    "https://help.aliyun.com/zh/model-studio/text-embedding-v4"
+  ],
+  "conversion": "conservative fixed10 CNY/USD; not market FX or supplier invoice",
+  "readiness": {
+    "passed": true,
+    "issues": [],
+    "model_and_embedding_limit_cny": "0.19",
+    "provider_calls": 0,
+    "authorization_granted": false,
+    "full_agentic_acceptance": false,
+    "supplier_credentials_verified": false
+  },
+  "requires_explicit_user_authorization": true,
+  "authorization_granted": false,
+  "additional_authorization_cny": "0",
+  "allocation_changes": false,
+  "new_independent_sources_consumed": false,
+  "default_configuration_changed": false
+}

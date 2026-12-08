@@ -1,0 +1,23 @@
+{
+  "status": "partial_candidate_annotations_not_formal_freeze",
+  "provider_calls": 0,
+  "independence_verified": false,
+  "bfs_cases": 10,
+  "draft_distinct_gold_ids": 40,
+  "function_ranges_checked": true,
+  "actual_delivered_facts_reviewed": 0,
+  "remaining": [
+    "Sorting 10 cases",
+    "Dijkstra 10 cases",
+    "Boundary 10 cases",
+    "Cross-case semantic deduplication and final source review",
+    "Resolve unreadable historical test roots",
+    "Formal source eligibility, protocol preflight and freeze"
+  ],
+  "evidence_sha256": {
+    "tmp\\evidence-independent-v2-preparation-20261110\\bfs_case_draft.py": "a2a1d3f93472c0cbbdcf3d41ba46702b85f3f8dae42fa9bd4080e70a85aaa7a4",
+    "tmp\\evidence-independent-v2-preparation-20261110\\bfs-case-draft.json": "fa8736af1b2f83cb1248364f5d150cef1cbcefacfd005624c5a1f08af2f7f5dc",
+    "tmp\\evidence-independent-v2-preparation-20261110\\bfs-function-range-reviewed.json": "5d4dd2aba4c73eee24a259381e7e568333b1fa7aababff98c6e881fcbd10d230"
+  },
+  "paid_retry": "Not started; destination-specific consent pending after automatic approval rejection."
+}

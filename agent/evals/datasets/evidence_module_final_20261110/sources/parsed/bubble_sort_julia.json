@@ -1,0 +1,33 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "5897d8e37291a238554810ff421143b8c53edf34f45aeff11d80c12fabaef99e",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "function bubble_sort!(array::Vector{T}) where {T}\n    for i in 1:length(array)\n        flag = false\n        for j in 1:(length(array)-i)\n            if array[j] > array[j+1]\n                array[j], array[j+1] = array[j+1], array[j]\n                flag = true\n            end\n        end\n\n        if !flag\n            return nothing\n        end\n    end\nend\n",
+      "blocks": [
+        {
+          "block_id": "8c160a23f441d58fcea400f8dd6cebaf36f6573e6362cdc488bc61323c0d54d7",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 289,
+          "heading_path": [],
+          "parent_key": "3c2e5b29b0e5e9a74a18ded78625bcf3b2ffd6caca25517e646a19e577a85bfe",
+          "indexable": true
+        },
+        {
+          "block_id": "ab806442c60095f07e5423c72a13a402ab89e1cbfaa6368682d14e21d1022a35",
+          "kind": "paragraph",
+          "start": 291,
+          "end": 358,
+          "heading_path": [],
+          "parent_key": "3c2e5b29b0e5e9a74a18ded78625bcf3b2ffd6caca25517e646a19e577a85bfe",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 359
+}

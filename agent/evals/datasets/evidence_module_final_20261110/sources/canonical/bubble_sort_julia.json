@@ -1,0 +1,6 @@
+{
+  "parser_version": "structured-v3",
+  "sections": {
+    "section:1": "function bubble_sort!(array::Vector{T}) where {T}\n    for i in 1:length(array)\n        flag = false\n        for j in 1:(length(array)-i)\n            if array[j] > array[j+1]\n                array[j], array[j+1] = array[j+1], array[j]\n                flag = true\n            end\n        end\n\n        if !flag\n            return nothing\n        end\n    end\nend\n"
+  }
+}

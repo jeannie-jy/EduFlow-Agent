@@ -1,0 +1,7 @@
+{
+  "saved_result_reproduced": true,
+  "pool_change": "reranking_candidate_pool_changed",
+  "content_change": "reranking_candidate_content_changed",
+  "rrf_order_change": "saved_rrf_order_required",
+  "changed_source_binding": "invalid_or_changed_source_binding"
+}

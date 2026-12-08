@@ -13,6 +13,39 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("suffix", [".pdf", ".py"])
+async def test_parse_status_recovers_latest_job_for_documents_and_code(suffix):
+    from api.materials import get_material_parse_status
+
+    material = SimpleNamespace(id=uuid.uuid4(), owner_id=uuid.uuid4(),
+                               stored_filename="source" + suffix, parser_version=None,
+                               status="parse_queued")
+    job = SimpleNamespace(id=uuid.uuid4(), status="running", error_class=None)
+    session = MagicMock()
+    session.scalar = AsyncMock(return_value=job)
+    with patch("api.materials._authorize_material", new=AsyncMock(return_value=material)):
+        result = await get_material_parse_status(str(material.id), session, None)
+    assert result["status"] == "running" and result["job_id"] == str(job.id)
+    from sqlalchemy.dialects import postgresql
+
+    sql = str(session.scalar.call_args.args[0].compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True}))
+    assert ("parser_version" in sql) == (suffix == ".pdf")
+
+
+@pytest.mark.asyncio
+async def test_legacy_parsed_material_is_completed_without_restarting():
+    from api.materials import get_material_parse_status
+
+    material = SimpleNamespace(id=uuid.uuid4(), owner_id=None, stored_filename="old.pdf",
+                               parser_version=None, status="parsed")
+    session = MagicMock()
+    session.scalar = AsyncMock(return_value=None)
+    with patch("api.materials._authorize_material", new=AsyncMock(return_value=material)):
+        result = await get_material_parse_status(str(material.id), session, None)
+    assert result["status"] == "completed" and result["job_id"] is None
+
 # ============================================================================
 # Extract topics from text
 # ============================================================================
@@ -359,11 +392,14 @@ class TestUploadSecurity:
             destination.write_text("队列先进先出", encoding="utf-8")
 
         store.get_file = AsyncMock(side_effect=download)
-        with patch("api.materials.get_artifact_store", return_value=store):
+        document = {"parser_version": "unstructured-v1", "sections": [
+            {"section": "正文", "locator": "section:1", "content": "队列先进先出"}
+        ], "warnings": [], "total_chars": 6}
+        with (patch("api.materials.get_artifact_store", return_value=store),
+              patch("services.unstructured_material.extract_document", return_value=document)):
             parsed = await parse_material_record(material)
 
-        assert parsed["raw_text"] == "队列先进先出"
-        assert "队列" in parsed["topics"]
+        assert parsed == document
         store.get_file.assert_awaited_once()
 
     @pytest.mark.asyncio

@@ -1,0 +1,46 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "a5cbfe9aaefe38b61571133e5f4f40ae7c65b671976fad759ff98c25a29eb816",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "..  Copyright (C)  Brad Miller, David Ranum\n    This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License. To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/.\n\n\nAnalysis of Dijkstra’s Algorithm\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n\n\nFinally, let’s look at the running time of Dijkstra’s algorithm. We\nfirst note that building the priority queue takes :math:`O(|V|)` time\nsince we initially add every vertex in the graph to the priority queue.\nOnce the queue is constructed, the ``while`` loop \nis executed once for every vertex since vertices are all added at the\nbeginning and only removed after that. Within that loop each call to\n``delete`` takes :math:`O(\\log{|V|})` time. Taken together, that part of\nthe loop and the calls to ``delete`` take :math:`O(|V| \\times \\log{|V|})`. The\n``for`` loop is executed once for each edge in the\ngraph, and within the ``for`` loop the call to ``change_priority`` takes\n:math:`O(|E| \\times \\log{|V|})` time. So the combined running time is\n:math:`O((|V|+|E|) \\times \\log{|V|}).`\n\n",
+      "blocks": [
+        {
+          "block_id": "c2f6e88e52bfd59f0c690c56711dcd4743913c3e4f43893919c37313c852cdb6",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 249,
+          "heading_path": [],
+          "parent_key": "63232c48e7adb3c069bbcda2d90c9ee909bc11f10f10d1f3051d5684cbfc36fb",
+          "indexable": true
+        },
+        {
+          "block_id": "93885d2e88515bc5ee0ec9f806d5d83d5d5a67fcd725c747d980ce44d8b39ed7",
+          "kind": "heading",
+          "start": 252,
+          "end": 317,
+          "heading_path": [
+            "Analysis of Dijkstra’s Algorithm"
+          ],
+          "parent_key": "05ff7aa8a4c3203d33179319efb244d4099e3f53e02974abb1b48611c8e0732e",
+          "indexable": false
+        },
+        {
+          "block_id": "c9030610b325ef9eaafe45464b0884592ed3358692021c0a1d8727f5e45e58c8",
+          "kind": "paragraph",
+          "start": 320,
+          "end": 1104,
+          "heading_path": [
+            "Analysis of Dijkstra’s Algorithm"
+          ],
+          "parent_key": "05ff7aa8a4c3203d33179319efb244d4099e3f53e02974abb1b48611c8e0732e",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 1106
+}

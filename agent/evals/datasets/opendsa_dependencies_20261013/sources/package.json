@@ -1,0 +1,168 @@
+{
+  "schema_version": "approved-source-package-v1",
+  "repository": "OpenDSA/OpenDSA",
+  "revision": "feb6de5daf2bce46cab38ab84877eff97f8ad3a1",
+  "license": "MIT",
+  "license_file": "MIT-license.txt",
+  "purpose": "development_regression",
+  "independence_certified": false,
+  "roots": {
+    "BubbleSort": "RST/en/Sorting/BubbleSort.rst",
+    "GraphTraversal": "RST/en/Graph/GraphTraversal.rst",
+    "GraphShortest": "RST/en/Graph/GraphShortest.rst"
+  },
+  "bindings": [
+    {
+      "root": "BubbleSort",
+      "kind": "codeinclude",
+      "target": "Sorting/Bubblesort",
+      "tag": "Bubblesort",
+      "file": "SourceCode/Java/Sorting/Bubblesort.java",
+      "mode": "tagged_code"
+    },
+    {
+      "root": "GraphTraversal",
+      "kind": "codeinclude",
+      "target": "Graphs/GraphTrav",
+      "tag": "GraphTrav",
+      "file": "SourceCode/Java/Graphs/GraphTrav.java",
+      "mode": "tagged_code"
+    },
+    {
+      "root": "GraphTraversal",
+      "kind": "codeinclude",
+      "target": "Graphs/BFS",
+      "tag": "BFS",
+      "file": "SourceCode/Java/Graphs/BFS.java",
+      "mode": "tagged_code"
+    },
+    {
+      "root": "GraphShortest",
+      "kind": "codeinclude",
+      "target": "Graphs/Dijkstra",
+      "tag": "GraphDijk1",
+      "file": "SourceCode/Java/Graphs/Dijkstra.java",
+      "mode": "tagged_code"
+    },
+    {
+      "root": "GraphShortest",
+      "kind": "codeinclude",
+      "target": "Graphs/Dijkstra",
+      "tag": "MinVertex",
+      "file": "SourceCode/Java/Graphs/Dijkstra.java",
+      "mode": "tagged_code"
+    },
+    {
+      "root": "GraphShortest",
+      "kind": "codeinclude",
+      "target": "Graphs/DijkstraPQ",
+      "tag": "DijkstraPQ",
+      "file": "SourceCode/Java/Graphs/DijkstraPQ.java",
+      "mode": "tagged_code"
+    },
+    {
+      "root": "BubbleSort",
+      "kind": "inlineav",
+      "target": "BubbleSortAnalysisCON ss",
+      "file": "AV/Sorting/BubbleSortAnalysisCON.js",
+      "strings": "AV/Sorting/BubbleSortAnalysisCON.json",
+      "mode": "static_messages"
+    },
+    {
+      "root": "GraphTraversal",
+      "kind": "inlineav",
+      "target": "BFSCON ss",
+      "file": "AV/Graph/BFSCON.js",
+      "mode": "static_messages"
+    },
+    {
+      "root": "GraphShortest",
+      "kind": "inlineav",
+      "target": "DijkstraCON ss",
+      "file": "AV/Graph/DijkstraCON.js",
+      "mode": "static_messages"
+    }
+  ],
+  "files": [
+    {
+      "path": "MIT-license.txt",
+      "sha256": "a4d83bb66f3f9058c49a9795583fe20a4256def38e9bc365c76c40affaf20709",
+      "bytes": 1135,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/MIT-license.txt"
+    },
+    {
+      "path": "RST/en/Sorting/BubbleSort.rst",
+      "sha256": "04e915eec9920cca04ec24d6a16b89d338e922151607720a9dd3f5ec84e86fdd",
+      "bytes": 4380,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/RST/en/Sorting/BubbleSort.rst"
+    },
+    {
+      "path": "RST/en/Graph/GraphTraversal.rst",
+      "sha256": "abd9ba30cbcae7f6e257e37d7f6ba9fce42369ceb71284d7496404786c9d6863",
+      "bytes": 7430,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/RST/en/Graph/GraphTraversal.rst"
+    },
+    {
+      "path": "RST/en/Graph/GraphShortest.rst",
+      "sha256": "e9296787a9c70492bdb79cc45c679eec1a51cec3743a682c1c8b1502f3e8e3e8",
+      "bytes": 10761,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/RST/en/Graph/GraphShortest.rst"
+    },
+    {
+      "path": "SourceCode/Java/Sorting/Bubblesort.java",
+      "sha256": "2bbdf83a2b322e8b79747ce84887e02e70dd32f1dabec0cba9359c023b061f38",
+      "bytes": 7352,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/SourceCode/Java/Sorting/Bubblesort.java"
+    },
+    {
+      "path": "SourceCode/Java/Graphs/GraphTrav.java",
+      "sha256": "928c72b1b104a6d25abe3962690665b99f0faec0d7d0d38388818eeef7650024",
+      "bytes": 1724,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/SourceCode/Java/Graphs/GraphTrav.java"
+    },
+    {
+      "path": "SourceCode/Java/Graphs/BFS.java",
+      "sha256": "b4e27a7ecd4a6940af25eca72667b4fe8e79ea89c98588d63724c8f5444e853d",
+      "bytes": 530,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/SourceCode/Java/Graphs/BFS.java"
+    },
+    {
+      "path": "SourceCode/Java/Graphs/Dijkstra.java",
+      "sha256": "0f3f9eb06204b335bf871795e26707aa659d53c2aec9743c19827f75b33dc997",
+      "bytes": 1159,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/SourceCode/Java/Graphs/Dijkstra.java"
+    },
+    {
+      "path": "SourceCode/Java/Graphs/DijkstraPQ.java",
+      "sha256": "2317f58bcfc12375e6c6b812581d6ee4bc69aa36201524abeb792d83b205757e",
+      "bytes": 1267,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/SourceCode/Java/Graphs/DijkstraPQ.java"
+    },
+    {
+      "path": "AV/Sorting/BubbleSortAnalysisCON.js",
+      "sha256": "75e4fc54bf8fd7f4672f96d948b8b8610a1b59329aa6eb55ceab91724e513533",
+      "bytes": 8879,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/AV/Sorting/BubbleSortAnalysisCON.js"
+    },
+    {
+      "path": "AV/Sorting/BubbleSortAnalysisCON.json",
+      "sha256": "a4f686b9e9b94a5ce40c1174d8a438558ec322b0cfe6a9f0e625de4ebdc9f8a1",
+      "bytes": 1972,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/AV/Sorting/BubbleSortAnalysisCON.json"
+    },
+    {
+      "path": "AV/Graph/BFSCON.js",
+      "sha256": "f422852371eed6320f54fc82938302ae0f1a57d7f819e14a5f95ea1ba010bb1c",
+      "bytes": 4243,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/AV/Graph/BFSCON.js"
+    },
+    {
+      "path": "AV/Graph/DijkstraCON.js",
+      "sha256": "569b4ec1b521f51916b463aa2152c9d6b9725ee6de57b75f2b703c81c3baa4cb",
+      "bytes": 6723,
+      "source_url": "https://raw.githubusercontent.com/OpenDSA/OpenDSA/feb6de5daf2bce46cab38ab84877eff97f8ad3a1/AV/Graph/DijkstraCON.js"
+    }
+  ],
+  "frozen_root_bytes_verified": true,
+  "download_complete": true
+}

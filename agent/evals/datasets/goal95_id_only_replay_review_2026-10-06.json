@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "purpose":"Citation-repair replay only; MUST NOT merge into end-to-end holdout accuracy",
+    "end_to_end_acceptance":false,
+    "fresh_independent_holdout":false,
+    "goal_passed":false,
+    "reviewer":"Codex source-aware review against exact source-bound chunks and visually inspected physical pages 9, 10, 13",
+    "artifact_sha256":"bc505345b2c4d40f9dd7ec2f1406a7f041af8a3e496f25e0ae0105d617048dab",
+    "source_sha256":"d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+    "extraction_sha256":"4d936e16dc655a4badede381377e825c7542519a75c4c3bc45fc36aa8dc10dbc",
+    "caveat":"Saved capture serialized absent quote as empty string alongside quote_id; replay therefore had 3 artificial runtime conflicts in addition to the original FIFO quote error. Live capture has been fixed; source files and historical outputs are unchanged."
+  },
+  "ratings":[
+    [{"verdict":"P","page":9,"reason":"原片段明确从源点逐层访问可达节点。"},{"verdict":"P","page":9,"reason":"原片段明确d层完成后d+1层。"}],
+    [{"verdict":"P","page":10,"reason":"同片段有Use a FIFO Queue。"},{"verdict":"P","page":10,"reason":"所选原文块0-600保留WHITE/GRAY/BLACK状态完整解释及夹杂代码，三状态含义受支持。"}],
+    [{"verdict":"P","page":13,"reason":"整段原文块同时含连通假设、邻接表实现语境和while的Theta(n)，旁白保留两项前提。"},{"verdict":"P","page":13,"reason":"整段原文块同时含完整前提、for Theta(m)及每边一次或两次，旁白保留前提。"},{"verdict":"P","page":13,"reason":"完整前提和总体Theta(n+m)位于同一原文块，旁白保留连通与邻接表实现。"}]
+  ],
+  "summary":{"factual_sentences":7,"supported":7,"missing_or_wrong":0,"required_facts_covered":3,"required_facts_total":3,"end_to_end_passed":false}
+}

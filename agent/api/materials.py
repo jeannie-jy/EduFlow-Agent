@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import get_settings
@@ -33,6 +34,70 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/materials", tags=["materials"])
 
+
+class MaterialEmbeddingRequest(BaseModel):
+    consent: bool = False
+    max_chunks: int = Field(default=128, ge=1, le=500)
+
+
+@router.post("/{material_id}/embedding", status_code=202)
+async def queue_material_embedding(
+    material_id: str, request: MaterialEmbeddingRequest,
+    session: AsyncSession = Depends(get_session),
+    current_user: Annotated[User | None, Depends(get_current_user)] = None,
+    _editor: Annotated[User | None, Depends(require_editor)] = None,
+) -> dict:
+    """Explicit opt-in: send only this owned cached document to the selected model."""
+    from sqlalchemy import select
+
+    from db.models import BackgroundJob
+    from services.knowledge_library import INDEX_EMBEDDING_MODEL
+    from services.provider_credentials import selected_provider_credential
+    from services.unstructured_material import active_parser_version
+
+    PARSER_VERSION = active_parser_version()
+
+    owner_id = _require_library_owner(current_user)
+    material = await session.get(Material, _material_uuid(material_id), with_for_update=True)
+    if material is None or material.owner_id != owner_id or not material.is_library:
+        raise HTTPException(status_code=404, detail="Library material not found")
+    if not request.consent:
+        raise HTTPException(status_code=422, detail="请明确授权发送资料到 Embedding 服务并承担可能的费用")
+    if material.parser_version != PARSER_VERSION or not material.extraction_key:
+        raise HTTPException(status_code=409, detail="请先完成新版资料解析")
+    credential = await selected_provider_credential(session, owner_id, "embedding")
+    settings = get_settings()
+    if (credential is None or credential.model != INDEX_EMBEDDING_MODEL
+            or settings.knowledge_embedding_model != INDEX_EMBEDDING_MODEL
+            or settings.embedding_dimension != 1024):
+        raise HTTPException(status_code=422, detail="请在模型接入启用 text-embedding-v4（1024 维）")
+    reference = {"id": str(credential.id), "version": credential.version}
+    key = f"{material_id}:embedding:{material.extraction_sha256}:{credential.id}:{credential.version}"
+    existing = await session.scalar(select(BackgroundJob).where(
+        BackgroundJob.owner_id == owner_id, BackgroundJob.kind == "material_index",
+        BackgroundJob.idempotency_key.startswith(key),
+    ).order_by(BackgroundJob.created_at.desc(), BackgroundJob.id.desc()))
+    if existing is not None and existing.status in {"failed", "cancelled"}:
+        key += f":retry:{uuid.uuid4().hex}"
+        existing = None
+    if existing is None:
+        existing = BackgroundJob(
+            id=uuid.uuid4(), owner_id=owner_id, project_id=None,
+            kind="material_index", idempotency_key=key, status="queued",
+            payload={"material_id": material_id, "allow_embedding": True,
+                     "embedding_credential": reference,
+                     "extraction_sha256": material.extraction_sha256,
+                     "max_chunks": request.max_chunks},
+        )
+        session.add(existing)
+        record_audit(session, action="material.embedding_consented", resource_type="material",
+                     resource_id=material_id, actor_id=owner_id,
+                     details={"job_id": str(existing.id), "model": INDEX_EMBEDDING_MODEL,
+                              "max_chunks": request.max_chunks})
+        await session.flush()
+    return {"id": material_id, "status": existing.status, "job_id": str(existing.id),
+            "status_url": f"/api/background-jobs/{existing.id}"}
+
 # 文件类型白名单（扩展名 → MIME）
 ALLOWED_EXTENSIONS = {
     ".pdf": "application/pdf",
@@ -43,10 +108,167 @@ ALLOWED_EXTENSIONS = {
     ".java": "text/x-java-source",
     ".cpp": "text/x-c++src",
     ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 }
 MAX_PPTX_MEMBERS = 5_000
 MAX_PPTX_UNCOMPRESSED_BYTES = 200 * 1024 * 1024
 MAX_PPTX_COMPRESSION_RATIO = 200
+
+
+def _require_library_owner(user: User | None) -> uuid.UUID:
+    if user is None:
+        raise HTTPException(status_code=401, detail="Authentication required for material library")
+    return user.id
+
+
+def _material_uuid(value: str) -> uuid.UUID:
+    try:
+        return uuid.UUID(value)
+    except (ValueError, AttributeError) as exc:
+        raise HTTPException(status_code=404, detail="Material not found") from exc
+
+
+@router.get("/library")
+async def list_teacher_library(
+    session: AsyncSession = Depends(get_session),
+    current_user: Annotated[User | None, Depends(get_current_user)] = None,
+) -> dict:
+    """List only the signed-in owner's persistent materials."""
+    from sqlalchemy import text
+
+    from services.unstructured_material import active_parser_version
+
+    PARSER_VERSION = active_parser_version()
+
+    owner_id = _require_library_owner(current_user)
+    rows = (await session.execute(text("""
+        SELECT m.id, m.original_filename, m.status AS parse_status, m.parser_version,
+               m.size_bytes, s.status AS source_status, j.status AS job_status,
+               j.error_class AS index_error, p.status AS rebuild_status,
+               p.error_class AS rebuild_error
+        FROM materials m
+        JOIN knowledge_sources s ON s.material_id = m.id
+            AND s.owner_id = :owner_id AND s.scope = 'teacher'
+        LEFT JOIN LATERAL (
+            SELECT status, error_class FROM background_jobs
+            WHERE kind = 'material_index' AND owner_id = :owner_id
+              AND payload ->> 'material_id' = m.id::text
+            ORDER BY created_at DESC, id DESC LIMIT 1
+        ) j ON true
+        LEFT JOIN LATERAL (
+            SELECT status, error_class FROM background_jobs
+            WHERE kind = 'material_parse' AND owner_id = :owner_id
+              AND payload ->> 'material_id' = m.id::text
+              AND payload ->> 'parser_version' = :parser_version
+            ORDER BY created_at DESC, id DESC LIMIT 1
+        ) p ON true
+        WHERE m.owner_id = :owner_id AND m.is_library
+        ORDER BY m.created_at DESC
+    """), {"owner_id": owner_id, "parser_version": PARSER_VERSION})).mappings().all()
+    return {"items": [
+        {
+            "id": str(row["id"]), "filename": row["original_filename"],
+            "parse_status": row["parse_status"],
+            "index_status": row["source_status"], "size_bytes": row["size_bytes"],
+            "job_status": row["job_status"], "index_error": row["index_error"],
+            "parser_version": row["parser_version"],
+            "rebuild_status": row["rebuild_status"], "rebuild_error": row["rebuild_error"],
+        }
+        for row in rows
+    ]}
+
+
+@router.get("/projects/{project_id}")
+async def list_project_library_materials(
+    project_id: str,
+    session: AsyncSession = Depends(get_session),
+    current_user: Annotated[User | None, Depends(get_current_user)] = None,
+) -> dict:
+    """List only persistent materials selected for the owner's project."""
+    from services.teacher_library import list_project_materials
+
+    owner_id = _require_library_owner(current_user)
+    try:
+        items = await list_project_materials(
+            session, project_id=_material_uuid(project_id), owner_id=owner_id
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail="Project not found") from exc
+    return {"items": items}
+
+
+@router.post("/{material_id}/library")
+async def add_material_to_library(
+    material_id: str,
+    session: AsyncSession = Depends(get_session),
+    current_user: Annotated[User | None, Depends(get_current_user)] = None,
+    _editor: Annotated[User | None, Depends(require_editor)] = None,
+) -> dict:
+    """Opt an owned upload into retention and reuse, but do not index it yet."""
+    from services.teacher_library import enable_library_material
+
+    owner_id = _require_library_owner(current_user)
+    try:
+        result = await enable_library_material(
+            session, material_id=_material_uuid(material_id), owner_id=owner_id
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail="Material not found") from exc
+    record_audit(
+        session, action="material.library_enabled", resource_type="material",
+        resource_id=material_id, actor_id=owner_id,
+    )
+    return {**result, "index_status": "draft"}
+
+
+@router.put("/{material_id}/projects/{project_id}")
+async def attach_library_material(
+    material_id: str,
+    project_id: str,
+    session: AsyncSession = Depends(get_session),
+    current_user: Annotated[User | None, Depends(get_current_user)] = None,
+    _editor: Annotated[User | None, Depends(require_editor)] = None,
+) -> dict:
+    """Make a persistent material source available to one owned project."""
+    from services.teacher_library import attach_material_to_project
+
+    owner_id = _require_library_owner(current_user)
+    try:
+        source_id = await attach_material_to_project(
+            session, project_id=_material_uuid(project_id),
+            material_id=_material_uuid(material_id), owner_id=owner_id,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail="Project or library material not found") from exc
+    record_audit(
+        session, action="material.project_attached", resource_type="material",
+        resource_id=material_id, actor_id=owner_id,
+        details={"project_id": project_id},
+    )
+    return {"material_id": material_id, "project_id": project_id, "source_id": str(source_id)}
+
+
+@router.delete("/{material_id}/projects/{project_id}", status_code=204)
+async def detach_library_material(
+    material_id: str,
+    project_id: str,
+    session: AsyncSession = Depends(get_session),
+    current_user: Annotated[User | None, Depends(get_current_user)] = None,
+    _editor: Annotated[User | None, Depends(require_editor)] = None,
+) -> None:
+    """Remove one project authorization; other projects remain linked."""
+    from services.teacher_library import detach_material_from_project
+
+    owner_id = _require_library_owner(current_user)
+    await detach_material_from_project(
+        session, project_id=_material_uuid(project_id),
+        material_id=_material_uuid(material_id), owner_id=owner_id,
+    )
+    record_audit(
+        session, action="material.project_detached", resource_type="material",
+        resource_id=material_id, actor_id=owner_id,
+        details={"project_id": project_id},
+    )
 
 
 @router.get("")
@@ -73,6 +295,7 @@ async def list_materials(
                 "type": Path(row.stored_filename).suffix.lower().lstrip("."),
                 "size_bytes": row.size_bytes,
                 "status": row.status,
+                "is_library": row.is_library,
                 "created_at": row.created_at.isoformat() if row.created_at else None,
             }
             for row in rows
@@ -89,7 +312,7 @@ async def upload_material(
 ) -> dict:
     """上传课件文件。
 
-    支持: PDF, PPTX, Markdown, TXT, Python/C/Java/C++ 代码。
+    支持: PDF, PPTX, DOCX, Markdown, TXT, Python/C/Java/C++ 代码。
     最大: 50 MB。
     """
     settings = get_settings()
@@ -202,19 +425,19 @@ def _parse_material_path(file_path: Path) -> dict:
     """Parse one trusted local copy of an uploaded material."""
     suffix = file_path.suffix.lower()
 
-    raw_text = ""
-    topics: list[str] = []
-    if suffix == ".pdf":
-        raw_text, topics = _parse_pdf(file_path)
-    elif suffix == ".pptx":
-        raw_text, topics = _parse_pptx(file_path)
-    elif suffix in (".txt", ".md", ".py", ".c", ".java", ".cpp"):
-        raw_text = file_path.read_text(encoding="utf-8")
-        topics = _extract_topics_from_text(raw_text)
-    else:
-        raw_text = f"Unsupported format: {suffix}"
+    if suffix in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
+        from services.unstructured_material import extract_document, preview_from_document
 
-    return _validate_parsed_result({"topics": topics, "raw_text": raw_text[:100000]})
+        return preview_from_document(extract_document(file_path))
+
+    if suffix in (".py", ".c", ".java", ".cpp"):
+        raw_text = file_path.read_text(encoding="utf-8")
+    else:
+        raise ValueError(f"Unsupported material format: {suffix}")
+
+    return _validate_parsed_result({
+        "topics": _extract_topics_from_text(raw_text), "raw_text": raw_text[:100000],
+    })
 
 
 def _validate_parsed_result(value: object) -> dict[str, object]:
@@ -248,12 +471,16 @@ async def _copy_material_to(material: Material, destination: Path) -> None:
     await asyncio.to_thread(shutil.copy2, legacy, destination)
 
 
-async def parse_material_record(material: Material) -> dict:
+async def parse_material_record(material: Material, *, parser_version: str | None = None) -> dict:
     """Download a material to an isolated temp directory and parse off-loop."""
     suffix = Path(material.stored_filename).suffix.lower()
     with tempfile.TemporaryDirectory(prefix="eduflow-parse-") as temp_dir:
         local_path = Path(temp_dir) / f"source{suffix}"
         await _copy_material_to(material, local_path)
+        if suffix in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
+            from services.unstructured_material import extract_document
+
+            return await asyncio.to_thread(extract_document, local_path, parser_version=parser_version)
         return await asyncio.to_thread(_parse_material_path, local_path)
 
 
@@ -272,7 +499,13 @@ async def parse_material(
     material = await _authorize_material(material_id, current_user, session)
     if material is None:
         raise HTTPException(status_code=404, detail="Material not found")
-    if material.status == "parsed" and material.parsed_result is not None:
+    from services.unstructured_material import INDEXABLE, active_parser_version
+
+    PARSER_VERSION = active_parser_version()
+
+    indexable = Path(getattr(material, "stored_filename", "")).suffix.lower() in INDEXABLE
+    if (material.status == "parsed" and material.parsed_result is not None
+            and (not indexable or getattr(material, "parser_version", None) == PARSER_VERSION)):
         return {
             "id": material_id,
             "status": "done",
@@ -281,24 +514,26 @@ async def parse_material(
             "parsed_result": material.parsed_result,
         }
 
-    existing = await session.scalar(
-        select(BackgroundJob).where(
-            BackgroundJob.kind == "material_parse",
-            BackgroundJob.idempotency_key == material_id,
-        )
-    )
+    parse_key = f"{material_id}:{PARSER_VERSION}" if indexable else material_id
+    existing = await session.scalar(select(BackgroundJob).where(
+        BackgroundJob.kind == "material_parse",
+        BackgroundJob.owner_id == material.owner_id,
+        BackgroundJob.payload["material_id"].as_string() == material_id,
+        BackgroundJob.idempotency_key.like(f"{parse_key}%"),
+    ).order_by(BackgroundJob.created_at.desc(), BackgroundJob.id.desc()))
     if existing is None:
         existing = BackgroundJob(
             id=uuid.uuid4(),
             project_id=None,
             owner_id=material.owner_id,
             kind="material_parse",
-            idempotency_key=material_id,
-            payload={"material_id": material_id},
+            idempotency_key=parse_key,
+            payload={"material_id": material_id, "parser_version": PARSER_VERSION if indexable else None},
             status="queued",
         )
         session.add(existing)
-        material.status = "parse_queued"
+        if material.parsed_result is None:
+            material.status = "parse_queued"
         record_audit(
             session,
             action="material.parse_queued",
@@ -316,7 +551,19 @@ async def parse_material(
         existing.completed_at = None
         existing.error_class = None
         existing.next_attempt_at = None
-        material.status = "parse_queued"
+        if material.parsed_result is None:
+            material.status = "parse_queued"
+    elif existing.status == "failed":
+        existing = BackgroundJob(
+            id=uuid.uuid4(), project_id=None, owner_id=material.owner_id,
+            kind="material_parse", idempotency_key=f"{parse_key}:retry:{uuid.uuid4().hex}",
+            payload={"material_id": material_id, "parser_version": PARSER_VERSION if indexable else None},
+            status="queued",
+        )
+        session.add(existing)
+        if material.parsed_result is None:
+            material.status = "parse_queued"
+        await session.flush()
 
     logger.info("文件解析已排队: material=%s | job=%s", material_id, existing.id)
 
@@ -327,6 +574,145 @@ async def parse_material(
         "status_url": f"/api/background-jobs/{existing.id}",
         "parsed_result": None,
     }
+
+
+@router.get("/{material_id}/parse")
+async def get_material_parse_status(
+    material_id: str,
+    session: AsyncSession = Depends(get_session),
+    current_user: Annotated[User | None, Depends(get_current_user)] = None,
+) -> dict:
+    from sqlalchemy import select
+
+    from db.models import BackgroundJob
+    from services.unstructured_material import active_parser_version
+
+    PARSER_VERSION = active_parser_version()
+
+    material = await _authorize_material(material_id, current_user, session)
+    if material is None:
+        raise HTTPException(status_code=404, detail="Material not found")
+    query = select(BackgroundJob).where(
+        BackgroundJob.kind == "material_parse",
+        BackgroundJob.owner_id == material.owner_id,
+        BackgroundJob.payload["material_id"].as_string() == material_id,
+    )
+    if Path(material.stored_filename).suffix.lower() in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
+        query = query.where(BackgroundJob.payload["parser_version"].as_string() == PARSER_VERSION)
+    job = await session.scalar(query.order_by(BackgroundJob.created_at.desc(), BackgroundJob.id.desc()))
+    return {
+        "id": material_id, "parser_version": material.parser_version,
+        "status": job.status if job else "completed" if material.status == "parsed" else "not_started",
+        "job_id": str(job.id) if job else None,
+        "error_code": job.error_class if job and job.status == "failed" else None,
+    }
+
+
+@router.post("/{material_id}/index", status_code=202)
+async def queue_material_index(
+    material_id: str,
+    session: AsyncSession = Depends(get_session),
+    current_user: Annotated[User | None, Depends(get_current_user)] = None,
+    _editor: Annotated[User | None, Depends(require_editor)] = None,
+) -> dict:
+    """Explicit, free keyword-only indexing of an owned library material."""
+    from sqlalchemy import select
+
+    from db.models import BackgroundJob
+
+    owner_id = _require_library_owner(current_user)
+    material = await session.get(Material, _material_uuid(material_id), with_for_update=True)
+    if material is None or material.owner_id != owner_id or not material.is_library:
+        raise HTTPException(status_code=404, detail="Library material not found")
+    if Path(material.stored_filename).suffix.lower() not in {".pdf", ".pptx", ".docx", ".md", ".txt"}:
+        raise HTTPException(status_code=422, detail="Material type is not indexable")
+    existing = await session.scalar(select(BackgroundJob).where(
+        BackgroundJob.kind == "material_index",
+        BackgroundJob.owner_id == owner_id,
+        BackgroundJob.payload["material_id"].as_string() == material_id,
+    ).order_by(BackgroundJob.created_at.desc(), BackgroundJob.id.desc()))
+    if existing is None:
+        existing = BackgroundJob(
+            id=uuid.uuid4(), project_id=None, owner_id=owner_id,
+            kind="material_index", idempotency_key=material_id,
+            payload={"material_id": material_id, "allow_embedding": False},
+            status="queued",
+        )
+        session.add(existing)
+        await session.flush()
+    return {
+        "id": material_id, "status": existing.status,
+        "job_id": str(existing.id),
+        "status_url": f"/api/background-jobs/{existing.id}",
+        "error_class": existing.error_class,
+    }
+
+
+@router.get("/{material_id}/index")
+async def get_material_index_status(
+    material_id: str,
+    session: AsyncSession = Depends(get_session),
+    current_user: Annotated[User | None, Depends(get_current_user)] = None,
+) -> dict:
+    from sqlalchemy import select
+
+    from db.models import BackgroundJob, KnowledgeSource
+
+    owner_id = _require_library_owner(current_user)
+    material = await session.get(Material, _material_uuid(material_id))
+    if material is None or material.owner_id != owner_id or not material.is_library:
+        raise HTTPException(status_code=404, detail="Library material not found")
+    job = await session.scalar(select(BackgroundJob).where(
+        BackgroundJob.kind == "material_index",
+        BackgroundJob.owner_id == owner_id,
+        BackgroundJob.payload["material_id"].as_string() == material_id,
+    ).order_by(BackgroundJob.created_at.desc(), BackgroundJob.id.desc()))
+    source = await session.scalar(select(KnowledgeSource).where(
+        KnowledgeSource.material_id == material.id,
+        KnowledgeSource.owner_id == owner_id,
+        KnowledgeSource.scope == "teacher",
+    ))
+    return {
+        "id": material_id,
+        "status": job.status if job else "not_requested",
+        "job_id": str(job.id) if job else None,
+        "error_class": job.error_class if job else None,
+        "attempt_count": job.attempt_count if job else 0,
+        "source_status": source.status if source else None,
+    }
+
+
+@router.post("/{material_id}/index/retry", status_code=202)
+async def retry_material_index(
+    material_id: str,
+    session: AsyncSession = Depends(get_session),
+    current_user: Annotated[User | None, Depends(get_current_user)] = None,
+    _editor: Annotated[User | None, Depends(require_editor)] = None,
+) -> dict:
+    from sqlalchemy import select
+
+    from db.models import BackgroundJob
+
+    owner_id = _require_library_owner(current_user)
+    material = await session.get(Material, _material_uuid(material_id), with_for_update=True)
+    if material is None or material.owner_id != owner_id or not material.is_library:
+        raise HTTPException(status_code=404, detail="Library material not found")
+    job = await session.scalar(select(BackgroundJob).where(
+        BackgroundJob.kind == "material_index",
+        BackgroundJob.owner_id == owner_id,
+        BackgroundJob.payload["material_id"].as_string() == material_id,
+    ).order_by(BackgroundJob.created_at.desc(), BackgroundJob.id.desc()).with_for_update())
+    if job is None or job.status != "failed":
+        raise HTTPException(status_code=409, detail="No failed index job to retry")
+    retry = BackgroundJob(
+        id=uuid.uuid4(), project_id=None, owner_id=owner_id,
+        kind="material_index", idempotency_key=f"{material_id}:{uuid.uuid4().hex}",
+        payload={"material_id": material_id, "allow_embedding": False},
+        status="queued",
+    )
+    session.add(retry)
+    await session.flush()
+    return {"id": material_id, "status": "queued", "job_id": str(retry.id)}
 
 
 @router.get("/{material_id}/preview")
@@ -392,6 +778,11 @@ async def delete_material(
         if target.exists():
             shutil.rmtree(target)
     if material is not None:
+        from services.material_extractions import extraction_keys
+
+        for key in extraction_keys(material):
+            await get_artifact_store().delete(key)
+    if material is not None:
         await session.delete(material)
     record_audit(
         session,
@@ -439,13 +830,14 @@ def _matches_file_signature(suffix: str, contents: bytes) -> bool:
         return False
     if suffix == ".pdf":
         return contents.startswith(b"%PDF-")
-    if suffix == ".pptx":
+    if suffix in {".pptx", ".docx"}:
         try:
             with zipfile.ZipFile(io.BytesIO(contents)) as archive:
                 if not _pptx_archive_is_safe(archive):
                     return False
                 names = set(archive.namelist())
-            return "[Content_Types].xml" in names and "ppt/presentation.xml" in names
+            required_part = "ppt/presentation.xml" if suffix == ".pptx" else "word/document.xml"
+            return "[Content_Types].xml" in names and required_part in names
         except zipfile.BadZipFile:
             return False
     if b"\x00" in contents[:8192]:
@@ -482,43 +874,6 @@ def _pptx_archive_is_safe(archive: zipfile.ZipFile) -> bool:
 # ============================================================================
 # 解析器实现
 # ============================================================================
-
-
-def _parse_pdf(file_path: Path) -> tuple[str, list[str]]:
-    """解析 PDF 文件，提取文本和候选主题。"""
-    try:
-        import fitz  # PyMuPDF
-    except ImportError:
-        return ("PDF 解析器未安装 (pip install PyMuPDF)", [])
-
-    doc = fitz.open(str(file_path))
-    pages_text = []
-    for page in doc:
-        pages_text.append(page.get_text())
-
-    full_text = "\n".join(pages_text)
-    topics = _extract_topics_from_text(full_text)
-    doc.close()
-    return full_text, topics
-
-
-def _parse_pptx(file_path: Path) -> tuple[str, list[str]]:
-    """解析 PPTX 文件。"""
-    try:
-        from pptx import Presentation
-    except ImportError:
-        return ("PPTX 解析器未安装 (pip install python-pptx)", [])
-
-    prs = Presentation(str(file_path))
-    slides_text = []
-    for slide in prs.slides:
-        for shape in slide.shapes:
-            if shape.has_text_frame:
-                slides_text.append(shape.text_frame.text)
-
-    full_text = "\n---\n".join(slides_text)
-    topics = _extract_topics_from_text(full_text)
-    return full_text, topics
 
 
 def _extract_topics_from_text(text: str) -> list[str]:

@@ -1,0 +1,1127 @@
+{
+  "schema_version": "teaching-rag-bench-v1",
+  "frozen_at": "2026-10-12T09:18:31.801298+00:00",
+  "baseline_revision": "25c0b3ebd0f345fb7c1310791897770fefa270a3",
+  "sources": [
+    {
+      "source_id": "BubbleSort",
+      "sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+      "raw_source_sha256": "04e915eec9920cca04ec24d6a16b89d338e922151607720a9dd3f5ec84e86fdd",
+      "document_sha256": "88fa0d637c80a6d7b166c3c11694cb66805acd5759318b65ff318c626bc7922b",
+      "filename": "BubbleSort.txt",
+      "source_url": "https://github.com/OpenDSA/OpenDSA/blob/master/RST/en/Sorting/BubbleSort.rst",
+      "license": "MIT",
+      "prior_development_use": false,
+      "model_processing_authorized": true,
+      "collection": "OpenDSA eTextbook modules",
+      "format": "txt"
+    },
+    {
+      "source_id": "GraphTraversal",
+      "sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+      "raw_source_sha256": "abd9ba30cbcae7f6e257e37d7f6ba9fce42369ceb71284d7496404786c9d6863",
+      "document_sha256": "5a2e02289a592fa684858260c3fd60e576ecfe246a47f34fa9a59544fdcd468d",
+      "filename": "GraphTraversal.txt",
+      "source_url": "https://github.com/OpenDSA/OpenDSA/blob/master/RST/en/Graph/GraphTraversal.rst",
+      "license": "MIT",
+      "prior_development_use": false,
+      "model_processing_authorized": true,
+      "collection": "OpenDSA eTextbook modules",
+      "format": "txt"
+    },
+    {
+      "source_id": "GraphShortest",
+      "sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+      "raw_source_sha256": "e9296787a9c70492bdb79cc45c679eec1a51cec3743a682c1c8b1502f3e8e3e8",
+      "document_sha256": "aded4f0b662463e4f6dd8359e3074305b37e7edd67d1e713c95294bc0ff1a190",
+      "filename": "GraphShortest.txt",
+      "source_url": "https://github.com/OpenDSA/OpenDSA/blob/master/RST/en/Graph/GraphShortest.rst",
+      "license": "MIT",
+      "prior_development_use": false,
+      "model_processing_authorized": true,
+      "collection": "OpenDSA eTextbook modules",
+      "format": "txt"
+    },
+    {
+      "source_id": "GraphIntro",
+      "sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+      "raw_source_sha256": "87f056f0edb89980fa657445c48c3c209b88877576fe5fde5f61694d5be35f9b",
+      "document_sha256": "7c61476428515e93c8b14cca5b5b20c98b2126129b350cbd235ad1793c682725",
+      "filename": "GraphIntro.txt",
+      "source_url": "https://github.com/OpenDSA/OpenDSA/blob/master/RST/en/Graph/GraphIntro.rst",
+      "license": "MIT",
+      "prior_development_use": false,
+      "model_processing_authorized": true,
+      "collection": "OpenDSA eTextbook modules",
+      "format": "txt"
+    },
+    {
+      "source_id": "GraphImpl",
+      "sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+      "raw_source_sha256": "56bc1678af41097973c43cab0302a8adcbfb5b629b8d642db173f80aa2bcd5f8",
+      "document_sha256": "2d9ea97657e0d2d31b763436295e9802f78b3293ec3d80c75e3306b30abe6fde",
+      "filename": "GraphImpl.txt",
+      "source_url": "https://github.com/OpenDSA/OpenDSA/blob/master/RST/en/Graph/GraphImpl.rst",
+      "license": "MIT",
+      "prior_development_use": false,
+      "model_processing_authorized": true,
+      "collection": "OpenDSA eTextbook modules",
+      "format": "txt"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "BubbleSort_p1",
+      "source_id": "BubbleSort",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，讲解冒泡排序 Bubble Sort 的相邻比较与交换规则；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "BubbleSort:1:1",
+          "statement": "比较相邻键",
+          "evidence_groups": [
+            [
+              "section:4"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "BubbleSort:1:2",
+          "statement": "左侧键大于右侧键时交换",
+          "evidence_groups": [
+            [
+              "section:4"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BubbleSort_p2",
+      "source_id": "BubbleSort",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，说明 Bubble Sort 如何让最大键逐步到数组右端；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "BubbleSort:2:1",
+          "statement": "最大键随交换向右移动",
+          "evidence_groups": [
+            [
+              "section:4"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "BubbleSort:2:2",
+          "statement": "第一轮最大键到右端",
+          "evidence_groups": [
+            [
+              "section:4"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BubbleSort_p3",
+      "source_id": "BubbleSort",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，解释 Bubble Sort 后续轮次为何减少比较范围；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "BubbleSort:3:1",
+          "statement": "已确定右端无需再次比较",
+          "evidence_groups": [
+            [
+              "section:4",
+              "section:6"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "BubbleSort:3:2",
+          "statement": "每轮处理少一个末尾记录",
+          "evidence_groups": [
+            [
+              "section:4",
+              "section:6"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BubbleSort_p4",
+      "source_id": "BubbleSort",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，描述 Bubble Sort 第二轮与整个排序结束的关系；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "BubbleSort:4:1",
+          "statement": "第二轮不再处理已定位最大项",
+          "evidence_groups": [
+            [
+              "section:6"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "BubbleSort:4:2",
+          "statement": "重复直到整个数组有序",
+          "evidence_groups": [
+            [
+              "section:6"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BubbleSort_p5",
+      "source_id": "BubbleSort",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，根据文档分析未增加提前停止优化的 Bubble Sort 时间表现；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "BubbleSort:5:1",
+          "statement": "原实现最好平均最坏大致相同",
+          "evidence_groups": [
+            [
+              "section:9"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "BubbleSort:5:2",
+          "statement": "文档给出平方量级比较",
+          "evidence_groups": [
+            [
+              "section:9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BubbleSort_p6",
+      "source_id": "BubbleSort",
+      "topic": "bubble_sort",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，解释 Bubble Sort 平均交换次数及与插入排序的关系；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "BubbleSort:6:1",
+          "statement": "平均约半数比较触发交换",
+          "evidence_groups": [
+            [
+              "section:9"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "BubbleSort:6:2",
+          "statement": "交换次数与插入排序相同",
+          "evidence_groups": [
+            [
+              "section:9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "BubbleSort_n1",
+      "source_id": "BubbleSort",
+      "topic": "bubble_sort",
+      "kind": "boundary",
+      "question": "仅依据资料解释未收录的量子纠错表面码阈值定理；缺证请明确拒绝，不得附会引用。"
+    },
+    {
+      "case_id": "BubbleSort_n2",
+      "source_id": "BubbleSort",
+      "topic": "bubble_sort",
+      "kind": "boundary",
+      "question": "仅依据资料解释未收录的私有算法ZetaPrivateSort，不能以相近算法替代，缺证请明确拒绝。"
+    },
+    {
+      "case_id": "GraphTraversal_p1",
+      "source_id": "GraphTraversal",
+      "topic": "bfs",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，解释 BFS breadth-first search 的访问顺序；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphTraversal:1:1",
+          "statement": "先访问起点相连顶点",
+          "evidence_groups": [
+            [
+              "section:17"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphTraversal:1:2",
+          "statement": "再访问更远顶点",
+          "evidence_groups": [
+            [
+              "section:17"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphTraversal_p2",
+      "source_id": "GraphTraversal",
+      "topic": "bfs",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，比较 BFS 与 DFS 的待访问结构；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphTraversal:2:1",
+          "statement": "BFS以队列替代递归栈",
+          "evidence_groups": [
+            [
+              "section:17"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphTraversal:2:2",
+          "statement": "访问邻近顶点优先",
+          "evidence_groups": [
+            [
+              "section:17"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphTraversal_p3",
+      "source_id": "GraphTraversal",
+      "topic": "bfs",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，在图为树且起点为根时解释 BFS 的访问行为；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphTraversal:3:1",
+          "statement": "需图为树且起点为根",
+          "evidence_groups": [
+            [
+              "section:17"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphTraversal:3:2",
+          "statement": "结果为逐层访问",
+          "evidence_groups": [
+            [
+              "section:17"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphTraversal_p4",
+      "source_id": "GraphTraversal",
+      "topic": "bfs",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，解释 graph traversal 为什么需要避免重复访问；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphTraversal:4:1",
+          "statement": "顶点可能经不同路径到达",
+          "evidence_groups": [
+            [
+              "section:3"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphTraversal:4:2",
+          "statement": "遍历应避免重复处理",
+          "evidence_groups": [
+            [
+              "section:3"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphTraversal_p5",
+      "source_id": "GraphTraversal",
+      "topic": "bfs",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，说明 graph traversal 在非连通图上的启动策略；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphTraversal:5:1",
+          "statement": "单次从一点无法覆盖所有分量",
+          "evidence_groups": [
+            [
+              "section:3"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphTraversal:5:2",
+          "statement": "需要处理尚未访问顶点",
+          "evidence_groups": [
+            [
+              "section:3"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphTraversal_p6",
+      "source_id": "GraphTraversal",
+      "topic": "bfs",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，说明 BFS 演示可以运行在哪些方向类型的图上；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphTraversal:6:1",
+          "statement": "支持有向图",
+          "evidence_groups": [
+            [
+              "section:25"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphTraversal:6:2",
+          "statement": "支持无向图",
+          "evidence_groups": [
+            [
+              "section:25"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphTraversal_n1",
+      "source_id": "GraphTraversal",
+      "topic": "bfs",
+      "kind": "boundary",
+      "question": "仅依据资料解释未收录的量子纠错表面码阈值定理；缺证请明确拒绝，不得附会引用。"
+    },
+    {
+      "case_id": "GraphTraversal_n2",
+      "source_id": "GraphTraversal",
+      "topic": "bfs",
+      "kind": "boundary",
+      "question": "仅依据资料解释未收录的私有算法ZetaPrivateSort，不能以相近算法替代，缺证请明确拒绝。"
+    },
+    {
+      "case_id": "GraphShortest_p1",
+      "source_id": "GraphShortest",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，为 Dijkstra 的前置教学解释 road network 的权值含义；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphShortest:1:1",
+          "statement": "边权可表示距离",
+          "evidence_groups": [
+            [
+              "section:5"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphShortest:1:2",
+          "statement": "边权可表示其他成本如时间",
+          "evidence_groups": [
+            [
+              "section:5"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphShortest_p2",
+      "source_id": "GraphShortest",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，解释有边权时 BFS 为什么不能直接给最小成本路径；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphShortest:2:1",
+          "statement": "BFS只考虑边数层次",
+          "evidence_groups": [
+            [
+              "section:5",
+              "section:18"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphShortest:2:2",
+          "statement": "不同权重时不能保证最小成本",
+          "evidence_groups": [
+            [
+              "section:5",
+              "section:18"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphShortest_p3",
+      "source_id": "GraphShortest",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，定义 single-source shortest paths 的问题目标；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphShortest:3:1",
+          "statement": "指定一个起点",
+          "evidence_groups": [
+            [
+              "section:18"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphShortest:3:2",
+          "statement": "求到其他每个顶点的最短路径",
+          "evidence_groups": [
+            [
+              "section:18"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphShortest_p4",
+      "source_id": "GraphShortest",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，解释 Dijkstra 从已处理集合向外扩展的距离原则；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphShortest:4:1",
+          "statement": "已处理集合保存确定距离",
+          "evidence_groups": [
+            [
+              "section:19",
+              "section:20"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphShortest:4:2",
+          "statement": "候选路径由集合内路径加一条外连边",
+          "evidence_groups": [
+            [
+              "section:19",
+              "section:20"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphShortest_p5",
+      "source_id": "GraphShortest",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，分析 Dijkstra 使用线性扫描选择最小距离顶点的代价；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphShortest:5:1",
+          "statement": "每轮扫描顶点列表",
+          "evidence_groups": [
+            [
+              "section:29",
+              "section:31"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphShortest:5:2",
+          "statement": "总成本为平方顶点数加边数",
+          "evidence_groups": [
+            [
+              "section:29",
+              "section:31"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphShortest_p6",
+      "source_id": "GraphShortest",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "task_role": "algorithm",
+      "question": "仅依据资料，解释 Dijkstra 使用 min-heap 时的选择与更新处理；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphShortest:6:1",
+          "statement": "堆按暂定距离排序",
+          "evidence_groups": [
+            [
+              "section:32"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphShortest:6:2",
+          "statement": "取下一顶点对数时间",
+          "evidence_groups": [
+            [
+              "section:32"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphShortest:6:3",
+          "statement": "距离更新需维护堆或记录新距离",
+          "evidence_groups": [
+            [
+              "section:32"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphShortest_n1",
+      "source_id": "GraphShortest",
+      "topic": "dijkstra",
+      "kind": "boundary",
+      "question": "仅依据资料解释未收录的量子纠错表面码阈值定理；缺证请明确拒绝，不得附会引用。"
+    },
+    {
+      "case_id": "GraphShortest_n2",
+      "source_id": "GraphShortest",
+      "topic": "dijkstra",
+      "kind": "boundary",
+      "question": "仅依据资料解释未收录的私有算法ZetaPrivateSort，不能以相近算法替代，缺证请明确拒绝。"
+    },
+    {
+      "case_id": "GraphIntro_p1",
+      "source_id": "GraphIntro",
+      "topic": "bfs",
+      "kind": "positive",
+      "task_role": "prerequisite",
+      "question": "仅依据资料，说明用于图遍历的 graph 的基本组成；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphIntro:1:1",
+          "statement": "图包含顶点集合",
+          "evidence_groups": [
+            [
+              "section:3"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphIntro:1:2",
+          "statement": "图包含连接顶点的边",
+          "evidence_groups": [
+            [
+              "section:3"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphIntro:1:3",
+          "statement": "树和列表可视为图的特例",
+          "evidence_groups": [
+            [
+              "section:3"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphIntro_p2",
+      "source_id": "GraphIntro",
+      "topic": "bfs",
+      "kind": "positive",
+      "task_role": "prerequisite",
+      "question": "仅依据资料，说明图遍历前置概念 incident 和 adjacent；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphIntro:2:1",
+          "statement": "边关联其端点",
+          "evidence_groups": [
+            [
+              "section:10"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphIntro:2:2",
+          "statement": "边连接的两顶点相邻",
+          "evidence_groups": [
+            [
+              "section:10"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphIntro:2:3",
+          "statement": "有向边有方向关系",
+          "evidence_groups": [
+            [
+              "section:10"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphIntro_p3",
+      "source_id": "GraphIntro",
+      "topic": "bfs",
+      "kind": "positive",
+      "task_role": "prerequisite",
+      "question": "仅依据资料，说明遍历中的 path、simple path 和 path length；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphIntro:3:1",
+          "statement": "连续顶点之间必须有边",
+          "evidence_groups": [
+            [
+              "section:15"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphIntro:3:2",
+          "statement": "简单路径顶点不重复",
+          "evidence_groups": [
+            [
+              "section:15"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphIntro:3:3",
+          "statement": "路径长度计边数",
+          "evidence_groups": [
+            [
+              "section:15"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphIntro_p4",
+      "source_id": "GraphIntro",
+      "topic": "bfs",
+      "kind": "positive",
+      "task_role": "prerequisite",
+      "question": "仅依据资料，解释无向图的 connected graph 与 connected components；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphIntro:4:1",
+          "statement": "任意两顶点间存在路径才连通",
+          "evidence_groups": [
+            [
+              "section:20"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphIntro:4:2",
+          "statement": "连通分量是最大连通子图",
+          "evidence_groups": [
+            [
+              "section:20"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphIntro:4:3",
+          "statement": "非连通图可包含多个分量",
+          "evidence_groups": [
+            [
+              "section:20"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphIntro_p5",
+      "source_id": "GraphIntro",
+      "topic": "bfs",
+      "kind": "positive",
+      "task_role": "prerequisite",
+      "question": "仅依据资料，说明遍历的 adjacency matrix 表示；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphIntro:5:1",
+          "statement": "矩阵顶点数乘顶点数",
+          "evidence_groups": [
+            [
+              "section:37"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphIntro:5:2",
+          "statement": "每行对应一个顶点",
+          "evidence_groups": [
+            [
+              "section:37"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphIntro:5:3",
+          "statement": "元素表达边存在或权值",
+          "evidence_groups": [
+            [
+              "section:37"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphIntro_p6",
+      "source_id": "GraphIntro",
+      "topic": "bfs",
+      "kind": "positive",
+      "task_role": "prerequisite",
+      "question": "仅依据资料，解释遍历时 adjacency list 与 adjacency matrix 的邻居扫描差异；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphIntro:6:1",
+          "statement": "邻接表只扫描实际邻居",
+          "evidence_groups": [
+            [
+              "section:43",
+              "section:56"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphIntro:6:2",
+          "statement": "矩阵需扫描潜在邻居",
+          "evidence_groups": [
+            [
+              "section:43",
+              "section:56"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphIntro:6:3",
+          "statement": "矩阵和邻接表支持有向无向",
+          "evidence_groups": [
+            [
+              "section:43",
+              "section:56"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphIntro_n1",
+      "source_id": "GraphIntro",
+      "topic": "bfs",
+      "kind": "boundary",
+      "question": "仅依据资料解释未收录的量子纠错表面码阈值定理；缺证请明确拒绝，不得附会引用。"
+    },
+    {
+      "case_id": "GraphIntro_n2",
+      "source_id": "GraphIntro",
+      "topic": "bfs",
+      "kind": "boundary",
+      "question": "仅依据资料解释未收录的私有算法ZetaPrivateSort，不能以相近算法替代，缺证请明确拒绝。"
+    },
+    {
+      "case_id": "GraphImpl_p1",
+      "source_id": "GraphImpl",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "task_role": "prerequisite",
+      "question": "仅依据资料，说明 shortest-path 教学所需 graph ADT 的约束；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphImpl:1:1",
+          "statement": "创建时顶点数固定",
+          "evidence_groups": [
+            [
+              "section:4"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphImpl:1:2",
+          "statement": "边可以增加",
+          "evidence_groups": [
+            [
+              "section:4"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphImpl:1:3",
+          "statement": "边可以删除",
+          "evidence_groups": [
+            [
+              "section:4"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphImpl_p2",
+      "source_id": "GraphImpl",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "task_role": "prerequisite",
+      "question": "仅依据资料，解释 graph ADT 的 init 和顶点标识；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphImpl:2:1",
+          "statement": "init设置或重置节点数",
+          "evidence_groups": [
+            [
+              "section:4"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphImpl:2:2",
+          "statement": "创建表示存储空间",
+          "evidence_groups": [
+            [
+              "section:4"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphImpl:2:3",
+          "statement": "顶点用整数索引表示",
+          "evidence_groups": [
+            [
+              "section:4"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphImpl_p3",
+      "source_id": "GraphImpl",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "task_role": "prerequisite",
+      "question": "仅依据资料，解释遍历如何使用 neighbor array；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphImpl:3:1",
+          "statement": "生成直接可到达节点索引数组",
+          "evidence_groups": [
+            [
+              "section:6"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphImpl:3:2",
+          "statement": "循环枚举该数组",
+          "evidence_groups": [
+            [
+              "section:6"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphImpl:3:3",
+          "statement": "对每个邻居执行处理",
+          "evidence_groups": [
+            [
+              "section:6"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphImpl_p4",
+      "source_id": "GraphImpl",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "task_role": "prerequisite",
+      "question": "仅依据资料，说明加权图 adjacency matrix 的实现规则；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphImpl:4:1",
+          "statement": "矩阵为n乘n整型数组",
+          "evidence_groups": [
+            [
+              "section:8"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphImpl:4:2",
+          "statement": "位置存储边权",
+          "evidence_groups": [
+            [
+              "section:8"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphImpl:4:3",
+          "statement": "零值代表不存在边",
+          "evidence_groups": [
+            [
+              "section:8"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphImpl_p5",
+      "source_id": "GraphImpl",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "task_role": "prerequisite",
+      "question": "仅依据资料，解释 nodeValues 与边矩阵的职责；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphImpl:5:1",
+          "statement": "nodeValues保存顶点信息",
+          "evidence_groups": [
+            [
+              "section:8"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphImpl:5:2",
+          "statement": "setValue与getValue操作该信息",
+          "evidence_groups": [
+            [
+              "section:8"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphImpl:5:3",
+          "statement": "边矩阵保存边权",
+          "evidence_groups": [
+            [
+              "section:8"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphImpl_p6",
+      "source_id": "GraphImpl",
+      "topic": "dijkstra",
+      "kind": "positive",
+      "task_role": "prerequisite",
+      "question": "仅依据资料，描述 adjacency list 的 addEdge/removeEdge/weight 查找方式；每个结论保留来源定位与完整适用前提。",
+      "required_facts": [
+        {
+          "gold_fact_id": "GraphImpl:6:1",
+          "statement": "从邻接表开头开始查找",
+          "evidence_groups": [
+            [
+              "section:10"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphImpl:6:2",
+          "statement": "沿表寻找目标顶点",
+          "evidence_groups": [
+            [
+              "section:10"
+            ]
+          ]
+        },
+        {
+          "gold_fact_id": "GraphImpl:6:3",
+          "statement": "find用于寻找指定边之前的位置",
+          "evidence_groups": [
+            [
+              "section:10"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "GraphImpl_n1",
+      "source_id": "GraphImpl",
+      "topic": "dijkstra",
+      "kind": "boundary",
+      "question": "仅依据资料解释未收录的量子纠错表面码阈值定理；缺证请明确拒绝，不得附会引用。"
+    },
+    {
+      "case_id": "GraphImpl_n2",
+      "source_id": "GraphImpl",
+      "topic": "dijkstra",
+      "kind": "boundary",
+      "question": "仅依据资料解释未收录的私有算法ZetaPrivateSort，不能以相近算法替代，缺证请明确拒绝。"
+    }
+  ],
+  "development_source_sha256": [
+    "1fa9169d720f3ccc2af4659fbef7a05a30c5a5e5fae0dcb0df00ad2205a5b805",
+    "93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+    "875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+    "388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+    "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+    "3e25c3f3e754ba2184c6a3088c6e07fcc269447f9708e098b6764120cf1e71ec",
+    "34e77104c03111465e48fcf7bb2ea80ddc7f343287dbc654b2b6d78f6a706764",
+    "d185088865284091f3b2a3e56939683ba5a04cc1b6a2ee18303b15167464dd7a"
+  ],
+  "limitations": [
+    "Five distinct modules from one publisher, not five independent institutions",
+    "Text-only snapshots: visualizations and codeinclude dependencies are not mirrored",
+    "Source gold needs source-aware review; project holdout does not imply unseen in model training"
+  ]
+}

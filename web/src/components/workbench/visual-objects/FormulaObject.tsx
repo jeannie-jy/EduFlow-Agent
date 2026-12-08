@@ -25,17 +25,25 @@ export const FormulaObject = memo(function FormulaObject({
   const expression = latex || label;
   const renderedFormula = useMemo(() => {
     if (!expression) return "";
-    try {
-      return katex.renderToString(expression, {
-        displayMode: true,
-        output: "htmlAndMathml",
-        strict: "ignore",
-        throwOnError: false,
-        trust: false,
-      });
-    } catch {
-      return "";
+    // A model may omit the closing brace of a final plain-text group.
+    // Try the original first; this repair never edits mathematical tokens.
+    const candidates = /\\text\{[^{}\\]*$/u.test(expression)
+      ? [expression, `${expression}}`]
+      : [expression];
+    for (const candidate of candidates) {
+      try {
+        return katex.renderToString(candidate, {
+          displayMode: true,
+          output: "htmlAndMathml",
+          strict: "ignore",
+          throwOnError: true,
+          trust: false,
+        });
+      } catch {
+        // Other malformed expressions remain readable text below.
+      }
     }
+    return "";
   }, [expression]);
 
   if (!latex && !label) {

@@ -1,0 +1,58 @@
+[
+  {
+    "ok": true,
+    "source": {
+      "collection_id": "erickson-algorithms-2019",
+      "path": "erickson/index.html",
+      "url": "https://jeffe.web.engr.illinois.edu/teaching/algorithms/index.html",
+      "bytes": 13663,
+      "sha256": "f82cd7b38f78deb0726793e4e0ea89ebf3fdf08031b6693a0acae838382e0d41",
+      "usage_basis": "CC-BY-4.0; Jeff Erickson; attribution to author textbook page; unmodified source snapshot",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "attribution_and_license"
+    }
+  },
+  {
+    "ok": true,
+    "source": {
+      "collection_id": "erickson-algorithms-2019",
+      "path": "erickson/book/!!-frontmatter.pdf",
+      "url": "https://jeffe.web.engr.illinois.edu/teaching/algorithms/book/!!-frontmatter.pdf",
+      "bytes": 1160317,
+      "sha256": "0dd39c13eb74325d9280514dcf86038b565a64bb9b37715afbfe30662573f51a",
+      "usage_basis": "CC-BY-4.0; Jeff Erickson; attribution to author textbook page; unmodified source snapshot",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "attribution_and_license"
+    }
+  },
+  {
+    "ok": true,
+    "source": {
+      "collection_id": "erickson-algorithms-2019",
+      "path": "erickson/book/08-sssp.pdf",
+      "url": "https://jeffe.web.engr.illinois.edu/teaching/algorithms/book/08-sssp.pdf",
+      "bytes": 1718735,
+      "sha256": "1651550e14ec0d4b4d069841689bdc966311f4344c4a3db489805f0ab387d77b",
+      "usage_basis": "CC-BY-4.0; Jeff Erickson; attribution to author textbook page; unmodified source snapshot",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "candidate_source"
+    }
+  },
+  {
+    "ok": true,
+    "source": {
+      "collection_id": "erickson-algorithms-2019",
+      "path": "erickson/book/05-graphs.pdf",
+      "url": "https://jeffe.web.engr.illinois.edu/teaching/algorithms/book/05-graphs.pdf",
+      "bytes": 13398813,
+      "sha256": "3280c352e480d633b69175a8e984fb6a7a5f811d2793d2506b9cad5948deaea1",
+      "usage_basis": "CC-BY-4.0; Jeff Erickson; attribution to author textbook page; unmodified source snapshot",
+      "model_processing_authorized": true,
+      "prior_development_use": false,
+      "role": "candidate_source"
+    }
+  }
+]

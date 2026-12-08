@@ -1,0 +1,589 @@
+{
+  "protocol": "same_saved_final_catalog_offline_prompt_capture_v1",
+  "before_revision": "75b7015",
+  "current_nodes_sha256": "33c0ac5a0a7d80766aaf38a7d77c58d747a075846a6984280c6012f3cf2851af",
+  "current_selector_sha256": "1927150f266068fd5b53f1985a4021b5d6d62ddd25cc886d87b77095b9e05d79",
+  "model_calls": 0,
+  "independent_acceptance": false,
+  "actual_token_savings_measured": false,
+  "envelope_estimate_includes_schema_not_runtime_gateway_extras": true,
+  "cases": [
+    {
+      "case_id": "dev-bubble-fixed",
+      "input_artifact_sha256": "b2d98c123a92dd16d6fd21803d77143e3aab6728797a6ee691baff07b5551f3d",
+      "source_count": 23,
+      "source_body_chars": 3488,
+      "before_user_message_utf8_bytes": 66174,
+      "after_user_message_utf8_bytes": 14937,
+      "before_envelope_upper_cny": 0.31203000000000003,
+      "after_envelope_upper_cny": 0.138717,
+      "full_literal_span_coverage": true,
+      "goals_unchanged": [
+        {
+          "goal_id": "g1",
+          "description": "检索冒泡排序相邻比较与交换的机制，以及每轮已就位后缀的含义",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g1.c1",
+              "description": "内层循环从左到右比较相邻两个元素",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.c2",
+              "description": "若左元素大于右元素则交换二者",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.c3",
+              "description": "每轮结束后最大元素移动到当前未排序部分的右端，形成已就位后缀",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.p1",
+              "description": "采用固定轮数实现，不提前终止",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "冒泡排序 相邻比较 交换 已就位后缀 机制",
+            "Bubble Sort adjacent comparison swap sorted suffix"
+          ]
+        },
+        {
+          "goal_id": "g2",
+          "description": "检索固定轮数冒泡排序的伪代码结构及内层循环范围",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g2.c1",
+              "description": "外层循环 i 从 0 到 n-2",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.c2",
+              "description": "内层循环 j 从 1 到 n-i-1",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.c3",
+              "description": "内层比较 A[j-1] 与 A[j]，必要时交换",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.p1",
+              "description": "数组长度为 n，使用 0 基索引",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "冒泡排序 固定轮数 伪代码 内层循环范围",
+            "Bubble Sort fixed passes pseudocode inner loop bound"
+          ]
+        },
+        {
+          "goal_id": "g3",
+          "description": "检索第 i 轮比较次数 n-i 及总比较次数 n(n-1)/2 的推导",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g3.c1",
+              "description": "第 i 轮内层比较次数为 n-i",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g3.c2",
+              "description": "总比较次数为各轮之和 n(n-1)/2",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g3.c3",
+              "description": "该求和对应 Θ(n²)",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g3.p1",
+              "description": "固定轮数实现，每轮范围逐轮缩小 1",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "冒泡排序 比较次数 n-i 求和 n(n-1)/2",
+            "Bubble Sort comparison count n-i sum n(n-1)/2"
+          ]
+        },
+        {
+          "goal_id": "g4",
+          "description": "检索最佳、平均、最坏情况下冒泡排序比较次数的异同",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g4.c1",
+              "description": "固定轮数实现下最佳、平均、最坏比较次数相同",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g4.c2",
+              "description": "交换次数取决于逆序对数量，平均约为比较次数的一半",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g4.c3",
+              "description": "整体运行时间为 Θ(n²)",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g4.p1",
+              "description": "不采用提前终止优化",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "冒泡排序 最佳 平均 最坏 比较次数 相同",
+            "Bubble Sort best average worst case comparisons"
+          ]
+        },
+        {
+          "goal_id": "g5",
+          "description": "用数组 [5,1,4,2,8] 推演冒泡排序每轮比较与交换过程",
+          "kind": "simulation",
+          "components": [
+            {
+              "component_id": "g5.c1",
+              "description": "第 1 轮后 8 就位于末尾",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g5.c2",
+              "description": "第 2 轮后 4 就位，后缀为 [4,8]",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g5.c3",
+              "description": "最终排序结果为 [1,2,4,5,8]",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g5.p1",
+              "description": "按固定轮数实现逐轮推演",
+              "role": "premise"
+            },
+            {
+              "component_id": "g5.p2",
+              "description": "数组 [5,1,4,2,8] 为教学构造例子",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "冒泡排序 5 1 4 2 8 逐步演示",
+            "Bubble Sort 5 1 4 2 8 step by step"
+          ]
+        },
+        {
+          "goal_id": "g6",
+          "description": "确认数组 [5,1,4,2,8] 是教学构造例子而非课件原始数据",
+          "kind": "example_provenance",
+          "components": [
+            {
+              "component_id": "g6.c1",
+              "description": "该数组由用户指定用于教学演示",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g6.c2",
+              "description": "课件材料未包含该数组作为原始示例",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g6.p1",
+              "description": "用户明确说明这是教学构造例子",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "冒泡排序 教学构造例子 5 1 4 2 8",
+            "Bubble Sort teaching constructed example 5 1 4 2 8"
+          ]
+        }
+      ],
+      "before_schema_fields": [
+        "concepts",
+        "edges",
+        "key_terms",
+        "teaching_facts",
+        "evidence_scope"
+      ],
+      "after_schema_fields": [
+        "teaching_facts",
+        "evidence_scope"
+      ],
+      "output_cap_unchanged": true
+    },
+    {
+      "case_id": "dev-bfs-discovery",
+      "input_artifact_sha256": "706827b5ad74c86a63e3a70af508ad7619628215ec21545a85f7a92159d36f22",
+      "source_count": 22,
+      "source_body_chars": 5597,
+      "before_user_message_utf8_bytes": 66785,
+      "after_user_message_utf8_bytes": 15941,
+      "before_envelope_upper_cny": 0.312702,
+      "after_envelope_upper_cny": 0.14155800000000002,
+      "full_literal_span_coverage": true,
+      "goals_unchanged": [
+        {
+          "goal_id": "g1",
+          "description": "BFS使用FIFO队列而非栈的原因及其层次访问效果",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g1.c1",
+              "description": "BFS用队列替换DFS的递归栈",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.c2",
+              "description": "BFS先访问与起点直接相连的顶点，再访问更远顶点",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.c3",
+              "description": "树且起点为根时BFS等价于逐层访问",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.p1",
+              "description": "图遍历需要按拓扑顺序访问顶点",
+              "role": "premise"
+            },
+            {
+              "component_id": "g1.p2",
+              "description": "队列为FIFO结构",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "BFS queue FIFO breadth-first search order",
+            "BFS 队列 层次遍历 原理"
+          ]
+        },
+        {
+          "goal_id": "g2",
+          "description": "BFS中标记VISITED与入队的先后顺序及避免重复入队的规则",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g2.c1",
+              "description": "顶点首次被访问时设置VISITED标志",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.c2",
+              "description": "遇到已标记顶点不再访问，防止环导致无限循环",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.c3",
+              "description": "BFS实现中邻居未访问时先标记再入队",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.p1",
+              "description": "图可能含环",
+              "role": "premise"
+            },
+            {
+              "component_id": "g2.p2",
+              "description": "遍历需保证每个顶点只访问一次",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "BFS mark visited before enqueue avoid duplicate",
+            "BFS 标记 入队 重复 避免"
+          ]
+        },
+        {
+          "goal_id": "g3",
+          "description": "单起点遍历与非连通图需多次调用遍历的区别",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g3.c1",
+              "description": "单起点遍历只覆盖起点可达顶点",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g3.c2",
+              "description": "graphTraverse对未访问顶点再次调用doTraversal",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g3.c3",
+              "description": "该方法对有向图和无向图均适用",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g3.p1",
+              "description": "图可能不连通",
+              "role": "premise"
+            },
+            {
+              "component_id": "g3.p2",
+              "description": "遍历完成后检查VISITED标志判断是否全部处理",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "graphTraverse unvisited vertex non-connected graph",
+            "非连通图 遍历 多次调用"
+          ]
+        },
+        {
+          "goal_id": "g4",
+          "description": "在有环图上手动推演BFS队列与标记变化，验证不无限循环",
+          "kind": "simulation",
+          "components": [
+            {
+              "component_id": "g4.c1",
+              "description": "构造含环图并给出邻接关系",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g4.c2",
+              "description": "按BFS规则逐步展示出队、访问、标记、入队",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g4.c3",
+              "description": "环上已标记顶点被跳过",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g4.p1",
+              "description": "BFS规则：出队访问，未访问邻居标记后入队",
+              "role": "premise"
+            },
+            {
+              "component_id": "g4.p2",
+              "description": "构造例子不来自课件",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "BFS cycle graph step by step queue trace",
+            "BFS 有环图 手动推演 队列"
+          ]
+        },
+        {
+          "goal_id": "g5",
+          "description": "构造例子的来源归属：明确演示图非课件原有",
+          "kind": "example_provenance",
+          "components": [
+            {
+              "component_id": "g5.c1",
+              "description": "演示用有环图为自行构造",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g5.c2",
+              "description": "不声称该例子来自课件",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g5.p1",
+              "description": "课件仅提供BFS规则与可视化描述",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "constructed example not from courseware BFS cycle",
+            "构造例子 非课件 来源说明"
+          ]
+        }
+      ],
+      "before_schema_fields": [
+        "concepts",
+        "edges",
+        "key_terms",
+        "teaching_facts",
+        "evidence_scope"
+      ],
+      "after_schema_fields": [
+        "teaching_facts",
+        "evidence_scope"
+      ],
+      "output_cap_unchanged": true
+    },
+    {
+      "case_id": "dev-dijkstra-relaxation",
+      "input_artifact_sha256": "53ed1f35d3b84c106ac560fbd3c32a2fa7bb33d1a76aa1864298e376fdf7c2f7",
+      "source_count": 14,
+      "source_body_chars": 5977,
+      "before_user_message_utf8_bytes": 53420,
+      "after_user_message_utf8_bytes": 15851,
+      "before_envelope_upper_cny": 0.267753,
+      "after_envelope_upper_cny": 0.141072,
+      "full_literal_span_coverage": true,
+      "goals_unchanged": [
+        {
+          "goal_id": "g1",
+          "description": "Dijkstra算法对边权的前提要求及负权为何不适用",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g1.c1",
+              "description": "Dijkstra要求所有边权非负",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.c2",
+              "description": "负权边会使已确定的最短距离不再可靠，贪心选择失效",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.p1",
+              "description": "材料假设所有边权为正",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "Dijkstra algorithm non-negative edge weights assumption",
+            "Dijkstra 负权边 不适用 原因"
+          ]
+        },
+        {
+          "goal_id": "g2",
+          "description": "选择当前最小距离顶点的规则与实现方式",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g2.c1",
+              "description": "每轮从未访问顶点中选D值最小者",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.c2",
+              "description": "可用线性扫描或最小堆实现",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.p1",
+              "description": "顶点按距源点距离顺序处理",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "Dijkstra minVertex select unvisited smallest distance",
+            "Dijkstra 选择最小距离顶点 实现"
+          ]
+        },
+        {
+          "goal_id": "g3",
+          "description": "松弛判断与更新的规则",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g3.c1",
+              "description": "对当前顶点v的每个邻居w，若D[w]>D[v]+w(v,w)则更新D[w]",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g3.c2",
+              "description": "更新后D[w]为更短距离估计",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g3.p1",
+              "description": "D初始为∞，源点D[s]=0",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "Dijkstra relaxation condition update D[w]",
+            "Dijkstra 松弛 判断 更新"
+          ]
+        },
+        {
+          "goal_id": "g4",
+          "description": "不可达顶点的处理规则",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g4.c1",
+              "description": "若选出的最小D为∞，则剩余顶点不可达",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g4.c2",
+              "description": "不可达顶点距离保持∞并提前结束",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g4.p1",
+              "description": "图中存在从源点不可达的顶点",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "Dijkstra unreachable vertex INFINITY return",
+            "Dijkstra 不可达顶点 处理"
+          ]
+        },
+        {
+          "goal_id": "g5",
+          "description": "在构造的带权有向图上手工执行Dijkstra并给出结果",
+          "kind": "simulation",
+          "components": [
+            {
+              "component_id": "g5.c1",
+              "description": "按选最小、松弛、不可达步骤逐步推演",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g5.c2",
+              "description": "给出各顶点最终最短距离",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g5.p1",
+              "description": "构造例子不来自课件，含不可达顶点",
+              "role": "premise"
+            }
+          ],
+          "queries": [
+            "Dijkstra step by step weighted directed graph example",
+            "Dijkstra 带权有向图 逐步演示"
+          ]
+        },
+        {
+          "goal_id": "g6",
+          "description": "构造例子的归属说明",
+          "kind": "example_provenance",
+          "components": [
+            {
+              "component_id": "g6.c1",
+              "description": "演示所用带权图由教学者自行构造，不来自课件",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "constructed example not from courseware Dijkstra",
+            "Dijkstra 构造例子 非课件"
+          ]
+        }
+      ],
+      "before_schema_fields": [
+        "concepts",
+        "edges",
+        "key_terms",
+        "teaching_facts",
+        "evidence_scope"
+      ],
+      "after_schema_fields": [
+        "teaching_facts",
+        "evidence_scope"
+      ],
+      "output_cap_unchanged": true
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": "local-development-retest-proposal-v1",
+  "revision": "b1779b5281c58215df12b7dc9f2dd008a0d1edd3",
+  "suite_sha256": "6014e7c916ad0d5a39aaaeba18ee317340cf0c29fe0a625a14692627e9336979",
+  "authorization_ledger_sha256": "26e6a21759179c7b1980c082a7d125d199a67ac280c01791775b977ffcdc1053",
+  "original_accounting": {
+    "available": true,
+    "policy": "teaching-local-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 49.3604765,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 0.439589,
+      "embedding": 0.185479,
+      "reserve": 0.0144555
+    }
+  },
+  "allocation_changes": false,
+  "additional_authorization_cny": "0",
+  "mode": "candidate",
+  "run_count": 1,
+  "case_count": 3,
+  "hard_cap_including_embedding_cny": "0.43",
+  "network": false,
+  "automatic_reruns": 0,
+  "stop_before_unreservable_request": true,
+  "completion_guaranteed": false,
+  "full_worst_case_covered": false,
+  "independent_acceptance": false,
+  "authorization_granted": false,
+  "requires_explicit_user_authorization": true,
+  "purpose": "Verify grounded missing-scope diagnostics and fact/presentation step alignment on the same exposed three tasks. Preserve failure evidence and stop if next request cannot be reserved."
+}

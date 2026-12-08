@@ -158,6 +158,7 @@ MANIM_X_LIMITS = (-7.0, 7.0)
 MANIM_Y_LIMITS = (-4.0, 4.0)
 MAX_GENERATED_LABEL_CHARS = 20
 MAX_GENERATED_NARRATION_CHARS = 200
+MAX_FRAME_NARRATION_CHARS = 4000
 MAX_SUBTITLE_LINE_CHARS = 28
 MAX_SUBTITLE_LINES = 2
 MAX_SUBTITLE_HEIGHT = 1.05
@@ -182,6 +183,13 @@ def _subtitle_pages(
         "\n".join(lines[index : index + max_lines])
         for index in range(0, len(lines), max_lines)
     ]
+
+
+def _render_narration(value: Any) -> str:
+    text = " ".join(str(value or "").split())
+    if len(text) > MAX_FRAME_NARRATION_CHARS:
+        raise ValueError("单帧旁白超过渲染上限，请拆分教学帧；不会截断事实或引用")
+    return text
 
 
 def _wrap_subtitle_text(text: str, width: int = MAX_SUBTITLE_LINE_CHARS) -> str:
@@ -359,14 +367,14 @@ def validate_render_layout(dsl: dict[str, Any]) -> list[dict[str, Any]]:
         boxes: list[tuple[str, tuple[float, float, float, float]]] = []
 
         narration = str(frame.get("narration") or "")
-        if len(narration) > MAX_GENERATED_NARRATION_CHARS:
+        if len(narration) > MAX_FRAME_NARRATION_CHARS:
             frame_issues.append((
                 "narration-truncated",
                 {
                     "severity": "warn",
                     "detail": (
                         f"narration has {len(narration)} characters; generated subtitle "
-                        f"is limited to {MAX_GENERATED_NARRATION_CHARS}"
+                        f"exceeds the explicit limit of {MAX_FRAME_NARRATION_CHARS}; export is rejected"
                     ),
                 },
             ))
@@ -627,7 +635,7 @@ class ManimScriptGenerator:
             # 生成 narration（作为字幕）
             narration = frame.get("narration", "")
             if narration and self.include_subtitles:
-                safe_narration = " ".join(str(narration).split())[:MAX_GENERATED_NARRATION_CHARS]
+                safe_narration = _render_narration(narration)
                 lines.append(f'        # Narration: "{safe_narration}"')
                 for page_index, subtitle_text in enumerate(_subtitle_pages(safe_narration)):
                     subtitle_var = f"subtitle_{i}_{page_index}"
@@ -814,12 +822,12 @@ class ManimScriptGenerator:
                     node_vars[node_id] = node_var
                     node_x, node_y = node_centers.get(node_id, (x, y))
                     node_color = _graph_node_color(snapshot, node_id)
-                    node_label = str(node.get("label") or node_id)[:MAX_GENERATED_LABEL_CHARS]
+                    node_label = str(node.get("label") or node_id).replace("\\n", "\n")[:MAX_GENERATED_LABEL_CHARS]
                     distances = snapshot.get("dist") or snapshot.get("distances") or {}
                     distance_suffix = ""
                     if isinstance(distances, dict) and node_id in distances:
                         distance = distances.get(node_id)
-                        distance_suffix = f"\\nd={('∞' if distance is None else distance)}"
+                        distance_suffix = f"\nd={('∞' if distance is None else distance)}"
                     code_lines.append(
                         f"        {node_var} = Circle(radius=0.42, color={node_color!r}, "
                         f"fill_color={node_color!r}, fill_opacity=0.8).move_to(np.array([{node_x:.2f}, {node_y:.2f}, 0]))"
@@ -1152,9 +1160,7 @@ def generate_subtitles_srt(dsl: dict[str, Any]) -> str:
 
     cue_index = 1
     for frame in frames:
-        narration = " ".join(str(frame.get("narration", "")).split())[
-            :MAX_GENERATED_NARRATION_CHARS
-        ]
+        narration = _render_narration(frame.get("narration", ""))
         if not narration:
             continue
         pages = _subtitle_pages(narration)
@@ -1366,6 +1372,9 @@ def _should_animate_graph_progress(
 
 def _graph_node_color(snapshot: dict[str, Any], node_id: str) -> str:
     """Color vertices from algorithm state so each frame shows progress."""
+    if snapshot.get("algorithm") == "bfs" and isinstance(snapshot.get("colors"), dict) and node_id in snapshot["colors"]:
+        return {"white": "#FFFFFF", "gray": "#808080", "black": "#111827"}.get(
+            snapshot["colors"][node_id], "#64748B")
     visited = _graph_state_ids(snapshot, "visited")
     queue = _graph_state_ids(snapshot, "queue")
     selected = str(snapshot.get("current") or snapshot.get("selected") or "")
@@ -1450,7 +1459,7 @@ def _strip_latex(s: str) -> str:
         "\\cdot": "·", "\\times": "×", "\\pm": "±", "\\mp": "∓",
         "\\div": "÷", "\\ast": "*", "\\star": "⋆",
         "\\approx": "≈", "\\equiv": "≡", "\\neq": "≠",
-        "\\leq": "≤", "\\geq": "≥", "\\ll": "≪", "\\gg": "≫",
+        "\\leq": "≤", "\\geq": "≥", "\\le": "≤", "\\ge": "≥", "\\ll": "≪", "\\gg": "≫",
         "\\infty": "∞", "\\partial": "∂", "\\nabla": "∇",
         "\\int": "∫", "\\sum": "∑", "\\prod": "∏",
         "\\to": "→", "\\rightarrow": "→", "\\Rightarrow": "⇒",
@@ -1463,10 +1472,10 @@ def _strip_latex(s: str) -> str:
         "\\angle": "∠", "\\triangle": "△",
         "\\ldots": "…", "\\cdots": "⋯", "\\vdots": "⋮", "\\ddots": "⋱",
     }
-    for cmd, uc in symbols.items():
+    for cmd, uc in sorted(symbols.items(), key=lambda item: len(item[0]), reverse=True):
         s = s.replace(cmd, uc)
 
-    return s
+    return s.replace("\\ ", " ")
 
 
 def _looks_like_math(s: str) -> bool:

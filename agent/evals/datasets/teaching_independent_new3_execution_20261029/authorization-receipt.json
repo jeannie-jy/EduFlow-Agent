@@ -1,0 +1,27 @@
+{
+  "schema_version": "approved-independent-new3-two-stage-v1",
+  "user_answer": "批准本次双阶段合计最多23.25元",
+  "received_date": "2026-10-29",
+  "received_at_utc": "2026-10-29T12:43:44.998189+00:00",
+  "revision": "e2bb21ef1c793ef7c11a8116da8399a0517218f0",
+  "manifest_sha256": "3ed024e3636d37593787387048339ef23387390a44fac6baeb7d4a0c0555ff97",
+  "proposal_sha256": "287fe9708a22a840eb21604fd2797d419e935ae90fa021abfb75f4e86c3ab3c2",
+  "stages": [
+    {
+      "stage": "baseline",
+      "attempts": 1,
+      "hard_cap_including_embedding_cny": "12.00"
+    },
+    {
+      "stage": "candidate",
+      "attempts": 1,
+      "hard_cap_including_embedding_cny": "11.25"
+    }
+  ],
+  "total_hard_cap_including_embedding_cny": "23.25",
+  "boundary_protocol": "source-bound-refusal-v2",
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "network": false,
+  "explicit_trial_ceiling_override_authorized": true
+}

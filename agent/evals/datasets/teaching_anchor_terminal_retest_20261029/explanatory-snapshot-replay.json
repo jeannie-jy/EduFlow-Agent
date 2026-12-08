@@ -1,0 +1,19 @@
+{
+  "schema_version": "explanatory-snapshot-replay-v1",
+  "provider_calls": 0,
+  "raw_response_sha256": "81ed454fc3da7a4db2bf184bae26bdeaeebd6528788935bbaf60048a881902cf",
+  "replayed_artifact_sha256": "f3307fb23378a0554607a46252e5363d42e9192a37e71117acc31e6f608f1ab4",
+  "frame_count": 3,
+  "visuals_per_frame": [
+    2,
+    2,
+    2
+  ],
+  "invalid_snapshot_removed": true,
+  "null_not_interpreted_as_infinity": true,
+  "finalization_idempotent": true,
+  "citation_structure_checked": true,
+  "pixel_review_complete": false,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false
+}

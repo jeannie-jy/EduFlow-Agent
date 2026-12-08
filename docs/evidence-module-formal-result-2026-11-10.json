@@ -1,0 +1,151 @@
+{
+  "status": "formal_acceptance_failed_early_stopped",
+  "candidate_revision": "5fab7a90abdaa9b9f68d06416cec02880df6b7ee",
+  "manifest_sha256": "94f89679e910eee007ae42555ca56942533cafd16b7d7838fe08e5936aea8e02",
+  "expected_cases": 40,
+  "processed_cases": 8,
+  "unexecuted_cases": 32,
+  "observed_complete_deliveries": [
+    "ev_bfs_01",
+    "ev_bfs_04",
+    "ev_bfs_05",
+    "ev_bfs_06"
+  ],
+  "observed_delivery_failures": [
+    {
+      "case_id": "ev_bfs_02",
+      "planning_failure": {
+        "code": "scope_review_failed",
+        "repair_attempts": 0,
+        "review_attempts": 1
+      },
+      "module_errors": {
+        "planning": "教学范围复核未通过，已停止生成"
+      },
+      "citation_audit": {},
+      "missing_components": null
+    },
+    {
+      "case_id": "ev_bfs_03",
+      "planning_failure": null,
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g1"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g1.c4",
+          "g1.p1"
+        ]
+      },
+      "missing_components": [
+        "g1.c4",
+        "g1.p1"
+      ]
+    },
+    {
+      "case_id": "ev_bfs_07",
+      "planning_failure": null,
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [
+          "f_001",
+          "f_002"
+        ],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "missing_components": []
+    },
+    {
+      "case_id": "ev_bfs_08",
+      "planning_failure": null,
+      "module_errors": {
+        "frames": "教学事实尚未完整交付，已保留诊断，视频依赖已阻止"
+      },
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [
+          "f_001",
+          "f_002",
+          "f_003"
+        ],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": []
+      },
+      "missing_components": []
+    }
+  ],
+  "positive_delivery_gate": {
+    "required": 27,
+    "maximum_possible_after_four_failures": 26,
+    "passed": false
+  },
+  "stop_reason": "complete_delivery_gate_impossible",
+  "budget_stopped": false,
+  "conservative_run_cny": 2.219162,
+  "cumulative_authorization_cny": 43.5,
+  "cumulative_occupancy_cny": 28.577883,
+  "remaining_cny": 14.922117,
+  "provider_requests": 162,
+  "usage_complete": false,
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "database_cleaned": true,
+  "remaining_quality_metrics": "Unmeasured or incomplete; no complete cohort, boundary results or 100-distinct-delivered-fact review.",
+  "quality_acceptance_passed": false,
+  "module_final_acceptance_passed": false,
+  "invoice_verified": false,
+  "evidence_sha256": {
+    "report.json": "7bf248ee688bd8382f8b89dadd33685d5126aea3f76287cd20b8df4972e8a74c",
+    "cost-ledger.json": "dc7544c8fcdeb7d52451cc84bd8816300650bbca38e1d5986f85ab684b80ad5f"
+  },
+  "exposed_sources_not_fresh_holdouts": [
+    {
+      "source_id": "dijkstra_julia",
+      "sha256": "92f75263f2e6481fe50575871e403eb4fe71da248463109471b185bf1b82bacc",
+      "reason": "All six sources were indexed with provider embeddings before this run; retain exposure history for future independent-source selection."
+    },
+    {
+      "source_id": "bubble_sort_julia",
+      "sha256": "5897d8e37291a238554810ff421143b8c53edf34f45aeff11d80c12fabaef99e",
+      "reason": "All six sources were indexed with provider embeddings before this run; retain exposure history for future independent-source selection."
+    },
+    {
+      "source_id": "bfs_julia",
+      "sha256": "50dff041a3d758b2ce86211bd5710a5573d59a3c89ca3b5622af3836557b7e34",
+      "reason": "All six sources were indexed with provider embeddings before this run; retain exposure history for future independent-source selection."
+    },
+    {
+      "source_id": "BubbleSort_kotlin",
+      "sha256": "95fb620184528e23c2a651e7e76f71173a3ab86c5bb458e52db39f0cb23e7936",
+      "reason": "All six sources were indexed with provider embeddings before this run; retain exposure history for future independent-source selection."
+    },
+    {
+      "source_id": "dijkstra_typescript",
+      "sha256": "712ff6d149fc86f09e489efdbe33e74fd1a5784859c51c0269c21d97762116bc",
+      "reason": "All six sources were indexed with provider embeddings before this run; retain exposure history for future independent-source selection."
+    },
+    {
+      "source_id": "bubble_sort_typescript",
+      "sha256": "ee48a80714bd246ca1241704e3785f5f78116460cef46136e754e5ee94efddd0",
+      "reason": "All six sources were indexed with provider embeddings before this run; retain exposure history for future independent-source selection."
+    }
+  ],
+  "original_manifest_gold_and_reports_modified": false,
+  "next_action": "Free failure diagnosis; no automatic rerun, threshold reduction or further paid execution."
+}

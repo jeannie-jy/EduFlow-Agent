@@ -32,6 +32,7 @@ services:
     build: ./agent
     ports: ["127.0.0.1:8000:8000"]
     environment:
+      - MODULE_SMOKE_DIR=/app/data/module-smoke
       - DATABASE_URL=postgresql+asyncpg://agent:${DB_PASSWORD:?Set DB_PASSWORD in .env}@postgres:5432/eduflow
       - REDIS_URL=redis://redis:6379
       - EXPORT_DIR=/app/data/exports
@@ -142,6 +143,10 @@ services:
       - EMBEDDING_MODEL=${EMBEDDING_MODEL:-text-embedding-3-small}
       - EMBEDDING_DIMENSION=${EMBEDDING_DIMENSION:-1024}
     depends_on:
+      module-smoke-volume-init:
+        condition: service_completed_successfully
+      module-smoke:
+        condition: service_started
       migrate:
         condition: service_completed_successfully
       postgres:
@@ -158,6 +163,47 @@ services:
     restart: unless-stopped
     volumes:
       - render_data:/app/data/exports
+      - module_smoke_data:/app/data/module-smoke
+
+  module-smoke-volume-init:
+    build: ./agent
+    user: "0:0"
+    command: ["python", "-c", "import os; p='/exchange'; os.chown(p, 10001, 10001); os.chmod(p, 0o770)"]
+    volumes:
+      - module_smoke_data:/exchange
+    network_mode: none
+    read_only: true
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "FOWNER"]
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  module-smoke:
+    build:
+      context: .
+      dockerfile: agent/Dockerfile.module-smoke
+    depends_on:
+      module-smoke-volume-init:
+        condition: service_completed_successfully
+    user: "0:10001"
+    init: true
+    environment:
+      MODULE_SMOKE_DIR: /exchange
+    volumes:
+      - module_smoke_data:/exchange
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "DAC_OVERRIDE", "SETUID", "SETGID", "KILL"]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 96
+    mem_limit: 768m
+    cpus: 1.0
+    restart: unless-stopped
 
   # ── Durable Agent task worker (feedback Reflection, future async jobs) ──
   task-worker:
@@ -213,18 +259,20 @@ services:
       - TOOL_RESULT_MAX_CHARS=${TOOL_RESULT_MAX_CHARS:-12000}
       - MATERIAL_PARSE_EXECUTION_MODE=sandbox
       - MATERIAL_SANDBOX_DIR=/app/data/material-sandbox
-      - MATERIAL_PARSE_TIMEOUT_SECONDS=${MATERIAL_PARSE_TIMEOUT_SECONDS:-120}
+      - MATERIAL_PARSE_TIMEOUT_SECONDS=${MATERIAL_PARSE_TIMEOUT_SECONDS:-600}
       - MATERIAL_PARSE_RESULT_MAX_BYTES=${MATERIAL_PARSE_RESULT_MAX_BYTES:-2097152}
     depends_on:
       agent-api:
         condition: service_healthy
       material-sandbox:
         condition: service_started
+      material-volume-init:
+        condition: service_completed_successfully
     volumes:
       - material_parse_data:/app/data/material-sandbox
     read_only: true
     tmpfs:
-      - /tmp:size=256m,mode=1777
+      - /tmp:size=1g,mode=1777
     cap_drop: ["ALL"]
     security_opt:
       - no-new-privileges:true
@@ -416,27 +464,48 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Repair existing named volumes before either non-root participant starts.
+  # This one-shot service never parses documents or receives credentials.
+  material-volume-init:
+    build: ./agent
+    user: "0:0"
+    command: ["python", "-c", "import os; p='/app/data/material-sandbox'; os.chown(p, 10001, 10001); os.chmod(p, 0o700)"]
+    volumes:
+      - material_parse_data:/app/data/material-sandbox
+    network_mode: "none"
+    read_only: true
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "FOWNER"]
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
   # ── Credential-free untrusted document parser ───────────
   material-sandbox:
     build: ./agent
+    depends_on:
+      material-volume-init:
+        condition: service_completed_successfully
     command: ["python", "-m", "services.material_sandbox"]
     environment:
       - MATERIAL_SANDBOX_DIR=/app/data/material-sandbox
       - MATERIAL_PARSE_RESULT_MAX_BYTES=${MATERIAL_PARSE_RESULT_MAX_BYTES:-2097152}
       - UPLOAD_MAX_SIZE_BYTES=${UPLOAD_MAX_SIZE_BYTES:-52428800}
       - TASK_WORKER_POLL_SECONDS=1
+      - OMP_NUM_THREADS=2
+      - OPENBLAS_NUM_THREADS=2
     volumes:
       - material_parse_data:/app/data/material-sandbox
     network_mode: "none"
     read_only: true
     tmpfs:
-      - /tmp:size=256m,mode=1777
+      - /tmp:size=1g,mode=1777
     cap_drop: ["ALL"]
     security_opt:
       - no-new-privileges:true
     pids_limit: 64
-    mem_limit: 768m
-    cpus: 1.0
+    mem_limit: 2g
+    cpus: 2.0
     restart: unless-stopped
 
   grafana:
@@ -455,6 +524,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  module_smoke_data:
   pgdata:
   minio_data:
   render_data:

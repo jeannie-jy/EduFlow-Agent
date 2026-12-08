@@ -1,0 +1,17 @@
+{
+  "schema_version": "stopped-preview-audit-replay-v1",
+  "provider_calls": 0,
+  "original_case_sha256": "53194a6908a7282de6bb79c1a2365ece15dbb79c48a7adb6db8b90ec622c0b5d",
+  "history_unchanged": true,
+  "accepted_fact_count": 5,
+  "frames_and_facts_unchanged": true,
+  "original_audit_status": "structure_checked",
+  "original_plan_status": "complete",
+  "replayed_audit_status": "incomplete",
+  "replayed_plan_status": "incomplete",
+  "generation_stop_reason": "budget_exceeded",
+  "recheck_idempotent": true,
+  "export_blocked": true,
+  "run_complete": false,
+  "quality_acceptance_passed": false
+}

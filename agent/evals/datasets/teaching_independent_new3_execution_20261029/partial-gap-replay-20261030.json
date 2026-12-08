@@ -1,0 +1,26 @@
+{
+  "schema_version": "visible-partial-gaps-replay-v1",
+  "provider_calls": 0,
+  "original_snapshot_sha256": "238e2f5fec4f8db64ce2bd670e80d240ecb55ac366b9588b339c1f69b846cd4e",
+  "history_unchanged": true,
+  "existing_accepted_fact_count": 5,
+  "original_frame_count": 2,
+  "replay_frame_count": 3,
+  "visible_gap_frame_count": 1,
+  "unresolved_questions": [
+    {
+      "component_id": "g1.c2",
+      "question": "线性一致在该并发 search 场景下的判定标准是什么"
+    },
+    {
+      "component_id": "g1.c3",
+      "question": "依据该文件，如何判断一个实现是否同时满足访问记录隔离与线性一致"
+    }
+  ],
+  "gap_narration": "当前证据不足以支持或保证以下问题的结论：线性一致在该并发 search 场景下的判定标准是什么；依据该文件，如何判断一个实现是否同时满足访问记录隔离与线性一致。这些问题仍未解决，请补充证据后再核验。",
+  "recheck_idempotent": true,
+  "export_blocked": true,
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "limitation": "Replay uses the DSL pack and its own internally valid catalog; it does not rebind that pack to the mismatched root retrieval or retroactively pass the failed run."
+}

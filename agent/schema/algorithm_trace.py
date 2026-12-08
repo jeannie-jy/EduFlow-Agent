@@ -56,6 +56,7 @@ class AlgorithmEvent(BaseModel):
         "enqueue",
         "dequeue",
         "visit",
+        "color",
         "detect_negative_cycle",
         "complete",
     ]
@@ -122,7 +123,8 @@ def is_algorithm_snapshot(snapshot: Any) -> bool:
 
 def validate_algorithm_snapshot(snapshot: Any) -> list[str]:
     """Validate the canonical representation without judging algorithm truth."""
-    if not isinstance(snapshot, dict) or snapshot.get("schema_version") is None:
+    if (not isinstance(snapshot, dict) or snapshot.get("schema_version") is None
+            or not is_algorithm_snapshot(snapshot)):
         return []
     errors: list[str] = []
     try:
@@ -151,6 +153,22 @@ def validate_algorithm_snapshot(snapshot: Any) -> list[str]:
             for index, entry in enumerate(edge_scan):
                 if not isinstance(entry, dict) or not isinstance(entry.get("source"), str) or not isinstance(entry.get("target"), str):
                     errors.append(f"algorithm-trace-v1 edge_scan[{index}] must contain source and target")
+    if algorithm == "bfs" and "colors" in snapshot:
+        colors = snapshot["colors"]
+        if not isinstance(colors, dict) or any(
+            not isinstance(v, str) or not isinstance(c, str) or c not in {"white", "gray", "black"}
+            for v, c in colors.items()
+        ):
+            errors.append("bfs colors must map vertices to white/gray/black")
+        elif isinstance(queue, list):
+            queued = [r.get("vertex") for r in queue if isinstance(r, dict) and isinstance(r.get("vertex"), str)]
+            visited = snapshot.get("visited", [])
+            if len(queued) != len(set(queued)):
+                errors.append("bfs queue contains duplicate vertices")
+            if any(colors.get(v) != "gray" for v in queued):
+                errors.append("bfs queued vertices must be gray")
+            if isinstance(visited, list) and any(isinstance(v, str) and colors.get(v) != "black" for v in visited):
+                errors.append("bfs completed vertices must be black")
     return errors
 
 

@@ -1,0 +1,25 @@
+{
+  "working_directory": "G:\\github\\EduFlow-Agent\\agent",
+  "argv": [
+    ".venv/Scripts/python.exe",
+    "-m",
+    "scripts.run_teaching_retest",
+    "--suite",
+    "G:\\github\\EduFlow-Agent\\tmp\\teaching-material-intent-scope-retest-20261030\\suite.json",
+    "--mode",
+    "candidate",
+    "--budget-cny",
+    "1.10",
+    "--credential-material-id",
+    "792a0e2c-0b53-479f-ac89-fe4fa845a2e2",
+    "--authorization-ledger",
+    "G:\\github\\EduFlow-Agent\\tmp\\rag-teaching-additional-20261029\\authorization-additional-50cny.sqlite3",
+    "--output-dir",
+    "G:\\github\\EduFlow-Agent\\tmp\\teaching-material-intent-scope-retest-20261030\\candidate-run-1",
+    "--pricing-checked",
+    "2026-10-30",
+    "--execute"
+  ],
+  "requires_explicit_approval": true,
+  "already_executed": false
+}

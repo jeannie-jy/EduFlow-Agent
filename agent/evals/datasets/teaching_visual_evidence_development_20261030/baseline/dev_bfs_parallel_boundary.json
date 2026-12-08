@@ -1,0 +1,307 @@
+{
+  "artifact": {},
+  "retrieval": {},
+  "teaching_plan": {
+    "target_audience_level": "undergraduate_cs",
+    "prerequisites": [
+      "Java 类与实例字段、方法局部变量的作用域与生命周期",
+      "线程与并发执行的基本概念（交错、共享内存）",
+      "数据结构基础：BFS 队列、visited 集合的作用",
+      "线性一致性的直观含义（并发执行可映射为某个串行顺序）"
+    ],
+    "objectives": [
+      "能指出给定 BreadthFirstSearch 实现中哪些字段是跨 search 调用共享的可变状态，哪些是方法局部变量",
+      "能分析两个线程同时调用同一对象的 search 时，在 visited/visitedSet 上可能发生的交错与数据竞争",
+      "能判断该实现是否满足访问记录隔离与线性一致性，并给出具体反例或证据缺口",
+      "能说明仅凭所给文件为何不足以证明“保证隔离且线性一致”这一结论"
+    ],
+    "outline": [
+      {
+        "step": 1,
+        "title": "定位共享状态：对象字段 vs 方法局部变量",
+        "key_points": [
+          "visited 与 visitedSet 是实例字段，生命周期跨越多次 search 调用",
+          "queue 是方法局部变量，天然线程私有",
+          "root/value 是参数，不构成共享状态",
+          "隔离问题的焦点在 visited 与 visitedSet"
+        ],
+        "estimated_frames": 2
+      },
+      {
+        "step": 2,
+        "title": "隔离性分析：两个线程同时 search 会发生什么",
+        "key_points": [
+          "两个线程向同一 visited/visitedSet 写入，访问记录相互混入",
+          "一个线程的 visitedSet 命中会让另一线程跳过本应访问的节点",
+          "getVisited() 返回内部列表，进一步暴露共享可变状态",
+          "隔离性不成立，除非每次调用使用独立实例或同步"
+        ],
+        "estimated_frames": 3
+      },
+      {
+        "step": 3,
+        "title": "线性一致性分析：交错执行与可见性",
+        "key_points": [
+          "ArrayList/HashSet 非线程安全，并发 add 可能丢更新或结构损坏",
+          "无同步与内存屏障，写入对其他线程的可见顺序无保证",
+          "search 的返回值与 visited 记录之间不存在原子快照",
+          "因此无法把并发执行映射为某个合法的串行顺序"
+        ],
+        "estimated_frames": 3
+      },
+      {
+        "step": 4,
+        "title": "构造反例：用交错时序说明结论不成立",
+        "key_points": [
+          "线程 A 先访问节点 x，线程 B 因 visitedSet 已含 x 而跳过",
+          "线程 B 的 getVisited 结果依赖 A 的进度，非确定",
+          "并发 add 到 ArrayList 可能产生丢失或异常",
+          "反例足以否定“保证”这一强结论"
+        ],
+        "estimated_frames": 2
+      },
+      {
+        "step": 5,
+        "title": "证据边界：仅凭该文件能得出什么结论",
+        "key_points": [
+          "文件本身即可作为反证来源：共享可变字段无同步",
+          "“保证线性一致”需要形式化论证或并发测试，文件未提供",
+          "结论应表述为：该实现不能保证，而非已证明其永不满足",
+          "不引入教师未要求的改造方案，只陈述证据缺口"
+        ],
+        "estimated_frames": 2
+      }
+    ],
+    "teaching_approach": "从代码事实出发定位共享状态 → 用交错时序构造反例 → 区分“隔离性”与“线性一致性”两个断言 → 明确证据边界，得出否定性结论而非预设保证成立",
+    "difficulty_curve": "beginner_friendly",
+    "estimated_total_frames": 12,
+    "risk_notes": [
+      "步骤3涉及内存可见性，初学者易与原子性混淆",
+      "需强调“不能保证”与“已证明永不满足”的区别",
+      "避免滑向教师未要求的实现改造方案"
+    ],
+    "suggested_parameters": [],
+    "scope_review": {
+      "schema_version": "task-scope-review-v2",
+      "status": "rejected",
+      "input_binding": "345089fafa2b07379ac8fc7cbe008d7696493c0fb08794a40794b366ea216a59",
+      "response": {
+        "plan_verdict": "unsupported",
+        "reason": "计划整体忠实于原请求，但outline第4步把“构造反例”作为必答教学步骤，教师只要求判断能否保证并给出证据，未明确要求构造反例；这属于新增独立教学问题。其余目标与步骤覆盖共享状态、隔离性、线性一致性及证据边界，未遗漏原问题。",
+        "components": [],
+        "missing_requirements": []
+      },
+      "semantic_alignment_verified": false,
+      "release_authority": false
+    },
+    "scope_replanning": {
+      "schema_version": "scope-replanning-v3",
+      "repair_limit": 1,
+      "repair_attempts": 1,
+      "protection_policy": "teacher_anchors_plus_independent_review",
+      "review_attempts": 2,
+      "attempts": [
+        {
+          "phase": "initial",
+          "candidate": {
+            "objectives": [
+              "能指出给定 BreadthFirstSearch 实现中哪些字段是跨调用共享的可变状态",
+              "能分析两个线程同时调用 search 时 visited/visitedSet 上可能发生的交错与数据竞争",
+              "能判断该实现是否满足访问记录隔离与线性一致性，并给出具体反例或证据缺口",
+              "能说明仅凭所给文件为何不足以证明该结论，以及需要哪些额外证据"
+            ],
+            "outline": [
+              {
+                "step": 1,
+                "title": "定位共享状态：对象字段 vs 方法局部变量",
+                "key_points": [
+                  "visited 与 visitedSet 是实例字段，生命周期跨越多次 search 调用",
+                  "queue 是方法局部变量，天然线程私有",
+                  "root/value 是参数，不构成共享状态",
+                  "结论：隔离问题的焦点在 visited 与 visitedSet"
+                ],
+                "estimated_frames": 2
+              },
+              {
+                "step": 2,
+                "title": "隔离性分析：两个线程同时 search 会发生什么",
+                "key_points": [
+                  "两个线程向同一 visited/visitedSet 写入，访问记录相互混入",
+                  "一个线程的 visitedSet 命中会让另一线程跳过本应访问的节点",
+                  "getVisited() 返回内部列表，进一步暴露共享可变状态",
+                  "隔离性不成立，除非每次调用使用独立实例或同步"
+                ],
+                "estimated_frames": 3
+              },
+              {
+                "step": 3,
+                "title": "线性一致性分析：交错执行与可见性",
+                "key_points": [
+                  "ArrayList/HashSet 非线程安全，并发 add 可能丢更新或结构损坏",
+                  "无同步与内存屏障，写入对其他线程的可见顺序无保证",
+                  "search 的返回值与 visited 记录之间不存在原子快照",
+                  "因此无法把并发执行映射为某个合法的串行顺序"
+                ],
+                "estimated_frames": 3
+              },
+              {
+                "step": 4,
+                "title": "构造反例：用交错时序说明结论不成立",
+                "key_points": [
+                  "线程 A 先访问节点 x，线程 B 因 visitedSet 已含 x 而跳过",
+                  "线程 B 的 getVisited 结果依赖 A 的进度，非确定",
+                  "并发 add 到 ArrayList 可能产生丢失或异常",
+                  "反例足以否定“保证”这一强结论"
+                ],
+                "estimated_frames": 2
+              },
+              {
+                "step": 5,
+                "title": "证据边界：仅凭该文件能得出什么结论",
+                "key_points": [
+                  "文件本身即可作为反证来源：共享可变字段无同步",
+                  "但“保证线性一致”需要形式化论证或并发测试，文件未提供",
+                  "结论应表述为：该实现不能保证，而非已证明其永不满足",
+                  "若需保证，需另行设计（同步、线程封闭、每次新建实例），但本题未要求改造"
+                ],
+                "estimated_frames": 2
+              }
+            ],
+            "teaching_approach": "从代码事实出发定位共享状态 → 用交错时序构造反例 → 区分“隔离性”与“线性一致性”两个断言 → 明确证据边界，得出否定性结论而非预设保证成立",
+            "query_plan": null,
+            "task_scope": null
+          },
+          "candidate_binding": "8e3c6744729f70557ec1ef153e1e63a1fb61cbad9dca65c58f7aa664bfe82e16",
+          "review": {
+            "schema_version": "task-scope-review-v2",
+            "status": "rejected",
+            "input_binding": "ce286c51bc22d7a3ae86116ab354171da1122bd0dea3034c57949c7c2b7d691c",
+            "response": {
+              "plan_verdict": "unsupported",
+              "reason": "计划整体忠实于“仅凭文件保证隔离且线性一致”的核验任务，但第5步“若需保证，需另行设计（同步、线程封闭、每次新建实例）”属于教师未要求的改造方案，构成扩题；其余目标与步骤围绕共享状态、交错、反例和证据边界展开，未遗漏原问题。",
+              "components": [],
+              "missing_requirements": []
+            },
+            "semantic_alignment_verified": false,
+            "release_authority": false
+          }
+        },
+        {
+          "phase": "repair",
+          "candidate": {
+            "objectives": [
+              "能指出给定 BreadthFirstSearch 实现中哪些字段是跨 search 调用共享的可变状态，哪些是方法局部变量",
+              "能分析两个线程同时调用同一对象的 search 时，在 visited/visitedSet 上可能发生的交错与数据竞争",
+              "能判断该实现是否满足访问记录隔离与线性一致性，并给出具体反例或证据缺口",
+              "能说明仅凭所给文件为何不足以证明“保证隔离且线性一致”这一结论"
+            ],
+            "outline": [
+              {
+                "step": 1,
+                "title": "定位共享状态：对象字段 vs 方法局部变量",
+                "key_points": [
+                  "visited 与 visitedSet 是实例字段，生命周期跨越多次 search 调用",
+                  "queue 是方法局部变量，天然线程私有",
+                  "root/value 是参数，不构成共享状态",
+                  "隔离问题的焦点在 visited 与 visitedSet"
+                ],
+                "estimated_frames": 2
+              },
+              {
+                "step": 2,
+                "title": "隔离性分析：两个线程同时 search 会发生什么",
+                "key_points": [
+                  "两个线程向同一 visited/visitedSet 写入，访问记录相互混入",
+                  "一个线程的 visitedSet 命中会让另一线程跳过本应访问的节点",
+                  "getVisited() 返回内部列表，进一步暴露共享可变状态",
+                  "隔离性不成立，除非每次调用使用独立实例或同步"
+                ],
+                "estimated_frames": 3
+              },
+              {
+                "step": 3,
+                "title": "线性一致性分析：交错执行与可见性",
+                "key_points": [
+                  "ArrayList/HashSet 非线程安全，并发 add 可能丢更新或结构损坏",
+                  "无同步与内存屏障，写入对其他线程的可见顺序无保证",
+                  "search 的返回值与 visited 记录之间不存在原子快照",
+                  "因此无法把并发执行映射为某个合法的串行顺序"
+                ],
+                "estimated_frames": 3
+              },
+              {
+                "step": 4,
+                "title": "构造反例：用交错时序说明结论不成立",
+                "key_points": [
+                  "线程 A 先访问节点 x，线程 B 因 visitedSet 已含 x 而跳过",
+                  "线程 B 的 getVisited 结果依赖 A 的进度，非确定",
+                  "并发 add 到 ArrayList 可能产生丢失或异常",
+                  "反例足以否定“保证”这一强结论"
+                ],
+                "estimated_frames": 2
+              },
+              {
+                "step": 5,
+                "title": "证据边界：仅凭该文件能得出什么结论",
+                "key_points": [
+                  "文件本身即可作为反证来源：共享可变字段无同步",
+                  "“保证线性一致”需要形式化论证或并发测试，文件未提供",
+                  "结论应表述为：该实现不能保证，而非已证明其永不满足",
+                  "不引入教师未要求的改造方案，只陈述证据缺口"
+                ],
+                "estimated_frames": 2
+              }
+            ],
+            "teaching_approach": "从代码事实出发定位共享状态 → 用交错时序构造反例 → 区分“隔离性”与“线性一致性”两个断言 → 明确证据边界，得出否定性结论而非预设保证成立",
+            "query_plan": null,
+            "task_scope": null
+          },
+          "candidate_binding": "46ae4743d23c50e77727fd39711afdfb26b726fbd12564e6840c37113c5dd52f",
+          "review": {
+            "schema_version": "task-scope-review-v2",
+            "status": "rejected",
+            "input_binding": "345089fafa2b07379ac8fc7cbe008d7696493c0fb08794a40794b366ea216a59",
+            "response": {
+              "plan_verdict": "unsupported",
+              "reason": "计划整体忠实于原请求，但outline第4步把“构造反例”作为必答教学步骤，教师只要求判断能否保证并给出证据，未明确要求构造反例；这属于新增独立教学问题。其余目标与步骤覆盖共享状态、隔离性、线性一致性及证据边界，未遗漏原问题。",
+              "components": [],
+              "missing_requirements": []
+            },
+            "semantic_alignment_verified": false,
+            "release_authority": false
+          }
+        }
+      ],
+      "semantic_alignment_verified": false,
+      "status": "rejected",
+      "stop_reason": "task_scope_review_rejected"
+    }
+  },
+  "teaching_evidence_pack": null,
+  "raw_coder_output": null,
+  "source_sha256": "830a110a2827d491a5ce9efc4dd49110171950b587ddc2e379c89016c80690e0",
+  "manifest_sha256": "867184a63e0fad1fa1b6fa74bef79e3dd3aeca9fd9dd1dbab130e33880155b87",
+  "module_errors": {
+    "planning": "教学范围复核未通过，已停止生成"
+  },
+  "planning_failure": {
+    "code": "task_scope_review_rejected",
+    "repair_attempts": 1,
+    "review_attempts": 2
+  },
+  "workflow_status": "failed",
+  "revision": "957cfc88b71e1462c1fd6fa3d60f71c2655eb092",
+  "model_config_sha256": "0e278979d583c0838551c97ab8894d312fcd362f70ba452c3d910a196c6be732",
+  "stage": "development",
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "source_bindings": [
+    {
+      "source_id": "java_BreadthFirstSearch",
+      "source_key": "teacher-2fe03768-76cb-49ff-a384-543cab94a321",
+      "version": "public-830a110a2827d491a5ce9efc",
+      "document_sha256": "4435f89baf52037730005303259696457430922660ed1228a0f5b523d2a411ae"
+    }
+  ]
+}

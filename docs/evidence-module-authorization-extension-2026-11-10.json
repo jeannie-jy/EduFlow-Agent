@@ -1,0 +1,17 @@
+{
+  "user_answer": "同意追加最多 1.5 元，累计 43.5 元并继续",
+  "question_call_id": "call_875c3a61ab2b411299895fe466db1df1",
+  "recorded_at_utc": "2026-11-10T09:13:14.688925+00:00",
+  "cumulative_ceiling_cny": 43.5,
+  "additional_authorization_cny": 1.5,
+  "run_cap_cny_including_embedding": 1.5,
+  "candidate_revision": "5fab7a90abdaa9b9f68d06416cec02880df6b7ee",
+  "policy": "final-module-43_5cny-diagnostic-20261110",
+  "historical_reservations_preserved": 1722,
+  "historical_settlements_preserved": 1721,
+  "occupancy_before_cny": 25.496339,
+  "embedding_and_formal_caps_unchanged": true,
+  "backup_sha256": "01a7d868d5da749e27130175c2f49b09538b86ce71c2707cbc576c3e41b713fb",
+  "stop_first_failure": true,
+  "automatic_retries": false
+}

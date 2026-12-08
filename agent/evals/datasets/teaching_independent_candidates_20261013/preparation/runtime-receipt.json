@@ -1,0 +1,67 @@
+{
+  "status": "portable_local_pdf_runtime_prepared",
+  "tesseract_version": "v5.5.3.20260724",
+  "languages": [
+    "chi_sim",
+    "eng",
+    "osd"
+  ],
+  "tesseract_acquisition": {
+    "release_api": "https://api.github.com/repos/tesseract-ocr/tesseract/releases/tags/5.5.3",
+    "release_tag": "5.5.3",
+    "asset_url": "https://github.com/tesseract-ocr/tesseract/releases/download/5.5.3/tesseract-ocr-w64-setup-5.5.3.20260724.exe",
+    "bytes": 26573224,
+    "sha256": "bee9e3434bd94fd65387d9be28cd467a41f61b1275383b55b0f59a1331270ae4",
+    "upstream_digest": "sha256:bee9e3434bd94fd65387d9be28cd467a41f61b1275383b55b0f59a1331270ae4",
+    "path": "agent\\.cache\\tesseract-acquisition\\tesseract-ocr-w64-setup-5.5.3.20260724.exe",
+    "installed": false
+  },
+  "language_data": [
+    {
+      "name": "eng.traineddata",
+      "commit": "87416418657359cb625c412a48b6e1d6d41c29bd",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata",
+      "bytes": 4113088,
+      "git_blob_sha1": "bbef4675053b5b468cdb477053e28b1c698ba08e",
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    },
+    {
+      "name": "chi_sim.traineddata",
+      "commit": "87416418657359cb625c412a48b6e1d6d41c29bd",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/chi_sim.traineddata",
+      "bytes": 2469156,
+      "git_blob_sha1": "388bac276d033d06e5ed5ba7a7ad14ae58f97dab",
+      "sha256": "a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730"
+    },
+    {
+      "name": "osd.traineddata",
+      "commit": "87416418657359cb625c412a48b6e1d6d41c29bd",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/osd.traineddata",
+      "bytes": 10562727,
+      "git_blob_sha1": "527457ca8f8fe1fda7c2f88bce3c0e4be12be9d0",
+      "sha256": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff"
+    },
+    {
+      "name": "LICENSE",
+      "commit": "87416418657359cb625c412a48b6e1d6d41c29bd",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/LICENSE",
+      "bytes": 11358,
+      "git_blob_sha1": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  ],
+  "archive_extractor_acquisition": {
+    "release_api": "https://api.github.com/repos/ip7z/7zip/releases/tags/26.04",
+    "release_tag": "26.04",
+    "asset_url": "https://github.com/ip7z/7zip/releases/download/26.04/7z2604-x64.msi",
+    "bytes": 2009088,
+    "sha256": "0b01334a418654293513449f61d6bfc99e5196ca371e3c3dc961eda57cd535c6",
+    "upstream_digest": "sha256:0b01334a418654293513449f61d6bfc99e5196ca371e3c3dc961eda57cd535c6",
+    "path": "agent\\.cache\\7zip-acquisition\\7z2604-x64.msi",
+    "installed": false,
+    "intended_use": "administrative extraction only; obtain portable archive extractor"
+  },
+  "deployment_runtime_verified": false,
+  "provider_calls": 0,
+  "method": "7-Zip MSI /a administrative source extraction; Tesseract installer archive extracted only, installer not executed; original API release digest checked. Parser packages in .cache/pdf-parser-venv; application-only imports use .venv packages as a last-priority path."
+}

@@ -1,0 +1,498 @@
+{
+  "initial": {
+    "objectives": [
+      "确定源码中命令行分支的进入条件及其原文依据",
+      "确定各分支中的输入读取语句及其原文依据",
+      "确定分支之后后续调用与打印的先后顺序及其原文依据",
+      "识别源码依据不足处并明确保留缺口，且不声称实际执行"
+    ],
+    "outline": [
+      {
+        "step": 1,
+        "title": "源码中哪些语句构成命令行分支的条件判断，各分支的进入条件是什么",
+        "key_points": [
+          "源码中哪些语句构成命令行分支的条件判断，各分支的进入条件是什么",
+          "这些条件判断依赖哪些参数或输入来源，源码原文如何表述"
+        ],
+        "estimated_frames": 1
+      },
+      {
+        "step": 2,
+        "title": "各命令行分支内包含哪些输入读取语句，读取的对象是什么",
+        "key_points": [
+          "各命令行分支内包含哪些输入读取语句，读取的对象是什么",
+          "输入读取语句在源码中的位置及其与分支条件的关系如何表述"
+        ],
+        "estimated_frames": 1
+      },
+      {
+        "step": 3,
+        "title": "分支之后有哪些调用语句和打印语句，按源码书写顺序如何排列",
+        "key_points": [
+          "分支之后有哪些调用语句和打印语句，按源码书写顺序如何排列",
+          "源码中的调用打印顺序与文档预期结果分别如何表述"
+        ],
+        "estimated_frames": 1
+      },
+      {
+        "step": 4,
+        "title": "哪些结论在所给源码中缺乏直接依据，需要标注为缺口",
+        "key_points": [
+          "哪些结论在所给源码中缺乏直接依据，需要标注为缺口",
+          "如何仅依据原文表述而不声称实际执行过程序"
+        ],
+        "estimated_frames": 1
+      }
+    ],
+    "teaching_approach": "原文定位先行：先在源码中定位分支条件、输入读取与调用打印语句，再按代码书写顺序组织说明，每条结论附源码依据，依据不足处显式保留缺口",
+    "query_plan": {
+      "schema_version": "query-plan-v1",
+      "topic_sha256": "e017283c902b043354c47b5e98906d3e5a2bd569735552e086180a0b966193c0",
+      "goals": [
+        {
+          "goal_id": "g1",
+          "description": "确定源码中命令行分支的进入条件及其原文依据",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g1.c1",
+              "description": "源码中哪些语句构成命令行分支的条件判断，各分支的进入条件是什么",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.c2",
+              "description": "这些条件判断依赖哪些参数或输入来源，源码原文如何表述",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "源码 命令行参数 条件分支 进入条件 if 判断",
+            "source code command line argument branch condition"
+          ]
+        },
+        {
+          "goal_id": "g2",
+          "description": "确定各分支中的输入读取语句及其原文依据",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g2.c1",
+              "description": "各命令行分支内包含哪些输入读取语句，读取的对象是什么",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.c2",
+              "description": "输入读取语句在源码中的位置及其与分支条件的关系如何表述",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "源码 输入读取语句 分支内 读取 标准输入",
+            "source code input read statement inside branch"
+          ]
+        },
+        {
+          "goal_id": "g3",
+          "description": "确定分支之后后续调用与打印的先后顺序及其原文依据",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g3.c1",
+              "description": "分支之后有哪些调用语句和打印语句，按源码书写顺序如何排列",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g3.c2",
+              "description": "源码中的调用打印顺序与文档预期结果分别如何表述",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "源码 调用 打印 顺序 分支之后",
+            "source code function call print order after branch"
+          ]
+        },
+        {
+          "goal_id": "g4",
+          "description": "识别源码依据不足处并明确保留缺口，且不声称实际执行",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g4.c1",
+              "description": "哪些结论在所给源码中缺乏直接依据，需要标注为缺口",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g4.c2",
+              "description": "如何仅依据原文表述而不声称实际执行过程序",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "源码 依据不足 缺口 标注 不执行",
+            "source code insufficient evidence gap annotation"
+          ]
+        }
+      ],
+      "semantic_coverage_verified": false,
+      "plan_digest": "14c70cb8620e9c9b523a126b82c9fc05cfe3e4042f4a84612c90adc5078eb115"
+    },
+    "task_scope": {
+      "schema_version": "task-scope-v3",
+      "topic_sha256": "e017283c902b043354c47b5e98906d3e5a2bd569735552e086180a0b966193c0",
+      "semantic_alignment_verified": false,
+      "requirement_anchors": [
+        {
+          "component_id": "g1.c1",
+          "task_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "start": 7,
+          "end": 39
+        },
+        {
+          "component_id": "g1.c2",
+          "task_quote": "依据所给源码，只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序，不声称实际执行过。请用原文支持说明；如果依据不足则明确保留缺口。",
+          "start": 0,
+          "end": 72
+        },
+        {
+          "component_id": "g2.c1",
+          "task_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "start": 7,
+          "end": 39
+        },
+        {
+          "component_id": "g2.c2",
+          "task_quote": "依据所给源码，只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序，不声称实际执行过。请用原文支持说明；如果依据不足则明确保留缺口。",
+          "start": 0,
+          "end": 72
+        },
+        {
+          "component_id": "g3.c1",
+          "task_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "start": 7,
+          "end": 39
+        },
+        {
+          "component_id": "g3.c2",
+          "task_quote": "依据所给源码，只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序，不声称实际执行过。请用原文支持说明；如果依据不足则明确保留缺口。",
+          "start": 0,
+          "end": 72
+        },
+        {
+          "component_id": "g4.c1",
+          "task_quote": "如果依据不足则明确保留缺口",
+          "start": 58,
+          "end": 71
+        },
+        {
+          "component_id": "g4.c2",
+          "task_quote": "不声称实际执行过",
+          "start": 40,
+          "end": 48
+        }
+      ],
+      "prerequisite_dependencies": [],
+      "optional_extensions": [],
+      "input_assumptions": []
+    },
+    "prerequisites": [
+      "能读懂基本程序结构：条件分支、输入语句、函数调用与打印语句",
+      "知道命令行参数与标准输入的基本区别",
+      "具备按源码逐行定位语句的阅读习惯"
+    ],
+    "risk_notes": [
+      "容易把文档预期结果当作源码实际行为，需区分两者",
+      "源码片段可能不完整，需在缺口处明确标注而非推测",
+      "不要将源码阅读结论表述为实际运行验证结果"
+    ]
+  },
+  "initial_review": {
+    "schema_version": "task-scope-review-v3",
+    "status": "rejected",
+    "input_binding": "c534f4af625b0f02c6b8bdc8d042209b910087b6ec5f965c95fd77b4a4957ae6",
+    "response": {
+      "plan_verdict": "unsupported",
+      "reason": "计划整体覆盖了分支条件、输入读取、调用打印顺序和缺口保留，但g3.c2新增了“与文档预期结果分别如何表述”的比较任务，原需求未要求比较或核验文档与源码一致性；g4.c2将“不声称实际执行”作为必答事实，属于交付控制而非教学内容。",
+      "missing_requirements": [],
+      "components": [
+        {
+          "component_id": "g1.c1",
+          "verdict": "supported",
+          "reason": "直接对应教师要求的“命令行分支的进入条件”，属于核心教学内容。",
+          "scope_kind": "teaching_content",
+          "task_relation": "explicit",
+          "teacher_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "necessity": ""
+        },
+        {
+          "component_id": "g1.c2",
+          "verdict": "supported",
+          "reason": "询问条件判断依赖的参数或输入来源，是说明进入条件的必要分解，未引入额外结论。",
+          "scope_kind": "teaching_content",
+          "task_relation": "necessary_decomposition",
+          "teacher_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "necessity": "不说明条件判断依赖哪些参数或输入来源，就无法完整回答分支进入条件是什么。"
+        },
+        {
+          "component_id": "g2.c1",
+          "verdict": "supported",
+          "reason": "直接对应教师要求的“输入读取语句”，属于核心教学内容。",
+          "scope_kind": "teaching_content",
+          "task_relation": "explicit",
+          "teacher_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "necessity": ""
+        },
+        {
+          "component_id": "g2.c2",
+          "verdict": "supported",
+          "reason": "要求说明输入读取语句的位置及其与分支条件的关系，是回答“各分支中的输入读取语句”的必要分解。",
+          "scope_kind": "teaching_content",
+          "task_relation": "necessary_decomposition",
+          "teacher_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "necessity": "不定位输入读取语句在源码中的位置及其与分支条件的关系，就无法说明各分支内包含哪些输入读取语句。"
+        },
+        {
+          "component_id": "g3.c1",
+          "verdict": "supported",
+          "reason": "直接对应教师要求的“后续调用打印顺序”，属于核心教学内容。",
+          "scope_kind": "teaching_content",
+          "task_relation": "explicit",
+          "teacher_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "necessity": ""
+        },
+        {
+          "component_id": "g3.c2",
+          "verdict": "unsupported",
+          "reason": "原需求只要求按代码说明调用打印顺序，未要求比较或核验源码顺序与文档预期结果是否一致；该组件新增了独立比较任务。",
+          "scope_kind": "teaching_content",
+          "task_relation": "extra",
+          "teacher_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "necessity": ""
+        },
+        {
+          "component_id": "g4.c1",
+          "verdict": "supported",
+          "reason": "直接对应教师“如果依据不足则明确保留缺口”的要求，属于明确询问的缺口识别。",
+          "scope_kind": "teaching_content",
+          "task_relation": "explicit",
+          "teacher_quote": "如果依据不足则明确保留缺口",
+          "necessity": ""
+        },
+        {
+          "component_id": "g4.c2",
+          "verdict": "unsupported",
+          "reason": "“不声称实际执行过”是交付方式约束，不是需要由源码回答的教学事实；不应作为required_fact组件。",
+          "scope_kind": "delivery_control",
+          "task_relation": "extra",
+          "teacher_quote": "不声称实际执行过",
+          "necessity": ""
+        }
+      ]
+    },
+    "scope_issues": [
+      {
+        "component_id": "g4.c2",
+        "code": "non_teaching_component",
+        "scope_kind": "delivery_control"
+      },
+      {
+        "component_id": "g3.c2",
+        "code": "unrequested_or_uncertain_component",
+        "task_relation": "extra"
+      },
+      {
+        "component_id": "g4.c2",
+        "code": "unrequested_or_uncertain_component",
+        "task_relation": "extra"
+      }
+    ],
+    "semantic_alignment_verified": false,
+    "release_authority": false
+  },
+  "repaired": {
+    "objectives": [
+      "确定源码中命令行分支的进入条件及其原文依据",
+      "确定各分支中的输入读取语句及其原文依据",
+      "确定分支之后后续调用与打印的先后顺序及其原文依据",
+      "识别源码依据不足处并明确保留缺口"
+    ],
+    "outline": [
+      {
+        "step": 1,
+        "title": "源码中哪些语句构成命令行分支的条件判断，各分支的进入条件是什么",
+        "key_points": [
+          "源码中哪些语句构成命令行分支的条件判断，各分支的进入条件是什么",
+          "这些条件判断依赖哪些参数或输入来源，源码原文如何表述"
+        ],
+        "estimated_frames": 1
+      },
+      {
+        "step": 2,
+        "title": "各命令行分支内包含哪些输入读取语句，读取的对象是什么",
+        "key_points": [
+          "各命令行分支内包含哪些输入读取语句，读取的对象是什么",
+          "输入读取语句在源码中的位置及其与分支条件的关系如何表述"
+        ],
+        "estimated_frames": 1
+      },
+      {
+        "step": 3,
+        "title": "分支之后有哪些调用语句和打印语句，按源码书写顺序如何排列",
+        "key_points": [
+          "分支之后有哪些调用语句和打印语句，按源码书写顺序如何排列"
+        ],
+        "estimated_frames": 1
+      },
+      {
+        "step": 4,
+        "title": "哪些结论在所给源码中缺乏直接依据，需要标注为缺口",
+        "key_points": [
+          "哪些结论在所给源码中缺乏直接依据，需要标注为缺口"
+        ],
+        "estimated_frames": 1
+      }
+    ],
+    "teaching_approach": "原文定位先行：先在源码中定位分支条件、输入读取与调用打印语句，再按代码书写顺序组织说明，每条结论附源码依据，依据不足处显式保留缺口",
+    "query_plan": {
+      "schema_version": "query-plan-v1",
+      "topic_sha256": "e017283c902b043354c47b5e98906d3e5a2bd569735552e086180a0b966193c0",
+      "goals": [
+        {
+          "goal_id": "g1",
+          "description": "确定源码中命令行分支的进入条件及其原文依据",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g1.c1",
+              "description": "源码中哪些语句构成命令行分支的条件判断，各分支的进入条件是什么",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g1.c2",
+              "description": "这些条件判断依赖哪些参数或输入来源，源码原文如何表述",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "源码 命令行参数 条件分支 进入条件 if 判断",
+            "source code command line argument branch condition"
+          ]
+        },
+        {
+          "goal_id": "g2",
+          "description": "确定各分支中的输入读取语句及其原文依据",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g2.c1",
+              "description": "各命令行分支内包含哪些输入读取语句，读取的对象是什么",
+              "role": "required_fact"
+            },
+            {
+              "component_id": "g2.c2",
+              "description": "输入读取语句在源码中的位置及其与分支条件的关系如何表述",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "源码 输入读取语句 分支内 读取 标准输入",
+            "source code input read statement inside branch"
+          ]
+        },
+        {
+          "goal_id": "g3",
+          "description": "确定分支之后后续调用与打印的先后顺序及其原文依据",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g3.c1",
+              "description": "分支之后有哪些调用语句和打印语句，按源码书写顺序如何排列",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "源码 调用 打印 顺序 分支之后",
+            "source code function call print order after branch"
+          ]
+        },
+        {
+          "goal_id": "g4",
+          "description": "识别源码依据不足处并明确保留缺口",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g4.c1",
+              "description": "哪些结论在所给源码中缺乏直接依据，需要标注为缺口",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "源码 依据不足 缺口 标注",
+            "source code insufficient evidence gap annotation"
+          ]
+        }
+      ],
+      "semantic_coverage_verified": false,
+      "plan_digest": "c035bd4b892bd3640a100e27b2a6ad4fa04c82664f2848876afcbad80a4908f9"
+    },
+    "task_scope": {
+      "schema_version": "task-scope-v3",
+      "topic_sha256": "e017283c902b043354c47b5e98906d3e5a2bd569735552e086180a0b966193c0",
+      "semantic_alignment_verified": false,
+      "requirement_anchors": [
+        {
+          "component_id": "g1.c1",
+          "task_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "start": 7,
+          "end": 39
+        },
+        {
+          "component_id": "g1.c2",
+          "task_quote": "依据所给源码",
+          "start": 0,
+          "end": 6
+        },
+        {
+          "component_id": "g2.c1",
+          "task_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "start": 7,
+          "end": 39
+        },
+        {
+          "component_id": "g2.c2",
+          "task_quote": "依据所给源码",
+          "start": 0,
+          "end": 6
+        },
+        {
+          "component_id": "g3.c1",
+          "task_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "start": 7,
+          "end": 39
+        },
+        {
+          "component_id": "g4.c1",
+          "task_quote": "如果依据不足则明确保留缺口",
+          "start": 58,
+          "end": 71
+        }
+      ],
+      "prerequisite_dependencies": [],
+      "optional_extensions": [],
+      "input_assumptions": []
+    },
+    "prerequisites": [
+      "能读懂基本程序结构：条件分支、输入语句、函数调用与打印语句",
+      "知道命令行参数与标准输入的基本区别",
+      "具备按源码逐行定位语句的阅读习惯"
+    ],
+    "risk_notes": [
+      "源码片段可能不完整，需在缺口处明确标注而非推测",
+      "不要将源码阅读结论表述为实际运行验证结果"
+    ]
+  },
+  "observed_stop_reason": "scope_repair_dropped_required_question",
+  "raw_case_sha256": "c662f22f051b0a07f314eea08e752ff33cfc8f4a3556b32deec12bf1aa7d3a9e",
+  "provider_calls_in_replay": 0,
+  "semantic_acceptance": false
+}

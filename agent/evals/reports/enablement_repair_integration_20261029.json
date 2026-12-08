@@ -1,0 +1,24 @@
+{
+  "schema_version": "enablement-repair-integration-v1",
+  "implementation_revision": "87964c0",
+  "provider_calls": 0,
+  "scope_fact_refusal_snapshot_execution_tests_passed": 64,
+  "gap_and_web_workflow_tests_passed": 6,
+  "ruff_passed": true,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "validated": [
+    "Legacy scope review schema contains no invented component bindings",
+    "Contract repair feedback retains field limits and one-repair boundary",
+    "Fact revision and frame delivery regression compatibility",
+    "Canonical refusal reentry removes rejected facts without accepting stale ordinary packs",
+    "Local failure snapshot and execution accounting",
+    "Offline gap retrieval and web workflow compatibility"
+  ],
+  "remaining": [
+    "Real development generation after recent repairs",
+    "Unique root cause of prior boundary catalog mismatch not proven from incomplete saved state",
+    "New unexposed independent inputs and separately approved full quality acceptance",
+    "Network generation, browser interaction, video and deployment gates remain separate"
+  ]
+}

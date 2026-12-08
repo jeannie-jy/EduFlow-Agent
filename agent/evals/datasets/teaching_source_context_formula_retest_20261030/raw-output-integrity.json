@@ -1,0 +1,26 @@
+{
+  "root_relative_path": "tmp\\teaching-source-context-formula-retest-20261030",
+  "files": {
+    "authorization-receipt.json": "248c3a83337cc8dc29bb91e721db1b987b4cb52bdd7b78fe359e6a99a5049a7d",
+    "candidate-run-1\\cost-ledger.json": "ab24daa1625b49977f1d8f8aedc6bef58a339d034faead7afa4ee2f85b058097",
+    "candidate-run-1\\dev_bfs_parallel_boundary.json": "9cc6dc5279994c5ab4b24e869524ae6aa3a2007105d4a96317b79e51f2b418f4",
+    "candidate-run-1\\migration.log": "314bb45df0ac2baec72699596c8e3cbd28a1ce36b79104ee763b7761c7ac1c86",
+    "candidate-run-1\\report.json": "ada5d183e57d24b279cab1fbfddb4a12b1ba70bbc22d357dc3d251b0e440f34e",
+    "candidate-run-1\\response-0052.json": "ccc8010fc7210392262c4a3e7bf386b06addef56a8babd8d8ea5cc3db824ae98",
+    "candidate-run-1\\response-0053.json": "1e89944ad91364fbdb0f5d4d500b84cf78ad454a82561913a59c2807a7f948bd",
+    "candidate-run-1\\response-0054.json": "697ae2591da24f16b2d80b98a73fba9ef663ce19b2567839f119d5909cf6a037",
+    "candidate-run-1\\response-0055.json": "0450c701fa59c55f3671efa0834d8efa8289f7294f0dbbd316ce01bc95a28f75",
+    "candidate-run-1\\response-0059.json": "c82d8e9be72d0fcac923b0524ca00aa5fcc497c74f0f1ab8b5c7d86e4d1176d1",
+    "candidate-run-1\\response-0060.json": "eabd69f98d756f0a699eb583b85cff9d81a1e460cf06bee0c27bd301c5ca4540",
+    "candidate-run-1\\response-0063.json": "0b495679665cd003402ea126faa1d71c4fd2493820bdbb8db923438e9aeafc3e",
+    "candidate-run-1\\response-0064.json": "aeb0499ca62078c2c2e9029d7c9a3cd9c30db7033e3065adcbacbaec38001776",
+    "environment-readiness.json": "dfbfaa9ad47706ccdbe7a075685121847ef86d79ca412dcff1e68ebe03a73f81",
+    "execution-command.json": "0cc788a2dc0ffcd722e73a5ff908ce7e385fb796d7a3f4c98fed63a920012ab9",
+    "execution-proposal.json": "968ed80bd5dfbc45d54bbbe14a650a0c8ede028efb813d52aa082b8d67acbc39",
+    "execution.json": "80851a3b87a8a6c2afc0886a9deb31809b076eb428c21adac68316d61ec16afe",
+    "execution.log": "6f928b590b10ce2ed35c1402a2506021c4dc73a68a7b4764b9f36d4aead3cf3d",
+    "preflight.json": "970a37490ee5c9a27498b922e81795e5d220cb495241c4e62a19770619223df4",
+    "started.json": "8df225898a4fb8eae6f76fe0d79298d6d6d6ff8d29243fa3f6e0d74491885adb",
+    "suite.json": "40eba815fd0245c008ff2eddb71edeefab8e3d8c0a0ee00f6fc45203246fcf58"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "user_answer": "批准修复后本次0.35元验收",
+  "revision": "2ed8dc9935ea8eafbcabac9a42ec222b3d73c1c7",
+  "combined_limit_cny": "0.35",
+  "authorized_attempts": 1,
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "proposal_refresh_changes": [
+    "pricing_checked_at"
+  ],
+  "pricing_reverified_utc": "2026-10-29"
+}

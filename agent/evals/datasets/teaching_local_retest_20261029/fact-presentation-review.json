@@ -1,0 +1,27 @@
+{
+  "schema_version": "fact-presentation-selected-review-v1",
+  "provider_calls": 0,
+  "raw_artifact_sha256": "99fd9cd64354833e5ba6d1e8a9a461d5ee86c88f8efae9426ee9a196e86048ac",
+  "case_id": "retest_bfs_discovery",
+  "frame_id": "f_002",
+  "title": "推演完成（教学构造例子）",
+  "fact_ids": [
+    "Fc4422900f05e8dbbf4f88dca5d5c56ea7af05cb627bb203d613613da525195b3",
+    "F5b63abe6d1880713ce342f966292b4889d17751b2b8ceba738389e6ac1301b45",
+    "F53fc8c808c7466cb1f2fef5e9802113bf8f7e9c184af9e8276e3c9381b727cc5"
+  ],
+  "snapshot_phase": "summary",
+  "queue": [],
+  "colors": {
+    "FOOL": "black",
+    "POOL": "black",
+    "FOIL": "black",
+    "FOUL": "black",
+    "COOL": "black"
+  },
+  "finding": "Narration discusses first discovery, gray marking before enqueue; this frame instead displays all-black terminal state. Valid simulation state does not prove alignment to cited teaching step.",
+  "inspection_basis": "saved DSL, not rendered pixels",
+  "quality_accepted": false,
+  "fix_runtime_verified": false,
+  "independent_acceptance": false
+}

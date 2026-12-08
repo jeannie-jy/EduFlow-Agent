@@ -1,0 +1,55 @@
+{
+  "schema_version": "agentic-enablement-offline-checks-v1",
+  "date": "2026-10-28",
+  "scope": "Offline repair regression plus disposable PostgreSQL with real local reranker; not real generation or independent acceptance",
+  "unified_unit_regression": {
+    "passed": 334,
+    "scope": "task scope, query goals, pool/reranker mocks, gap retrieval, additive fact revision, citation, web permissions/snapshots, BFS replay and budget gates"
+  },
+  "workflow_and_sse_regression": {
+    "passed": 137,
+    "module_and_persistence_passed": 45
+  },
+  "latest_budget_error_display_regression": {
+    "passed": 45
+  },
+  "actual_local_integration": {
+    "provider_calls": 0,
+    "purpose": "disposable PG + real local reranker + mock provider tests",
+    "database_cleaned": true,
+    "test_exit_code": 0,
+    "passed": 2,
+    "tested_revision": "3aa97c0",
+    "test_files": [
+      "agent/tests/test_agentic_retrieval_postgres.py",
+      "agent/tests/test_web_evidence_postgres.py"
+    ],
+    "artifacts": {
+      "migration.log": "a297e3b9d352b3f3b29b34a3e8c1bc153601415ef81575c24dc70a28e9b358bc",
+      "tests.log": "17741b1a6aef90c69baf6e98477815ebdbd6922d5b81249b4e70fda8a71b93be",
+      "receipt.json": "de23eeb2efc4775b657e6f14dde10687f1f70cae6e1adad95cc2f62345e7081b"
+    }
+  },
+  "warning": "pytest cache_dir config warning when cache plugin disabled",
+  "provider_calls": 0,
+  "new_independent_sources_consumed": false,
+  "authorization_ledger_changed": false,
+  "readonly_accounting": {
+    "available": true,
+    "policy": "teaching-retest-followup-20261028",
+    "invoice_verified": false,
+    "occupied_cny": 47.862836,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 1.480038,
+      "embedding": 0.1926705,
+      "reserve": 0.4644555
+    }
+  },
+  "quality_acceptance_passed": false,
+  "independent_acceptance_passed": false,
+  "web_supplier_execution_verified": false,
+  "real_generation_scope_repair_verified": false,
+  "default_enablement_ready": false
+}

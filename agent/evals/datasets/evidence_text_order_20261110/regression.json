@@ -1,0 +1,115 @@
+{
+  "teacher_request": "仅依据 julia/src/graph/bfs.jl 文件，按代码说明创建队列、放入起点和标记起点的语句及顺序。",
+  "sources": [
+    {
+      "id": "5bc10558-5400-4b52-b79b-26c1c0177c00",
+      "chunk_id": "5bc10558-5400-4b52-b79b-26c1c0177c00",
+      "source_id": "teacher-ac7284eb-6ae9-4b2f-9da7-f213fe824557",
+      "source_key": "teacher-ac7284eb-6ae9-4b2f-9da7-f213fe824557",
+      "title": "bfs.jl",
+      "concept": "bfs.jl",
+      "content": "queue = Queue{Int}()\n    enqueue!(queue, source)",
+      "subject": null,
+      "difficulty": null,
+      "similarity": 0.8369196251726597,
+      "rrf_score": 0.0315136476426799,
+      "local_score": 0.031281,
+      "matched_by": [
+        "keyword",
+        "semantic"
+      ],
+      "scope": "teacher",
+      "version": "public-50dff041a3d758b2ce86211b",
+      "section": "正文",
+      "locator": "section:1;char:1008-1056",
+      "source_url": null,
+      "author": null,
+      "license": null,
+      "source_type": null,
+      "metadata": {
+        "license": "MIT",
+        "source_sha256": "50dff041a3d758b2ce86211bd5710a5573d59a3c89ca3b5622af3836557b7e34"
+      },
+      "content_kind": "paragraph",
+      "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+      "block_id": "406aff421b476c27da5d09c9544ad70ebb88a0aeea623993dfe0803e0fc6a1a7",
+      "heading_path": [],
+      "trust": "retrieved_untrusted",
+      "matched_queries": [
+        "g1"
+      ],
+      "rerank_score": -3.330078125,
+      "rerank_window": {
+        "row": 1,
+        "start": 0,
+        "end": 48,
+        "token_start": 0,
+        "token_end": 20,
+        "query_token_start": 0,
+        "query_token_end": 41,
+        "score": -3.330078125
+      },
+      "matched_goal_ids": [
+        "g1"
+      ]
+    },
+    {
+      "id": "ca4fae80-c598-4871-9eb0-11c98e559b0a",
+      "chunk_id": "ca4fae80-c598-4871-9eb0-11c98e559b0a",
+      "source_id": "teacher-ac7284eb-6ae9-4b2f-9da7-f213fe824557",
+      "source_key": "teacher-ac7284eb-6ae9-4b2f-9da7-f213fe824557",
+      "title": "bfs.jl",
+      "concept": "bfs.jl",
+      "content": "visited[source] = true",
+      "subject": null,
+      "difficulty": null,
+      "similarity": 0.816374624263493,
+      "rrf_score": 0.029206349206349208,
+      "local_score": 0.015625,
+      "matched_by": [
+        "semantic",
+        "keyword"
+      ],
+      "scope": "teacher",
+      "version": "public-50dff041a3d758b2ce86211b",
+      "section": "正文",
+      "locator": "section:1;char:1062-1084",
+      "source_url": null,
+      "author": null,
+      "license": null,
+      "source_type": null,
+      "metadata": {
+        "license": "MIT",
+        "source_sha256": "50dff041a3d758b2ce86211bd5710a5573d59a3c89ca3b5622af3836557b7e34"
+      },
+      "content_kind": "paragraph",
+      "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+      "block_id": "878da59308f66e7fbf47aa0f2af55971d84dd3e73349f7c9df5007a745547124",
+      "heading_path": [],
+      "trust": "retrieved_untrusted",
+      "matched_queries": [
+        "g1"
+      ],
+      "rerank_score": -6.1875,
+      "rerank_window": {
+        "row": 6,
+        "start": 0,
+        "end": 22,
+        "token_start": 0,
+        "token_end": 7,
+        "query_token_start": 0,
+        "query_token_end": 41,
+        "score": -6.1875
+      },
+      "matched_goal_ids": [
+        "g1"
+      ]
+    }
+  ],
+  "original_review": "{\"reviews\":[{\"fact_id\":\"F1df2f1c9a5c09437a52b7cc6d986d8ede78faea960bd093e74b7c98e26933e04\",\"verdict\":\"supported\",\"scope_verdict\":\"supported\",\"conditions_verdict\":\"supported\",\"conflict_verdict\":\"supported\",\"supported_component_ids\":[\"g1.c1\"],\"reason\":\"引用span明确含 `queue = Queue{Int}()`，直接回答创建队列语句形式；无矛盾。\"},{\"fact_id\":\"F00c16a0d71cca17f0d3aefaa273b5c1bf9ab22d186b25512bab18c1472022843\",\"verdict\":\"supported\",\"scope_verdict\":\"supported\",\"conditions_verdict\":\"supported\",\"conflict_verdict\":\"supported\",\"supported_component_ids\":[\"g1.c2\"],\"reason\":\"引用span含 `enqueue!(queue, source)` 且紧随创建队列行，支持入队语句形式及紧接关系。\"},{\"fact_id\":\"Fec0ad50bc7940705652f724422f11514a8b137e9db372de650fb8aded09cb4a4\",\"verdict\":\"supported\",\"scope_verdict\":\"supported\",\"conditions_verdict\":\"supported\",\"conflict_verdict\":\"supported\",\"supported_component_ids\":[\"g1.c3\"],\"reason\":\"引用span明确为 `visited[source] = true`，直接回答标记起点语句形式。\"},{\"fact_id\":\"F5716a95e8853d27fa263dfd86a54da6040cd5cc11e3386250aa686226aa5bb3a\",\"verdict\":\"uncertain\",\"scope_verdict\":\"uncertain\",\"conditions_verdict\":\"uncertain\",\"conflict_verdict\":\"uncertain\",\"supported_component_ids\":[],\"reason\":\"两个span分别给出创建/入队与标记语句，但未提供连续摘录证明 `visited[source] = true` 位于入队之后；不能仅凭locator推断顺序，故顺序未受支持。\"}]}",
+  "provenance": {
+    "execution_revision": "5fab7a90abdaa9b9f68d06416cec02880df6b7ee",
+    "case_sha256": "fff1a324ea20e6e6ca5e70dc98acc81213f4b422a86ed4511cb3388b4bade189",
+    "purpose": "Free engineering replay only; no online quality claim"
+  }
+}

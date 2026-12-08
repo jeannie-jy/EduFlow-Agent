@@ -1,0 +1,22 @@
+{
+  "status": "partial_candidate_annotations_not_frozen",
+  "provider_calls": 0,
+  "bfs_cases": 10,
+  "sorting_cases": 10,
+  "candidate_distinct_gold_ids": 78,
+  "independence_verified": false,
+  "actual_delivered_facts_reviewed": 0,
+  "source_newlines_preserved": true,
+  "pending": [
+    "Dijkstra 10 cases",
+    "Boundaries 10 cases",
+    "Semantic deduplication and final source review",
+    "Historical access gaps and source eligibility",
+    "Formal freeze and paid run authorization"
+  ],
+  "evidence_sha256": {
+    "tmp\\evidence-independent-v2-preparation-20261110\\sort_case_draft.py": "d6a495299aae0b7cccc075e351dcf4b5821cda7deb1290388ddfb3e073641d40",
+    "tmp\\evidence-independent-v2-preparation-20261110\\sort-case-draft.json": "b0d2a2ef88bc4d45331b160b3faf67dcfab98f337a287373ada3c00b12488358",
+    "tmp\\evidence-independent-v2-preparation-20261110\\bfs-function-range-reviewed.json": "5d4dd2aba4c73eee24a259381e7e568333b1fa7aababff98c6e881fcbd10d230"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "delivery-selected-review-v1",
+  "provider_calls": 0,
+  "independent_acceptance": false,
+  "semantic_review_complete": false,
+  "visual_review_complete": false,
+  "bubble_frames": 2,
+  "bubble_facts": 4,
+  "bfs_frames": 2,
+  "bfs_facts": 5,
+  "findings": [
+    "Full bubble quote explicitly states exchange of i and (i+1)-th items; earlier truncated-output suspicion is withdrawn. No source rejection warranted for that fact.",
+    "All four bubble facts and five BFS facts were inspected against stored excerpts; selected factual correspondence does not prove full lesson quality.",
+    "Bubble first-pass count is extra detail; scope suitability remains to be reviewed.",
+    "BFS second-frame title announces constructed execution example; title and actual visuals require full scope and visual review."
+  ],
+  "code_changes_from_incorrect_suspicion_retained": false
+}

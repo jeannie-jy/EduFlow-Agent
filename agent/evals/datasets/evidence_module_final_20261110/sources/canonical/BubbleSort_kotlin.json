@@ -1,0 +1,6 @@
+{
+  "parser_version": "structured-v3",
+  "sections": {
+    "section:1": "package sort\n\n/**\n * This method implements the Generic Bubble Sort\n *\n * @param array The array to be sorted\n * Sorts the array in increasing order\n *\n * Worst-case performance\tO(n^2)\n * Best-case performance\tO(n)\n * Average performance\tO(n^2)\n * Worst-case space complexity\tO(1)\n **/\nfun <T : Comparable<T>> bubbleSort(array: Array<T>) {\n    val length = array.size - 1\n\n    for (i in 0..length) {\n        var isSwapped = false\n        for (j in 1..length) {\n            if (array[j] < array[j - 1]) {\n                isSwapped = true\n                swapElements(array, j, j - 1)\n            }\n        }\n\n        if (!isSwapped) break\n    }\n}\n\n/**\n * This method swaps the element at two indexes\n *\n * @param array The array containing the elements\n * @param idx1 Index of first element\n * @param idx2 Index of second element\n * Swaps the element at two indexes\n **/\nfun <T : Comparable<T>> swapElements(array: Array<T>, idx1: Int, idx2: Int) {\n    array[idx1] = array[idx2].also {\n        array[idx2] = array[idx1]\n    }\n}\n"
+  }
+}

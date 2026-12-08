@@ -55,6 +55,23 @@ async def test_local_store_copies_to_bounded_key(tmp_path):
 
 
 @pytest.mark.asyncio
+async def test_local_store_supports_long_versioned_extraction_paths(tmp_path):
+    source = tmp_path / "source.json"
+    source.write_bytes(b"{\"facts\": []}")
+    root = tmp_path / ("nested-" + "a" * 70) / ("snapshot-" + "b" * 70)
+    store = LocalArtifactStore(root)
+    key = "material-extractions/11111111-1111-1111-1111-111111111111/unstructured-v3-" + "c" * 64 + ".json"
+    stored = await store.put_file(key, source, "application/json")
+    assert stored.size_bytes == source.stat().st_size
+    downloaded = tmp_path / "downloaded.json"
+    await store.get_file(key, downloaded)
+    assert downloaded.read_bytes() == source.read_bytes()
+    await store.delete(key)
+    with pytest.raises(FileNotFoundError):
+        await store.get_file(key, downloaded)
+
+
+@pytest.mark.asyncio
 async def test_minio_store_creates_bucket_uploads_and_presigns(tmp_path):
     source = tmp_path / "lesson.mp4"
     source.write_bytes(b"video")

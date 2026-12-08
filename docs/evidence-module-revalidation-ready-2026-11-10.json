@@ -1,0 +1,37 @@
+{
+  "status": "ready_for_explicit_revalidation_confirmation",
+  "candidate_revision": "8619bb1ee1bcb9b58d995315eefb074681b75f9c",
+  "diagnostic_suite_sha256": "270fbf75f7a15c69ea53bb19cf75dee76ee12387d9ac7c2fdc8380d9c92fb1de",
+  "diagnostic_workflows": 3,
+  "diagnostic_total_run_cap_cny": 1.2,
+  "generation_stage_remaining_cny": 1.267317,
+  "embedding_stage_remaining_cny": 0.4988225,
+  "formal_generation_stage_remaining_cny": 15,
+  "cumulative_limit_cny": 42,
+  "additional_money_requested_cny": 0,
+  "stop_at_first_failure": true,
+  "no_automatic_whole_case_retries": true,
+  "formal_cases_and_gold_unchanged": true,
+  "formal_source_set_unchanged_and_not_sent_to_provider": true,
+  "provider_calls_during_preparation": 0,
+  "runtime_required": "tmp/ert4/receipt.json must pass and confirm cleanup before executing revalidation",
+  "reason_for_confirmation": "The approved plan explicitly stops paid execution on failure and requires a new reviewed revalidation arrangement.",
+  "runtime": {
+    "passed": true,
+    "cleaned": true,
+    "revision": "8619bb1ee1bcb9b58d995315eefb074681b75f9c",
+    "fingerprints_per_service": 16,
+    "receipt_sha256": "b470e7f1552aa802568edafbb59a4d889ad2eb9d2150c178c5c427a05f4b4f9b",
+    "business_deployed": false
+  },
+  "conservative_cumulative_occupancy_cny": 24.7233495,
+  "remaining_cumulative_cny": 17.2766505,
+  "explicit_retry_confirmation_received": false,
+  "evidence_sha256": {
+    "diagnostic-suite.json": "22822a14306c647262628dcaffdeeba98bae834ee8e9b1e8dd989efb5fb2314e",
+    "diagnostic-preflight.json": "a32ff6a48bbcca886a8160167eb2f0b06db07b6de5789a69de6ad7e866781ebc",
+    "formal-manifest.json": "703363156a6f65950014753c0f38aa79b95fd7a3adc72e6d3c23f29b11ddbfe2",
+    "formal-preflight.json": "a7646c075e28a0a7e0b816108f479eeb4a525256e2a5e6317f2d9fc4279b5508"
+  },
+  "no_online_quality_claim": true
+}

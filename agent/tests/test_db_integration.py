@@ -49,6 +49,12 @@ def _make_sqlite_compatible():
         for col in table.columns:
             if isinstance(col.type, (JSONB, ARRAY)):
                 col.type = types.JSON()
+                if col.server_default is not None and str(col.server_default.arg).endswith("::jsonb"):
+                    # PostgreSQL casts are not SQLite syntax. Preserve the
+                    # literal default in this test-only metadata adapter.
+                    col.server_default = schema.DefaultClause(
+                        str(col.server_default.arg).removesuffix("::jsonb")
+                    )
             elif isinstance(col.type, PG_UUID):
                 col.type = types.Uuid(as_uuid=True)
                 if col.server_default is not None:
@@ -57,6 +63,10 @@ def _make_sqlite_compatible():
                     col.default = schema.ColumnDefault(uuid.uuid4)
             elif col.type.__class__.__name__ == "VECTOR":
                 col.type = types.JSON()
+        for constraint in table.constraints:
+            if isinstance(constraint, schema.CheckConstraint) and " ~ " in str(constraint.sqltext):
+                # Shape checks run on PostgreSQL; SQLite has no ~ operator.
+                constraint.ddl_if(dialect="postgresql")
     _replaced = True
 
 

@@ -138,6 +138,17 @@ class Settings(BaseSettings):
     # 1024-dimensional vectors. Keep this explicit: pgvector dimensions must
     # match the provider response exactly.
     embedding_dimension: int = Field(default=1024, ge=1, le=8192)
+    # Every persisted vector in the shared knowledge index uses this model.
+    knowledge_embedding_model: str = "text-embedding-v4"
+    knowledge_v2_enabled: bool = False
+    teaching_evidence_enabled: bool = False  # Candidate rollout; semantic/coverage acceptance required before enabling.
+    structured_material_enabled: bool = False  # Versioned v3 candidate; keep old parser readable during rollout.
+    reranker_model_dir: Path = Path(__file__).resolve().parent / ".cache/models/bge-reranker-v2-m3"
+    reranker_device: Literal["auto", "cpu", "cuda"] = "auto"
+    web_search_enabled: bool = False  # Enable only after provider and evidence acceptance.
+    tavily_api_key: str = Field(default="", repr=False)
+    web_search_daily_credits: int = Field(default=30, ge=0, le=10000)
+    web_search_monthly_credits: int = Field(default=300, ge=0, le=100000)
 
     # ── 知识库 ────────────────────────────────────────────
     knowledge_search_top_k: int = 5
@@ -171,9 +182,12 @@ class Settings(BaseSettings):
     material_cleanup_interval_seconds: int = Field(default=21600, ge=60, le=604800)
     material_parse_execution_mode: Literal["inline", "sandbox"] = "inline"
     material_sandbox_dir: Path = Path("data/material-sandbox")
-    material_parse_timeout_seconds: int = Field(default=120, ge=5, le=1800)
+    material_parse_timeout_seconds: int = Field(default=600, ge=5, le=1800)
     material_parse_result_max_bytes: int = Field(
         default=2 * 1024 * 1024, ge=1024, le=20 * 1024 * 1024
+    )
+    material_index_result_max_bytes: int = Field(
+        default=64 * 1024 * 1024, ge=1024, le=128 * 1024 * 1024
     )
     allowed_upload_types: list[str] = [
         "application/pdf",
@@ -183,6 +197,7 @@ class Settings(BaseSettings):
         "text/x-csrc",
         "text/x-java-source",
         "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     ]
     artifact_store_backend: Literal["local", "minio"] = "local"
     artifact_store_dir: Path = Path("data/artifacts")
@@ -229,6 +244,8 @@ class Settings(BaseSettings):
     task_worker_max_attempts: int = Field(default=3, ge=1, le=10)
     task_retry_base_seconds: float = Field(default=5.0, ge=0.1, le=3600)
     task_retry_max_seconds: float = Field(default=300.0, ge=0.1, le=86400)
+    external_sync_enabled: bool = True
+    external_sync_scheduler_seconds: int = Field(default=3600, ge=60, le=86400)
 
     # ── 认证 ──────────────────────────────────────────────
     # 本地/既有测试默认兼容匿名模式；Compose 生产入口显式开启。

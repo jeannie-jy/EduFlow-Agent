@@ -1,0 +1,97 @@
+{
+  "schema_version": "visual-evidence-two-mode-development-execution-v1",
+  "revision": "957cfc88b71e1462c1fd6fa3d60f71c2655eb092",
+  "suite_sha256": "867184a63e0fad1fa1b6fa74bef79e3dd3aeca9fd9dd1dbab130e33880155b87",
+  "suite_path": "tmp\\teaching-visual-evidence-export-development-20261030\\suite.json",
+  "allocation_proposal_sha256": "9183918e9780aebf83f6653a12c426705130c10c91b0a44ffb42ae3639b6d1f8",
+  "authorization_ledger_relative_path": "tmp\\rag-teaching-additional-20261029\\authorization-additional-50cny.sqlite3",
+  "authorization_ledger_sha256_before": "7337a16c6252ed0d4ec4c0432420b122351ac2b5aaf128ace1fd2bbd448b735c",
+  "original_ledger_sha256": "0b480f69fee30c2695954851dc87dca88956b5fa89852dade950f922837df469",
+  "allocation_policy": "visual-evidence-export-development-20261030",
+  "allocation_changes": true,
+  "transfer_cny": "2.00",
+  "transfer_from": "baseline",
+  "transfer_to": "development",
+  "accounting_before": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 28.1094015,
+    "remaining_cny": {
+      "baseline": 10.443807,
+      "candidate": 4.063766,
+      "development": 0.436844,
+      "embedding": 2.9461815,
+      "reserve": 4.0
+    }
+  },
+  "remaining_allowances_after_cny": {
+    "baseline": "8.443807",
+    "candidate": "4.063766",
+    "development": "2.436844",
+    "embedding": "2.9461815",
+    "reserve": "4.0"
+  },
+  "modes": [
+    {
+      "mode": "baseline",
+      "stage": "development",
+      "attempts": 1,
+      "hard_cap_including_embedding_cny": "0.90"
+    },
+    {
+      "mode": "candidate",
+      "stage": "development",
+      "attempts": 1,
+      "hard_cap_including_embedding_cny": "1.50"
+    }
+  ],
+  "case_order": [
+    "dev_bfs_parallel_boundary",
+    "dev_bubble_recursive_scope",
+    "dev_dijkstra_condition_scope"
+  ],
+  "cases_per_mode": 3,
+  "total_hard_cap_including_embedding_cny": "2.40",
+  "additional_authorization_cny": "0",
+  "network": false,
+  "automatic_reruns": 0,
+  "authorization_granted": false,
+  "allocation_applied": false,
+  "provider_calls": 0,
+  "requires_explicit_execution_approval": true,
+  "full_worst_case_envelope_covered": false,
+  "completion_guaranteed": false,
+  "partial_run_is_not_acceptance": true,
+  "independent_acceptance": false,
+  "exposed_sources_only": true,
+  "default_flags_changed": false,
+  "visual_review_change": "Candidate only: at most one extra source-visual advisory call per newly generated lesson; same frozen provider/model, max_attempts=1, existing quota/CNY reservation. Unsupported/uncertain or unavailable visual content is suppressed; facts remain and complete export is blocked. Baseline disabled path unchanged.",
+  "offline_validation": {
+    "integrated_tests_passed": 293,
+    "transport_regression_tests_passed": 218,
+    "export_boundary_tests_passed": 229,
+    "export_boundary_tests_skipped": 1,
+    "ruff_passed": true,
+    "warning": "Existing Connection._cancel unawaited warning observed in combined suite.",
+    "manual_verdict_replay_proves_only_veto_mechanics": true,
+    "real_visual_reviewer_accuracy_verified": false
+  },
+  "review_required": "Inspect real visual review input binding, actual source support and full 9+ frame playback; require no unsupported formulas, all constructed values visibly identified and no fake complete status after budget stop. Workflow return alone does not pass.",
+  "prior_authorization_consumed": "Prior one-CNY attempt ended: 0.6286965 CNY conservative, third case budget-stopped. No reuse of that single approval.",
+  "stop_rules": "Each mode once in order. Normal incomplete baseline may be followed by candidate once. Infrastructure/configuration or pricing mismatch stops execution until diagnosis. Per-request reservation; insufficient balance stops the mode; no automatic retry or supplemental run.",
+  "credential_material_id": "792a0e2c-0b53-479f-ac89-fe4fa845a2e2",
+  "environment_readiness_sha256": "8268678611d2dde84b8817c11c6091bd0765d51696b47e60b75858911ef7293a",
+  "pricing_checked_at_utc_date": "2026-10-29",
+  "pricing": {
+    "peak_generation_usd_per_million_input": "0.30",
+    "peak_generation_usd_per_million_output": "1.20",
+    "conservative_cny_per_usd": "10",
+    "embedding_cny_per_million_input": "0.5",
+    "sources": [
+      "https://api-docs.deepseek.com/quick_start/pricing/",
+      "https://help.aliyun.com/zh/model-studio/text-embedding-v4"
+    ],
+    "execution_date_recheck_required": true
+  }
+}

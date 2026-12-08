@@ -1,0 +1,697 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "c08b40d3229c086e0635dc187a1b531410b3d629b1a89f54f2d00baf79fe1968",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "..  Copyright (C)  Brad Miller, David Ranum\n    This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License. To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/.\n\n\nThe Bubble Sort\n~~~~~~~~~~~~~~~\n\nThe **bubble sort** makes multiple passes through a list. It compares\nadjacent items and exchanges those that are out of order. Each pass\nthrough the list places the next largest value in its proper place. In\nessence, each item bubbles up to the location where it belongs.\n\n:ref:`Figure 1 <fig_bubblepass>` shows the first pass of a bubble sort. The shaded\nitems are being compared to see if they are out of order. If there are\n:math:`n` items in the list, then there are :math:`n-1` pairs of items that\nneed to be compared on the first pass. It is important to note that once\nthe largest value in the list is part of a pair, it will continually be\nmoved along until the pass is complete.\n\n.. _fig_bubblepass:\n\n.. figure:: Figures/bubblepass.png\n   :align: center\n\n   Figure 1: Bubble Sort: The First Pass\n\n\nAt the start of the second pass, the largest value is now in place.\nThere are :math:`n-1` items left to sort, meaning that there will be\n:math:`n-2` pairs. Since each pass places the next largest value in\nplace, the total number of passes necessary will be :math:`n-1`. After\ncompleting the :math:`n-1` passes, the smallest item must be in the\ncorrect position with no further processing required. :ref:`ActiveCode 1 <lst_bubble>`\nshows the complete ``bubble_sort`` function. It takes the list as a\nparameter and modifies it by exchanging items as necessary.\n\nThe exchange operation, sometimes called a *swap*, is slightly different\nin Python than in most other programming languages. Typically, swapping\ntwo elements in a list requires a temporary variable (an\nadditional memory location). A code fragment such as\n\n::\n\n    temp = a_list[i]\n    a_list[i] = a_list[j]\n    a_list[j] = temp\n\nwill exchange the :math:`i`-th and :math:`j`-th items in the list. Without the\ntemporary storage, one of the values would be overwritten.\n\nIn Python, it is possible to perform simultaneous assignment. The\nstatement ``a, b = b, a`` will result in two assignment statements being\ndone at the same time (see :ref:`Figure 2 <fig_pythonswap>`). Using simultaneous\nassignment, the exchange operation can be done in one statement.\n\nLines 5--7 in :ref:`ActiveCode 1 <lst_bubble>` perform the exchange of the :math:`i` and\n:math:`(i+1)`-th items using the three-step procedure described\nearlier. Note that we could also have used the simultaneous assignment\nto swap the items.\n\n.. _fig_pythonswap:\n\n.. figure:: Figures/swap.png\n   :align: center\n\n   Figure 2: Exchanging Two Values in Python\n\nThe following activecode example shows the complete ``bubble_sort`` function working on the list\nshown above.\n\n\n\n.. activecode:: lst_bubble\n    :caption: The Bubble Sort Implementation\n\n    def bubble_sort(a_list):\n        for i in range(len(a_list) - 1, 0, -1):\n            for j in range(i):\n                if a_list[j] > a_list[j + 1]:\n                    temp = a_list[j]\n                    a_list[j] = a_list[j + 1]\n                    a_list[j + 1] = temp\n\n\n    a_list = [54, 26, 93, 17, 77, 31, 44, 55, 20]\n    bubble_sort(a_list)\n    print(a_list)\n\nThe following animation shows ``bubble_sort`` in action.\n\n.. animation:: bubble_anim\n   :modelfile: sortmodels.js\n   :viewerfile: sortviewers.js\n   :model: BubbleSortModel\n   :viewer: BarViewer\n\n.. For more detail, CodeLens 1 allows you to step through the algorithm.\n..\n.. .. codelens:: bubbletrace\n..     :caption: Tracing the Bubble Sort\n..\n..     def bubble_sort(a_list):\n..         for i in range(len(a_list) - 1, 0, -1):\n..             for j in range(i):\n..                 if a_list[j] > a_list[j + 1]:\n..                     temp = a_list[j]\n..                     a_list[j] = a_list[j + 1]\n..                     a_list[j + 1] = temp\n..\n..\n..     a_list = [54, 26, 93, 17, 77, 31, 44, 55, 20]\n..     bubble_sort(a_list)\n..     print(a_list)\n                    \n\nTo analyze the bubble sort, we should note that regardless of how the\nitems are arranged in the initial list, :math:`n - 1` passes will be\nmade to sort a list of size :math:`n`. :ref:`Table 1 <tbl_bubbleanalysis>` shows the number\nof comparisons for each pass. The total number of comparisons is the sum\nof the first :math:`n - 1` integers. Recall that the sum of the first\n:math:`n` integers is :math:`\\frac{1}{2}n^{2} + \\frac{1}{2}n`. The sum of\nthe first :math:`n - 1` integers is\n:math:`\\frac{1}{2}n^{2} + \\frac{1}{2}n - n`, which is\n:math:`\\frac{1}{2}n^{2} - \\frac{1}{2}n`. This is still\n:math:`O(n^{2})` comparisons. In the best case, if the list is already\nordered, no exchanges will be made. However, in the worst case, every\ncomparison will cause an exchange. On average, we exchange half of the\ntime.\n\n.. _tbl_bubbleanalysis:\n\n.. table:: **Table 1: Comparisons for Each Pass of Bubble Sort**\n\n    ================= ==================\n    **Pass**          **Comparisons**\n    ================= ==================\n             1         :math:`n-1`\n             2         :math:`n-2`\n             3         :math:`n-3`\n             ...       ...\n       :math:`n-1`     :math:`1`\n    ================= ==================\n\n\nA bubble sort is often considered the most inefficient sorting method\nsince it must exchange items before the final location is known. These\n“wasted” exchange operations are very costly. However, because the\nbubble sort makes passes through the entire unsorted portion of the\nlist, it has the capability to do something most sorting algorithms\ncannot. In particular, if during a pass there are no exchanges, then we\nknow that the list must be sorted. A bubble sort can be modified to stop\nearly if it finds that the list has become sorted. This means that for\nlists that require just a few passes, a bubble sort may have an\nadvantage in that it will recognize the sorted list and stop.\n:ref:`ActiveCode 2 <lst_shortbubble>` shows this modification, which is often referred\nto as the **short bubble**.\n\n\n.. activecode:: lst_shortbubble\n    :caption: The Short Bubble Sort Implementation\n\n    def bubble_sort_short(a_list):\n        for i in range(len(a_list) - 1, 0, -1):\n            exchanges = False\n            for j in range(i):\n                if a_list[j] > a_list[j + 1]:\n                    exchanges = True\n                    a_list[j], a_list[j + 1] = a_list[j + 1], a_list[j]\n            if not exchanges:\n                break\n\n\n    a_list = [20, 30, 40, 90, 50, 60, 70, 80, 100, 110]\n    bubble_sort_short(a_list)\n    print(a_list)\n    \n.. Finally, here is ``bubble_sort_short`` in CodeLens (CodeLens 2)..\n..\n.. .. codelens:: shortbubbletrace\n..     :caption: Tracing the Short Bubble Sort\n..\n..     def bubble_sort_short(a_list):\n..         for i in range(len(a_list) - 1, 0, -1):\n..             exchanges = False\n..             for j in range(i):\n..                 if a_list[j] > a_list[j + 1]:\n..                     exchanges = True\n..                     a_list[j], a_list[j + 1] = a_list[j + 1], a_list[j]\n..             if not exchanges:\n..                 break\n..\n..\n..     a_list = [20, 30, 40, 90, 50, 60, 70, 80, 100, 110]\n..     bubble_sort_short(a_list)\n..     print(a_list)\n \n.. admonition:: Self Check\n\n   .. mchoice:: question_sort_1\n       :correct: b\n       :answer_a: [1, 9, 19, 7, 3, 10, 13, 15, 8, 12]\n       :answer_b: [1, 3, 7, 9, 10, 8, 12, 13, 15, 19]\n       :answer_c: [1, 7, 3, 9, 10, 13, 8, 12, 15, 19]\n       :answer_d: [1, 9, 19, 7, 3, 10, 13, 15, 8, 12]\n       :feedback_a:  This answer represents three swaps.  A pass means that you continue swapping all the way to the end of the list.\n       :feedback_b:  Very Good\n       :feedback_c: A bubble sort contines to swap numbers up to index position passnum.  But remember that passnum starts at the length of the list - 1.\n       :feedback_d: You have been doing an insertion sort, not a bubble sort.\n\n       Suppose you have the following list of numbers to sort: <br>\n       [19, 1, 9, 7, 3, 10, 13, 15, 8, 12] which list represents the partially sorted list after three complete passes of bubble sort?\n \n",
+      "blocks": [
+        {
+          "block_id": "a55b6bae7887f2ac4632416bcbaafd3bd8da9d11f79e6b79f40596b6fd871d09",
+          "kind": "metadata",
+          "start": 0,
+          "end": 249,
+          "heading_path": [],
+          "parent_key": "7c3c0025dd46d63b60ca4778b26db3eaeed1d32a1b0d4fba58975efe5083ec7e",
+          "indexable": false
+        },
+        {
+          "block_id": "fc239c4d3b47db1cf9430c1ddbfac2604c14ebcd39fe37f6bddddfd83046bfa6",
+          "kind": "heading",
+          "start": 252,
+          "end": 283,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "0a566d4bd5dba16453caa87256478b49797cb548f6f05adf5eecb63d98f68ef9",
+          "kind": "paragraph",
+          "start": 285,
+          "end": 557,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "41ed127a9410818093c92db6f702b82cae6b6d69107a3456610db4ccc2d1244d",
+          "kind": "paragraph",
+          "start": 559,
+          "end": 973,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "a3d110c9a046fe0aa857ff98e0f93661f2c677b111fa98240372a9053d10abe2",
+          "kind": "metadata",
+          "start": 975,
+          "end": 994,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "a77f39ad77dd746e86df0dcb655c57feadc4aae9675b4e4a592b7ae6910297f3",
+          "kind": "directive",
+          "start": 996,
+          "end": 1090,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false,
+          "dependency": {
+            "kind": "figure",
+            "target": "Figures/bubblepass.png",
+            "status": "missing"
+          }
+        },
+        {
+          "block_id": "30caa9011c673fdb28e1fd1739546d6ea0adbd67faf698a5f095228d5c96f3ec",
+          "kind": "paragraph",
+          "start": 1093,
+          "end": 1651,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "4c26de83335d076155e559b00b63b2725ad66f7c971e61719c73abc7ae22a883",
+          "kind": "paragraph",
+          "start": 1653,
+          "end": 1907,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "065f5e11c2636708344e3756fab38ee1614bc063aaf9ff866c51a481bf7e5782",
+          "kind": "paragraph",
+          "start": 1909,
+          "end": 1911,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "2a4d74a1d85ca64d56a9223cecb9bf94d5fcfcfa3515d4880797bece225ae0d6",
+          "kind": "paragraph",
+          "start": 1913,
+          "end": 1980,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "2d8b67f4748b04052559224d9636f40d521f3d7d74ddfe4988e38e31a16f054e",
+          "kind": "paragraph",
+          "start": 1982,
+          "end": 2119,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "e06e8356e151677d47acaffe82bd980154622adefca0f1f4e61deb39855b067b",
+          "kind": "paragraph",
+          "start": 2121,
+          "end": 2405,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "3176d85a0fbffcb56a12c25a0ae57c94a784e4e01d799ec8c8704bdd34e6aabf",
+          "kind": "paragraph",
+          "start": 2407,
+          "end": 2649,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "feea678ac66ec9ce6d3fb7c1ac436a228d457cd0070162f9e56aa5024af46872",
+          "kind": "metadata",
+          "start": 2651,
+          "end": 2670,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "602e3c22760e87c8e012b625dddb40d0a37aff9a7282377c9543d5dc3f7c860a",
+          "kind": "directive",
+          "start": 2672,
+          "end": 2764,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false,
+          "dependency": {
+            "kind": "figure",
+            "target": "Figures/swap.png",
+            "status": "missing"
+          }
+        },
+        {
+          "block_id": "9022cc2d44df0309fbd0044fa7e1a21af029d65ff05bf1fb2fd41b3edb03d2f2",
+          "kind": "paragraph",
+          "start": 2766,
+          "end": 2875,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "67c7755097a80e6fb43de5ce82f122bb9bdcb955a365d8391850e95239587628",
+          "kind": "metadata",
+          "start": 2879,
+          "end": 3323,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "ee624931ad579c7af97c6cd454dcedbd1e40ce46ca2394bcaa231192fa31198a",
+          "kind": "paragraph",
+          "start": 3325,
+          "end": 3381,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "ceb3284c7a04b3561cf7f9ef219c77e0130a364c639519eb30cd0ccdf08f75ee",
+          "kind": "metadata",
+          "start": 3383,
+          "end": 3518,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "e07416519e0ec7bdf4b96a70a6015ac708b5ba3c686ad769ecbe14e2c63e7171",
+          "kind": "metadata",
+          "start": 3520,
+          "end": 3592,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "be4483df55b623166d590319273f1478af077fcea536d024a2f0f868f51a487d",
+          "kind": "metadata",
+          "start": 3593,
+          "end": 3595,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "d6136b55940fa4da81da223bd4f714c9c17e98ecabb1077e4d9eea6388347288",
+          "kind": "metadata",
+          "start": 3596,
+          "end": 3624,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "bcca4902727f7b43ff127e181d97c07005baa48d2acd7442ccacfc6499047835",
+          "kind": "metadata",
+          "start": 3625,
+          "end": 3665,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "792464f8e297ab7bb0348ccdc66b61a5d31857d0bd9b20b534a69d713cafa502",
+          "kind": "metadata",
+          "start": 3666,
+          "end": 3668,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "a696161f62258a0a8f1492fa1e7d0a71073907ed66fb0f0e6cfc14d2f8d07568",
+          "kind": "metadata",
+          "start": 3669,
+          "end": 3700,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "25329a1c8e571bd030afe5e648840b8122dea155e2e1957a17f5f00c48f2d083",
+          "kind": "metadata",
+          "start": 3701,
+          "end": 3751,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "fc9821d5aae6ff3c8af6442f4f973bdc3ea2f923e36ef349cea5cd86d9700c5a",
+          "kind": "metadata",
+          "start": 3752,
+          "end": 3785,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "a1b200906d5d9177933aae6ec043847510146c48fbabb5d7847f91db2c385089",
+          "kind": "metadata",
+          "start": 3786,
+          "end": 3834,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "816307f4021a8f93fd244872e4626a6bb5288d4e32acafadb3022391cc628545",
+          "kind": "metadata",
+          "start": 3835,
+          "end": 3874,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "7b0b61a7f69f8ffea26bc0d14efba9d5929dd0a028bbad5d81fc54a0b8dc2cfb",
+          "kind": "metadata",
+          "start": 3875,
+          "end": 3923,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "4d493e5d75be60794a23fe464fa448f67687ff20bc8993aaa52a7fcca6d743b1",
+          "kind": "metadata",
+          "start": 3924,
+          "end": 3967,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "45da8b29a1a2480bb6f1aaaaf9a0d8fab94ee67f7d873d74cdeaafcb143012eb",
+          "kind": "metadata",
+          "start": 3968,
+          "end": 3970,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "246e7bbbca86f203a3b40b3316f92e1e50c75dc28c1f1289f1d376e869350e6a",
+          "kind": "metadata",
+          "start": 3971,
+          "end": 3973,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "16f6a00a771ad3ca81159b3386ae0a38229dd305a7c7eefe437fc26c15d8f0f8",
+          "kind": "metadata",
+          "start": 3974,
+          "end": 4026,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "484a4824f2d4608b4ef56f18086b18da205634b0db49188b8b28ce67aa67b892",
+          "kind": "metadata",
+          "start": 4027,
+          "end": 4053,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "59ca73e74f419fef61cae84d0bbb4d56c1830dec330dbbd36a279ecd9bc9f496",
+          "kind": "metadata",
+          "start": 4054,
+          "end": 4095,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "65924e46b3bb48930283034a45fe1ef577124d48e86a1d2b0a60f1ba5df01b36",
+          "kind": "paragraph",
+          "start": 4097,
+          "end": 4907,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "976cf798502beaf19624656a321dfee5a2e3239fb96c099d4d8e6551097dbd47",
+          "kind": "metadata",
+          "start": 4909,
+          "end": 4932,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "627fbb4fc23799b1de43d0cfbcc02f2e86a135f2084df4eb1a4256c1f200671a",
+          "kind": "metadata",
+          "start": 4934,
+          "end": 5325,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "241ff8e2bb6526b10e0f3438142a28796e8f7c0b30e53e7ad30b8398873b2239",
+          "kind": "paragraph",
+          "start": 5328,
+          "end": 6128,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": true
+        },
+        {
+          "block_id": "fe88eb8bcaed6ee54445e59c1534ce29ae0074f29d1a4d109fce6f3126bb5241",
+          "kind": "metadata",
+          "start": 6131,
+          "end": 6676,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "09f35b09523fc1d9c4c1235d27a553c4dff6630b42b5c4552589a422064ec54a",
+          "kind": "metadata",
+          "start": 6677,
+          "end": 6745,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "bbe69197e46414e775e05d8c1dcae1860e920ea337a093c642b1b0cd1e4d6660",
+          "kind": "metadata",
+          "start": 6746,
+          "end": 6748,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "6c4a71bdf4cff88b82c6eaa673d8a2a5c63deea51da492bebc7f5de1a37def0f",
+          "kind": "metadata",
+          "start": 6749,
+          "end": 6782,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "273567e39e31427893608136c3947d88eb7bf820534c0d8edbc2b6125ba377e5",
+          "kind": "metadata",
+          "start": 6783,
+          "end": 6829,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "df7b8c30029b30eca6689f0f90280f135c166ebbe4c344a0206be5b42b8ec551",
+          "kind": "metadata",
+          "start": 6830,
+          "end": 6832,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "5ec5c6aa32496a7ff0c9c8f4a32e1fa412999374c0a0480f8894b75dab3c1234",
+          "kind": "metadata",
+          "start": 6833,
+          "end": 6870,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "1697534fca31ee176361fca17599c50ddf41f9ec2a500b14632dca4a4efc7a19",
+          "kind": "metadata",
+          "start": 6871,
+          "end": 6921,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "b564620f7a6dea3433c68ee0bbed021a128064afb44db2f5e30fbd102bd5eedc",
+          "kind": "metadata",
+          "start": 6922,
+          "end": 6954,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "76bedc6567f9b8c1a416e1cab5964ffdc96c2e5dcd15c2bfeff3f1844579b9bc",
+          "kind": "metadata",
+          "start": 6955,
+          "end": 6988,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "1088d93dbc01256be1d36b7359c0b1bc77092b6381e549c4a73685f69dc37d4a",
+          "kind": "metadata",
+          "start": 6989,
+          "end": 7037,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "507f84da432385798e810e86213f8faad11d7810ced5ed43734c8cd2244614f7",
+          "kind": "metadata",
+          "start": 7038,
+          "end": 7077,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "a9224cf102657fd6ab04b9e521e5193d5254f445d8e8354c59d35e5141283971",
+          "kind": "metadata",
+          "start": 7078,
+          "end": 7152,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "52b7cf14dc5f6d0eb4f4cc9211606c5d126d56febc955ae3bf8099f61d4f24bc",
+          "kind": "metadata",
+          "start": 7153,
+          "end": 7185,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "137eb3061d13f7fde1057358b42c6d58e8c8c9e53b12578a4c90918fca7bc952",
+          "kind": "metadata",
+          "start": 7186,
+          "end": 7210,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "2bc33f972b7ab81e5f3f4196a6228eb6e185559c0069bdd81932a508f5eb2e1d",
+          "kind": "metadata",
+          "start": 7211,
+          "end": 7213,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "8ffd1a6b023fe775951a69b99dca81b29e1ca4d3dc2981a8faf6898053a4aee8",
+          "kind": "metadata",
+          "start": 7214,
+          "end": 7216,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "68d52c2b551de3ee7fef68ffe750bba503edf396f1caa29a0f2c0f44056a6e0b",
+          "kind": "metadata",
+          "start": 7217,
+          "end": 7275,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "081c8cbde1a560ff9226ae2832d02d1287d1f23f3ecc9950b00969948fc33e21",
+          "kind": "metadata",
+          "start": 7276,
+          "end": 7308,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "86df019040a5f384fd068e4d8035bb6ae1f3ef33fce1d1c90b82a869198df655",
+          "kind": "metadata",
+          "start": 7309,
+          "end": 7331,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        },
+        {
+          "block_id": "bb3263f6a2be669736d47604a1f03bd756f3eb28214726e2af3ce4faaa47a6db",
+          "kind": "metadata",
+          "start": 7332,
+          "end": 8229,
+          "heading_path": [
+            "The Bubble Sort"
+          ],
+          "parent_key": "534e33e8739b5a7a5fe384e86e4856df36749a127aa7495839c7b334d6c65c21",
+          "indexable": false
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "dependency_missing:figure:Figures/bubblepass.png",
+    "dependency_missing:figure:Figures/swap.png"
+  ],
+  "total_chars": 8230
+}

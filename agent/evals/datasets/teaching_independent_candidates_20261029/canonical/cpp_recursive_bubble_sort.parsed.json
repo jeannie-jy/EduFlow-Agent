@@ -1,0 +1,213 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "68734c2c768aa0c8ecff77c800f044054a7b5d05cf206bd91817622e404488a5",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "/**\n * @file\n * @author [Aditya Prakash](https://adityaprakash.tech)\n * @brief This is an implementation of a recursive version of the [Bubble sort\n algorithm](https://www.geeksforgeeks.org/recursive-bubble-sort/)\n *\n * @details\n * The working principle of the Bubble sort algorithm.\n\n * Bubble sort is a simple sorting algorithm used to rearrange a set of\n ascending or descending order elements.\n * Bubble sort gets its name from the fact that data \"bubbles\" to the top of the\n dataset.\n\n * ### Algorithm\n\n * What is Swap?\n\n * Swapping two numbers means that we interchange their values.\n * Often, an additional variable is required for this operation.\n * This is further illustrated in the following:\n\n * void swap(int x, int y){\n *     int z = x;\n *     x = y;\n *     y = z;\n * }\n\n * The above process is a typical displacement process.\n * When we assign a value to x, the old value of x is lost.\n * That's why we create a temporary variable z to store the initial value of x.\n * z is further used to assign the initial value of x to y, to complete\n swapping.\n\n * Recursion\n\n * While the recursive method does not necessarily have advantages over\n iterative\n * versions, but it is useful to enhance the understanding of the algorithm and\n * recursion itself. In Recursive Bubble sort algorithm, we firstly call the\n * function on the entire array, and for every subsequent function call, we\n exclude\n * the last element. This fixes the last element for that sub-array.Formally,\n for\n * `ith` iteration, we consider elements up to n-i, where n is the number of\n * elements in the array. Exit condition: n==1; i.e. the sub-array contains only\n * one element.\n\n * Complexity\n * Time complexity: O(n) best case; O(n²) average case; O(n²) worst case\n * Space complexity: O(n)\n\n * We need to traverse the array `n * (n-1)` times. However, if the entire array\n is\n * already sorted, then we need to traverse it only once. Hence, O(n) is the\n best case\n * complexity\n*/\n\n#include <algorithm>  /// for std::is_sorted\n#include <cassert>    /// for assert\n#include <cstdint>\n#include <iostream>   /// for IO operations\n#include <vector>     /// for std::vector\n\n/**\n * @namespace sorting\n * @brief Sorting algorithms\n */\nnamespace sorting {\n\n/**\n * @brief This is an implementation of the recursive_bubble_sort. A vector is\n * passed to the function which is then dereferenced, so that the changes are\n * reflected in the original vector. It also accepts a second parameter of\n * type `int` and name `n`, which is the size of the array.\n *\n * @tparam T type of data variables in the array\n * @param nums our array of elements.\n * @param n size of the array\n */\ntemplate <typename T>\nvoid recursive_bubble_sort(std::vector<T> *nums, uint64_t n) {\n    if (n == 1) {  //!< base case; when size of the array is 1\n        return;\n    }\n\n    for (uint64_t i = 0; i < n - 1; i++) {  //!< iterating over the entire array\n        //!< if a larger number appears before the smaller one, swap them.\n        if ((*nums)[i] > (*nums)[i + 1]) {\n            std::swap((*nums)[i], (*nums)[i + 1]);\n        }\n    }\n\n    //!< calling the function after we have fixed the last element\n    recursive_bubble_sort(nums, n - 1);\n}\n}  // namespace sorting\n\n/**\n * @brief Self-test implementations\n * @returns void\n */\nstatic void test() {\n    // 1st example. Creating an array of type `int`.\n    std::cout << \"1st test using `int`\\n\";\n    const uint64_t size = 6;\n    std::vector<int64_t> arr;\n    // populating the array\n    arr.push_back(22);\n    arr.push_back(46);\n    arr.push_back(94);\n    arr.push_back(12);\n    arr.push_back(37);\n    arr.push_back(63);\n    // array populating ends\n\n    sorting::recursive_bubble_sort(&arr, size);\n    assert(std::is_sorted(std::begin(arr), std::end(arr)));\n    std::cout << \" 1st test passed!\\n\";\n    // printing the array\n    for (uint64_t i = 0; i < size; i++) {\n        std::cout << arr[i] << \", \";\n    }\n    std::cout << std::endl;\n\n    // 2nd example. Creating an array of type `double`.\n    std::cout << \"2nd test using doubles\\n\";\n    std::vector<double> double_arr;\n\n    // populating the array\n    double_arr.push_back(20.4);\n    double_arr.push_back(62.7);\n    double_arr.push_back(12.2);\n    double_arr.push_back(43.6);\n    double_arr.push_back(74.1);\n    double_arr.push_back(57.9);\n    // array populating ends\n\n    sorting::recursive_bubble_sort(&double_arr, size);\n    assert(std::is_sorted(std::begin(double_arr), std::end(double_arr)));\n    std::cout << \" 2nd test passed!\\n\";\n    // printing the array\n    for (uint64_t i = 0; i < size; i++) {\n        std::cout << double_arr[i] << \", \";\n    }\n    std::cout << std::endl;\n}\n\n/**\n * @brief Main function\n * @returns 0 on exit\n */\nint main() {\n    test();  // run self-test implementations\n    return 0;\n}\n",
+      "blocks": [
+        {
+          "block_id": "2aa30855f1f784758f481726072144507e0e36d7960ab7fe65d28ac58c499e78",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 283,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "cbf70762f42f77ae06221aae3f603fffc500f1e8775e228b94d95b12793e10d0",
+          "kind": "paragraph",
+          "start": 285,
+          "end": 488,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "f059b9bbae12b1a8081b505f57f295e6b9b4b49e0f56b84f068d7ff38a54bf7a",
+          "kind": "paragraph",
+          "start": 490,
+          "end": 506,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "4988ebcca562b4a296ee3f961cf29cd45ec12a6f74ee94b049caf068ed001925",
+          "kind": "paragraph",
+          "start": 508,
+          "end": 524,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "0d7317a78cd475e013b1df9376ee82519e5f20214d15cfe0b7abca5865aa86cd",
+          "kind": "paragraph",
+          "start": 526,
+          "end": 703,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "dfa3f2c7881c1d3dd5f44ad852682a46b6becc20ec051ec43ba76a8ce26eaed3",
+          "kind": "paragraph",
+          "start": 705,
+          "end": 783,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "e702a35bdf24206d87005c555136838b5db8cab8de0c4544576b217648d78592",
+          "kind": "paragraph",
+          "start": 785,
+          "end": 1063,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "1f3c01c57e71647b4c6b9fe0ba52c1e5aa74580296d833dee317f9d6038582cc",
+          "kind": "paragraph",
+          "start": 1065,
+          "end": 1077,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "03173957ec0f7bf64eea9cedab17523a91b7f105a42fcd7d330229dc765d7908",
+          "kind": "paragraph",
+          "start": 1079,
+          "end": 1660,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "eb55cc9e3bf04ce6749c1192389eec4c6c36ef15bab405bc26639c3592181136",
+          "kind": "paragraph",
+          "start": 1662,
+          "end": 1774,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "435cd8caae3c7c7df579ca0a91d3ab02c5b1a58acd6c2ebcd1a44bbe33d57f9a",
+          "kind": "paragraph",
+          "start": 1776,
+          "end": 1965,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "5f9f8fb229c3cc1f72b1999c06a687b285a392aac758576b5db98289c4b3d885",
+          "kind": "paragraph",
+          "start": 1967,
+          "end": 2153,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "e787b793ae6a418347fd4d2f3425a9c7847a8e8b282dfe4b9aafbc3f48e48811",
+          "kind": "paragraph",
+          "start": 2155,
+          "end": 2233,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "a25dde96d02b9d21c4441e3b198555bcab9e4d846bfd0331325cfe21c0556f13",
+          "kind": "paragraph",
+          "start": 2235,
+          "end": 2823,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "9118a1bdf5d9bbdc611ce03e3085a7d8dea082d99db60f1781cbd731a8a32c2b",
+          "kind": "paragraph",
+          "start": 2825,
+          "end": 3090,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "9b2fba0a38688319ef04563c0dc881d7b719649bbdd83db65363b02c33d4c3f0",
+          "kind": "paragraph",
+          "start": 3092,
+          "end": 3224,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "c3900a09763d4ecb1f9d688d7dd2b1a49b3557c57a7d8203761f4a19f8bc7f7f",
+          "kind": "paragraph",
+          "start": 3226,
+          "end": 3657,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "110fdcbc0c7523306f8da7173953a4a81adb337d4b993f7606d8b5eea78dfc5d",
+          "kind": "paragraph",
+          "start": 3659,
+          "end": 3945,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "f53a13ebb3837b178145da6e424466fdd8b24f0e171bee994409f7548e10c01c",
+          "kind": "paragraph",
+          "start": 3947,
+          "end": 4083,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "171b49ce2f2f17e796cffd0632c0a2b4f3e90e6f952dccaced62036cb3dd9554",
+          "kind": "paragraph",
+          "start": 4085,
+          "end": 4333,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "09525b8b49c1794f42f5c37d8cfd3be0fbd5fa3e1f6e6f8cb63cf7acdca6e16e",
+          "kind": "paragraph",
+          "start": 4335,
+          "end": 4651,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        },
+        {
+          "block_id": "9b8deb198c7fa0661981bed44830402752094dac9eb29821ce40cbe7d19b379e",
+          "kind": "paragraph",
+          "start": 4653,
+          "end": 4781,
+          "heading_path": [],
+          "parent_key": "c5888ee96f90fe55525b94074343be9079ce9491f8e8e988ae511835f1004980",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 4782
+}

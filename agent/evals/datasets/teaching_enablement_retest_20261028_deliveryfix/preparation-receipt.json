@@ -1,0 +1,29 @@
+{
+  "schema_version": "agentic-enablement-development-preparation-v1",
+  "suite_sha256": "a56cd2aa266f936ccfde9402e13a704583c14878e567ff4e22b58203f05a1571",
+  "previous_suite_sha256": "3f92a0f85fce09d50c3b713e7803d36f6b00e4b281ce8812b1d5243ecd80ef6d",
+  "revision": "35f8de085e579f7bc1362c7cbb11eb90a40a9354",
+  "tasks_sources_model_config_and_constraints_unchanged": true,
+  "changes_since_prior_run": [
+    "c5b1e38",
+    "c685563",
+    "35f8de0"
+  ],
+  "provider_calls": 0,
+  "ledger_mutations": 0,
+  "paid_execution_ready": false,
+  "blocked_on": "explicit_authorization_for_one_new_capped_run",
+  "offline_regression_passed": 501,
+  "ruff_passed": true,
+  "quality_acceptance_passed": false,
+  "new_independent_sources_consumed": false,
+  "external_prerequisites": {
+    "tavily_credential_configured": true,
+    "web_supplier_validation_complete": false
+  },
+  "default_flags": {
+    "agentic_rag_enabled": false,
+    "agentic_open_rag_enabled": false,
+    "web_search_enabled": false
+  }
+}

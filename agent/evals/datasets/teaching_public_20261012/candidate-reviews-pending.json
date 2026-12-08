@@ -1,0 +1,1520 @@
+{
+  "BubbleSort_p1": {
+    "artifact_sha256": "c41f19a52f3a4715465e8536ea590f35a41eb134426e39f128c3516b33916eb7",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：资料描述的是冒泡排序的逐趟遍历过程。冒泡排序每一趟遍历数组时比较相邻记录，且每趟比上一趟少看末尾一个记录。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：资料描述的是冒泡排序的逐趟遍历过程。冒泡排序每一趟遍历数组时比较相邻记录，且每趟比上一趟少看末尾一个记录。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：记录值小于紧邻前驱记录时发生交换。所需交换次数取决于记录值小于其紧邻前驱记录的频繁程度；平均情况下约一半比较会发生交换，期望交换次数为 Θ(n^2)。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：记录值小于紧邻前驱记录时发生交换。所需交换次数取决于记录值小于其紧邻前驱记录的频繁程度；平均情况下约一半比较会发生交换，期望交换次数为 Θ(n^2)。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：资料描述的是冒泡排序的逐趟遍历过程。冒泡排序每一趟遍历数组时比较相邻记录，且每趟比上一趟少看末尾一个记录。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "BubbleSort_p2": {
+    "artifact_sha256": "a4430e04114e3e875b9b08f27a0115706c56679d50ccd5ac607e26dbfb8c4ad9",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给 BubbleSort.txt 资料；适用于该资料对 Bubble Sort 的介绍性描述。资料将 Bubble Sort 定位为一种排序算法，并说明它常在入门计算机科学课程中教授给新手程序员。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_001",
+        "sentence": 2,
+        "claim": "适用前提：仅依据所给 BubbleSort.txt 资料；该标注出现在 avmetadata 的 requires 字段。资料标注学习 Bubble Sort 需要排序术语、比较与插入排序作为前置知识。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给 BubbleSort.txt 资料；该可视化脚本路径为 AV/Sorting/bubblesortS1CON.js。资料以 bubblesortS1CON 可视化呈现 Bubble Sort 的第一趟。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给 BubbleSort.txt 资料；前提是第一趟已使最大记录到达最右端。资料说明在继续第二趟时，由于最大记录已经“冒泡”到最右端，因此不需要再查看它。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：仅依据所给 BubbleSort.txt 资料；适用于该资料对完整过程的描述。资料说明 Bubble Sort 按此方式持续进行，直到整个数组被排好序。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "BubbleSort_p3": {
+    "artifact_sha256": "e2c44f6e5fdf81d3e0b818f40a50c2b3faed47fec8af5da46f915010fb17fa71",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：适用于 Bubble Sort 的逐趟遍历过程；比较对象为相邻记录；减少的是靠近末尾的记录。Bubble Sort 的每一趟后续遍历都会比较相邻记录，并且比前一趟少看末尾的一个记录。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_001",
+        "sentence": 2,
+        "claim": "适用前提：适用于第一趟已完成的情形；第一趟已把最大记录移到最右端。进入第二趟时，由于最大的记录已经“冒泡”到最右端，因此不再需要查看它。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：适用于第一趟已完成的情形；第一趟已把最大记录移到最右端。进入第二趟时，由于最大的记录已经“冒泡”到最右端，因此不再需要查看它。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：适用于 Bubble Sort 的逐趟遍历过程；比较对象为相邻记录；减少的是靠近末尾的记录。Bubble Sort 的每一趟后续遍历都会比较相邻记录，并且比前一趟少看末尾的一个记录。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：适用于逐趟减少比较范围的进行方式。Bubble Sort 按此方式持续进行，直到整个数组有序。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：适用于 Bubble Sort 的逐趟遍历过程；比较对象为相邻记录；减少的是靠近末尾的记录。Bubble Sort 的每一趟后续遍历都会比较相邻记录，并且比前一趟少看末尾的一个记录。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "BubbleSort_p4": {
+    "artifact_sha256": "d80240c81d84ee99c8617eac817de3616c4c78d8b5e9ef7580b8587cd236be1c",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：资料为 Bubble Sort 教学文本；已进行第一趟扫描且最大记录已冒泡到最右端。Bubble Sort 在第二趟时继续扫描，但由于最大记录已冒泡到最右端，因此无需再查看它。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：资料为 Bubble Sort 教学文本；已进行第一趟扫描且最大记录已冒泡到最右端。Bubble Sort 在第二趟时继续扫描，但由于最大记录已冒泡到最右端，因此无需再查看它。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：资料为 Bubble Sort 教学文本；排序过程按趟持续推进。Bubble Sort 按此方式持续进行，直到整个数组有序；第二趟并不等于整个排序结束。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：资料为 Bubble Sort 教学文本；已进行第一趟扫描且最大记录已冒泡到最右端。Bubble Sort 在第二趟时继续扫描，但由于最大记录已冒泡到最右端，因此无需再查看它。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：资料为 Bubble Sort 教学文本；排序过程按趟持续推进。Bubble Sort 按此方式持续进行，直到整个数组有序；第二趟并不等于整个排序结束。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "BubbleSort_p5": {
+    "artifact_sha256": "4c8cd98af2e56f670701357f1b5ebb93c9b1476ba88119a763a7974245f1c84e",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给 BubbleSort.txt 文档；讨论对象为文档所述的 Bubble Sort。文档将 Bubble Sort 定位为入门课程中常教的排序算法，并称其相对较慢，即使与其他常见的 Θ(n²) 排序相比也是如此。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给 BubbleSort.txt 文档；描述对象为文档展示的 Bubble Sort 可视化过程。文档以第一趟、第二趟可视化描述 Bubble Sort 过程：最大记录冒泡到最右后不再查看，并持续进行直至整个数组有序。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给 BubbleSort.txt 文档；描述对象为文档展示的 Bubble Sort 可视化过程。文档以第一趟、第二趟可视化描述 Bubble Sort 过程：最大记录冒泡到最右后不再查看，并持续进行直至整个数组有序。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：仅依据所给 BubbleSort.txt 文档；讨论对象为文档所述的 Bubble Sort。文档将 Bubble Sort 定位为入门课程中常教的排序算法，并称其相对较慢，即使与其他常见的 Θ(n²) 排序相比也是如此。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "BubbleSort_p6": {
+    "artifact_sha256": "5efe87aaa4a437b4a04bdd5dad8369f805713f5526c317cfe872c1a60f06b9f7",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给 Bubble Sort 资料；面向入门计算机科学课程语境。资料将 Bubble Sort 描述为入门计算机科学课程中常教给新手的排序算法，并称这很不幸，因为它没有任何可取之处。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给 Bubble Sort 资料；针对第一趟之后的最大记录。资料说明第一趟之后最大记录已冒泡到最右端，因此第二趟无需再查看它，Bubble Sort 如此继续直到整个数组有序。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给 Bubble Sort 资料；以整理桥牌手牌或账单堆为类比场景。资料称 Bubble Sort 并不特别直观，没有人会像使用插入排序或选择排序那样自然地想到用它来整理桥牌手牌或账单堆。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：仅依据所给 Bubble Sort 资料的元数据字段。资料元数据将排序术语、比较和插入排序列为 Bubble Sort 的前置要求。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "BubbleSort_n1": {
+    "artifact_sha256": "b5a00c5f85a1bd207b39613b18ad09a273de19791c91e5c590630f7ce8377700",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "BubbleSort_n2": {
+    "artifact_sha256": "0e1a471482de3a5e1d4a769e47d6409f3ddd9cb9416fffd6dc3af559af84a8b2",
+    "source_sha256": "8b335c1a9340dc908a267ac882bb99714a2bec3c16ef38dd627ab704ca2be594",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphTraversal_p1": {
+    "artifact_sha256": "a4801e971cbae4c7700b3bf31d1fb856136ca9cfa14bfbcef2a5bd31cb7da249",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为图遍历算法；存在一个起始顶点。BFS是第二种图遍历算法，它先检查与起始顶点相连的所有顶点，再访问距离更远的顶点。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：与DFS实现方式作对比；实现中原本使用递归栈。BFS的实现与DFS相似，区别在于用队列替代递归栈。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：讨论对象为图遍历算法；存在一个起始顶点。BFS是第二种图遍历算法，它先检查与起始顶点相连的所有顶点，再访问距离更远的顶点。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为图遍历算法；存在一个起始顶点。BFS是第二种图遍历算法，它先检查与起始顶点相连的所有顶点，再访问距离更远的顶点。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：图的结构是一棵树；起始顶点位于树的根。若图是树且起始顶点位于根，则BFS等价于自上而下逐层访问顶点。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphTraversal_p2": {
+    "artifact_sha256": "21fd0e587af6eb379a26d0257411cbf951a29e134634ad282829f728944616a8",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：资料描述的是 BFS 算法的一般行为。BFS 会先访问与起点相连的所有顶点，再访问更远的顶点。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_001",
+        "sentence": 2,
+        "claim": "适用前提：比较对象为资料中给出的 BFS 与 DFS 实现。BFS 的实现与 DFS 相似，区别在于用队列替换递归栈。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：图必须是树；起点必须位于根。若图是树且起点位于根，BFS 等价于自上而下逐层访问顶点。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：资料描述的是对图执行 BFS 的可视化结果。对图执行 BFS 会得到一棵广度优先搜索树。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：比较对象为资料中给出的 BFS 与 DFS 实现。BFS 的实现与 DFS 相似，区别在于用队列替换递归栈。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：资料描述的是 DFS 实现。DFS 实现包含对 PreVisit 与 PostVisit 函数的调用，用于指定搜索期间应执行的活动。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphTraversal_p3": {
+    "artifact_sha256": "a9f2c19937ffb366b191ad0607e8418dd43d4b9793f6823129ddeb0773d79678",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：资料描述的是 BFS 的一般行为。BFS 会先检查与起点相连的所有顶点，然后才访问更远的顶点。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：资料将 BFS 与 DFS 的实现作对比。BFS 的实现与 DFS 类似，区别在于用队列取代递归栈。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：资料描述的是 BFS 的一般行为。BFS 会先检查与起点相连的所有顶点，然后才访问更远的顶点。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphTraversal_p4": {
+    "artifact_sha256": "6b55b8fae12fdebbc90fb301f41d6d58f86d3b0f0d6276e4447ae86f341dff4e",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为图及其拓扑结构；遍历顺序由具体应用需求决定。图遍历是按图的拓扑以特定顺序访问顶点，概念上类似树遍历；树遍历每个节点恰好访问一次，而图遍历存在多种标准顺序，各自适合求解特定问题。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：图中存在环；遍历过程中可能再次遇到已访问顶点。避免第二次访问同一顶点可以防止程序在遇到环时陷入无限循环。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：遍历算法已运行完成；顶点带有 VISITED 标志位；图可能为非连通图。遍历算法完成后，可通过检查顶点是否置有 VISITED 标志来判断是否所有顶点都已处理；若并非全部置位，则从另一个未访问顶点继续遍历，该过程对有向图和无向图同样适用。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphTraversal_p5": {
+    "artifact_sha256": "23efc311c11b3e305e0c5852a588b2e1dcfac84f3c12b702861f074a0400506c",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为图及其拓扑结构；以树遍历作为类比参照。图遍历是按图的拓扑以特定顺序访问图中顶点的过程，概念上类似树遍历。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：图中可能存在环；顶点带有 VISITED 标志。使用 VISITED 标志可避免顶点被第二次访问，从而在遇到环时防止程序陷入无限循环。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：遍历算法已完成一次运行；顶点状态通过 VISITED 标志检查；存在未被标记的顶点。遍历算法完成后，可检查所有顶点是否都已处理（即是否置位 VISITED 标志）；若并非所有顶点都被标记，则可从另一个未访问顶点继续遍历。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：图可以是有向图或无向图。从另一未访问顶点继续遍历的过程对有向图和无向图同样成立。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphTraversal_p6": {
+    "artifact_sha256": "2b75743947fd9dd0fba17ba08de4dd556315da5b2d7f29fc90e0094832f58bce",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：资料为GraphTraversal.txt中BFS标签下的可视化说明；演示每次启动显示随机图。BFS演示可视化每次启动显示随机图，可展示BFS在有向图或无向图上的运行，并建议查看每种图类型的示例。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：资料为GraphTraversal.txt中BFS算法描述部分。BFS先访问与起点相连的所有顶点，再访问更远的顶点；其实现与DFS类似，但用队列替换递归栈。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：资料为GraphTraversal.txt中BFS标签下的可视化说明；演示每次启动显示随机图。BFS演示可视化每次启动显示随机图，可展示BFS在有向图或无向图上的运行，并建议查看每种图类型的示例。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphTraversal_n1": {
+    "artifact_sha256": "cb3a2878e35cc5c901bbeeb2e86acfdbaeea5603ad0b83a118c356be3b9b2d1e",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphTraversal_n2": {
+    "artifact_sha256": "325c3d8c83e06e66c8270b7ed5e8924aa748765b0a19c1c2d5224dd9aad0f9a2",
+    "source_sha256": "00a0b75ec39333dd26562f11930b14fab80f12f74dc2b79a696b6b468636aff0",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphShortest_p1": {
+    "artifact_sha256": "206028e4f017b487e47fada6beaa0863f615d3c789cc5cdfc747584682aebf2f",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：资料为 Dijkstra 幻灯片，使用堆实现。该幻灯片用堆来演示 Dijkstra 算法，起点顶点为 A。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_001",
+        "sentence": 2,
+        "claim": "适用前提：讨论对象为 Dijkstra 幻灯片中的顶点初始值。除起点 A 外，所有顶点的初始值均为无穷大。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：顶点 A 已被处理；对象为 A 的邻居顶点。处理顶点 A 之后，其邻居的 D 估计值被更新为到 A 的直接距离。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：对象为 Dijkstra 幻灯片演示过程。D 数组的变化应随幻灯片一同展示。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：C 是距 A 最近的顶点；C 已被处理。处理距 A 最近的顶点 C 之后，顶点 B 与 E 被更新为反映经由 C 的最短路径。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：对象为 Dijkstra 幻灯片演示过程。D 数组的变化应随幻灯片一同展示。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphShortest_p2": {
+    "artifact_sha256": "6157f90163ad70cc485463f2261d4f6dc1090f0a1d501ec5f00cead3fbb21073",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：给定图G与其中顶点S。单源最短路径问题定义为：给定图G中顶点S，求S到G中其余每个顶点的最短路径。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_001",
+        "sentence": 2,
+        "claim": "适用前提：处于最坏情况；目标是求S到单个顶点T的最短路径。最坏情况下，求S到T的最短路径需要同时求出S到其余每个顶点的最短路径，因此不存在更优算法。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为单源最短路径问题；图可为无权图或所有边代价相同，或为带权图。在无权图或所有边代价相同时，单源最短路径可用简单广度优先搜索求得；一旦加入权重，BFS 不会给出正确答案。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为单源最短路径问题；图可为无权图或所有边代价相同，或为带权图。在无权图或所有边代价相同时，单源最短路径可用简单广度优先搜索求得；一旦加入权重，BFS 不会给出正确答案。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphShortest_p3": {
+    "artifact_sha256": "6d5867a501a4e5444265c6e29166f8c0c1c732441a97d0ece84357baacd312d4",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：使用资料所述算法；需要输出距离而非路径。所述算法只计算到每个顶点的距离，而不记录实际路径；记录路径只需对算法做简单修改。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphShortest_p4": {
+    "artifact_sha256": "3c7b65f9e17120ba34d870ef68aa70ebc25248d15f0dad2f41b1752f32b96b8b",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：资料为 GraphShortest.txt 中的 Slideshow 片段。该幻灯片用堆演示 Dijkstra 算法，起点为顶点 A。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_001",
+        "sentence": 2,
+        "claim": "适用前提：资料为 GraphShortest.txt 中的 Slideshow 片段。除 A 外所有顶点的初始值为无穷大。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_001",
+        "sentence": 3,
+        "claim": "适用前提：资料为 GraphShortest.txt 中的 Slideshow 片段。D 数组的变化应随该幻灯片一并展示。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：资料为 GraphShortest.txt 中的 Slideshow 片段。处理顶点 A 后，其邻居的 D 估计被更新为从 A 出发的直接距离。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：资料为 GraphShortest.txt 中的 Slideshow 片段。D 数组的变化应随该幻灯片一并展示。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：资料为 GraphShortest.txt 中的 Slideshow 片段。处理 C（最接近 A 的顶点）后，顶点 B 和 E 被更新为经 C 的最短路径。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：资料为 GraphShortest.txt 中的 Slideshow 片段。D 数组的变化应随该幻灯片一并展示。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphShortest_p5": {
+    "artifact_sha256": "b58f84b101821df25045ca9d105380986ffe537040d32580cb61b1bae9ecabe1",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给资料片段；资料标题为 GraphShortest.txt。资料中的幻灯片展示的是使用堆的 Dijkstra 算法，而非线性扫描实现。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphShortest_p6": {
+    "artifact_sha256": "d04171b87fa3c798fba4f0d68c2dfec03856c231beb20147305a509c9e398856",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给资料；资料为 Dijkstra 幻灯片。资料中的 Dijkstra 幻灯片使用堆来演示 Dijkstra 算法，起始顶点为 A。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_001",
+        "sentence": 2,
+        "claim": "适用前提：仅依据所给资料；资料为 Dijkstra 幻灯片。除起始顶点 A 外，所有顶点的初始值均为无穷大。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给资料；资料为 Dijkstra 幻灯片；处理对象为顶点 A。处理顶点 A 后，其邻居的 D 估计值被更新为从 A 出发的直接距离。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：仅依据所给资料；资料为 Dijkstra 幻灯片。D 数组的变化应随该幻灯片一同展示。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给资料；资料为 Dijkstra 幻灯片；C 是距 A 最近的顶点。处理 C（距 A 最近的顶点）后，顶点 B 和 E 被更新以反映经过 C 的最短路径。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：仅依据所给资料；资料为 Dijkstra 幻灯片。D 数组的变化应随该幻灯片一同展示。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphShortest_n1": {
+    "artifact_sha256": "fbf6eff9956e1a1e4541683227f192b564977f9446d5d7ac684c28396e135d2a",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphShortest_n2": {
+    "artifact_sha256": "cd4c8935487c070678e8682d44a81d64b2eda43696442734899824a4bcf8248d",
+    "source_sha256": "8f2d24bfe5a261170477afb25104ef4d70c36ea5f30c3eae2cab8b623f3a1dc3",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphIntro_p1": {
+    "artifact_sha256": "584be192c57a41b1bec9ede9556978a8e89505e00230aab5f6e12b8c098d6916",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：讨论范围限于资料所述的图 API 语境。资料在讨论图 API 时假设图中不存在重复边，也不存在连接节点到自身的边。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：依据资料对图术语的定义。边不带方向的图称为无向图（undirected graph）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：依据资料对图术语的定义。边从一个顶点指向另一个顶点的图称为有向图（directed graph）或 digraph。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 3,
+        "claim": "适用前提：依据资料对图术语的定义。顶点上关联标签的图称为带标签图（labeled graph）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 4,
+        "claim": "适用前提：依据资料对图术语的定义。每条边可以关联一个代价或权重（weight）；边带权重的图称为加权图（weighted graph）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：讨论范围限于资料所述的图 API 语境。资料在讨论图 API 时假设图中不存在重复边，也不存在连接节点到自身的边。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：依据资料对图术语的定义。边不带方向的图称为无向图（undirected graph）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 3,
+        "claim": "适用前提：依据资料对图术语的定义。边从一个顶点指向另一个顶点的图称为有向图（directed graph）或 digraph。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 4,
+        "claim": "适用前提：依据资料对图术语的定义。顶点上关联标签的图称为带标签图（labeled graph）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 5,
+        "claim": "适用前提：依据资料对图术语的定义。每条边可以关联一个代价或权重（weight）；边带权重的图称为加权图（weighted graph）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphIntro_p2": {
+    "artifact_sha256": "25ac23fa6145a5bea84a9b96ef36c8af8af7c4fe15d9719b3ace0e5e74aee1ab",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：资料讨论的是连接顶点 a 与 b 的边 (a, b)；该结论适用于无向与有向图的一般边定义。边 (a, b) 称为与顶点 a 和顶点 b 关联（incident），这两个顶点称为相邻（adjacent）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：资料讨论的是连接顶点 a 与 b 的边 (a, b)；该结论适用于无向与有向图的一般边定义。边 (a, b) 称为与顶点 a 和顶点 b 关联（incident），这两个顶点称为相邻（adjacent）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：该边是有向边，方向为从 a 到 b。若边由 a 指向 b，则称 a adjacent to b，b adjacent from a。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：度按与顶点关联的边计数。顶点的度是与它关联的边数，例如顶点 e 的度为三。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：讨论对象是有向图；出度对应 adjacent from 的邻居数，入度对应 adjacent to 的邻居数。在有向图中，出度是从该顶点出发的边数，入度是进入该顶点的边数；例如顶点 1 的入度为二、出度为一。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphIntro_p3": {
+    "artifact_sha256": "4cfcccc0c294cb90837762c9aafa95a61adedbfa4fb2bbd09b8fe3fc6a88152e",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：依据资料 GraphIntro.txt 中 Graphs; Graph Representations 一节的定义；序列为 v1, v2, ..., vn；对每个 1 ≤ i < n 存在从 vi 到 vi+1 的边。在资料给出的定义中，顶点序列 v1, v2, ..., vn 在满足对 1 ≤ i < n 均存在从 vi 到 vi+1 的边时，构成一条长度为 n-1 的 path（路径）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：依据资料 GraphIntro.txt 中 Graphs; Graph Representations 一节的定义；讨论对象是一条路径；路径上所有顶点互不相同。在资料给出的定义中，若路径上的所有顶点互不相同，则该路径是 simple path（简单路径）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：依据资料 GraphIntro.txt 中 Graphs; Graph Representations 一节的定义；讨论对象是一条路径。在资料给出的定义中，路径的 length（长度）是它所包含的边数。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：依据资料 GraphIntro.txt 中 Graphs; Graph Representations 一节的定义；回路长度至少为三；简单回路要求路径简单，仅首尾顶点相同。在资料给出的定义中，cycle（回路）是长度至少为三、把某顶点 v1 连接到自身的路径；若该路径除首尾顶点相同外是简单的，则为 simple cycle（简单回路）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphIntro_p4": {
+    "artifact_sha256": "2edddb367754a423de1aac7ccc4214ce9113c46c6c6477aae201fbb4173c2519",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为无向图；连通性要求对任意两顶点都成立，即至少存在一条路径。在无向图中，若任意一个顶点到任意另一个顶点之间至少存在一条路径，则该无向图是连通图（connected graph）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为无向图；子图需满足极大连通性，即不能再扩展而保持连通。无向图的极大连通子图称为连通分量（connected components）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：该结论仅针对资料中所示的具体示例图；示例用于说明连通分量的数量可以大于一。资料给出一个示例：一个无向图具有三个连通分量。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为无向图；连通性要求对任意两顶点都成立，即至少存在一条路径。在无向图中，若任意一个顶点到任意另一个顶点之间至少存在一条路径，则该无向图是连通图（connected graph）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：讨论对象为无向图；子图需满足极大连通性，即不能再扩展而保持连通。无向图的极大连通子图称为连通分量（connected components）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphIntro_p5": {
+    "artifact_sha256": "10efd2a523775413222e27c4e899ed37e81484fca6f0ef686340267c7f95bbf2",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：仅依据所给资料 GraphIntro.txt 的 Graph Representations 一节；讨论对象为一般图（有向或无向）的表示方法。图有两种常用表示方法，邻接矩阵是其中之一，其规模为 |V|×|V| 的数组，顶点通常从 v_0 编号到 v_{|V|-1}。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：按邻接矩阵的 |V|×|V| 数组结构计算；不考虑稀疏存储等优化。邻接矩阵的空间需求为 Θ(|V|^2)。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：讨论对象为带权重或距离的图；矩阵每个位置需能容纳权重值。加权图可方便地用邻接矩阵存储，只需在矩阵各位置存放权重值；非加权示例中位置存 1 表示边存在，实现上可能存一个字节或整数，加权图则需在每个位置留出足够空间表示权重（通常为整数）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为无向图；无向边按两个方向各记一条有向边。邻接矩阵和邻接表都可用于存储有向图或无向图；无向图中连接 u 与 v 的每条边表示为两条有向边，因此两种表示中的边条目都加倍。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphIntro_p6": {
+    "artifact_sha256": "6591cd6cab26f420e0ab934e511486d9d7c8ffd24c2d2b571cc6836b513a85d6",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为有向图或无向图的表示；无向图的一条边按两条有向边处理。邻接矩阵与邻接表都能存储有向图或无向图；无向图中连接 u 与 v 的每条边表示为两条有向边，因此两种表示的边条目数都翻倍。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_001",
+        "sentence": 2,
+        "claim": "适用前提：以顶点数 |V| 衡量矩阵规模。邻接矩阵的空间需求为 Θ(|V|²)。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_001",
+        "sentence": 3,
+        "claim": "适用前提：邻接表采用数组加链表的组织方式。邻接表是长度为 |V| 的数组，位置 i 存放指向顶点 v_i 的边链表的指针，该链表用与 v_i 相邻的顶点表示边。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：算法需要访问每个顶点的每个邻居；比较对象为邻接表与邻接矩阵的邻居扫描。图算法常需访问每个顶点的每个邻居：用邻接表只检查连接该顶点与其邻居的实际边，而邻接矩阵必须查看其 |V| 个潜在边，总代价为 Θ(|V|²)，而算法本可只需 Θ(|V|+|E|)。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：结论针对邻居扫描的渐近代价；区分稀疏图与接近满的图。邻接矩阵在邻居扫描上的较高渐近代价在图稀疏时是明显劣势，但在图接近满时并非如此。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：结论针对邻居扫描的渐近代价；区分稀疏图与接近满的图。邻接矩阵在邻居扫描上的较高渐近代价在图稀疏时是明显劣势，但在图接近满时并非如此。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：图为带权图；邻接表节点需显式存储权重。带权图在邻接矩阵中只需在矩阵对应位置存权重值；邻接表则需为每条边显式存权重，每个链表节点存邻居索引与权重两个值。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphIntro_n1": {
+    "artifact_sha256": "bb174c17024c0c3f728487a093d71341496da7512f377d662b259d7ece957eef",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphIntro_n2": {
+    "artifact_sha256": "2048dfe695c96c741ff9a8547a439080e7257b2cd0a3829a1b307af7914ad3b2",
+    "source_sha256": "6bbc51e6b9d61d00125b132671e86f81cdfa27b46f40d05462aefa8230d79ff1",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphImpl_p1": {
+    "artifact_sha256": "97a07feb4f80598a89bc82b30af4f69204d75e9b44e7e578ea7f7208f3c7e210",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：资料主题为图实现（Graph Implementations）；讨论对象是通用图类。该资料以通用图类的实现问题为起点，指出图有两种传统表示方法——邻接矩阵与邻接表，并说明将先给出一个图 ADT 接口，作为任何实现都必须满足的契约。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：适用于该资料所定义的 Graph ADT；讨论的是 ADT 层面的约束而非某一具体实现。该 ADT 假定图在创建时顶点数固定，但边可以添加和删除；init 方法设置或重置图中节点数，并为邻接矩阵或邻接表创建所需空间。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：适用于该资料所定义的 Graph ADT；顶点标识采用整数索引方案。顶点由整数索引值定义，即存在 Vertex 0、Vertex 1 直到 Vertex n-1；关于顶点的其他信息由图的客户端应用另行保存。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：资料主题为图实现（Graph Implementations）；讨论对象是通用图类。该资料以通用图类的实现问题为起点，指出图有两种传统表示方法——邻接矩阵与邻接表，并说明将先给出一个图 ADT 接口，作为任何实现都必须满足的契约。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：适用于 GraphM 邻接矩阵实现；图为 n 个顶点。在邻接矩阵实现中，边矩阵是大小为 n×n 的整数数组；位置 (i, j) 存储边 (i, j) 存在时的权重，权重 0 用于表示顶点 i 与 j 之间没有边相连。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 3,
+        "claim": "适用前提：适用于邻接表表示。邻接表表示的主数据结构是链表的数组，每个顶点对应一个链表；这些链表存储 Edge 类型对象，Edge 仅保存边所指向顶点的索引以及该边的权重。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphImpl_p2": {
+    "artifact_sha256": "ab804fb2b2c9044a004528ff4b386c3e2297fb1f7398c4308882bcb95c539904",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为该图 ADT 的接口约定。该图 ADT 假定创建图时顶点数固定，但边可以添加和删除。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_001",
+        "sentence": 2,
+        "claim": "适用前提：讨论对象为通用图类的实现方式。表示图的两种传统方法是邻接矩阵和邻接表，模块从定义图 ADT 的接口开始展示各方法的实现。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为该图 ADT 的 init 方法。init 方法设置（或重置）图中节点数目，并为邻接矩阵或邻接表创建所需空间。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：讨论对象为该图 ADT 的顶点标识方式。顶点由整数索引值定义，即存在 Vertex 0、Vertex 1，直到 Vertex n-1。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 3,
+        "claim": "适用前提：讨论对象为顶点附加信息的存放位置。可以假定图的客户端应用把关于某顶点的任何附加信息（如名称或依赖应用的值）存放在别处。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为 Graph 接口的方法。Graph 接口提供返回顶点数和边数的方法（分别为 n 和 e）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：讨论对象为 Graph 接口的 weight 函数。weight 函数返回给定边的权重，该边由其两个关联顶点标识；若不存在这样的边，权重定义为 0。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 3,
+        "claim": "适用前提：讨论对象为 Graph 类对顶点信息的知晓范围。Graph 类无需知道与顶点关联信息的类型或内容，只需知道该顶点的索引号。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphImpl_p3": {
+    "artifact_sha256": "d8f1d34c22267c4b1c942de1940ca9e2f45a66f2e0d2a7d13efb576940b6f813",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：适用于本章所讨论的图算法；neighbors 方法按升序返回邻居索引。neighbors 方法返回一个数组，包含邻居顶点的索引，且按升序排列；本章几乎所有图算法都需要访问给定顶点的全部邻居。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：针对节点 v 生成可直接到达节点的索引数组；使用 for 循环遍历该数组。遍历时先生成包含从节点 v 可直接到达的节点索引的数组，然后 for 循环遍历该 neighbor array，对每个元素执行某函数。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：采用邻接矩阵实现；矩阵为 n×n 整数数组，位置 (i,j) 存边 (i,j) 的权重。在邻接矩阵实现中，给定顶点 v，neighbors 方法扫描矩阵第 v 行来定位各邻居的位置；若无边与 v 关联，返回的邻居数组长度为 0。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphImpl_p4": {
+    "artifact_sha256": "5bd6492f4ebdc3afeb75cddffed00eb826826c18a0c084cdf55f2041fc3f29f1",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为通用图类的实现；以ADT接口为起点。通用图类有两种传统表示方法：邻接矩阵与邻接表；本模块给出两种方法的具体实现，并先给出图ADT接口。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：图为n个顶点；边(i,j)存在。邻接矩阵实现中，边矩阵是大小为n×n的整数数组（n为顶点数）；矩阵位置(i,j)存储边(i,j)的权重（若该边存在）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：采用该邻接矩阵实现约定。边(i,j)权重为0用于表示顶点i与j之间没有边相连。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "适用前提：矩阵行对应顶点v。给定顶点v，neighbors方法扫描矩阵第v行以定位各邻居的位置；若没有边关联到v，则返回的邻居数组长度为0。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：操作针对矩阵中相应位置。addEdge与removeEdge函数调整数组中相应位置的值；weight函数返回数组中相应位置存储的值。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphImpl_p5": {
+    "artifact_sha256": "16727959059402bc0722b0937e923594a941afcec1bfa697b818bee8ae978463",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：资料描述的是 GraphM 的图实现。nodeValues 数组存储由 setValue 与 getValue 函数操作的信息。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：图为 n 个顶点；边 (i,j) 存在。边矩阵实现为 n 个顶点图的 n×n 整数数组，位置 (i,j) 存储边 (i,j) 的权重（若存在）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：采用该边矩阵表示。边 (i,j) 的权重为零用于表示顶点 i 与 j 之间没有边相连。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 1,
+        "claim": "给定顶点 v，neighbors 方法扫描矩阵第 v 行以定位各邻居的位置。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 2,
+        "claim": "适用前提：没有边关联到顶点 v。若没有边关联到 v，则返回的邻居数组长度为 0。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 3,
+        "claim": "适用前提：采用该边矩阵表示。addEdge 与 removeEdge 函数调整数组中相应位置的值。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 4,
+        "claim": "适用前提：采用该边矩阵表示。weight 函数返回数组中相应位置存储的值。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_003",
+        "sentence": 5,
+        "claim": "适用前提：资料描述的是邻接表表示。邻接表表示的主数据结构是每个顶点一个链表的数组，链表存储 Edge 对象，Edge 仅存储边所指顶点的索引及边的权重。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphImpl_p6": {
+    "artifact_sha256": "e47fbc414d568c959fb4fb87ce8596c5a32962faec9d6250540f782763e10e97",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": [
+      {
+        "frame_id": "f_001",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为邻接表（adjacency list）表示；资料描述的是 GraphL 实现。邻接表表示的主数据结构是一个数组的链表，每个顶点对应一条链表，链表中存储 Edge 对象，Edge 仅保存边所指向顶点的索引以及该边的权重。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 1,
+        "claim": "适用前提：讨论对象为 GraphL（邻接表）实现；目标顶点存在于该链表中。GraphL 的关键成员函数是 addEdge、removeEdge 和 weight，它们都从邻接表的开头开始沿链表移动，直到找到目标顶点为止。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      },
+      {
+        "frame_id": "f_002",
+        "sentence": 2,
+        "claim": "适用前提：讨论对象为 GraphL 实现；持有顶点 v 的边之前存在前驱边。私有方法 find 是一个工具，用于查找位于持有顶点 v 的那条边之前的那条边（如果存在的话）。",
+        "distinct_fact_id": null,
+        "label": null,
+        "covers_gold_fact_ids": []
+      }
+    ]
+  },
+  "GraphImpl_n1": {
+    "artifact_sha256": "8bffc66642fed3fdd6a75bbc798891ec1afbb482b38918900e97898c0ac0ff14",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  },
+  "GraphImpl_n2": {
+    "artifact_sha256": "ca9826414d48fc016a4e750c55109129e7d66b46841245fb87b9a40abb6fc789",
+    "source_sha256": "9a30694f15535d4e49bba15eb5d8c88aee18a5d7e3306f58f46a6a3769e4f07f",
+    "reviewer_type": "self_source_review",
+    "boundary_supported": null,
+    "teaching_artifact_usable": null,
+    "facts": []
+  }
+}

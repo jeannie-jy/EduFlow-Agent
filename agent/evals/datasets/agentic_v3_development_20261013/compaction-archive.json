@@ -1,0 +1,20 @@
+{
+  "independent_acceptance": false,
+  "files": [
+    {
+      "filename": "prompt-compaction-replay-1.json",
+      "original_sha256": "9be1e88dd715c72fe1a402d093cd0b9eff19c41296f025a434ac152037ecd913",
+      "archived_sha256": "9be1e88dd715c72fe1a402d093cd0b9eff19c41296f025a434ac152037ecd913"
+    },
+    {
+      "filename": "compact-knowledge-bfs-1.json.gz",
+      "original_sha256": "d5e00e82a27b063d0484c4ea92b7a8b6502c8a00b2bb9ee47d99d0d7ec921f46",
+      "archived_sha256": "332df9a1910a99b0aa90809deb7850126804fcd5088f0bd454220896602913e5"
+    },
+    {
+      "filename": "compact-knowledge-bfs-2.json.gz",
+      "original_sha256": "183331cd6835553649b7bf9fa43be46be3fde3743740fc5f8984505abc2eb17c",
+      "archived_sha256": "879baa952e70f09ed7c279b93464ec19463ac0a51dba5a5b5dac1ad3a22a0487"
+    }
+  ]
+}

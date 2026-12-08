@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "candidate_commit": "d61e24974ad2011e210a7360dfcbb5014e4d4513",
+    "purpose": "One frozen MST question after premise guard; failed delivery, not independent acceptance",
+    "reviewer": "Codex; final narration and rejected drafts inspected, physical PDF pages 5-7 visually checked",
+    "scope": "Final narration only; draft facts never included in delivered accuracy"
+  },
+  "cases": {
+    "holdout_mst_cut_property": {
+      "source_file": "15.最小生成树.pdf",
+      "source_sha256": "3e25c3f3e754ba2184c6a3088c6e07fcc269447f9708e098b6764120cf1e71ec",
+      "artifact_sha256": "8f42a94008b2d05e53d93732a168127afb4ffbe88f7ab4382eefce1d2166ad3f",
+      "ratings": [[{"verdict":"B","reason":"最终仅提示来源待核验，无事实交付；有资料的正例被拒答，不能计作成功事实。"}]],
+      "fact_evidence": {}
+    }
+  }
+}

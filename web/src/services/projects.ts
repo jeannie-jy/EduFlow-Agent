@@ -51,6 +51,7 @@ export interface ProjectDetailResponse {
   status: string;
   audience: string;
   difficulty: string;
+  plan_approval?: { approval_id: string; plan_digest: string };
   teaching_plan: Record<string, unknown> | null;
   knowledge_graph: Record<string, unknown> | null;
   dsl: Record<string, unknown> | null;

@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from importlib import import_module
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -14,6 +15,13 @@ if TYPE_CHECKING:
 # ── 注册表 ──────────────────────────────────────────────────────
 
 _registry: dict[str, ModuleGenerator] = {}
+
+
+def load_builtin_generators() -> None:
+    """Load the same generators for API, workers, and synchronous evaluation."""
+    for name in ("card", "comparison", "frames", "interactive_demo", "mindmap", "misconception",
+                 "pathway", "quiz", "sandbox", "video"):
+        import_module(f"generators.{name}_generator")
 
 
 def register_generator(gen: ModuleGenerator) -> None:

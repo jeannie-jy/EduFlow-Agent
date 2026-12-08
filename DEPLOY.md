@@ -5,7 +5,7 @@
 - Docker 24+
 - Docker Compose v2
 - 4 GB 可用内存（启用独立 Manim Worker 后，1080p 导出较吃内存）
-- 10 GB 磁盘空间
+- 预留镜像、构建缓存、数据库及素材存储空间；当前 Unstructured PDF 扩展会引入较大的推理依赖，不能再用固定 10 GB 作为完整构建保证
 
 ## 快速启动
 
@@ -15,14 +15,18 @@
 ```powershell
 copy .env.example .env
 # 编辑 .env：替换 DB_PASSWORD、MINIO_USER、MINIO_PASSWORD，
-# 本地开发可选填全局模型 Key；公开部署禁止使用全局 Key 回退
+# 模型连接在前端“模型接入”中配置；默认 BYOK_REQUIRED=true
 .\start.ps1
 ```
+
+注意：当前 `start.ps1 -All -Video` **不启动**资料解析 `task-worker` / `material-sandbox`。
+`start.sh` 同样存在这一范围限制。混合模式补齐方法、存储一致性、端口冲突和排队诊断见
+[本地启动与后台任务排查](docs/local-startup.md)。不能只凭脚本打印“启动完成”判断资料解析就绪。
 
 **Linux / macOS / Git Bash：**
 ```bash
 cp .env.example .env
-# 编辑 .env；本地开发可选填全局模型 Key
+# 编辑 .env；模型连接在前端“模型接入”中配置
 chmod +x start.sh
 ./start.sh
 ```
@@ -37,13 +41,15 @@ cd EduFlow-Agent
 # 2. 配置环境变量
 cp .env.example .env
 # 编辑 .env：替换 DB_PASSWORD、MINIO_USER、MINIO_PASSWORD，
-# 本地开发可选填全局模型 Key；公开部署使用服务端 KMS BYOK
+# 模型连接由用户绑定；公开部署使用服务端 KMS BYOK
 
 # 3. 启动默认服务（视频导出保持关闭）
-docker compose up -d
+# .env 设置 RUN_MAINTENANCE=false，保留独立 maintenance 单实例；
+# 设置 MATERIAL_PARSE_TIMEOUT_SECONDS=600，避免旧模板的 120 秒覆盖值。
+docker compose up -d --build
 
 # 可选：显式启用视频导出 Worker
-MANIM_EXECUTION_MODE=queue docker compose --profile video up -d
+MANIM_EXECUTION_MODE=queue docker compose --profile video up -d --build
 
 # 可选：启用 Prometheus + Grafana；先修改 GRAFANA_ADMIN_PASSWORD。
 # 本地观测默认使用 ops/prometheus/metrics-token.example；生产必须让
@@ -65,7 +71,7 @@ curl http://localhost:8000/api/health
 | `postgres` | 5432 | PostgreSQL 16 + pgvector（向量检索） |
 | `redis` | 6379 | Redis 7（导出状态追踪 + 缓存） |
 | `minio` | 9000, 9001 | MinIO 对象存储（导出产物、上传素材与短期签名下载） |
-| `task-worker` | 无 | 持久化 Agent 任务与材料下载/签名准备器 |
+| `task-worker` | 无 | 持久化反馈、材料解析/索引、重建及可选外部来源同步；下载并签名素材 |
 | `maintenance` | 无 | 单实例素材保留、账户删除冷静期与运行时状态清理 |
 | `material-sandbox` | 无 | 无网络、无服务凭据的材料解析沙箱 |
 | `render-worker` | 无 | 可选数据库 lease 消费者，仅在 `video` profile 启动 |
@@ -76,6 +82,8 @@ curl http://localhost:8000/api/health
 > 注：API 只持久化导出任务，不执行模型生成的 Python。准备器生成并校验脚本，
 > 再通过共享任务目录交给 `network_mode: none` 的无凭据沙箱执行。
 > 材料解析采用同样的权限拆分：task-worker 下载并签名，material-sandbox 验签并解析。
+> PDF、PPTX、DOCX、Markdown、TXT 使用本地 Unstructured；沙箱需 2 CPU、2 GB 内存、1 GB 临时空间，单文件 600 秒截止。发布前请按 [验收清单](docs/unstructured-material-parser.md) 测试实际课件。
+> `.env.example` 已改为 600 秒；已有 `.env` 不会自动更新，部署前检查旧 120 秒配置。沙箱当前使用自身 600 秒缺省值。
 
 ## 常用命令
 
@@ -83,6 +91,7 @@ curl http://localhost:8000/api/health
 docker compose up -d              # 启动全部服务
 docker compose down               # 停止全部服务
 docker compose logs -f agent-api  # 查看后端日志
+docker compose logs -f task-worker material-sandbox # 查看资料任务/解析日志
 docker compose logs -f render-worker # 查看视频导出日志
 docker compose logs -f render-sandbox # 查看沙箱日志
 docker compose ps                 # 查看服务状态
@@ -102,13 +111,15 @@ docker compose restart agent-api  # 重启后端
 | `CREDENTIAL_KEK_B64` | 仅本地开发 | 本地信封加密 KEK；production/staging 禁止使用 |
 | `CREDENTIAL_KEK_VERSION` | 必填 | KMS Key 版本，用于轮换与审计 |
 | `METRICS_ACCESS_TOKEN` | 生产必填 | Prometheus 内部抓取令牌；公网 `/api/metrics*` 返回 404 |
-| `RUN_MAINTENANCE` | 多副本 API 必须为 `false` | 仅一个 `maintenance` 服务（`python -m services.maintenance_worker`）运行保留与注销循环 |
+| `RUN_MAINTENANCE` | 全栈 Compose / 多副本 API 设为 `false` | 仅一个 `maintenance` 服务运行保留与注销循环；当前模板/Compose 不会自动关闭 API 清理 |
 | `DEEPSEEK_ENDPOINT` / `DASHSCOPE_ENDPOINT` | — | 服务端固定供应商地址；客户端不可传任意 URL |
 | `LLM_API_KEY` / `EMBEDDING_API_KEY` | 仅本地开发 | 生产设置为空；用户在“模型接入”页面提交 BYOK |
 | `DB_PASSWORD` | ✅ | 数据库密码；Compose 无回退默认值 |
 | `REDIS_URL` | — | Redis 连接（默认 `redis://localhost:6379`） |
 | `MINIO_USER` / `MINIO_PASSWORD` | ✅ | MinIO 凭证；Compose 无回退默认值 |
 | `MINIO_PUBLIC_ENDPOINT` | `localhost:9000` | 浏览器可访问的 MinIO 地址；反向代理或远程部署时必须改为外部地址 |
+| `ARTIFACT_STORE_BACKEND` | 混合解析模式用 `minio` | API 与 worker 必须共享存储；切换配置不会自动迁移旧本地文件 |
+| `MATERIAL_PARSE_TIMEOUT_SECONDS` | 显式设为 `600` | worker 等待时间；不要沿用旧模板的 120 秒，沙箱配置边界见启动排查文档 |
 
 公开 SaaS 不以本页 Compose 作为最终生产拓扑。生产所需的 TLS/CDN/WAF、托管
 PostgreSQL PITR、对象存储版本控制、KMS、身份拆分、恢复演练和告警契约见
@@ -144,6 +155,8 @@ MANIM_EXECUTION_MODE=queue docker compose --profile video up -d
 
 # 知识库初始化
 cd agent
+# 该旧种子 Embedding 脚本可能产生费用，运行前核实凭证与授权。
+# 分层知识库、离线索引与发布门槛见 docs/rag-v2-rollout.md。
 python -m scripts.seed_embeddings
 ```
 

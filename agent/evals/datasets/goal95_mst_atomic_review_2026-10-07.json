@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "candidate_commit":"a4302aff40c485c8850a39d8ed6b4a2a6fe26029",
+    "purpose":"One fixed MST case after strict atomic contract; failed delivery, not independent acceptance",
+    "reviewer":"Codex; final refusal, repair audit and physical PDF pages 5-7 inspected",
+    "scope":"Final narration only; later offline draft coalescing is not delivered output"
+  },
+  "cases": {
+    "holdout_mst_cut_property": {
+      "source_file":"15.最小生成树.pdf",
+      "source_sha256":"3e25c3f3e754ba2184c6a3088c6e07fcc269447f9708e098b6764120cf1e71ec",
+      "artifact_sha256":"1f17e2c858d73ddfe66d9c375117eead9271fcbcb68cb853497a96c728fd9175",
+      "ratings":[[{"verdict":"B","reason":"有资料正例最终仅给来源待核验提示；拒绝草稿及离线修订不计作最终事实。"}]],
+      "fact_evidence":{}
+    }
+  }
+}

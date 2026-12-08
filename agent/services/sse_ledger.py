@@ -267,6 +267,11 @@ async def _produce_durable_sse(
                         # next replay/operational repair without hiding a
                         # successful generation from the client.
                         logger.exception("durable SSE terminal finalization failed")
+                # Resume the source through its normal epilogue in this task.
+                # Stopping at the terminal yield abandons ContextVar scopes and
+                # causes a completed workflow to be finalized as cancelled.
+                async for _ in source:
+                    pass
                 return
     except asyncio.CancelledError:
         raise
@@ -299,6 +304,8 @@ async def _produce_durable_sse(
         else:
             raise
     finally:
+        if hasattr(source, "aclose"):
+            await source.aclose()
         if claimed:
             stop.set()
             if heartbeat is not None:
@@ -388,8 +395,12 @@ async def durable_sse_stream(
             cursor = int(committed["id"])
             yield committed
             if committed["event"] in STREAM_END_EVENTS:
+                async for _ in source:
+                    pass
                 return
     finally:
+        if hasattr(source, "aclose"):
+            await source.aclose()
         stop.set()
         await asyncio.gather(heartbeat, return_exceptions=True)
         await _release(parsed_stream, producer_id)

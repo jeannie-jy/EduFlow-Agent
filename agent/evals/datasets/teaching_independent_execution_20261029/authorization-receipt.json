@@ -1,0 +1,15 @@
+{
+  "user_answer": "批准本次双阶段合计最多30元",
+  "revision": "be67d1eaa070f86239c789af86930cf9c503cfe6",
+  "stages": [
+    "baseline",
+    "candidate"
+  ],
+  "attempts_per_stage": 1,
+  "hard_cap_per_stage_including_embedding_cny": "15",
+  "total_hard_cap_including_embedding_cny": "30",
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "received_date": "2026-10-29",
+  "explicit_trial_ceiling_override_authorized": true
+}

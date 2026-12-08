@@ -22,6 +22,35 @@ class CircuitOpenError(RuntimeError):
     """Raised before I/O while a provider circuit is cooling down."""
 
 
+class ProviderUnavailableError(RuntimeError):
+    """A run stopped at a provider boundary; contains no provider body or key."""
+
+    code = "provider_unavailable"
+
+    def __init__(self, details: dict):
+        super().__init__("Provider execution is stopped")
+        self.failure_details = details
+
+
+def provider_failure_details(exc: BaseException) -> dict | None:
+    """Classify infrastructure failures without serializing exception messages."""
+    if isinstance(exc, ProviderUnavailableError):
+        return dict(exc.failure_details)
+    if isinstance(exc, CircuitOpenError):
+        return {"code": "provider_circuit_open", "error_type": type(exc).__name__}
+    if isinstance(exc, APIStatusError):
+        status = exc.status_code
+        code = {401: "provider_authentication_failed", 402: "provider_balance_unavailable",
+                403: "provider_access_denied", 429: "provider_rate_limited"}.get(status,
+            "provider_service_unavailable" if status >= 500 else "provider_request_rejected")
+        return {"code": code, "http_status": status, "error_type": type(exc).__name__}
+    if isinstance(exc, (TimeoutError, APITimeoutError)):
+        return {"code": "provider_timeout", "error_type": type(exc).__name__}
+    if isinstance(exc, APIConnectionError):
+        return {"code": "provider_connection_failed", "error_type": type(exc).__name__}
+    return None
+
+
 @dataclass
 class _CircuitState:
     failures: int = 0
@@ -80,6 +109,7 @@ async def execute_llm_call(
     provider: str,
     operation: str,
     call: Callable[[], Awaitable[T]],
+    *, allow_retries: bool = True,
 ) -> T:
     """Execute one logical call with bounded retries and provider circuit state."""
     from services.telemetry import ensure_llm_budget_available
@@ -88,7 +118,7 @@ async def execute_llm_call(
     settings = get_settings()
     _before_call(provider, settings.llm_circuit_reset_seconds)
     semaphore = _get_semaphore(settings.llm_gateway_max_concurrency)
-    max_attempts = settings.llm_gateway_max_retries + 1
+    max_attempts = settings.llm_gateway_max_retries + 1 if allow_retries else 1
 
     async with semaphore:
         for attempt in range(max_attempts):

@@ -1,0 +1,22 @@
+{
+  "stage": "candidate",
+  "terminal": true,
+  "exit_code": 1,
+  "ended_at_utc": "2026-10-29T13:19:13.086577+00:00",
+  "ledger_sha256_after": "8edcb97a6c97373a8b5e821da7d6cca0ae2cc751d9e56f534af204b6bc798d12",
+  "original_ledger_unchanged": true,
+  "accounting_after": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 26.956962,
+    "remaining_cny": {
+      "baseline": 10.443807,
+      "candidate": 4.063766,
+      "development": 1.586348,
+      "embedding": 2.949117,
+      "reserve": 4.0
+    }
+  },
+  "automatic_reruns": 0
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": "module-scope-repair-development-single-attempt-v1",
+  "revision": "9e159274106e65c4294a761c3c456c675a325f39",
+  "suite_sha256": "dce622a3d91af32036c7787287c721becaadd518f06d14409fec76ebd592e53b",
+  "suite_path": "tmp\\teaching-module-scope-development-20261030\\suite.json",
+  "mode": "candidate",
+  "stage": "development",
+  "attempts": 1,
+  "case_order": [
+    "dev_bfs_parallel_boundary",
+    "dev_bubble_recursive_scope",
+    "dev_dijkstra_condition_scope"
+  ],
+  "original_consumed_case_ids": [
+    "new3_boundary_03",
+    "new3_bubble_sort_03",
+    "new3_dijkstra_05"
+  ],
+  "cases": 3,
+  "sources": 3,
+  "hard_cap_including_generation_and_embedding_cny": "1.50",
+  "network": false,
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "additional_authorization_cny": "0",
+  "authorization_ledger_relative_path": "tmp\\rag-teaching-additional-20261029\\authorization-additional-50cny.sqlite3",
+  "authorization_ledger_sha256": "8edcb97a6c97373a8b5e821da7d6cca0ae2cc751d9e56f534af204b6bc798d12",
+  "original_ledger_sha256": "0b480f69fee30c2695954851dc87dca88956b5fa89852dade950f922837df469",
+  "accounting_before": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 26.956962,
+    "remaining_cny": {
+      "baseline": 10.443807,
+      "candidate": 4.063766,
+      "development": 1.586348,
+      "embedding": 2.949117,
+      "reserve": 4.0
+    }
+  },
+  "environment_readiness_sha256": "312e48147342b2b737970ab31262b2b6e9cbfe7c4a70589b73fccf3344adf77e",
+  "authorization_granted": false,
+  "requires_explicit_execution_approval": true,
+  "provider_calls": 0,
+  "independent_acceptance": false,
+  "completion_guaranteed": false,
+  "partial_run_is_not_acceptance": true,
+  "validation_before_proposal": {
+    "integrated_offline_tests_passed": 184,
+    "ruff_passed": true,
+    "zero_api_original_failure_replays": [
+      "module handoff",
+      "zero accepted fact visible refusal",
+      "partial fact visible gaps"
+    ],
+    "retest_preflight_passed": true,
+    "read_only_environment_preflight_passed": true
+  },
+  "purpose": "Fresh development generation on consumed tasks to test evidence-stage reuse, consistent checkpoint handoff, visible refusal/gaps, exact teacher-quote IDs and protected question feedback.",
+  "review_required": "Check scope trace and model-call bounds; inspect actual original source citations, visible unresolved questions, retained facts, no unsupported thread-safety guarantee; check recursive scope and all Java compound-condition questions. Workflow return alone does not pass quality.",
+  "remaining_limits": "This is not an independent dataset or acceptance. Prior 23.25 CNY single-run authorization has ended. No new untouched independent execution or web generation is authorized here. Defaults remain false.",
+  "credential_material_id": "792a0e2c-0b53-479f-ac89-fe4fa845a2e2",
+  "pricing_checked_at_utc_date": "2026-10-29",
+  "pricing_sources": [
+    "https://api-docs.deepseek.com/quick_start/pricing/",
+    "https://help.aliyun.com/zh/model-studio/text-embedding-v4"
+  ],
+  "pricing_rule": "Recheck prices on execution UTC date before supplier calls; hard cap and conservative request reservation unchanged."
+}

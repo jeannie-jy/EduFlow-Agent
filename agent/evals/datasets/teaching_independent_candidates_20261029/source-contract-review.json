@@ -1,0 +1,448 @@
+{
+  "schema_version": "independent-source-contract-review-v1",
+  "provider_calls": 0,
+  "project_model_calls": 0,
+  "reviewer_type": "agent_manual_source_review",
+  "sources": [
+    {
+      "source_id": "cpp_bubble_sort",
+      "source_sha256": "68a2007c7337a50d8d5a85c40699967c5be59a9851851b537cde2904842700d2",
+      "review_scope": "模板函数及停止条件",
+      "notes": [
+        "swap_check在每轮开始重置，交换时置true，外循环同时检查size和标志；不能照搬无优化冒泡的最好复杂度。",
+        "入参vector引用，返回值vector；比较使用类型T的operator>，不补充未给出的排序约定。"
+      ],
+      "evidence_spans": [
+        {
+          "source_id": "cpp_bubble_sort",
+          "locator": "section:1",
+          "start": 2421,
+          "end": 2470,
+          "quote": "std::vector<T> bubble_sort(std::vector<T>& array)"
+        },
+        {
+          "source_id": "cpp_bubble_sort",
+          "locator": "section:1",
+          "start": 2631,
+          "end": 2679,
+          "quote": "for (int i = 0; (i < size) && (swap_check); i++)"
+        },
+        {
+          "source_id": "cpp_bubble_sort",
+          "locator": "section:1",
+          "start": 2710,
+          "end": 2748,
+          "quote": "for (int j = 0; j < size - 1 - i; j++)"
+        },
+        {
+          "source_id": "cpp_bubble_sort",
+          "locator": "section:1",
+          "start": 2757,
+          "end": 2785,
+          "quote": "if (array[j] > array[j + 1])"
+        }
+      ],
+      "executed": false,
+      "universal_correctness_verified": false
+    },
+    {
+      "source_id": "cpp_recursive_bubble_sort",
+      "source_sha256": "68734c2c768aa0c8ecff77c800f044054a7b5d05cf206bd91817622e404488a5",
+      "review_scope": "递归体与复杂度注释对照",
+      "notes": [
+        "代码只在n==1返回，之后无条件递归n-1；没有无交换提前终止，注释最好O(n)不能直接采信。",
+        "n是uint64_t，未写n==0保护；空输入行为不得按n==1路径推广。"
+      ],
+      "evidence_spans": [
+        {
+          "source_id": "cpp_recursive_bubble_sort",
+          "locator": "section:1",
+          "start": 2676,
+          "end": 2736,
+          "quote": "void recursive_bubble_sort(std::vector<T> *nums, uint64_t n)"
+        },
+        {
+          "source_id": "cpp_recursive_bubble_sort",
+          "locator": "section:1",
+          "start": 2743,
+          "end": 2754,
+          "quote": "if (n == 1)"
+        },
+        {
+          "source_id": "cpp_recursive_bubble_sort",
+          "locator": "section:1",
+          "start": 3163,
+          "end": 3198,
+          "quote": "recursive_bubble_sort(nums, n - 1);"
+        },
+        {
+          "source_id": "cpp_recursive_bubble_sort",
+          "locator": "section:1",
+          "start": 1679,
+          "end": 1748,
+          "quote": "Time complexity: O(n) best case; O(n²) average case; O(n²) worst case"
+        }
+      ],
+      "executed": false,
+      "universal_correctness_verified": false
+    },
+    {
+      "source_id": "java_BubbleSort",
+      "source_sha256": "56e9dde566eebd76dff67a3f76625ded3c4918d2d4cf8dc867838ce81feea6da",
+      "review_scope": "sort循环与外部helper边界",
+      "notes": [
+        "i从1开始，内层j<size-i；swapped为false时break。",
+        "SortUtils.greater/swap与SortAlgorithm未附源码，只能引用调用及参数，不能假装已审阅helper内部。"
+      ],
+      "evidence_spans": [
+        {
+          "source_id": "java_BubbleSort",
+          "locator": "section:1",
+          "start": 708,
+          "end": 759,
+          "quote": "for (int i = 1, size = array.length; i < size; ++i)"
+        },
+        {
+          "source_id": "java_BubbleSort",
+          "locator": "section:1",
+          "start": 864,
+          "end": 910,
+          "quote": "if (SortUtils.greater(array[j], array[j + 1]))"
+        },
+        {
+          "source_id": "java_BubbleSort",
+          "locator": "section:1",
+          "start": 1046,
+          "end": 1084,
+          "quote": "if (!swapped) {\n                break;"
+        }
+      ],
+      "executed": false,
+      "universal_correctness_verified": false
+    },
+    {
+      "source_id": "java_BubbleSortRecursive",
+      "source_sha256": "1536a44fe50ccb4d67a791bc2bb21b0b55a9aff4f2078dfc66875c7f5ccb4d6a",
+      "review_scope": "包装入口与递归条件",
+      "notes": [
+        "公共入口传array.length并返回array；每层swapped重置为false，仅交换后递归len-1。",
+        "不把C++递归版无条件递归及其空长度限制移植到本实现；helper内部仍未附。"
+      ],
+      "evidence_spans": [
+        {
+          "source_id": "java_BubbleSortRecursive",
+          "locator": "section:1",
+          "start": 327,
+          "end": 359,
+          "quote": "bubbleSort(array, array.length);"
+        },
+        {
+          "source_id": "java_BubbleSortRecursive",
+          "locator": "section:1",
+          "start": 642,
+          "end": 666,
+          "quote": "boolean swapped = false;"
+        },
+        {
+          "source_id": "java_BubbleSortRecursive",
+          "locator": "section:1",
+          "start": 885,
+          "end": 939,
+          "quote": "if (swapped) {\n            bubbleSort(array, len - 1);"
+        }
+      ],
+      "executed": false,
+      "universal_correctness_verified": false
+    },
+    {
+      "source_id": "cpp_breadth_first_search",
+      "source_sha256": "48bb57cf2441dfb2f49546cf4f15d68c62e31992f67c8028121fffda90bf7496",
+      "review_scope": "Graph边方向、visited与队列语句顺序",
+      "notes": [
+        "默认双向边，可通过bidir=false只加入u到v。",
+        "源码先push源点再标visited，邻居同样先push再标visited；不得套用Runestone的先灰再入队原句。",
+        "返回visited映射，不是最短距离或路径表；邻接list按加入顺序保存。"
+      ],
+      "evidence_spans": [
+        {
+          "source_id": "cpp_breadth_first_search",
+          "locator": "section:1",
+          "start": 2341,
+          "end": 2383,
+          "quote": "void add_edge(T u, T v, bool bidir = true)"
+        },
+        {
+          "source_id": "cpp_breadth_first_search",
+          "locator": "section:1",
+          "start": 3866,
+          "end": 3884,
+          "quote": "tracker.push(src);"
+        },
+        {
+          "source_id": "cpp_breadth_first_search",
+          "locator": "section:1",
+          "start": 3939,
+          "end": 3959,
+          "quote": "visited[src] = true;"
+        },
+        {
+          "source_id": "cpp_breadth_first_search",
+          "locator": "section:1",
+          "start": 4551,
+          "end": 4575,
+          "quote": "tracker.push(neighbour);"
+        },
+        {
+          "source_id": "cpp_breadth_first_search",
+          "locator": "section:1",
+          "start": 4650,
+          "end": 4676,
+          "quote": "visited[neighbour] = true;"
+        },
+        {
+          "source_id": "cpp_breadth_first_search",
+          "locator": "section:1",
+          "start": 4727,
+          "end": 4742,
+          "quote": "return visited;"
+        }
+      ],
+      "executed": false,
+      "universal_correctness_verified": false
+    },
+    {
+      "source_id": "java_BreadthFirstSearch",
+      "source_sha256": "830a110a2827d491a5ce9efc4dd49110171950b587ddc2e379c89016c80690e0",
+      "review_scope": "按值访问、搜索返回与对象状态",
+      "notes": [
+        "根为null返回Optional.empty；根值用==，之后同时用==或非null value.equals比较。",
+        "visitedSet存T值而非Node身份；同值结点可能被跳过。visited/visitedSet为对象字段，search未清空。",
+        "Node依赖未附，不能推断getChildren之外的节点实现或线程安全。"
+      ],
+      "evidence_spans": [
+        {
+          "source_id": "java_BreadthFirstSearch",
+          "locator": "section:1",
+          "start": 517,
+          "end": 567,
+          "quote": "private final List<T> visited = new ArrayList<>();"
+        },
+        {
+          "source_id": "java_BreadthFirstSearch",
+          "locator": "section:1",
+          "start": 572,
+          "end": 622,
+          "quote": "private final Set<T> visitedSet = new HashSet<>();"
+        },
+        {
+          "source_id": "java_BreadthFirstSearch",
+          "locator": "section:1",
+          "start": 1135,
+          "end": 1164,
+          "quote": "if (root.getValue() == value)"
+        },
+        {
+          "source_id": "java_BreadthFirstSearch",
+          "locator": "section:1",
+          "start": 1432,
+          "end": 1470,
+          "quote": "if (visitedSet.contains(currentValue))"
+        },
+        {
+          "source_id": "java_BreadthFirstSearch",
+          "locator": "section:1",
+          "start": 1608,
+          "end": 1683,
+          "quote": "if (currentValue == value || (value != null && value.equals(currentValue)))"
+        }
+      ],
+      "executed": false,
+      "universal_correctness_verified": false
+    },
+    {
+      "source_id": "cpp_dijkstra",
+      "source_sha256": "be06ae72791ef04c1c9ef4800ee3295cf1f168c80060690673ad39139b280e90",
+      "review_scope": "邻接表、优先队列及数值范围",
+      "notes": [
+        "addEdge对u/v各减1且只写正向边；调用者source/target采用0基下标。",
+        "dist用int64_t，但队列pair、currentDist和返回值为int；不得声称任意64位距离无截断。",
+        "没有显式负权拒绝或过期条目过滤，不能将源码当作任意负权图正确性证明。"
+      ],
+      "evidence_spans": [
+        {
+          "source_id": "cpp_dijkstra",
+          "locator": "section:1",
+          "start": 1161,
+          "end": 1221,
+          "quote": "constexpr int64_t INF = std::numeric_limits<int64_t>::max();"
+        },
+        {
+          "source_id": "cpp_dijkstra",
+          "locator": "section:1",
+          "start": 2060,
+          "end": 2138,
+          "quote": "int dijkstra(std::vector<std::vector<std::pair<int, int>>> *adj, int s, int t)"
+        },
+        {
+          "source_id": "cpp_dijkstra",
+          "locator": "section:1",
+          "start": 2969,
+          "end": 3002,
+          "quote": "int currentDist = pq.top().first;"
+        },
+        {
+          "source_id": "cpp_dijkstra",
+          "locator": "section:1",
+          "start": 3536,
+          "end": 3546,
+          "quote": "return -1;"
+        }
+      ],
+      "executed": false,
+      "universal_correctness_verified": false
+    },
+    {
+      "source_id": "java_DijkstraAlgorithm",
+      "source_sha256": "5162609a392cb3cfb17b54aa41af77c26a595d5be437dd0e22182d4d335a78f0",
+      "review_scope": "矩阵哨兵、处理标志和返回",
+      "notes": [
+        "0表示无边，不能把0权边默认为可表示；负权合法性未检查。",
+        "source范围有异常检查，distances采用Integer.MAX_VALUE，processed过滤重复队列结点。",
+        "int加法和返回数组不是任意精度保证；返回距离数组，不返回前驱路径。"
+      ],
+      "evidence_spans": [
+        {
+          "source_id": "java_DijkstraAlgorithm",
+          "locator": "section:1",
+          "start": 1222,
+          "end": 1259,
+          "quote": "A value of 0 indicates no edge exists"
+        },
+        {
+          "source_id": "java_DijkstraAlgorithm",
+          "locator": "section:1",
+          "start": 1735,
+          "end": 1790,
+          "quote": "throw new IllegalArgumentException(\"Incorrect source\");"
+        },
+        {
+          "source_id": "java_DijkstraAlgorithm",
+          "locator": "section:1",
+          "start": 2234,
+          "end": 2251,
+          "quote": "if (processed[u])"
+        },
+        {
+          "source_id": "java_DijkstraAlgorithm",
+          "locator": "section:1",
+          "start": 2417,
+          "end": 2433,
+          "quote": "graph[u][v] != 0"
+        },
+        {
+          "source_id": "java_DijkstraAlgorithm",
+          "locator": "section:1",
+          "start": 2732,
+          "end": 2749,
+          "quote": "return distances;"
+        }
+      ],
+      "executed": false,
+      "universal_correctness_verified": false
+    },
+    {
+      "source_id": "cpp_bidirectional_dijkstra",
+      "source_sha256": "4dc3393b27db373b12e40d2db316d2f32a951eb51f879db87e8fed4efaf0307a",
+      "review_scope": "双向数据结构与终止语句的静态行为",
+      "notes": [
+        "两套距离/队列，反向邻接表由addEdge反向写入。",
+        "visited是共用的一维数组，不是分别记录两个方向；workset(n)后又push_back，不能称初始空集合。",
+        "代码存在有符号/无符号及窄化转换；注释更快及通用正确性不作为已证明事实。"
+      ],
+      "evidence_spans": [
+        {
+          "source_id": "cpp_bidirectional_dijkstra",
+          "locator": "section:1",
+          "start": 1799,
+          "end": 1850,
+          "quote": "(*adj2)[v - 1].push_back(std::make_pair(u - 1, w));"
+        },
+        {
+          "source_id": "cpp_bidirectional_dijkstra",
+          "locator": "section:1",
+          "start": 3992,
+          "end": 4025,
+          "quote": "std::vector<uint64_t> workset(n);"
+        },
+        {
+          "source_id": "cpp_bidirectional_dijkstra",
+          "locator": "section:1",
+          "start": 4085,
+          "end": 4114,
+          "quote": "std::vector<bool> visited(n);"
+        },
+        {
+          "source_id": "cpp_bidirectional_dijkstra",
+          "locator": "section:1",
+          "start": 5574,
+          "end": 5619,
+          "quote": "return Shortest_Path_Distance(workset, dist);"
+        }
+      ],
+      "executed": false,
+      "universal_correctness_verified": false
+    },
+    {
+      "source_id": "cpp_dijkstra_greedy",
+      "source_sha256": "37c424593e603ff04d5d473000ce1a3e3ea63d22d0443a91a0163aab4d085b47",
+      "review_scope": "矩阵实现的源码缺陷与范围",
+      "notes": [
+        "mdist和vset声明为空vector，初始化循环立即按i下标写入，未见resize/分配；不作为已验证可执行演示。",
+        "零矩阵边以布尔条件判断；注释明确负权不适用。",
+        "允许静态缺陷/缺证问题，不能引用自测调用就宣称实现已正确运行。"
+      ],
+      "evidence_spans": [
+        {
+          "source_id": "cpp_dijkstra_greedy",
+          "locator": "section:1",
+          "start": 3630,
+          "end": 3655,
+          "quote": "std::vector<int> mdist{};"
+        },
+        {
+          "source_id": "cpp_dijkstra_greedy",
+          "locator": "section:1",
+          "start": 3703,
+          "end": 3728,
+          "quote": "std::vector<bool> vset{};"
+        },
+        {
+          "source_id": "cpp_dijkstra_greedy",
+          "locator": "section:1",
+          "start": 3926,
+          "end": 3945,
+          "quote": "mdist[i] = INT_MAX;"
+        },
+        {
+          "source_id": "cpp_dijkstra_greedy",
+          "locator": "section:1",
+          "start": 3954,
+          "end": 3970,
+          "quote": "vset[i] = false;"
+        },
+        {
+          "source_id": "cpp_dijkstra_greedy",
+          "locator": "section:1",
+          "start": 3406,
+          "end": 3450,
+          "quote": "@note This doesn't work on negative weights."
+        }
+      ],
+      "executed": false,
+      "universal_correctness_verified": false
+    }
+  ],
+  "full_runtime_validation_performed": false,
+  "gold_annotation_complete": false,
+  "independent_acceptance": false
+}

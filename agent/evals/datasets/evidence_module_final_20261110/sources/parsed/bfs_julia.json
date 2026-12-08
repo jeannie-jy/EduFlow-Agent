@@ -1,0 +1,123 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "50dff041a3d758b2ce86211bd5710a5573d59a3c89ca3b5622af3836557b7e34",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "\"\"\"\n    bfs(graph:Vector{Vector{Int}}, source::Int = 1)\n\nDepth-first search is an algorithm for traversing or searching tree or graph data structures. \nThe algorithm starts at a given vertex and explores all vertices at the present depth before moving to the next \"level\".\nThis implementation is for educational purposes only, so it simply prints out the vertices in the order that they were traversed.\n\n# Arguments:\n- `graph`: a directed, unweighted graph\n- `source`: the source vertex from which to begin the traversal\n\n# Example\n```jldoctest\ngraph = [\n    [2, 3, 6], \n    [3, 4],\n    [4],\n    [1, 2, 5],\n    [2],\n    [1, 5]\n]\nTheAlgorithms.Graph.bfs(graph, 4)\n\n# output\n\n6-element Vector{Int64}:\n 4\n 1\n 2\n 5\n 3\n 6\n```\n\nContributed by: [Yannick Brenning](https://github.com/ybrenning)\n\"\"\"\nfunction bfs(graph::Vector{Vector{Int}}, source::Int = 1)\n    # Use a boolean \"visited\" array to avoid processing a vertex more than once\n    visited = [false for _ in 1:length(graph)]\n    result = Vector{Int}()\n\n    queue = Queue{Int}()\n    enqueue!(queue, source)\n\n    visited[source] = true\n\n    while length(queue) > 0\n        curr_v = dequeue!(queue)\n        push!(result, curr_v)\n\n        # Add every unvisited target to the end of the queue\n        for i in 1:length(graph[curr_v])\n            if !visited[graph[curr_v][i]]\n                enqueue!(queue, graph[curr_v][i])\n                visited[graph[curr_v][i]] = true\n            end\n        end\n    end\n\n    return result\nend\n",
+      "blocks": [
+        {
+          "block_id": "a99d429938b77d3440c5c44c44a6be545c450e647ffe5f374ab11106da220641",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 55,
+          "heading_path": [],
+          "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+          "indexable": true
+        },
+        {
+          "block_id": "7f760187fcf0924f232143f57ba82ea4a95ee1b83b25619afbff0bf0599d5d85",
+          "kind": "paragraph",
+          "start": 57,
+          "end": 402,
+          "heading_path": [],
+          "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+          "indexable": true
+        },
+        {
+          "block_id": "fa06420fba7ec640cdf36037740cdf617a6f4c7795b56b51a90333ad650b029f",
+          "kind": "paragraph",
+          "start": 404,
+          "end": 520,
+          "heading_path": [],
+          "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+          "indexable": true
+        },
+        {
+          "block_id": "1d9340bc2b71e6da0439648da3ec57c0e77fefa7339b6c4edfad83444c82c0e1",
+          "kind": "paragraph",
+          "start": 522,
+          "end": 662,
+          "heading_path": [],
+          "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+          "indexable": true
+        },
+        {
+          "block_id": "7043faa2f9c335149d224c66013cc8311dae7b147060582cd0d3bfcc857c96e6",
+          "kind": "paragraph",
+          "start": 664,
+          "end": 672,
+          "heading_path": [],
+          "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+          "indexable": true
+        },
+        {
+          "block_id": "adb531c22293f6ab329796ff719dd03c827620ac78d25dbb223aba6b97e2e7fa",
+          "kind": "paragraph",
+          "start": 674,
+          "end": 720,
+          "heading_path": [],
+          "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+          "indexable": true
+        },
+        {
+          "block_id": "effef73cbb2f0d5dfdf4bc8fafb572fc8985754f626633407d6760742433587a",
+          "kind": "paragraph",
+          "start": 722,
+          "end": 1002,
+          "heading_path": [],
+          "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+          "indexable": true
+        },
+        {
+          "block_id": "406aff421b476c27da5d09c9544ad70ebb88a0aeea623993dfe0803e0fc6a1a7",
+          "kind": "paragraph",
+          "start": 1004,
+          "end": 1056,
+          "heading_path": [],
+          "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+          "indexable": true
+        },
+        {
+          "block_id": "878da59308f66e7fbf47aa0f2af55971d84dd3e73349f7c9df5007a745547124",
+          "kind": "paragraph",
+          "start": 1058,
+          "end": 1084,
+          "heading_path": [],
+          "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+          "indexable": true
+        },
+        {
+          "block_id": "873e58d4c33c0851ee1b9c44c5190916fb9b67110bb4d231f880462f4b7b089e",
+          "kind": "paragraph",
+          "start": 1086,
+          "end": 1176,
+          "heading_path": [],
+          "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+          "indexable": true
+        },
+        {
+          "block_id": "2a29a6f60ed314e4403c1ac061c8b3fbf9c07db4cdfaf0f71e4d816c15f050fc",
+          "kind": "paragraph",
+          "start": 1178,
+          "end": 1456,
+          "heading_path": [],
+          "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+          "indexable": true
+        },
+        {
+          "block_id": "5a230ee931123b15975ba9ef45c888913812ece1740fa1096d5aeb6e34814640",
+          "kind": "paragraph",
+          "start": 1458,
+          "end": 1479,
+          "heading_path": [],
+          "parent_key": "8e8f00a8acda4d01b60bf44c27f4569a9f53759c070b9aef8e0950a408c109cd",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 1480
+}

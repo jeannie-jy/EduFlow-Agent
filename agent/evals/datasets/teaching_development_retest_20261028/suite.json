@@ -1,0 +1,101 @@
+{
+  "schema_version": "teaching-rag-development-retest-v1",
+  "revision": "be69c899ae41304bb51675baea1aedea9ed291d7",
+  "source_dir": "agent/evals/datasets/teaching_independent_candidates_20261013",
+  "source_exposure_manifest": "agent/evals/datasets/teaching_independent_20261028_trial/manifest.json",
+  "source_exposure_manifest_sha256": "e0b9842358e775618dd8adfd79b9fa692f40f1a74a8e79b4eee6a5a6e5023bc2",
+  "sources": [
+    {
+      "collection_id": "runestone-pythonds",
+      "path": "runestone/_sources/SortSearch/TheBubbleSort.rst",
+      "url": "https://raw.githubusercontent.com/RunestoneInteractive/pythonds/946c02ed651768bc99ea9751961fabd20bb8194d/_sources/SortSearch/TheBubbleSort.rst",
+      "upstream_commit": "946c02ed651768bc99ea9751961fabd20bb8194d",
+      "bytes": 8234,
+      "sha256": "c08b40d3229c086e0635dc187a1b531410b3d629b1a89f54f2d00baf79fe1968",
+      "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
+      "model_processing_authorized": true,
+      "prior_development_use": true,
+      "role": "candidate_source",
+      "source_id": "TheBubbleSort",
+      "canonical_path": "canonical/TheBubbleSort.document.json",
+      "document_sha256": "21310c10770e50911185b76f15be0a77e75992597dc9f394fca94aaad3e49270",
+      "parser_version": "structured-v3",
+      "parsed_path": "canonical/TheBubbleSort.parsed.json",
+      "parsed_document_sha256": "78c0d0b6c5b4c73aadcf29a71d7b3eedc6e3deca318c8a1155a00cdd2924fa60"
+    },
+    {
+      "collection_id": "runestone-pythonds",
+      "path": "runestone/_sources/Graphs/ImplementingBreadthFirstSearch.rst",
+      "url": "https://raw.githubusercontent.com/RunestoneInteractive/pythonds/946c02ed651768bc99ea9751961fabd20bb8194d/_sources/Graphs/ImplementingBreadthFirstSearch.rst",
+      "upstream_commit": "946c02ed651768bc99ea9751961fabd20bb8194d",
+      "bytes": 7168,
+      "sha256": "1bf0d4d4647b20b898c91f3cd17f4eae9a1d126c395ffc9dc7ad1324b79f5ab6",
+      "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
+      "model_processing_authorized": true,
+      "prior_development_use": true,
+      "role": "candidate_source",
+      "source_id": "ImplementingBreadthFirstSearch",
+      "canonical_path": "canonical/ImplementingBreadthFirstSearch.document.json",
+      "document_sha256": "1de3ecf8f9139b683af1990dfe71674ecaa82e67f1c4084da26ebdbe0db90d75",
+      "parser_version": "structured-v3",
+      "parsed_path": "canonical/ImplementingBreadthFirstSearch.parsed.json",
+      "parsed_document_sha256": "17bfa6399a08354f1eef3916150f80d65d2cbb3365a32a410afbf9e88280a480"
+    },
+    {
+      "collection_id": "runestone-pythonds",
+      "path": "runestone/_sources/Graphs/DijkstrasAlgorithm.rst",
+      "url": "https://raw.githubusercontent.com/RunestoneInteractive/pythonds/946c02ed651768bc99ea9751961fabd20bb8194d/_sources/Graphs/DijkstrasAlgorithm.rst",
+      "upstream_commit": "946c02ed651768bc99ea9751961fabd20bb8194d",
+      "bytes": 7126,
+      "sha256": "4d66aa5f2949ecb318ab83ee9dcbf4ac0ce4e7beb847f43519ad6eec9e880ff9",
+      "usage_basis": "CC-BY-NC-SA-4.0; Brad Miller and David Ranum; personal noncommercial evaluation",
+      "model_processing_authorized": true,
+      "prior_development_use": true,
+      "role": "candidate_source",
+      "source_id": "DijkstrasAlgorithm",
+      "canonical_path": "canonical/DijkstrasAlgorithm.document.json",
+      "document_sha256": "18b5a2a6cc4d8f5ed60159254579ffb5366015bd6446aec93f621370f6eb261d",
+      "parser_version": "structured-v3",
+      "parsed_path": "canonical/DijkstrasAlgorithm.parsed.json",
+      "parsed_document_sha256": "1f3f8d146fcd7f2cd1764f0a1b1633929598dc799954d257692d072aabc9998e"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "retest_bubble_scope",
+      "topic": "bubble_sort",
+      "source_ids": [
+        "TheBubbleSort"
+      ],
+      "question": "只依据资料说明冒泡排序比较哪些元素、什么条件交换。",
+      "kind": "development"
+    },
+    {
+      "case_id": "retest_bfs_discovery",
+      "topic": "bfs",
+      "source_ids": [
+        "ImplementingBreadthFirstSearch"
+      ],
+      "question": "只依据资料说明BFS队列的处理顺序，以及首次发现邻居时颜色和入队的先后。",
+      "kind": "development"
+    },
+    {
+      "case_id": "retest_dijkstra_updates",
+      "topic": "dijkstra",
+      "source_ids": [
+        "DijkstrasAlgorithm"
+      ],
+      "question": "限定本题输入所有边权为正，依据代码解释Dijkstra如何比较新旧距离，并更新前驱和队列优先级。",
+      "kind": "development"
+    }
+  ],
+  "model_config_sha256": "0e278979d583c0838551c97ab8894d312fcd362f70ba452c3d910a196c6be732",
+  "independent_acceptance": false,
+  "evaluation_profile": {
+    "modules": [
+      "frames"
+    ],
+    "generation": "production_defaults",
+    "network": false
+  }
+}

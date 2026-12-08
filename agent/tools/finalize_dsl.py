@@ -136,7 +136,7 @@ def _safe_frame(value: Any, *, index: int, frame_id: str) -> dict[str, Any]:
         narration = f"{narration}\n关键内容：{suffix}".strip()
     if not narration:
         narration = f"本帧介绍：{title}。"
-    return {
+    frame = {
         "frame_id": frame_id,
         "title": title,
         "learning_goal": _text(source.get("learning_goal"), title),
@@ -148,6 +148,14 @@ def _safe_frame(value: Any, *, index: int, frame_id: str) -> dict[str, Any]:
         "checks": [],
         "depends_on_parameters": [],
     }
+    # Visual/state fallback must not erase the fact selection. These remain
+    # untrusted IDs: apply_pack still validates every ID and reconstructs the
+    # narration from the source-bound pack before anything can be exported.
+    ids = source.get("fact_ids")
+    if (isinstance(ids, list) and 1 <= len(ids) <= 8
+            and all(isinstance(fid, str) and len(fid) <= 100 for fid in ids)):
+        frame["fact_ids"] = list(ids)
+    return frame
 
 
 def _model_accepts(model: Any, value: Any) -> bool:
@@ -204,6 +212,9 @@ def _sanitize_root(result: dict[str, Any], repairs: list[str]) -> None:
 
 
 def _sanitize_frames(result: dict[str, Any], repairs: list[str]) -> None:
+    pack = (result.get("knowledge_graph") or {}).get("teaching_evidence_pack") or result.get("teaching_evidence_pack") or {}
+    goals = pack.get("goals", [])
+    material_only = bool(goals) and all(goal.get("kind") == "material" for goal in goals)
     raw_frames = result.get("frames", [])
     frames = raw_frames if isinstance(raw_frames, list) else []
     if not frames:
@@ -223,6 +234,15 @@ def _sanitize_frames(result: dict[str, Any], repairs: list[str]) -> None:
         used.add(frame_id)
 
         frame_errors = validate_algorithm_snapshot(frame.get("state_snapshot"))
+        visuals = frame.get("visual_objects", [])
+        if (frame_errors and material_only and isinstance(visuals, list) and visuals
+                and all(isinstance(visual, dict) and visual.get("type") in {"code_block", "table", "formula", "text"}
+                        for visual in visuals)):
+            explanation = {**frame, "state_snapshot": {}}
+            if _model_accepts(Frame, explanation):
+                frame = explanation
+                frame_errors = []
+                repairs.append("invalid_explanatory_snapshot_removed")
         if not _model_accepts(Frame, frame) or frame_errors:
             frame = _safe_frame(raw_frame, index=index, frame_id=frame_id)
             repairs.append("invalid_frame_to_text_fallback")

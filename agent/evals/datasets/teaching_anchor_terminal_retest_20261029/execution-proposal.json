@@ -1,0 +1,38 @@
+{
+  "schema_version": "additional-budget-development-execution-v1",
+  "revision": "40d0ed13572ab5363fed2df3b245cd338e026826",
+  "suite_sha256": "307bb9aa52174b7fe2e8ef989af5c2aad4aa56852e8b850c5016521026d09471",
+  "authorization_ledger_relative_path": "tmp/rag-teaching-additional-20261029/authorization-additional-50cny.sqlite3",
+  "authorization_ledger_sha256": "afa10531cca717f201173e13b345d577c4b54603b43c56631ee72ad0e912bc23",
+  "accounting_before": {
+    "available": true,
+    "policy": "additional-50cny-enablement-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 0.3856875,
+    "remaining_cny": {
+      "baseline": 18.0,
+      "candidate": 20.0,
+      "development": 4.616717,
+      "embedding": 2.9975955,
+      "reserve": 4.0
+    }
+  },
+  "mode": "candidate",
+  "run_count": 1,
+  "case_count": 3,
+  "case_order": [
+    "dijkstra",
+    "bfs",
+    "bubble_sort"
+  ],
+  "hard_cap_including_embedding_cny": "1.50",
+  "network": false,
+  "allocation_changes": false,
+  "additional_authorization_cny": "0",
+  "automatic_reruns": 0,
+  "completion_guaranteed": false,
+  "independent_acceptance": false,
+  "authorization_granted": false,
+  "requires_explicit_execution_approval": true,
+  "purpose": "Verify literal anchor enumeration and material-only explanatory final frames on the same exposed tasks; original 50 CNY ledger untouched."
+}

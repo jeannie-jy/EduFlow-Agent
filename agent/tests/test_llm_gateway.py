@@ -66,6 +66,15 @@ async def test_non_retryable_error_fails_once():
 
 
 @pytest.mark.asyncio
+async def test_paid_embedding_can_disable_gateway_retries():
+    call = AsyncMock(side_effect=[TimeoutError("ambiguous provider result"), "ok"])
+    with patch("services.llm_gateway.get_settings", return_value=_settings()):
+        with pytest.raises(TimeoutError):
+            await execute_llm_call("provider-paid", "embedding", call, allow_retries=False)
+    assert call.await_count == 1
+
+
+@pytest.mark.asyncio
 async def test_circuit_opens_after_failure_threshold():
     call = AsyncMock(side_effect=TimeoutError("down"))
     settings = _settings(

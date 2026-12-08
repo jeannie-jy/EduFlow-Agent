@@ -1,0 +1,110 @@
+{
+  "sources": [
+    {
+      "source_id": "TheBubbleSort",
+      "source_path": "runestone/_sources/SortSearch/TheBubbleSort.rst",
+      "source_sha256": "c08b40d3229c086e0635dc187a1b531410b3d629b1a89f54f2d00baf79fe1968",
+      "canonical_path": "canonical/TheBubbleSort.document.json",
+      "document_sha256": "21310c10770e50911185b76f15be0a77e75992597dc9f394fca94aaad3e49270",
+      "parser_version": "structured-v3",
+      "section_count": 1,
+      "chars": 8230,
+      "warnings": [
+        "dependency_missing:figure:Figures/bubblepass.png",
+        "dependency_missing:figure:Figures/swap.png"
+      ],
+      "ok": true
+    },
+    {
+      "source_id": "ImplementingBreadthFirstSearch",
+      "source_path": "runestone/_sources/Graphs/ImplementingBreadthFirstSearch.rst",
+      "source_sha256": "1bf0d4d4647b20b898c91f3cd17f4eae9a1d126c395ffc9dc7ad1324b79f5ab6",
+      "canonical_path": "canonical/ImplementingBreadthFirstSearch.document.json",
+      "document_sha256": "1de3ecf8f9139b683af1990dfe71674ecaa82e67f1c4084da26ebdbe0db90d75",
+      "parser_version": "structured-v3",
+      "section_count": 1,
+      "chars": 7164,
+      "warnings": [
+        "dependency_missing:figure:Figures/bfs1.png",
+        "dependency_missing:figure:Figures/bfs2.png",
+        "dependency_missing:figure:Figures/bfs3.png",
+        "dependency_missing:figure:Figures/bfsDone.png"
+      ],
+      "ok": true
+    },
+    {
+      "source_id": "BreadthFirstSearchAnalysis",
+      "source_path": "runestone/_sources/Graphs/BreadthFirstSearchAnalysis.rst",
+      "source_sha256": "b93ed95616a44c81498a2f5b7bf1ad2773801b8559fe89c1003c368b26fd10e9",
+      "canonical_path": "canonical/BreadthFirstSearchAnalysis.document.json",
+      "document_sha256": "7335ca45dda70cb6691f5ea5de9ade3f6032221eb37d76eaed6995e860f2c6af",
+      "parser_version": "structured-v3",
+      "section_count": 1,
+      "chars": 1729,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "source_id": "DijkstrasAlgorithm",
+      "source_path": "runestone/_sources/Graphs/DijkstrasAlgorithm.rst",
+      "source_sha256": "4d66aa5f2949ecb318ab83ee9dcbf4ac0ce4e7beb847f43519ad6eec9e880ff9",
+      "canonical_path": "canonical/DijkstrasAlgorithm.document.json",
+      "document_sha256": "18b5a2a6cc4d8f5ed60159254579ffb5366015bd6446aec93f621370f6eb261d",
+      "parser_version": "structured-v3",
+      "section_count": 1,
+      "chars": 7092,
+      "warnings": [
+        "dependency_missing:figure:Figures/dijkstraa.png",
+        "dependency_missing:figure:Figures/dijkstrab.png",
+        "dependency_missing:figure:Figures/dijkstrac.png",
+        "dependency_missing:figure:Figures/dijkstrad.png",
+        "dependency_missing:figure:Figures/dijkstrae.png",
+        "dependency_missing:figure:Figures/dijkstraf.png"
+      ],
+      "ok": true
+    },
+    {
+      "source_id": "AnalysisofDijkstrasAlgorithm",
+      "source_path": "runestone/_sources/Graphs/AnalysisofDijkstrasAlgorithm.rst",
+      "source_sha256": "a5cbfe9aaefe38b61571133e5f4f40ae7c65b671976fad759ff98c25a29eb816",
+      "canonical_path": "canonical/AnalysisofDijkstrasAlgorithm.document.json",
+      "document_sha256": "fe249dcb85d2e95a0aeac6b26a79c2150e0ab5b8f314d1dce030301ed02d27d5",
+      "parser_version": "structured-v3",
+      "section_count": 1,
+      "chars": 1106,
+      "warnings": [],
+      "ok": true
+    },
+    {
+      "source_id": "08-sssp",
+      "source_path": "erickson/book/08-sssp.pdf",
+      "source_sha256": "1651550e14ec0d4b4d069841689bdc966311f4344c4a3db489805f0ab387d77b",
+      "canonical_path": "canonical/08-sssp.document.json",
+      "document_sha256": "d0eec787825e71940bd1790a79bf1938e83b703d3de73c66e07294e2840102fa",
+      "parser_version": "structured-v3",
+      "section_count": 35,
+      "chars": 72665,
+      "warnings": [
+        "page:36:ocr_no_text"
+      ],
+      "ok": true
+    },
+    {
+      "source_id": "05-graphs",
+      "source_path": "erickson/book/05-graphs.pdf",
+      "source_sha256": "3280c352e480d633b69175a8e984fb6a7a5f811d2793d2506b9cad5948deaea1",
+      "canonical_path": "canonical/05-graphs.document.json",
+      "document_sha256": "10236da6842f37ca17949029f47b23e2c8977d88ef49b7da6584a9e31aca4913",
+      "parser_version": "structured-v3",
+      "section_count": 37,
+      "chars": 80485,
+      "warnings": [
+        "page:38:ocr_no_text"
+      ],
+      "ok": true
+    }
+  ],
+  "source_quality_review_complete": false,
+  "gold_annotation_complete": false,
+  "provider_calls": 0
+}

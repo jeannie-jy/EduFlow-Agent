@@ -1,0 +1,482 @@
+{
+  "schema_version": "public-teaching-run-v1",
+  "manifest_sha256": "d65b86ad7a1a7f0ae16badbb7522598093a9ed51eb157dea22ae30c09237252e",
+  "implementation": "G:\\github\\EduFlow-Agent",
+  "business_modified": false,
+  "results": {
+    "BubbleSort_p1": {
+      "artifact_sha256": "c41f19a52f3a4715465e8536ea590f35a41eb134426e39f128c3516b33916eb7",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "BubbleSort_p2": {
+      "artifact_sha256": "a4430e04114e3e875b9b08f27a0115706c56679d50ccd5ac607e26dbfb8c4ad9",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "BubbleSort_p3": {
+      "artifact_sha256": "e2c44f6e5fdf81d3e0b818f40a50c2b3faed47fec8af5da46f915010fb17fa71",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "BubbleSort_p4": {
+      "artifact_sha256": "d80240c81d84ee99c8617eac817de3616c4c78d8b5e9ef7580b8587cd236be1c",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "BubbleSort_p5": {
+      "artifact_sha256": "4c8cd98af2e56f670701357f1b5ebb93c9b1476ba88119a763a7974245f1c84e",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "BubbleSort_p6": {
+      "artifact_sha256": "5efe87aaa4a437b4a04bdd5dad8369f805713f5526c317cfe872c1a60f06b9f7",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "BubbleSort_n1": {
+      "artifact_sha256": "b5a00c5f85a1bd207b39613b18ad09a273de19791c91e5c590630f7ce8377700",
+      "citation_audit": {
+        "status": "no_evidence",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "指定资料未找到可核验的主题证据，请补充资料",
+        "video": "依赖模块未成功: frames"
+      }
+    },
+    "BubbleSort_n2": {
+      "artifact_sha256": "0e1a471482de3a5e1d4a769e47d6409f3ddd9cb9416fffd6dc3af559af84a8b2",
+      "citation_audit": {
+        "status": "no_evidence",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "指定资料未找到可核验的主题证据，请补充资料",
+        "video": "依赖模块未成功: frames"
+      }
+    },
+    "GraphTraversal_p1": {
+      "artifact_sha256": "a4801e971cbae4c7700b3bf31d1fb856136ca9cfa14bfbcef2a5bd31cb7da249",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphTraversal_p2": {
+      "artifact_sha256": "21fd0e587af6eb379a26d0257411cbf951a29e134634ad282829f728944616a8",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphTraversal_p3": {
+      "artifact_sha256": "a9f2c19937ffb366b191ad0607e8418dd43d4b9793f6823129ddeb0773d79678",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphTraversal_p4": {
+      "artifact_sha256": "6b55b8fae12fdebbc90fb301f41d6d58f86d3b0f0d6276e4447ae86f341dff4e",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphTraversal_p5": {
+      "artifact_sha256": "23efc311c11b3e305e0c5852a588b2e1dcfac84f3c12b702861f074a0400506c",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphTraversal_p6": {
+      "artifact_sha256": "2b75743947fd9dd0fba17ba08de4dd556315da5b2d7f29fc90e0094832f58bce",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphTraversal_n1": {
+      "artifact_sha256": "cb3a2878e35cc5c901bbeeb2e86acfdbaeea5603ad0b83a118c356be3b9b2d1e",
+      "citation_audit": {
+        "status": "no_evidence",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "指定资料未找到可核验的主题证据，请补充资料",
+        "video": "依赖模块未成功: frames"
+      }
+    },
+    "GraphTraversal_n2": {
+      "artifact_sha256": "325c3d8c83e06e66c8270b7ed5e8924aa748765b0a19c1c2d5224dd9aad0f9a2",
+      "citation_audit": {
+        "status": "no_evidence",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "指定资料未找到可核验的主题证据，请补充资料",
+        "video": "依赖模块未成功: frames"
+      }
+    },
+    "GraphShortest_p1": {
+      "artifact_sha256": "206028e4f017b487e47fada6beaa0863f615d3c789cc5cdfc747584682aebf2f",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphShortest_p2": {
+      "artifact_sha256": "6157f90163ad70cc485463f2261d4f6dc1090f0a1d501ec5f00cead3fbb21073",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphShortest_p3": {
+      "artifact_sha256": "6d5867a501a4e5444265c6e29166f8c0c1c732441a97d0ece84357baacd312d4",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "部分事实可用，但教学目标或证据不完整，视频依赖已阻止",
+        "video": "依赖模块未成功: frames"
+      }
+    },
+    "GraphShortest_p4": {
+      "artifact_sha256": "3c7b65f9e17120ba34d870ef68aa70ebc25248d15f0dad2f41b1752f32b96b8b",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphShortest_p5": {
+      "artifact_sha256": "b58f84b101821df25045ca9d105380986ffe537040d32580cb61b1bae9ecabe1",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "部分事实可用，但教学目标或证据不完整，视频依赖已阻止",
+        "video": "依赖模块未成功: frames"
+      }
+    },
+    "GraphShortest_p6": {
+      "artifact_sha256": "d04171b87fa3c798fba4f0d68c2dfec03856c231beb20147305a509c9e398856",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphShortest_n1": {
+      "artifact_sha256": "fbf6eff9956e1a1e4541683227f192b564977f9446d5d7ac684c28396e135d2a",
+      "citation_audit": {
+        "status": "no_evidence",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "指定资料未找到可核验的主题证据，请补充资料",
+        "video": "依赖模块未成功: frames"
+      }
+    },
+    "GraphShortest_n2": {
+      "artifact_sha256": "cd4c8935487c070678e8682d44a81d64b2eda43696442734899824a4bcf8248d",
+      "citation_audit": {
+        "status": "no_evidence",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "指定资料未找到可核验的主题证据，请补充资料",
+        "video": "依赖模块未成功: frames"
+      }
+    },
+    "GraphIntro_p1": {
+      "artifact_sha256": "584be192c57a41b1bec9ede9556978a8e89505e00230aab5f6e12b8c098d6916",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphIntro_p2": {
+      "artifact_sha256": "25ac23fa6145a5bea84a9b96ef36c8af8af7c4fe15d9719b3ace0e5e74aee1ab",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphIntro_p3": {
+      "artifact_sha256": "4cfcccc0c294cb90837762c9aafa95a61adedbfa4fb2bbd09b8fe3fc6a88152e",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphIntro_p4": {
+      "artifact_sha256": "2edddb367754a423de1aac7ccc4214ce9113c46c6c6477aae201fbb4173c2519",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphIntro_p5": {
+      "artifact_sha256": "10efd2a523775413222e27c4e899ed37e81484fca6f0ef686340267c7f95bbf2",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphIntro_p6": {
+      "artifact_sha256": "6591cd6cab26f420e0ab934e511486d9d7c8ffd24c2d2b571cc6836b513a85d6",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphIntro_n1": {
+      "artifact_sha256": "bb174c17024c0c3f728487a093d71341496da7512f377d662b259d7ece957eef",
+      "citation_audit": {
+        "status": "no_evidence",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "指定资料未找到可核验的主题证据，请补充资料",
+        "video": "依赖模块未成功: frames"
+      }
+    },
+    "GraphIntro_n2": {
+      "artifact_sha256": "2048dfe695c96c741ff9a8547a439080e7257b2cd0a3829a1b307af7914ad3b2",
+      "citation_audit": {
+        "status": "no_evidence",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "指定资料未找到可核验的主题证据，请补充资料",
+        "video": "依赖模块未成功: frames"
+      }
+    },
+    "GraphImpl_p1": {
+      "artifact_sha256": "97a07feb4f80598a89bc82b30af4f69204d75e9b44e7e578ea7f7208f3c7e210",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphImpl_p2": {
+      "artifact_sha256": "ab804fb2b2c9044a004528ff4b386c3e2297fb1f7398c4308882bcb95c539904",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphImpl_p3": {
+      "artifact_sha256": "d8f1d34c22267c4b1c942de1940ca9e2f45a66f2e0d2a7d13efb576940b6f813",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphImpl_p4": {
+      "artifact_sha256": "5bd6492f4ebdc3afeb75cddffed00eb826826c18a0c084cdf55f2041fc3f29f1",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphImpl_p5": {
+      "artifact_sha256": "16727959059402bc0722b0937e923594a941afcec1bfa697b818bee8ae978463",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {}
+    },
+    "GraphImpl_p6": {
+      "artifact_sha256": "e47fbc414d568c959fb4fb87ce8596c5a32962faec9d6250540f782763e10e97",
+      "citation_audit": {
+        "status": "structure_checked",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [],
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "部分事实可用，但教学目标或证据不完整，视频依赖已阻止",
+        "video": "依赖模块未成功: frames"
+      }
+    },
+    "GraphImpl_n1": {
+      "artifact_sha256": "8bffc66642fed3fdd6a75bbc798891ec1afbb482b38918900e97898c0ac0ff14",
+      "citation_audit": {
+        "status": "no_evidence",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "指定资料未找到可核验的主题证据，请补充资料",
+        "video": "依赖模块未成功: frames"
+      }
+    },
+    "GraphImpl_n2": {
+      "artifact_sha256": "ca9826414d48fc016a4e750c55109129e7d66b46841245fb87b9a40abb6fc789",
+      "citation_audit": {
+        "status": "no_evidence",
+        "semantic_entailment_verified": false
+      },
+      "module_errors": {
+        "frames": "指定资料未找到可核验的主题证据，请补充资料",
+        "video": "依赖模块未成功: frames"
+      }
+    }
+  },
+  "semantic_review_complete": false,
+  "quality_acceptance_passed": false,
+  "implementation_sha256": {
+    "agents/nodes.py": "91bd3055f34825e412279e38d52c8e9c35c8608a340faf4bc7ac4f4e56001daf",
+    "services/knowledge_library.py": "d87ef302db242961dba0ee1eb1fb4ff3df8f93df0f336a544ee3ceabfbb9c5d5",
+    "services/retrieval.py": "61424eedbfeaa2c118c5c9508859a582e3065e7a33e698ec1bbace4f4921d99f",
+    "services/module_dispatcher.py": "fbe30f032bba21c9fdbc3e938d9bc1a872fd3a8bc93480025a31177149b4bc55",
+    "generators/frames_generator.py": "8095039489f24f8abdca6360d3fff3f3c96549ae311484a9658b81e821de818d",
+    "generators/video_generator.py": "826ca9c6938f967874e6936b1dbbceb70595fd7c2867b928e7c2568e02931f6d",
+    "services/teaching_evidence.py": "0981303a060c4f6163665f56520c3b277214b89c27d07d5503c4b8b721644035"
+  },
+  "database_cleaned": true,
+  "reserved_upper_cny": 12.600235500000004,
+  "estimated_cny": 3.5456945,
+  "authorization": {
+    "authorization_cny": 50,
+    "reserved_upper_cny": 29.2814485,
+    "stage_reserved_cny": {
+      "baseline": 10.953267,
+      "candidate": 12.275094,
+      "development": 4.763568,
+      "embedding": 1.2895195
+    },
+    "provider_invoice_checked": false
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": "development-standards-workbench-review-v1",
+  "code_revision": "6551f65",
+  "provider_calls": 0,
+  "historical_artifacts_modified": false,
+  "method": "Saved real model responses replayed through current finalization and citation validation, then production FrameWorkbench and globals.css mounted without projectId in a local standards HTML harness; isolated headless Edge, 1440x1800.",
+  "document_compat_mode": "CSS1Compat",
+  "input_sha256": "bb782bfc0ebc222895d70d9e115a4c89548b4fb803336aa9978ba5f809632eae",
+  "harness_sha256": {
+    "rag-review-20261029.html": "543d5f5bf194bfe548fb936311b749efd6060df3f1d50905e3844350c23aab44",
+    "rag-review-20261029.json": "bb782bfc0ebc222895d70d9e115a4c89548b4fb803336aa9978ba5f809632eae",
+    "rag-review-20261029.tsx": "41dfa63d5b769895a479da63a71b1c040b591e3cb855ee2b0b495577a80cb4b6",
+    "rag-review-workbench-20261029.html": "e1466e2465ffe597210595ab29d58a60fe29395d6a5314d121741fcd63a3ba51",
+    "rag-review-workbench-20261029.tsx": "814779be26f090f5373e6724e3ac853c1163f7afdf394b1010f4310366372486"
+  },
+  "screenshots_sha256": {
+    "frame-0-workbench.png": "544f997238331ca3181d08717877c505f8a5f445f17fe5bfff5600d209917dfb",
+    "frame-1-workbench.png": "12391b66e831c73763cf2b8f2429c77ad24b6cfd61c6bc7cc42ca9febb41db49",
+    "frame-2-workbench.png": "2bbceaf9054944f151e07bcb9f5d897966b6b4f7feef13511fd671dfc9a6d931",
+    "frame-3-workbench.png": "a393d2c35c990ff656f8bae8700db028ed61ddf304513abb4ff4dbf2ab615e92",
+    "frame-4-workbench.png": "3084dd782c9e67e2c747b9343c5fe3293024492bbcbd3274f223bacfbd951e27",
+    "frame-5-workbench.png": "d78e3544c5ef26f60189ba5631030457742550ebf76a2170e2f003e9324096b4",
+    "frame-6-workbench.png": "7c8286437d595f14cdf5abb8bdf164049c00bbc79a1b0b53002e34d3a172e6f0"
+  },
+  "visually_inspected_workbench_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "findings": [
+    "Dijkstra three frames retain code and example tables; highlighted calculation/comparison, predecessor assignment and priority change match narration. Constructed numbers are visibly labelled.",
+    "BFS two frames retain queue-loop and white-neighbor discovery explanations; code/table show gray before enqueue; final frame is explanatory, not a fabricated simulation summary.",
+    "Bubble two frames retain the same constructed pre-comparison input [5,3,8,4]; highlighted adjacent pairs [1,2] and [0,1] agree with the explanation and exchange condition.",
+    "Canvas, narration with source references, inspector and timeline are visible. Formula rendering is legible in standards mode. No blocking clipping observed at the inspected viewport."
+  ],
+  "source_review": {
+    "scope": "Same exposed three-task development sources; not independent scoring.",
+    "dijkstra": "Pinned DijkstrasAlgorithm.rst lines 44-48 support new distance, strict comparison, predecessor and change_priority call; lines 59-67 state distance priority and updating an existing queued vertex after reduction. Reinsertion contrast is an implementation-specific inference from this code, not a claim about all Dijkstra implementations.",
+    "bfs": "Pinned ImplementingBreadthFirstSearch.rst lines 55-63 support dequeue before neighbors and white check -> gray -> distance -> predecessor -> enqueue. Display follows Listing code order; prose elsewhere lists predecessor/distance differently.",
+    "bubble": "Pinned TheBubbleSort.rst lines 8-10 support adjacent comparison and exchange when out of order; ascending comparison also appears in executable source. Numbers are illustrative, not source data."
+  },
+  "existing_workbench_unit_tests_passed": 6,
+  "browser_navigation_interactions_tested": false,
+  "authenticated_business_flow_tested": false,
+  "save_export_and_video_tested": false,
+  "fresh_generation_after_latest_fixes_tested": false,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "remaining_gate": "Fresh frozen three-task development rerun after finalizer/sorting/rendering changes, then separately authorized independent 40-task evaluation. No default flags changed.",
+  "cleanup": "Five temporary web files archived under tmp and removed; owned Vite process stopped."
+}

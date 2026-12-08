@@ -1,0 +1,10 @@
+{
+  "user_answer": "批准建账分配并执行首轮1.50元",
+  "revision": "e12327e690d9f11a3473e5af6efa871e4b8e3741",
+  "additional_total_cny": "50",
+  "first_run_limit_including_embedding_cny": "1.50",
+  "first_run_count": 1,
+  "automatic_reruns": 0,
+  "independent_execution_authorized": false,
+  "received_at_utc": "2026-10-29 07:01:39 UTC"
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "single-run-authorization-v1",
+  "user_answer": "批准本次0.35元联网验收",
+  "approved_revision": "8695e010b29a72417c834953f4611c442806dbbe",
+  "proposal": "execution-proposal.json",
+  "combined_limit_cny": "0.35",
+  "search_limit": 1,
+  "extract_limit": 1,
+  "url_limit": 5,
+  "allocation_changes": false,
+  "automatic_rerun": false,
+  "independent_acceptance": false,
+  "received_at_utc": "2026-10-28 14:31:37 UTC"
+}

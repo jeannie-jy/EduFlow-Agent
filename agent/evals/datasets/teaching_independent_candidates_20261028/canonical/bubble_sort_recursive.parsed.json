@@ -1,0 +1,105 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "2a7717805353cf2c17b2420beaa76bcbdfe7115da2651cd814103a5e5a025a9f",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "\"\"\"\nA pure Python implementation of the recursive bubble sort algorithm.\n\"\"\"\n\nfrom typing import Protocol\n\n\nclass Comparable(Protocol):\n    def __lt__(self, other: object, /) -> bool: ...\n\n\ndef bubble_sort_recursive[T: Comparable](arr: list[T]) -> list[T]:\n    \"\"\"\n    Sorts a list of comparable items using the recursive Bubble Sort algorithm.\n\n    >>> bubble_sort_recursive([5, 1, 4, 2, 8])\n    [1, 2, 4, 5, 8]\n    >>> bubble_sort_recursive([])\n    []\n    >>> bubble_sort_recursive([1])\n    [1]\n    >>> bubble_sort_recursive([3, 3, 2, 1])\n    [1, 2, 3, 3]\n    >>> bubble_sort_recursive([-1, 5, 0, -2])\n    [-2, -1, 0, 5]\n    >>> bubble_sort_recursive([\"banana\", \"apple\", \"cherry\"])\n    ['apple', 'banana', 'cherry']\n    >>> bubble_sort_recursive([3.14, 1.5, 2.7])\n    [1.5, 2.7, 3.14]\n    >>> bubble_sort_recursive([1, \"two\"])  # doctest: +ELLIPSIS\n    Traceback (most recent call last):\n    ...\n    TypeError: ...\n    \"\"\"\n    n = len(arr)\n    if n <= 1:\n        return arr\n\n    swapped = False\n    for i in range(n - 1):\n        if arr[i + 1] < arr[i]:\n            arr[i], arr[i + 1] = arr[i + 1], arr[i]\n            swapped = True\n\n    if not swapped:\n        return arr\n\n    return [*bubble_sort_recursive(arr[:-1]), arr[-1]]\n\n\nif __name__ == \"__main__\":\n    import doctest\n\n    doctest.testmod()\n",
+      "blocks": [
+        {
+          "block_id": "6d8f1f4f206c94c3f0b236d616996e18fa2fa64375be73a22e15a1f732aabfef",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 76,
+          "heading_path": [],
+          "parent_key": "a52aee0d0a99f992f3a3156732ba0c1b7a2980e6549a384c57d3e98ac36a389c",
+          "indexable": true
+        },
+        {
+          "block_id": "03aea1f25b9e835f7b4cc84c6975f63e74649903e8856408c0e5fba544e8ecc4",
+          "kind": "paragraph",
+          "start": 78,
+          "end": 105,
+          "heading_path": [],
+          "parent_key": "a52aee0d0a99f992f3a3156732ba0c1b7a2980e6549a384c57d3e98ac36a389c",
+          "indexable": true
+        },
+        {
+          "block_id": "eda2c11e66d83c5b4df0ca5c5a787076a3ac1c531bab3936cfe4d7719dfa97ac",
+          "kind": "paragraph",
+          "start": 108,
+          "end": 187,
+          "heading_path": [],
+          "parent_key": "a52aee0d0a99f992f3a3156732ba0c1b7a2980e6549a384c57d3e98ac36a389c",
+          "indexable": true
+        },
+        {
+          "block_id": "5311a8a529b54a5bf8f1827c2b3d816a07aaf3e672f6107765d88f64c6ea1ec3",
+          "kind": "paragraph",
+          "start": 190,
+          "end": 344,
+          "heading_path": [],
+          "parent_key": "a52aee0d0a99f992f3a3156732ba0c1b7a2980e6549a384c57d3e98ac36a389c",
+          "indexable": true
+        },
+        {
+          "block_id": "cae9d3934aa00a32f5c82b9d15163b378e905ac05a2b7db9017ac516f05cbadc",
+          "kind": "paragraph",
+          "start": 346,
+          "end": 975,
+          "heading_path": [],
+          "parent_key": "a52aee0d0a99f992f3a3156732ba0c1b7a2980e6549a384c57d3e98ac36a389c",
+          "indexable": true
+        },
+        {
+          "block_id": "c89024f38649e572a257ed3bf9719f560d3540f57650b5c07672b309f09cb044",
+          "kind": "paragraph",
+          "start": 977,
+          "end": 1134,
+          "heading_path": [],
+          "parent_key": "a52aee0d0a99f992f3a3156732ba0c1b7a2980e6549a384c57d3e98ac36a389c",
+          "indexable": true
+        },
+        {
+          "block_id": "1d33dfa3187e29c62bec3bf7a71454eaaa00a188a071ead4da887698b0121430",
+          "kind": "paragraph",
+          "start": 1136,
+          "end": 1174,
+          "heading_path": [],
+          "parent_key": "a52aee0d0a99f992f3a3156732ba0c1b7a2980e6549a384c57d3e98ac36a389c",
+          "indexable": true
+        },
+        {
+          "block_id": "94529a663123f809a2548e28709b572ac37f933ab91815f8b2d7e06ba108e2c6",
+          "kind": "paragraph",
+          "start": 1176,
+          "end": 1230,
+          "heading_path": [],
+          "parent_key": "a52aee0d0a99f992f3a3156732ba0c1b7a2980e6549a384c57d3e98ac36a389c",
+          "indexable": true
+        },
+        {
+          "block_id": "348a2cf3c3759f4e671b683c488b53d9e1919be70c4c702ac1fc82f0a683c507",
+          "kind": "paragraph",
+          "start": 1233,
+          "end": 1278,
+          "heading_path": [],
+          "parent_key": "a52aee0d0a99f992f3a3156732ba0c1b7a2980e6549a384c57d3e98ac36a389c",
+          "indexable": true
+        },
+        {
+          "block_id": "b2527ead26774f561fb54b3323ed32a2d9d0957d2a845323faddd34437728c3e",
+          "kind": "paragraph",
+          "start": 1280,
+          "end": 1301,
+          "heading_path": [],
+          "parent_key": "a52aee0d0a99f992f3a3156732ba0c1b7a2980e6549a384c57d3e98ac36a389c",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 1302
+}

@@ -1,0 +1,322 @@
+{
+  "case_id": "new3_boundary_03",
+  "phase": "post_workflow_citation_gate",
+  "provider_calls": 0,
+  "catalogs": {
+    "retrieval": {
+      "count": 13,
+      "binding": "0dbf49ef6d0fca922fc13b48cea15a5832f5d2eb1b36d59e4a0325dde022ef98"
+    },
+    "state_graph": {
+      "count": 13,
+      "binding": "0dbf49ef6d0fca922fc13b48cea15a5832f5d2eb1b36d59e4a0325dde022ef98"
+    },
+    "dsl_graph": {
+      "count": 13,
+      "binding": "643bdcfc92d42675c4cd0c025f6460e8701f7b2f5880081e4ab74609a4d1f3f2"
+    }
+  },
+  "pack_checks": {
+    "state_graph": {
+      "present": true,
+      "binding": "0dbf49ef6d0fca922fc13b48cea15a5832f5d2eb1b36d59e4a0325dde022ef98",
+      "retrieval": {
+        "valid": true,
+        "facts": 0
+      },
+      "state_graph": {
+        "valid": true,
+        "facts": 0
+      },
+      "dsl_graph": {
+        "valid": false,
+        "error": "stale_evidence_catalog"
+      }
+    },
+    "dsl_root": {
+      "present": true,
+      "binding": "643bdcfc92d42675c4cd0c025f6460e8701f7b2f5880081e4ab74609a4d1f3f2",
+      "retrieval": {
+        "valid": false,
+        "error": "stale_evidence_catalog"
+      },
+      "state_graph": {
+        "valid": false,
+        "error": "stale_evidence_catalog"
+      },
+      "dsl_graph": {
+        "valid": true,
+        "facts": 5
+      }
+    },
+    "dsl_graph": {
+      "present": true,
+      "binding": "643bdcfc92d42675c4cd0c025f6460e8701f7b2f5880081e4ab74609a4d1f3f2",
+      "retrieval": {
+        "valid": false,
+        "error": "stale_evidence_catalog"
+      },
+      "state_graph": {
+        "valid": false,
+        "error": "stale_evidence_catalog"
+      },
+      "dsl_graph": {
+        "valid": true,
+        "facts": 5
+      }
+    }
+  },
+  "catalog_differences": [
+    {
+      "index": 0,
+      "keys_changed": [
+        "local_score",
+        "matched_by",
+        "rerank_window",
+        "rrf_score",
+        "similarity"
+      ],
+      "old_chunk": "02cdf43c-d042-4ad7-adb1-b14b1260d779",
+      "new_chunk": "02cdf43c-d042-4ad7-adb1-b14b1260d779",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    },
+    {
+      "index": 1,
+      "keys_changed": [
+        "block_id",
+        "chunk_id",
+        "content",
+        "id",
+        "local_score",
+        "locator",
+        "rerank_score",
+        "rerank_window",
+        "rrf_score",
+        "similarity"
+      ],
+      "old_chunk": "7f4f8355-c67e-4c38-916f-86b9ad8a5436",
+      "new_chunk": "93c3a2f9-09a2-4ef9-9179-447ffd22a393",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    },
+    {
+      "index": 2,
+      "keys_changed": [
+        "block_id",
+        "chunk_id",
+        "content",
+        "id",
+        "local_score",
+        "locator",
+        "matched_by",
+        "rerank_score",
+        "rerank_window",
+        "rrf_score",
+        "similarity"
+      ],
+      "old_chunk": "19e8a253-f51c-48d6-a326-7e76b8a8182c",
+      "new_chunk": "f18ff1d4-3c03-4efa-804d-bdf31c521fe0",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    },
+    {
+      "index": 3,
+      "keys_changed": [
+        "block_id",
+        "chunk_id",
+        "content",
+        "id",
+        "local_score",
+        "locator",
+        "matched_by",
+        "rerank_score",
+        "rerank_window",
+        "rrf_score",
+        "similarity"
+      ],
+      "old_chunk": "73e0cc0e-e86b-498d-9b21-276da0b9af73",
+      "new_chunk": "7f4f8355-c67e-4c38-916f-86b9ad8a5436",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    },
+    {
+      "index": 4,
+      "keys_changed": [
+        "block_id",
+        "chunk_id",
+        "content",
+        "id",
+        "locator",
+        "matched_by",
+        "rerank_score",
+        "rerank_window",
+        "rrf_score",
+        "similarity"
+      ],
+      "old_chunk": "18b7396d-b053-45ff-8b5f-44431e32f3f5",
+      "new_chunk": "19e8a253-f51c-48d6-a326-7e76b8a8182c",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    },
+    {
+      "index": 5,
+      "keys_changed": [
+        "block_id",
+        "chunk_id",
+        "content",
+        "id",
+        "local_score",
+        "locator",
+        "matched_by",
+        "rerank_score",
+        "rerank_window",
+        "rrf_score",
+        "similarity"
+      ],
+      "old_chunk": "56b12bdc-f32a-4789-bec8-6907cfbf919c",
+      "new_chunk": "a524b96c-1422-4c13-824a-bd39799bfe92",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    },
+    {
+      "index": 6,
+      "keys_changed": [
+        "block_id",
+        "chunk_id",
+        "content",
+        "id",
+        "local_score",
+        "locator",
+        "matched_by",
+        "rerank_score",
+        "rerank_window",
+        "rrf_score",
+        "similarity"
+      ],
+      "old_chunk": "93c3a2f9-09a2-4ef9-9179-447ffd22a393",
+      "new_chunk": "73e0cc0e-e86b-498d-9b21-276da0b9af73",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    },
+    {
+      "index": 7,
+      "keys_changed": [
+        "block_id",
+        "chunk_id",
+        "content",
+        "id",
+        "local_score",
+        "locator",
+        "matched_by",
+        "rerank_score",
+        "rerank_window",
+        "rrf_score",
+        "similarity"
+      ],
+      "old_chunk": "f18ff1d4-3c03-4efa-804d-bdf31c521fe0",
+      "new_chunk": "18b7396d-b053-45ff-8b5f-44431e32f3f5",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    },
+    {
+      "index": 8,
+      "keys_changed": [
+        "block_id",
+        "chunk_id",
+        "content",
+        "id",
+        "local_score",
+        "locator",
+        "rerank_score",
+        "rerank_window",
+        "rrf_score",
+        "similarity"
+      ],
+      "old_chunk": "a524b96c-1422-4c13-824a-bd39799bfe92",
+      "new_chunk": "56b12bdc-f32a-4789-bec8-6907cfbf919c",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    },
+    {
+      "index": 9,
+      "keys_changed": [
+        "local_score",
+        "similarity"
+      ],
+      "old_chunk": "d061ab3e-ab53-4922-9895-8472be13995a",
+      "new_chunk": "d061ab3e-ab53-4922-9895-8472be13995a",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    },
+    {
+      "index": 10,
+      "keys_changed": [
+        "local_score",
+        "rrf_score",
+        "similarity"
+      ],
+      "old_chunk": "eea7daab-7d70-4e51-a2cf-c41ab47e6e45",
+      "new_chunk": "eea7daab-7d70-4e51-a2cf-c41ab47e6e45",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    },
+    {
+      "index": 11,
+      "keys_changed": [
+        "local_score",
+        "rerank_window",
+        "rrf_score",
+        "similarity"
+      ],
+      "old_chunk": "951703e1-8242-46fc-8907-7f9cb5ae720c",
+      "new_chunk": "951703e1-8242-46fc-8907-7f9cb5ae720c",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    },
+    {
+      "index": 12,
+      "keys_changed": [
+        "local_score",
+        "rerank_window",
+        "rrf_score",
+        "similarity"
+      ],
+      "old_chunk": "aa606f40-7edc-46c8-aba6-ebb163db672e",
+      "new_chunk": "aa606f40-7edc-46c8-aba6-ebb163db672e",
+      "old_version": "public-830a110a2827d491a5ce9efc",
+      "new_version": "public-830a110a2827d491a5ce9efc"
+    }
+  ],
+  "dsl_audit": {
+    "status": "incomplete",
+    "rendered": false,
+    "rejected_frame_ids": [],
+    "missing_goal_ids": [
+      "g1"
+    ],
+    "semantic_entailment_verified": false,
+    "missing_component_ids": [
+      "g1.c2",
+      "g1.c3"
+    ]
+  },
+  "dsl_plan": {
+    "status": "incomplete",
+    "missing_component_ids": [
+      "g1.c2",
+      "g1.c3"
+    ]
+  },
+  "fact_revision": {
+    "repair_attempts": 1,
+    "retrieval_attempts": 1,
+    "missing_component_ids": [
+      "g1.c1",
+      "g1.c2",
+      "g1.c3",
+      "g1.p1"
+    ],
+    "status": null
+  }
+}

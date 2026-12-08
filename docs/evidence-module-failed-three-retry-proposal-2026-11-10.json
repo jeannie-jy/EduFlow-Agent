@@ -1,0 +1,58 @@
+{
+  "status": "ready_for_explicit_failed_run_retry_consent",
+  "candidate_revision": "69f0d0504d5e86c3b746aba5eeafca6fdeb9731c",
+  "execution_checkout": "tmp/evidence-failed-three-checkout-20261110",
+  "suite_path": "tmp\\evidence-failed-three-retest-20261110\\suite.json",
+  "cases": [
+    {
+      "case_id": "ev_bfs_02",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，说明 visited、结果容器和队列的初始化写法。"
+    },
+    {
+      "case_id": "ev_bfs_03",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，按代码说明创建队列、放入起点和标记起点的语句及顺序。"
+    },
+    {
+      "case_id": "ev_bfs_07",
+      "question": "仅依据 julia/src/graph/bfs.jl 文件，只复述文档示例中第 1、4、6 个顶点的邻接列表，不推演新的输出。"
+    }
+  ],
+  "total_run_cap_cny_including_embedding": 1.1,
+  "cumulative_ceiling_cny": 43.5,
+  "additional_money_requested_cny": 0,
+  "conservative_occupancy_cny": 28.577883,
+  "remaining_cny": 14.922117,
+  "development_stage_remaining_cny": 1.135668,
+  "formal_stage_remaining_cny": 12.782712,
+  "embedding_stage_remaining_cny": 0.493226,
+  "paid_calls_during_preparation": 0,
+  "stop_at_first_failure_or_unreservable_request": true,
+  "automatic_whole_case_retry": false,
+  "formal_run_automatically_authorized": false,
+  "independent_acceptance": false,
+  "reason_for_confirmation": "The approved plan requires paid execution to stop after failure and a reviewed revalidation arrangement before retry. The formal run failed; this is a different focused development-only retry.",
+  "review_requirements": [
+    "No extra mandatory teaching questions; full requested components supported by exact source quotes.",
+    "Canonical positions support textual order only, never unseen text or control flow.",
+    "Citation structure and fresh visual review pass; interactions retained; bounded repairs unchanged.",
+    "Review actual delivered facts against sources; model advisory acceptance alone is insufficient."
+  ],
+  "pricing_checked_date": "2026-11-10",
+  "pricing_sources": [
+    "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "https://help.aliyun.com/zh/model-studio/model-pricing"
+  ],
+  "conservative_rates_cny_per_million": {
+    "input": 3,
+    "output": 12,
+    "embedding": 0.5
+  },
+  "evidence_sha256": {
+    "tmp\\evidence-failed-three-retest-20261110\\suite.json": "a873037533e62aedc807915817a5903ebd941cda95ce525062ce52941b6ebcf0",
+    "tmp\\evidence-failed-three-retest-20261110\\preflight-valid.json": "0d3c10d9ce18e2d05be3a9fc6e68684f98db046a7e0944e4b71a7d05ef941a7b",
+    "tmp\\evidence-failed-three-retest-20261110\\runtime-equivalence.json": "03263a3807966eab11fa82e1d599b6999c23f5f45386d8a09874677e194c7cbd",
+    "tmp\\evidence-failed-three-retest-20261110\\original-formal-manifest.json": "3dda64184e9cdecc6215486af507cd54863253444a151df84c9eaa3a93b176b5",
+    "tmp\\evidence-failed-three-retest-20261110\\original-failed-report.json": "7bf248ee688bd8382f8b89dadd33685d5126aea3f76287cd20b8df4972e8a74c"
+  },
+  "new_formal_cohort": "Not ready: seven unprocessed MIT candidate documents from R/Dart/Elixir acquired and parsed; full history audit, 40 cases, >=100 deduplicated gold facts and freeze remain incomplete. Go/Rust and historical main C-Sharp hashes excluded."
+}

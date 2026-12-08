@@ -1,0 +1,61 @@
+{
+  "schema_version": "independent-preparation-v1",
+  "manifest_sha256": "8fa96f7b80dcb0a082f267ebd7cc44aeb29edb48654588188dc3de922602b87d",
+  "source_preflight": {
+    "passed": true,
+    "issues": [],
+    "manifest_sha256": "8fa96f7b80dcb0a082f267ebd7cc44aeb29edb48654588188dc3de922602b87d",
+    "distinct_gold_fact_count": 101,
+    "model_calls": 0,
+    "semantic_accuracy_measured": false
+  },
+  "raw_annotation_occurrences": 107,
+  "semantic_dedup_exclusions": {
+    "runestone-bubble:01": "Broad multiple-pass statement is subsumed by the retained fixed-pass specification; also avoid implying multiple passes for tiny inputs.",
+    "runestone-bubble:03": "Same compare-and-swap operation as retained strict-greater implementation statement 17.",
+    "runestone-bubble:07": "First-pass specialization of retained next-largest placement statement 04.",
+    "runestone-bubble:09": "Same fixed n-1 pass count as retained arrangement-independent statement 18.",
+    "runestone-bubble:25": "Early termination is already expressed by the retained no-exchange criterion and outer-loop break.",
+    "runestone-bubble:28": "The same Python simultaneous-assignment exchange operation is already retained as statement 14."
+  },
+  "distinct_canonical_facts": 101,
+  "positive_cases": 30,
+  "boundary_cases": 10,
+  "topics": {
+    "bubble_sort": 10,
+    "bfs": 10,
+    "dijkstra": 10
+  },
+  "index_chunk_counts": {
+    "TheBubbleSort": 13,
+    "ImplementingBreadthFirstSearch": 22,
+    "BreadthFirstSearchAnalysis": 4,
+    "DijkstrasAlgorithm": 15,
+    "AnalysisofDijkstrasAlgorithm": 2,
+    "08-sssp": 107,
+    "05-graphs": 115
+  },
+  "model_configuration": {
+    "generation": {
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "endpoint": "https://api.deepseek.com/v1"
+    },
+    "embedding": {
+      "provider": "dashscope",
+      "model": "text-embedding-v4",
+      "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    }
+  },
+  "provider_calls": 0,
+  "quality_acceptance_passed": false,
+  "budget_envelope_complete": false,
+  "model_identity_notice": "Requested alias is frozen; official docs now map it to V4.1-Flash-1017. No provider call has verified a served model. Historical Oct13 results are not a shared-model baseline.",
+  "remaining": [
+    "complete_bound_input_envelope",
+    "budget_authorization",
+    "real_baseline_and_candidate",
+    "bound_output_source_review",
+    "six_videos_and_release"
+  ]
+}

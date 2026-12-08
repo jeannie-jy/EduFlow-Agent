@@ -112,7 +112,7 @@ async def update_frame(
     from db.models import Frame as FrameModel
     from db.models import Project as ProjectModel
 
-    project = await session.get(ProjectModel, parse_project_id(project_id))
+    project = await session.get(ProjectModel, parse_project_id(project_id), with_for_update=True)
     if project is None:
         raise HTTPException(status_code=404, detail="Project not found")
     ensure_project_access(project, _editor)
@@ -174,7 +174,7 @@ async def lock_frame(
     from db.models import Frame as FrameModel
     from db.models import Project as ProjectModel
 
-    project = await session.get(ProjectModel, parse_project_id(project_id))
+    project = await session.get(ProjectModel, parse_project_id(project_id), with_for_update=True)
     if project is None:
         raise HTTPException(status_code=404, detail="Project not found")
     ensure_project_access(project, _editor)
@@ -224,6 +224,13 @@ async def _sync_frame_into_snapshot(
         copied = [dict(f) for f in frame_values]
         for frame in copied:
             if frame.get("frame_id") == frame_id:
+                if any(key in fields and fields[key] != frame.get(key) for key in
+                       ("title", "learning_goal", "narration", "visual_objects", "state_snapshot", "animations")):
+                    for key in ("citation_refs", "citation_support", "sentence_citation_refs", "fact_ids"):
+                        frame.pop(key, None)
+                    snap["citation_audit"] = {"status": "stale_after_frame_edit", "semantic_entailment_verified": False}
+                    if isinstance(snap.get("teaching_plan"), dict):
+                        snap["teaching_plan"] = {**snap["teaching_plan"], "status": "stale_after_frame_edit"}
                 frame.update(fields)
                 return copied, True
         return copied, False

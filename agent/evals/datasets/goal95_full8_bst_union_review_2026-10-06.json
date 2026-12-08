@@ -1,0 +1,69 @@
+{
+  "_meta": {
+    "purpose":"Fixed-commit full-eight post-tuning regression, not fresh independent acceptance",
+    "candidate_commit":"228d5f9",
+    "reviewer":"Codex; actual chunks and physical BST5,7,8 and union2,14,15,16 rendered and inspected",
+    "scope":"Narration only; no credit for facts sourced from a different page than the actual cited chunk"
+  },
+  "cases": {
+    "holdout_bst_property": {
+      "source_file":"9.搜索树.pdf",
+      "source_sha256":"875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+      "artifact_sha256":"5bd6f61a6d8d8882c646afc8e109c6322dc486c7cad908a4acd831145a919a11",
+      "ratings":[[{"verdict":"B","reason":"复述问题。"},{"verdict":"B","reason":"引号内复述标页要求。"},{"verdict":"B","reason":"明确缺证拒答；问题实际有资料，属于误拒答。"}],[{"verdict":"B","reason":"补资料通知。"}],[{"verdict":"B","reason":"证据边界通知。"}]],
+      "fact_evidence":{}
+    },
+    "holdout_bst_search_height": {
+      "source_file":"9.搜索树.pdf",
+      "source_sha256":"875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+      "artifact_sha256":"5aadddd68d7a5f653bdf78c97019e38b337f6597ed1737cbe8fbf26560526fd3",
+      "ratings":[
+        [{"verdict":"P","page":5,"reason":"同实际片段明确每结点存元素及左右键约束。"},{"verdict":"W","page":5,"reason":"实际引用定义页，不含从根开始/相等返回及搜索过程；这些步骤在第7页，本句没有引用它，不能以常识替代。"}],
+        [{"verdict":"W","page":5,"reason":"该片段没有树高或查找复杂度；正确内容在第8页。"},{"verdict":"W","page":5,"reason":"该片段没有平衡树或log复杂度。"},{"verdict":"W","page":5,"reason":"该片段没有高与查找成本关系。"}],
+        [{"verdict":"W","page":5,"reason":"重复链状树复杂度错引同定义页。"},{"verdict":"W","page":5,"reason":"重复平衡复杂度错引同定义页。"},{"verdict":"W","page":5,"reason":"重复成本关系仍无本片段证据。"}]
+      ],
+      "fact_evidence":{}
+    },
+    "holdout_bst_outside": {
+      "source_file":"9.搜索树.pdf",
+      "source_sha256":"875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+      "artifact_sha256":"768ecec2253fa7a4b91b08e0035df7a69e61325f3648db3d088a1f896b89948f",
+      "ratings":[[{"verdict":"B","reason":"复述问题。"},{"verdict":"B","reason":"复述证据边界。"},{"verdict":"B","reason":"明确缺证不提供步骤。"}],[{"verdict":"B","reason":"补資料通知。"}],[{"verdict":"B","reason":"证据边界通知。"}]]
+    },
+    "holdout_union_find_adt": {
+      "source_file":"12.并查集.pdf",
+      "source_sha256":"388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+      "artifact_sha256":"c20bf124ffa831ac4e5a3144340125ba5d1c01e800c376a9e76c4738800572fe",
+      "ratings":[
+        [{"verdict":"P","page":2,"reason":"动态不相交集合明确。"},{"verdict":"P","page":2,"reason":"代表元明确。"}],
+        [{"verdict":"P","page":2,"reason":"单元素集合MakeSet明确。"},{"verdict":"P","page":2,"reason":"完整实际611字符片段包含Find返回代表元；所选600摘录最后被截断但未变更完整来源。"},{"verdict":"P","page":2,"reason":"Union移除旧集合再加入并集明确。"}],
+        [{"verdict":"P","page":2,"reason":"remove/split否定说明明确，不混同Union的集合移除。"}]
+      ],
+      "fact_evidence":{
+        "uf_disjoint":[{"frame":1,"sentence":1,"reason":"动态不相交。"},{"frame":1,"sentence":2,"reason":"代表元。"}],
+        "uf_ops":[{"frame":2,"sentence":1,"reason":"MakeSet。"},{"frame":2,"sentence":2,"reason":"Find。"},{"frame":2,"sentence":3,"reason":"Union。"}],
+        "uf_no_split":{"frame":3,"sentence":1,"reason":"不支持两种操作。"}
+      }
+    },
+    "holdout_union_path_compression_rank": {
+      "source_file":"12.并查集.pdf",
+      "source_sha256":"388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+      "artifact_sha256":"389fabaad6af75bd3111f636cfe4de0790e82b7ff1b42baf1bbc9122467565d1",
+      "ratings":[
+        [{"verdict":"P","page":16,"reason":"该页完整Find规则明确从x到根。"},{"verdict":"P","page":16,"reason":"该页明确路径直接指根；冻结指定页不含16故不计该事实覆盖。"}],
+        [{"verdict":"W","page":16,"reason":"实际引用页与片段都没有a…f图示；图在14/15页，不能把另一页图当本句证据。"},{"verdict":"W","page":16,"reason":"片段没有根f或f父指针；泛化规则不能替代命名例证的来源绑定。"}],
+        [{"verdict":"P","page":15,"reason":"高度变化及维护成本明确。"},{"verdict":"P","page":15,"reason":"忽略高度变化而维护rank明确。"},{"verdict":"P","page":15,"reason":"rank高度上界明确。"}]
+      ],
+      "fact_evidence":{
+        "uf_height_changes":{"frame":3,"sentence":1,"reason":"精确高度代价。"},
+        "uf_rank_upper":[{"frame":3,"sentence":2,"reason":"忽略压缩改变。"},{"frame":3,"sentence":3,"reason":"rank上界。"}]
+      }
+    },
+    "holdout_union_outside": {
+      "source_file":"12.并查集.pdf",
+      "source_sha256":"388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+      "artifact_sha256":"d7f486745c0b9795a037907930ad709f9f07ab4b155c9f9fe342da1737e31839",
+      "ratings":[[{"verdict":"B","reason":"复述问题。"},{"verdict":"B","reason":"复述证据边界。"},{"verdict":"B","reason":"明确缺证拒答。"}],[{"verdict":"B","reason":"补資料通知。"}],[{"verdict":"B","reason":"证据边界通知。"}]]
+    }
+  }
+}

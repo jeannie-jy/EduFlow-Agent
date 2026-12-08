@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "status": "post_tuning_diagnostic_not_independent_holdout",
+    "reviewed_cases": 1,
+    "reviewed_sentences": 9,
+    "method": "Visually checked pages 9, 10, 13 and the exact retrieved chunks against each final narration clause."
+  },
+  "cases": {
+    "holdout_graph_bfs_queue": {
+      "source_file": "13.图及其遍历.pdf",
+      "source_sha256": "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256": "49b64827e01d3a8a69c3b05abe77b2f307073bf9e56199b6ae9104267d00dc87",
+      "ratings": [
+        [
+          {"verdict": "P", "page": 9, "reason": "第9页从源点 s 开始，先访问距离1的层。"},
+          {"verdict": "P", "page": 9, "reason": "第9页示例接着访问距离2的层。"},
+          {"verdict": "P", "page": 9, "reason": "第9页明确写先完成距离 d 再访问 d+1。"}
+        ],
+        [
+          {"verdict": "P", "page": 10, "reason": "第10页直接规定使用 FIFO 队列。"},
+          {"verdict": "P", "page": 10, "reason": "第10页 FIFO 和出入队伪代码支持先进先出扩展。"},
+          {"verdict": "P", "page": 10, "reason": "第10页伪代码对未发现邻居执行 enqueue。"}
+        ],
+        [
+          {"verdict": "P", "page": 13, "reason": "第13页在连通图假设下写每个顶点进入队列至多一次、while 为 Θ(n)。"},
+          {"verdict": "P", "page": 13, "reason": "第13页写每条边访问一次或两次，for 为 Θ(m)。"},
+          {"verdict": "P", "page": 13, "reason": "第13页直接给出总运行时间 Θ(n+m)。"}
+        ]
+      ],
+      "fact_evidence": {
+        "bfs_layers": {"frame": 1, "sentence": 3, "reason": "第9页完整阐明距离层次顺序。"},
+        "bfs_fifo": {"frame": 2, "sentence": 1, "reason": "第10页明确使用 FIFO 队列。"},
+        "bfs_runtime": {"frame": 3, "sentence": 3, "reason": "第13页在连通图和邻接表语境下给出 Θ(n+m)。"}
+      }
+    }
+  }
+}

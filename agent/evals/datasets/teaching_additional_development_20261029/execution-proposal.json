@@ -1,0 +1,50 @@
+{
+  "schema_version": "additional-budget-initial-development-proposal-v1",
+  "revision": "e12327e690d9f11a3473e5af6efa871e4b8e3741",
+  "suite_sha256": "22eed09b958af24919309b9c08d54e692bd18d7998c16169a4a45de50a51ec30",
+  "additional_total_cny": "50",
+  "original_ledger_sha256": "0b480f69fee30c2695954851dc87dca88956b5fa89852dade950f922837df469",
+  "original_accounting": {
+    "available": true,
+    "policy": "teaching-local-20261029",
+    "invoice_verified": false,
+    "occupied_cny": 49.5819065,
+    "remaining_cny": {
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "development": 0.220562,
+      "embedding": 0.183076,
+      "reserve": 0.0144555
+    }
+  },
+  "original_ledger_modified": false,
+  "new_ledger_relative_path": "tmp/rag-teaching-additional-20261029/authorization-additional-50cny.sqlite3",
+  "new_ledger_must_not_exist": true,
+  "new_stage_caps_cny": {
+    "development": 5,
+    "baseline": 18,
+    "candidate": 20,
+    "embedding": 3,
+    "reserve": 4
+  },
+  "policy_name": "additional-50cny-enablement-20261029",
+  "first_run": {
+    "mode": "candidate",
+    "case_count": 3,
+    "order": [
+      "dijkstra",
+      "bfs",
+      "bubble_sort"
+    ],
+    "hard_cap_including_embedding_cny": "1.50",
+    "network": false,
+    "automatic_reruns": 0,
+    "run_count": 1,
+    "completion_guaranteed": false,
+    "independent_acceptance": false
+  },
+  "independent_stage_execution_authorized": false,
+  "reserve_reallocation_authorized": false,
+  "authorization_granted": false,
+  "requires_explicit_execution_approval": true
+}

@@ -1,0 +1,40 @@
+{
+  "baseline": {
+    "passed": true,
+    "issues": [],
+    "suite_sha256": "867184a63e0fad1fa1b6fa74bef79e3dd3aeca9fd9dd1dbab130e33880155b87",
+    "provider_calls": 0,
+    "independent_acceptance": false,
+    "quality_acceptance_passed": false,
+    "budget_authorized": false,
+    "requested_run_limit_cny": "0.90",
+    "development_stage_remaining_cny": "2.436844",
+    "production_profile": {
+      "modules": [
+        "frames"
+      ],
+      "generation": "production_defaults",
+      "network": false
+    },
+    "conditional_on_explicit_allocation_approval": true
+  },
+  "candidate": {
+    "passed": true,
+    "issues": [],
+    "suite_sha256": "867184a63e0fad1fa1b6fa74bef79e3dd3aeca9fd9dd1dbab130e33880155b87",
+    "provider_calls": 0,
+    "independent_acceptance": false,
+    "quality_acceptance_passed": false,
+    "budget_authorized": false,
+    "requested_run_limit_cny": "1.50",
+    "development_stage_remaining_cny": "1.536844",
+    "production_profile": {
+      "modules": [
+        "frames"
+      ],
+      "generation": "production_defaults",
+      "network": false
+    },
+    "conditional_on_explicit_allocation_approval": true
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "1536a44fe50ccb4d67a791bc2bb21b0b55a9aff4f2078dfc66875c7f5ccb4d6a",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "package com.thealgorithms.sorts;\n\n/**\n * BubbleSort algorithm implemented using recursion\n */\npublic class BubbleSortRecursive implements SortAlgorithm {\n    /**\n     * @param array - an array should be sorted\n     * @return sorted array\n     */\n    @Override\n    public <T extends Comparable<T>> T[] sort(T[] array) {\n        bubbleSort(array, array.length);\n        return array;\n    }\n\n    /**\n     * BubbleSort algorithm implements using recursion\n     *\n     * @param array array contains elements\n     * @param len length of given array\n     */\n    private static <T extends Comparable<T>> void bubbleSort(T[] array, int len) {\n        boolean swapped = false;\n        for (int i = 0; i < len - 1; ++i) {\n            if (SortUtils.greater(array[i], array[i + 1])) {\n                SortUtils.swap(array, i, i + 1);\n                swapped = true;\n            }\n        }\n        if (swapped) {\n            bubbleSort(array, len - 1);\n        }\n    }\n}\n",
+      "blocks": [
+        {
+          "block_id": "f35146238ee669a101437cd81a80b448c8ba58136b84267dec82abf2a36c7796",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 32,
+          "heading_path": [],
+          "parent_key": "eed1a66c56d6a508bcac1538d2454541a94dbc865b947ad096cc4099aba102e5",
+          "indexable": true
+        },
+        {
+          "block_id": "b3dfaac2a6ddfd5ac9b35ea1317d77c0feab225bc617a0a582d993a8bfbaf287",
+          "kind": "paragraph",
+          "start": 34,
+          "end": 387,
+          "heading_path": [],
+          "parent_key": "eed1a66c56d6a508bcac1538d2454541a94dbc865b947ad096cc4099aba102e5",
+          "indexable": true
+        },
+        {
+          "block_id": "936a64de7c43d33a77c3a495febeef79aefd262fcc8715f7373180d5d107faf5",
+          "kind": "paragraph",
+          "start": 389,
+          "end": 957,
+          "heading_path": [],
+          "parent_key": "eed1a66c56d6a508bcac1538d2454541a94dbc865b947ad096cc4099aba102e5",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 958
+}

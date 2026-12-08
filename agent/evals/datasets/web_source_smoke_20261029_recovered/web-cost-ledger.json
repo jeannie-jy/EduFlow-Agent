@@ -1,0 +1,36 @@
+{
+  "schema_version": "tavily-smoke-budget-v1",
+  "max_credits": 2,
+  "cny_per_credit_upper": "0.08",
+  "provider_invoice_checked": false,
+  "reserved_upper_cny": "0.16",
+  "stopped": false,
+  "requests": [
+    {
+      "operation": "search",
+      "authorization_request_id": "tavily-smoke-1cf892676481403398dea233e334eafc",
+      "payload_sha256": "c2b704f6df80656e99d864982e45739c43b0dfec76bf8f13a19386f522cc6b38",
+      "reserved_credits": 1,
+      "reserved_upper_cny": "0.08",
+      "status": "returned_full_upper_retained",
+      "usage": {
+        "credits": 1
+      },
+      "request_id": "87939588-1de9-45bf-95e3-f86a3b5f77eb",
+      "usage_complete": true
+    },
+    {
+      "operation": "extract",
+      "authorization_request_id": "tavily-smoke-8285cfdb25984e9dbf8781762da8a7ed",
+      "payload_sha256": "b6137f2a2323f1186a7069da74899adf6a07c1b9d53409d09fda0cdd72e76b96",
+      "reserved_credits": 1,
+      "reserved_upper_cny": "0.08",
+      "status": "returned_full_upper_retained",
+      "usage": {
+        "credits": 0
+      },
+      "request_id": "760f45df-3540-41d2-b2d1-50e8603d161f",
+      "usage_complete": true
+    }
+  ]
+}

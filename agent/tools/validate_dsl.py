@@ -1390,7 +1390,7 @@ def check_visual_completeness(frames: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def check_sorting_invariants(
-    frames: list[dict[str, Any]], *, topic: str = ""
+    frames: list[dict[str, Any]], *, topic: str = "", require_execution: bool = True
 ) -> dict[str, Any]:
     """Prove that sorting frames preserve element identity and visible state.
 
@@ -1409,7 +1409,8 @@ def check_sorting_invariants(
         for frame in frames
         if isinstance(frame, dict) and isinstance(frame.get("state_snapshot"), dict)
     }
-    checked = any(marker in topic_text for marker in markers) or any(snapshot_algorithms)
+    checked = ((require_execution and any(marker in topic_text for marker in markers))
+               or any(snapshot_algorithms))
     if not checked:
         return {"checked": False, "consistent": True, "issues": []}
 
@@ -1450,6 +1451,15 @@ def check_sorting_invariants(
                     "frame_id": frame_id,
                     "description": "排序数组改变了元素多重集合，出现元素丢失、重复或凭空新增",
                 })
+            suffix = snapshot.get("sorted_suffix")
+            if suffix is not None:
+                expected_order = sorted(snapshot_array, key=lambda value: (
+                    0 if isinstance(value, (int, float)) and not isinstance(value, bool) else 1,
+                    value if isinstance(value, (int, float)) and not isinstance(value, bool) else str(value)))
+                if type(suffix) is not int or not 0 <= suffix <= len(snapshot_array) or (
+                    suffix and snapshot_array[-suffix:] != expected_order[-suffix:]
+                ):
+                    issues.append({"frame_id": frame_id, "description": "已就位后缀不等于最终排序结果的对应后缀"})
 
         for visual in frame.get("visual_objects", []):
             if not isinstance(visual, dict) or visual.get("type") != "array":
@@ -1488,7 +1498,7 @@ def check_sorting_invariants(
             baseline,
             key=lambda value: (
                 0 if isinstance(value, (int, float)) and not isinstance(value, bool) else 1,
-                float(value)
+                value
                 if isinstance(value, (int, float)) and not isinstance(value, bool)
                 else str(value),
             ),

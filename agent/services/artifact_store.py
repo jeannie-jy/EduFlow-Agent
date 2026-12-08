@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import os
 import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -43,10 +44,24 @@ def normalize_artifact_key(key: str) -> str:
 
 def _sha256_file(source: Path) -> str:
     digest = hashlib.sha256()
-    with source.open("rb") as stream:
+    with Path(_native_copy_path(source)).open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _native_copy_path(path: Path) -> str:
+    """CopyFile2 needs extended paths even when Python open/mkdir support them."""
+    value = str(path.resolve())
+    if os.name != "nt" or value.startswith("\\\\?\\"):
+        return value
+    return "\\\\?\\UNC\\" + value[2:] if value.startswith("\\\\") else "\\\\?\\" + value
+
+
+def _copy_local_file(source: Path, destination: Path) -> None:
+    # Authorization/root checks happen on normal resolved paths before this
+    # representation change; adding the native prefix does not expand scope.
+    shutil.copy2(_native_copy_path(source), _native_copy_path(destination))
 
 
 class LocalArtifactStore:
@@ -60,12 +75,13 @@ class LocalArtifactStore:
         destination = (self.root / Path(*PurePosixPath(safe_key).parts)).resolve()
         if not destination.is_relative_to(self.root):
             raise ValueError("Artifact path escapes storage root")
-        destination.parent.mkdir(parents=True, exist_ok=True)
+        native_destination = Path(_native_copy_path(destination))
+        native_destination.parent.mkdir(parents=True, exist_ok=True)
         if source.resolve() != destination:
-            await asyncio.to_thread(shutil.copy2, source, destination)
+            await asyncio.to_thread(_copy_local_file, source, destination)
         sha256 = await asyncio.to_thread(_sha256_file, destination)
         return StoredArtifact(
-            safe_key, destination.stat().st_size, sha256, content_type
+            safe_key, native_destination.stat().st_size, sha256, content_type
         )
 
     async def presigned_get_url(
@@ -77,20 +93,20 @@ class LocalArtifactStore:
         source = (
             self.root / Path(*PurePosixPath(normalize_artifact_key(key)).parts)
         ).resolve()
-        if not source.is_relative_to(self.root) or not source.is_file():
+        if not source.is_relative_to(self.root) or not Path(_native_copy_path(source)).is_file():
             raise FileNotFoundError(key)
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        await asyncio.to_thread(shutil.copy2, source, destination)
+        Path(_native_copy_path(destination)).parent.mkdir(parents=True, exist_ok=True)
+        await asyncio.to_thread(_copy_local_file, source, destination)
 
     async def delete(self, key: str) -> None:
         target = (
             self.root / Path(*PurePosixPath(normalize_artifact_key(key)).parts)
         ).resolve()
         if target.is_relative_to(self.root):
-            target.unlink(missing_ok=True)
+            Path(_native_copy_path(target)).unlink(missing_ok=True)
 
     async def ready(self) -> None:
-        await asyncio.to_thread(self.root.mkdir, parents=True, exist_ok=True)
+        await asyncio.to_thread(Path(_native_copy_path(self.root)).mkdir, parents=True, exist_ok=True)
 
 
 class MinioArtifactStore:

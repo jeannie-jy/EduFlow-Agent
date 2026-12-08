@@ -1,0 +1,132 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "68a2007c7337a50d8d5a85c40699967c5be59a9851851b537cde2904842700d2",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "/**\n * @file\n * @brief Bubble sort algorithm\n *\n * @details\n * Bubble sort algorithm is the bubble sorting algorithm. The most important reason\n * for calling the bubble is that the largest number is thrown at the end of this\n * algorithm. This is all about the logic. In each iteration, the largest number is\n * expired and when iterations are completed, the sorting takes place.\n * \n * What is Swap?\n * \n * Swap in the software means that two variables are displaced.\n * An additional variable is required for this operation. x = 5, y = 10.\n * We want x = 10, y = 5. Here we create the most variable to do it.\n * \n * ```cpp\n * int z;\n * z = x;\n * x = y;\n * y = z;\n * ```\n * \n * The above process is a typical displacement process.\n * When x assigns the value to x, the old value of x is lost.\n * That's why we created a variable z to create the first value of the value of x,\n * and finally, we have assigned to y.\n * \n * ## Bubble Sort Algorithm Analysis (Best Case - Worst Case - Average Case)\n * \n * ### Best Case\n * Bubble Sort Best Case Performance. \\f$O(n)\\f$. However, you\n * can't get the best status in the code we shared above. This happens on the\n * optimized bubble sort algorithm. It's right down there.\n * \n * ### Worst Case\n * Bubble Sort Worst Case Performance is \\f$O(n^{2})\\f$. Why is that? Because if you\n * remember Big O Notation, we were calculating the complexity of the algorithms in\n * the nested loops. The \\f$n * (n - 1)\\f$ product gives us \\f$O(n^{2})\\f$ performance. In the\n * worst case all the steps of the cycle will occur.\n * \n * ### Average Case\n * Bubble Sort is not an optimal algorithm. In average, \\f$O(n^{2})\\f$ performance is taken. \n * \n * @author [Deepak](https://github.com/Deepak-j-p)\n * @author [Nguyen Phuc Chuong](https://github.com/hollowcrust)\n */\n\n#include <algorithm> /// for std::is_sorted\n#include <cassert>   /// for assert\n#include <iostream>  /// for IO implementations\n#include <string>    /// for std::string\n#include <utility>   /// for std::pair, std::swap\n#include <vector>    /// for std::vector, std::vector::push_back, std::vector::size\n\n/**\n * @namespace sorting\n * @brief Sorting algorithms\n */\nnamespace sorting {\n/**\n * @namespace bubble_sort\n * @brief Bubble sort algorithm\n */\nnamespace bubble_sort {\n/**\n * @brief Bubble sort algorithm\n * @param array An array to be sorted\n * @return The array sorted in ascending order\n */\ntemplate <typename T> \nstd::vector<T> bubble_sort(std::vector<T>& array) {\n  // swap_check flag to terminate the function early\n  // if there is no swap occurs in one iteration.\n  bool swap_check = true;\n  int size = array.size();\n  for (int i = 0; (i < size) && (swap_check); i++) {\n    swap_check = false;\n    for (int j = 0; j < size - 1 - i; j++) {\n      if (array[j] > array[j + 1]) {\n        swap_check = true;\n        std::swap(array[j], array[j + 1]);\n      }\n    }\n  }\n\n  return array;\n}\n} // namespace bubble_sort\n} // namespace sorting\n\n/**\n * @brief Self-test implementation\n * @return void\n */\nstatic void test() {\n  std::vector<int> vec_1 = {3, 1, -9, 0};\n  std::vector<int> sorted_1 = sorting::bubble_sort::bubble_sort(vec_1);\n\n  std::vector<int> vec_2 = {3};\n  std::vector<int> sorted_2 = sorting::bubble_sort::bubble_sort(vec_2);\n\n  std::vector<int> vec_3 = {10, 10, 10, 10, 10};\n  std::vector<int> sorted_3 = sorting::bubble_sort::bubble_sort(vec_3);\n\n  std::vector<float> vec_4 = {1234, -273.1, 23, 150, 1234, 1555.55, -2000};\n  std::vector<float> sorted_4 = sorting::bubble_sort::bubble_sort(vec_4);\n\n  std::vector<char> vec_5 = {'z', 'Z', 'a', 'B', ' ', 'c', 'a'};\n  std::vector<char> sorted_5 = sorting::bubble_sort::bubble_sort(vec_5);\n\n  std::vector<std::string> vec_6 = {\"Hello\", \"hello\", \"Helo\", \"Hi\", \"hehe\"};\n  std::vector<std::string> sorted_6 = sorting::bubble_sort::bubble_sort(vec_6);\n\n  std::vector<std::pair<int, char>> vec_7 = {{10, 'c'}, {2, 'z'}, {10, 'a'}, {0, 'b'}, {-1, 'z'}};\n  std::vector<std::pair<int, char>> sorted_7 = sorting::bubble_sort::bubble_sort(vec_7);\n\n  assert(std::is_sorted(sorted_1.begin(), sorted_1.end()));\n  assert(std::is_sorted(sorted_2.begin(), sorted_2.end()));\n  assert(std::is_sorted(sorted_3.begin(), sorted_3.end()));\n  assert(std::is_sorted(sorted_4.begin(), sorted_4.end()));\n  assert(std::is_sorted(sorted_5.begin(), sorted_5.end()));\n  assert(std::is_sorted(sorted_6.begin(), sorted_6.end()));\n  assert(std::is_sorted(sorted_7.begin(), sorted_7.end()));\n}\n\n/**\n * @brief Main function\n * @return 0 on exit\n */\nint main() {\n  test();\n  return 0;\n}\n",
+      "blocks": [
+        {
+          "block_id": "1beeac04afc7c40e5f8887833db2513ffeae8781e672d4891219bf07673e912f",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 1798,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        },
+        {
+          "block_id": "3f0dd093dbf0b2ef339b6e78597fd5c8f70428bb3462fabf78961e1e72b3ac03",
+          "kind": "paragraph",
+          "start": 1800,
+          "end": 2102,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        },
+        {
+          "block_id": "e02c7ce48521bf5b610bdd8e2711d451bc2ba9ea669078536cb245f37748c28c",
+          "kind": "paragraph",
+          "start": 2104,
+          "end": 2875,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        },
+        {
+          "block_id": "a66ff6b7d4a90bb00b16ac44f2a6b7e70ad3044f9ff41feb82c7b49f760c04cf",
+          "kind": "paragraph",
+          "start": 2877,
+          "end": 2944,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        },
+        {
+          "block_id": "8b1f9f57c7a106bb60349c3d81d054e0fbd1f3162b719aac80089fa1fd98f20e",
+          "kind": "paragraph",
+          "start": 2946,
+          "end": 3139,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        },
+        {
+          "block_id": "443bc20db2c8b9bc25dd684e2c3643028ebf9e0392be26896c6f2f5f56e36a5a",
+          "kind": "paragraph",
+          "start": 3141,
+          "end": 3244,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        },
+        {
+          "block_id": "d8b9fd2131bc24e7f61b97639d32ab6e3fe620a83c01b1406155c205ca44cb3e",
+          "kind": "paragraph",
+          "start": 3246,
+          "end": 3366,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        },
+        {
+          "block_id": "b8ba49c1d3b4202e4a24d2dd68dcb5831fc198a2dcc7078c4a073ae11efe796d",
+          "kind": "paragraph",
+          "start": 3368,
+          "end": 3517,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        },
+        {
+          "block_id": "ff0d59302ad357d2ab90bc46d132cf309ae907216dd20acd7b53948a6ffb8c09",
+          "kind": "paragraph",
+          "start": 3519,
+          "end": 3656,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        },
+        {
+          "block_id": "68e028647d8991e09fd970a9984c94f2175c7fadead024298f546392c98560aa",
+          "kind": "paragraph",
+          "start": 3658,
+          "end": 3814,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        },
+        {
+          "block_id": "76b83dfc834279bebc383ea6beb0114334989f104b69276c35f95aeaa1457b6c",
+          "kind": "paragraph",
+          "start": 3816,
+          "end": 4003,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        },
+        {
+          "block_id": "9066db0fb34d7997eca335769d0fad0bd383059d78aae672e538834400a08c56",
+          "kind": "paragraph",
+          "start": 4005,
+          "end": 4426,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        },
+        {
+          "block_id": "407ecee695000944a8222b34233dd53057e96a23e0a00df8b448aeaee26f0e68",
+          "kind": "paragraph",
+          "start": 4428,
+          "end": 4517,
+          "heading_path": [],
+          "parent_key": "33a72304fef51f7e36d8c6189cc30eb67b8a323840eca2d778b5af40487e1c24",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 4518
+}

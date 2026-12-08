@@ -1,0 +1,142 @@
+{
+  "status": "historical_live_failure_minimal_fixture_not_quality_proof",
+  "teacher_request": "依据所给源码，只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序，不声称实际执行过。请用原文支持说明；如果依据不足则明确保留缺口。",
+  "failed_plan": {
+    "objectives": [
+      "确定源码中命令行分支的进入条件及其原文依据",
+      "确定各命令行分支中的输入读取语句",
+      "确定各分支后续调用与打印的书写顺序"
+    ],
+    "outline": [
+      {
+        "step": 1,
+        "title": "源码中依据命令行参数进行分支的语句是什么，各分支的进入条件如何由代码表达",
+        "key_points": [
+          "源码中依据命令行参数进行分支的语句是什么，各分支的进入条件如何由代码表达"
+        ],
+        "estimated_frames": 1
+      },
+      {
+        "step": 2,
+        "title": "各命令行分支中使用了哪些输入读取语句，其原文形式是什么",
+        "key_points": [
+          "各命令行分支中使用了哪些输入读取语句，其原文形式是什么"
+        ],
+        "estimated_frames": 1
+      },
+      {
+        "step": 3,
+        "title": "各分支中后续调用的函数与打印语句按源码书写顺序如何排列",
+        "key_points": [
+          "各分支中后续调用的函数与打印语句按源码书写顺序如何排列"
+        ],
+        "estimated_frames": 1
+      }
+    ],
+    "prerequisites": [
+      "C/C++ 基本语法：main 函数参数 argc/argv",
+      "条件分支语句（if/else、switch）的阅读能力",
+      "标准输入读取函数（如 scanf/cin）的基本用法",
+      "函数调用与打印语句（printf/cout）的书写顺序概念"
+    ],
+    "risk_notes": [
+      "需严格只按代码说明，不得声称实际执行过",
+      "若源码片段不完整，相关结论应明确保留缺口而非推测",
+      "注意区分分支进入条件与分支内语句的层级关系"
+    ],
+    "query_plan": {
+      "schema_version": "query-plan-v1",
+      "topic_sha256": "e017283c902b043354c47b5e98906d3e5a2bd569735552e086180a0b966193c0",
+      "goals": [
+        {
+          "goal_id": "g1",
+          "description": "确定源码中命令行分支的进入条件及其原文依据",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g1.c1",
+              "description": "源码中依据命令行参数进行分支的语句是什么，各分支的进入条件如何由代码表达",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "命令行参数 分支 进入条件 源码 argc argv",
+            "command line argument branch condition source code"
+          ]
+        },
+        {
+          "goal_id": "g2",
+          "description": "确定各命令行分支中的输入读取语句",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g2.c1",
+              "description": "各命令行分支中使用了哪些输入读取语句，其原文形式是什么",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "输入读取语句 scanf cin 分支 源码",
+            "input reading statement branch source code"
+          ]
+        },
+        {
+          "goal_id": "g3",
+          "description": "确定各分支后续调用与打印的书写顺序",
+          "kind": "material",
+          "components": [
+            {
+              "component_id": "g3.c1",
+              "description": "各分支中后续调用的函数与打印语句按源码书写顺序如何排列",
+              "role": "required_fact"
+            }
+          ],
+          "queries": [
+            "调用 打印 顺序 源码 分支",
+            "function call print order source code branch"
+          ]
+        }
+      ],
+      "semantic_coverage_verified": false,
+      "plan_digest": "b95a034538294afce1b548119f9260083c4bc916ec87996dd07b231595e84680"
+    },
+    "task_scope": {
+      "schema_version": "task-scope-v3",
+      "topic_sha256": "e017283c902b043354c47b5e98906d3e5a2bd569735552e086180a0b966193c0",
+      "semantic_alignment_verified": false,
+      "requirement_anchors": [
+        {
+          "component_id": "g1.c1",
+          "task_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "start": 7,
+          "end": 39
+        },
+        {
+          "component_id": "g2.c1",
+          "task_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "start": 7,
+          "end": 39
+        },
+        {
+          "component_id": "g3.c1",
+          "task_quote": "只按代码说明命令行分支的进入条件、输入读取语句和后续调用打印顺序",
+          "start": 7,
+          "end": 39
+        }
+      ],
+      "prerequisite_dependencies": [],
+      "optional_extensions": [],
+      "input_assumptions": []
+    }
+  },
+  "original_review_status": "advisory_accepted",
+  "observed_missing_components": [
+    "g1.c1"
+  ],
+  "available_source_quote": "if $0 == __FILE__",
+  "raw_case_sha256": "49755495c4198b98a90725dffba80829c1aa07de3e487da385449d4b75925c5e",
+  "raw_report_sha256": "fa2e7467eaa50f4ee033050974967f534847aeabca9a4764e68e3e6c90524439",
+  "original_revision": "45abd8835018a6b0c0444c8b78c1c8a6c3d54441",
+  "provider_calls_in_replay": 0,
+  "replay_semantics": "Controlled scope-review responses test data visibility, one repair and re-review; they do not prove model discrimination or real output quality."
+}

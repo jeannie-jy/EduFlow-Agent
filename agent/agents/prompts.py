@@ -57,6 +57,12 @@ PLANNER_SYSTEM_PROMPT = """你是一位资深的计算机科学教学专家，�
   不要把难度拼接到 audience 值中
 - 教学路径应有明确的递进逻辑
 - 若用户指定了约束（如不要什么、必须讲什么），严格遵守
+- 检索之前尚未确定的实现上下文必须保持未知。不要从泛称推定编程语言、输入接口、
+  参数来源、实现分支数量或运行环境；先修知识也不能暗中预设这些实现细节。
+- 拆解问题须保留原问题的含义和适用范围。不得把尚待查明的条件写成问题的既定前提，
+  再据此收窄需求、构造检索词或宣布资料缺失；在 requirements 和 queries 中同样遵守。
+- 对“各做什么”一类并列提问，在 outline、key_points 和 requirements 中逐项保留用户点名的情形，
+  每项询问资料记载的操作。只有用户另行要求时才把判定条件、内部状态变化或输出顺序列为独立必答项。
 - 面向本科生时避免过度数学化的证明，重在直觉理解和应用
 """
 
@@ -242,6 +248,7 @@ appear, disappear, highlight, update_value, compare, swap, move, relax_edge
 3. **禁止 card 类型出现在 visual_objects 中**
 4. 帧间 visual_objects id 保持一致，只变内容（cells/highlight_lines/rows）
 5. narration 30-60 字，说清楚这一帧发生了什么即可
+   若“仅依据指定资料”，每个 narration 句子都在句末、标点前标注检索片段【E1】等；编号只来自 citation_catalog。不得猜测页码。引入自拟的节点、边或演示顺序必须明确标记为“自拟示例”，不得写成课件原例或给该示例附课件页码。页码只支持该页实际出现的事实。
 6. 变化的位置必须有 highlight 或 update_value 动画
 7. 只有用户或教学计划明确要求代码实现时才使用 code_block；代码镜头不得超过总帧数的 20%，
    且 highlight_lines 必须指向本镜头讲解的行
@@ -312,6 +319,7 @@ Bellman-Ford 的边扫描使用 `edge_scan`，不要把 `u→v(w)` 字符串放�
 如果主题包含 BFS/DFS：每种算法至少生成 3 个状态递进执行帧；每帧保留完整
 primary_graph，visited 必须逐步增长并设置 current，不能直接跳到完整访问序列。
 同一帧只推进一个出队/入栈/访问动作；概念、应用和总结帧不得挤占主要分镜。
+仅依据指定资料时，每个 narration 句子在句末、标点前标注 citation_catalog 中的【E1】等片段标记。自拟的节点、边与演示顺序标明“自拟示例”，不得称为课件原例或把课件页码附在该示例上。
 上下文中的 `required_concepts` 必须逐项原样写入 narration、visual label 或 code_block。
 """
 

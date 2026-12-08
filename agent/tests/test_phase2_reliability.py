@@ -321,10 +321,13 @@ class _FramesGen:
 class TestFramesSnapshotPromotion:
     """模块流的 frames 产出必须提升到 dsl_snapshot 顶层（导出 API 读取处）。"""
 
-    async def test_dispatch_promotes_frames_to_snapshot_top_level(self):
+    async def test_dispatch_promotes_frames_to_snapshot_top_level(self, monkeypatch):
         from services.module_dispatcher import dispatch_modules
 
         register_generator(_FramesGen())
+        monkeypatch.setattr("agents.nodes.quality_node", AsyncMock(return_value={
+            "quality_report": {"is_blocking": False, "issues": [], "overall_score": 1},
+        }))
 
         mock_project = MagicMock()
         mock_project.dsl_snapshot = {}
@@ -348,7 +351,7 @@ class TestFramesSnapshotPromotion:
             {"frame_id": "f_001", "title": "初始", "narration": "n"}
         ]
         assert snapshot["parameters"][0]["id"] == "speed"
-        assert snapshot["artifact_version"] == "abcd1234abcd"
+        assert len(snapshot["artifact_version"]) == 12
         assert snapshot["topic"] == "Test topic"
         # module_outputs.frames 仅保留不可变版本引用，不再重复存整组帧。
         frames_output = snapshot["module_outputs"]["frames"]

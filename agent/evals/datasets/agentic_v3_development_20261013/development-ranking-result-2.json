@@ -1,0 +1,489 @@
+{
+  "protocol": "revealed_development_same_pool_ranking_v1",
+  "input_sha256": "2093e7f1c90175b5c5f23e4b8550e9c20becdb92cba87e0be7e80a886e73fcfc",
+  "cases": [
+    {
+      "case_id": "dev-bubble-fixed",
+      "input_sha256": "110e548b306d64169f677fbf7010a31ce10406126d4fb4104ae792670ce73f56",
+      "rrf_top5_same_pool": {
+        "recall": 0.0,
+        "hits": 0,
+        "required": 5,
+        "matched_fact_ids": [],
+        "reason": null
+      },
+      "local_top5_same_pool": {
+        "recall": 1.0,
+        "hits": 5,
+        "required": 5,
+        "matched_fact_ids": [
+          "dev-bubble-fixed:1",
+          "dev-bubble-fixed:2",
+          "dev-bubble-fixed:3",
+          "dev-bubble-fixed:4",
+          "dev-bubble-fixed:5"
+        ],
+        "reason": null
+      },
+      "observed_context_stages": {
+        "schema_version": "source-span-recall-v1",
+        "ranking_protocol": "case_round_robin_top5_before_expansion_v1",
+        "measurement": "frozen_gold_exact_source_ranges",
+        "stages": {
+          "initial_candidate": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-bubble-fixed:1",
+              "dev-bubble-fixed:2",
+              "dev-bubble-fixed:3",
+              "dev-bubble-fixed:4",
+              "dev-bubble-fixed:5"
+            ],
+            "reason": null
+          },
+          "initial_top5": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-bubble-fixed:1",
+              "dev-bubble-fixed:2",
+              "dev-bubble-fixed:3",
+              "dev-bubble-fixed:4",
+              "dev-bubble-fixed:5"
+            ],
+            "reason": null
+          },
+          "initial_context": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-bubble-fixed:1",
+              "dev-bubble-fixed:2",
+              "dev-bubble-fixed:3",
+              "dev-bubble-fixed:4",
+              "dev-bubble-fixed:5"
+            ],
+            "reason": null
+          },
+          "final_context": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-bubble-fixed:1",
+              "dev-bubble-fixed:2",
+              "dev-bubble-fixed:3",
+              "dev-bubble-fixed:4",
+              "dev-bubble-fixed:5"
+            ],
+            "reason": null
+          }
+        },
+        "repair_rounds": [
+          {
+            "round": 1,
+            "focus_goal_ids": [
+              "g1",
+              "g2",
+              "g3",
+              "g4"
+            ],
+            "candidate": {
+              "recall": 1.0,
+              "hits": 5,
+              "required": 5,
+              "matched_fact_ids": [
+                "dev-bubble-fixed:1",
+                "dev-bubble-fixed:2",
+                "dev-bubble-fixed:3",
+                "dev-bubble-fixed:4",
+                "dev-bubble-fixed:5"
+              ],
+              "reason": null
+            },
+            "top5": {
+              "recall": 1.0,
+              "hits": 5,
+              "required": 5,
+              "matched_fact_ids": [
+                "dev-bubble-fixed:1",
+                "dev-bubble-fixed:2",
+                "dev-bubble-fixed:3",
+                "dev-bubble-fixed:4",
+                "dev-bubble-fixed:5"
+              ],
+              "reason": null
+            },
+            "context": {
+              "recall": 1.0,
+              "hits": 5,
+              "required": 5,
+              "matched_fact_ids": [
+                "dev-bubble-fixed:1",
+                "dev-bubble-fixed:2",
+                "dev-bubble-fixed:3",
+                "dev-bubble-fixed:4",
+                "dev-bubble-fixed:5"
+              ],
+              "reason": null
+            }
+          }
+        ],
+        "semantic_annotation_verified_by_grader": false,
+        "formal_acceptance_passed": false,
+        "model_calls": 0
+      }
+    },
+    {
+      "case_id": "dev-bfs-discovery",
+      "input_sha256": "f455fa72bffdb93bd6425a6acbf539ea0d015f8fc08b2039073f422932290788",
+      "rrf_top5_same_pool": {
+        "recall": 1.0,
+        "hits": 5,
+        "required": 5,
+        "matched_fact_ids": [
+          "dev-bfs-discovery:1",
+          "dev-bfs-discovery:2",
+          "dev-bfs-discovery:3",
+          "dev-bfs-discovery:4",
+          "dev-bfs-discovery:5"
+        ],
+        "reason": null
+      },
+      "local_top5_same_pool": {
+        "recall": 1.0,
+        "hits": 5,
+        "required": 5,
+        "matched_fact_ids": [
+          "dev-bfs-discovery:1",
+          "dev-bfs-discovery:2",
+          "dev-bfs-discovery:3",
+          "dev-bfs-discovery:4",
+          "dev-bfs-discovery:5"
+        ],
+        "reason": null
+      },
+      "observed_context_stages": {
+        "schema_version": "source-span-recall-v1",
+        "ranking_protocol": "case_round_robin_top5_before_expansion_v1",
+        "measurement": "frozen_gold_exact_source_ranges",
+        "stages": {
+          "initial_candidate": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-bfs-discovery:1",
+              "dev-bfs-discovery:2",
+              "dev-bfs-discovery:3",
+              "dev-bfs-discovery:4",
+              "dev-bfs-discovery:5"
+            ],
+            "reason": null
+          },
+          "initial_top5": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-bfs-discovery:1",
+              "dev-bfs-discovery:2",
+              "dev-bfs-discovery:3",
+              "dev-bfs-discovery:4",
+              "dev-bfs-discovery:5"
+            ],
+            "reason": null
+          },
+          "initial_context": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-bfs-discovery:1",
+              "dev-bfs-discovery:2",
+              "dev-bfs-discovery:3",
+              "dev-bfs-discovery:4",
+              "dev-bfs-discovery:5"
+            ],
+            "reason": null
+          },
+          "final_context": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-bfs-discovery:1",
+              "dev-bfs-discovery:2",
+              "dev-bfs-discovery:3",
+              "dev-bfs-discovery:4",
+              "dev-bfs-discovery:5"
+            ],
+            "reason": null
+          }
+        },
+        "repair_rounds": [
+          {
+            "round": 1,
+            "focus_goal_ids": [
+              "g1",
+              "g2",
+              "g3"
+            ],
+            "candidate": {
+              "recall": 1.0,
+              "hits": 5,
+              "required": 5,
+              "matched_fact_ids": [
+                "dev-bfs-discovery:1",
+                "dev-bfs-discovery:2",
+                "dev-bfs-discovery:3",
+                "dev-bfs-discovery:4",
+                "dev-bfs-discovery:5"
+              ],
+              "reason": null
+            },
+            "top5": {
+              "recall": 1.0,
+              "hits": 5,
+              "required": 5,
+              "matched_fact_ids": [
+                "dev-bfs-discovery:1",
+                "dev-bfs-discovery:2",
+                "dev-bfs-discovery:3",
+                "dev-bfs-discovery:4",
+                "dev-bfs-discovery:5"
+              ],
+              "reason": null
+            },
+            "context": {
+              "recall": 1.0,
+              "hits": 5,
+              "required": 5,
+              "matched_fact_ids": [
+                "dev-bfs-discovery:1",
+                "dev-bfs-discovery:2",
+                "dev-bfs-discovery:3",
+                "dev-bfs-discovery:4",
+                "dev-bfs-discovery:5"
+              ],
+              "reason": null
+            }
+          },
+          {
+            "round": 2,
+            "focus_goal_ids": [
+              "g1",
+              "g2",
+              "g3"
+            ],
+            "candidate": {
+              "recall": 1.0,
+              "hits": 5,
+              "required": 5,
+              "matched_fact_ids": [
+                "dev-bfs-discovery:1",
+                "dev-bfs-discovery:2",
+                "dev-bfs-discovery:3",
+                "dev-bfs-discovery:4",
+                "dev-bfs-discovery:5"
+              ],
+              "reason": null
+            },
+            "top5": {
+              "recall": 1.0,
+              "hits": 5,
+              "required": 5,
+              "matched_fact_ids": [
+                "dev-bfs-discovery:1",
+                "dev-bfs-discovery:2",
+                "dev-bfs-discovery:3",
+                "dev-bfs-discovery:4",
+                "dev-bfs-discovery:5"
+              ],
+              "reason": null
+            },
+            "context": {
+              "recall": 1.0,
+              "hits": 5,
+              "required": 5,
+              "matched_fact_ids": [
+                "dev-bfs-discovery:1",
+                "dev-bfs-discovery:2",
+                "dev-bfs-discovery:3",
+                "dev-bfs-discovery:4",
+                "dev-bfs-discovery:5"
+              ],
+              "reason": null
+            }
+          }
+        ],
+        "semantic_annotation_verified_by_grader": false,
+        "formal_acceptance_passed": false,
+        "model_calls": 0
+      }
+    },
+    {
+      "case_id": "dev-dijkstra-relaxation",
+      "input_sha256": "5f78919ac4a2f92e146a625fece2611d1e14bc90b14b86e6d7736c9ae2544532",
+      "rrf_top5_same_pool": {
+        "recall": 0.6,
+        "hits": 3,
+        "required": 5,
+        "matched_fact_ids": [
+          "dev-dijkstra-relaxation:2",
+          "dev-dijkstra-relaxation:4",
+          "dev-dijkstra-relaxation:5"
+        ],
+        "reason": null
+      },
+      "local_top5_same_pool": {
+        "recall": 0.8,
+        "hits": 4,
+        "required": 5,
+        "matched_fact_ids": [
+          "dev-dijkstra-relaxation:2",
+          "dev-dijkstra-relaxation:3",
+          "dev-dijkstra-relaxation:4",
+          "dev-dijkstra-relaxation:5"
+        ],
+        "reason": null
+      },
+      "observed_context_stages": {
+        "schema_version": "source-span-recall-v1",
+        "ranking_protocol": "case_round_robin_top5_before_expansion_v1",
+        "measurement": "frozen_gold_exact_source_ranges",
+        "stages": {
+          "initial_candidate": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-dijkstra-relaxation:1",
+              "dev-dijkstra-relaxation:2",
+              "dev-dijkstra-relaxation:3",
+              "dev-dijkstra-relaxation:4",
+              "dev-dijkstra-relaxation:5"
+            ],
+            "reason": null
+          },
+          "initial_top5": {
+            "recall": 0.8,
+            "hits": 4,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-dijkstra-relaxation:2",
+              "dev-dijkstra-relaxation:3",
+              "dev-dijkstra-relaxation:4",
+              "dev-dijkstra-relaxation:5"
+            ],
+            "reason": null
+          },
+          "initial_context": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-dijkstra-relaxation:1",
+              "dev-dijkstra-relaxation:2",
+              "dev-dijkstra-relaxation:3",
+              "dev-dijkstra-relaxation:4",
+              "dev-dijkstra-relaxation:5"
+            ],
+            "reason": null
+          },
+          "final_context": {
+            "recall": 1.0,
+            "hits": 5,
+            "required": 5,
+            "matched_fact_ids": [
+              "dev-dijkstra-relaxation:1",
+              "dev-dijkstra-relaxation:2",
+              "dev-dijkstra-relaxation:3",
+              "dev-dijkstra-relaxation:4",
+              "dev-dijkstra-relaxation:5"
+            ],
+            "reason": null
+          }
+        },
+        "repair_rounds": [
+          {
+            "round": 1,
+            "focus_goal_ids": [
+              "g1",
+              "g2",
+              "g4"
+            ],
+            "candidate": {
+              "recall": 1.0,
+              "hits": 5,
+              "required": 5,
+              "matched_fact_ids": [
+                "dev-dijkstra-relaxation:1",
+                "dev-dijkstra-relaxation:2",
+                "dev-dijkstra-relaxation:3",
+                "dev-dijkstra-relaxation:4",
+                "dev-dijkstra-relaxation:5"
+              ],
+              "reason": null
+            },
+            "top5": {
+              "recall": 0.8,
+              "hits": 4,
+              "required": 5,
+              "matched_fact_ids": [
+                "dev-dijkstra-relaxation:2",
+                "dev-dijkstra-relaxation:3",
+                "dev-dijkstra-relaxation:4",
+                "dev-dijkstra-relaxation:5"
+              ],
+              "reason": null
+            },
+            "context": {
+              "recall": 1.0,
+              "hits": 5,
+              "required": 5,
+              "matched_fact_ids": [
+                "dev-dijkstra-relaxation:1",
+                "dev-dijkstra-relaxation:2",
+                "dev-dijkstra-relaxation:3",
+                "dev-dijkstra-relaxation:4",
+                "dev-dijkstra-relaxation:5"
+              ],
+              "reason": null
+            }
+          }
+        ],
+        "semantic_annotation_verified_by_grader": false,
+        "formal_acceptance_passed": false,
+        "model_calls": 0
+      }
+    }
+  ],
+  "totals": {
+    "rrf_top5_same_pool": {
+      "hits": 8,
+      "required": 15,
+      "recall": 0.5333333333333333
+    },
+    "local_top5_same_pool": {
+      "hits": 14,
+      "required": 15,
+      "recall": 0.9333333333333333
+    }
+  },
+  "model_calls": 0,
+  "independent_acceptance": false,
+  "formal_acceptance_passed": false,
+  "full_pipeline_ablation_complete": false,
+  "limits": "Saved candidate pools and queries only; gold annotated after diagnosis. Context/repair stages are observed diagnostics, not causal ablations.",
+  "annotation_revision": {
+    "version": 2,
+    "revealed_development": true,
+    "reason": "Add equivalent PQ ranges for initialization, unreachable check and relaxation; bind minVertex statement to its helper body, not its call site.",
+    "semantic_grader_claim": false
+  }
+}

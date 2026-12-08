@@ -99,29 +99,39 @@ if ($All -or $Backend -or $Video) {
         exit 1
     }
 
-    # 视频模式只对新后端进程启用队列与 MinIO；常规开发仍保持安全默认值。
+    # 所有后台资料任务与宿主 API 必须共用 MinIO。
     $videoEnvironmentBackup = @{}
-    if ($Video) {
-        foreach ($name in @("MANIM_EXECUTION_MODE", "ARTIFACT_STORE_BACKEND", "MINIO_ENDPOINT")) {
+    foreach ($name in @("MANIM_EXECUTION_MODE", "ARTIFACT_STORE_BACKEND", "MINIO_ENDPOINT")) {
             $videoEnvironmentBackup[$name] = [Environment]::GetEnvironmentVariable($name, "Process")
-        }
+    }
+    $env:ARTIFACT_STORE_BACKEND = "minio"
+    $env:MINIO_ENDPOINT = "localhost:9000"
+    if ($Video) {
         $env:MANIM_EXECUTION_MODE = "queue"
-        $env:ARTIFACT_STORE_BACKEND = "minio"
-        $env:MINIO_ENDPOINT = "localhost:9000"
         Write-Host "  -> API 已启用视频排队模式，产物写入 MinIO" -ForegroundColor Gray
     }
 
+    Set-Location $projectRoot
+    docker compose run --rm --no-deps material-volume-init
+    if ($LASTEXITCODE -ne 0) { throw "资料共享卷初始化失败" }
+    docker compose up -d --build --no-deps task-worker material-sandbox
+    if ($LASTEXITCODE -ne 0) { throw "资料后台服务启动失败" }
+    $smokeDirectory = Join-Path $projectRoot ".cache\module-smoke"
+    New-Item -ItemType Directory -Force -Path $smokeDirectory | Out-Null
+    docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build --no-deps module-smoke
+    if ($LASTEXITCODE -ne 0) { throw "代码隔离检查服务启动失败" }
+    $env:MODULE_SMOKE_DIR = $smokeDirectory
+    Write-Host "  -> 资料 Worker + 无网络解析沙箱已启动" -ForegroundColor Gray
+
     # 在新的 PowerShell 窗口启动 uvicorn
-    Start-Process powershell -ArgumentList @"
+    Start-Process powershell -WindowStyle Hidden -ArgumentList @"
 -NoExit -Command `
     Set-Location '$projectRoot\agent'; `
     python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload --reload-dir agents --reload-dir api --reload-dir adapters --reload-dir db --reload-dir generators --reload-dir plugins --reload-dir schema --reload-dir services --reload-dir tools --reload-dir alembic --reload-dir scripts --reload-dir main.py --log-level info
 "@
 
-    if ($Video) {
-        foreach ($name in $videoEnvironmentBackup.Keys) {
+    foreach ($name in $videoEnvironmentBackup.Keys) {
             [Environment]::SetEnvironmentVariable($name, $videoEnvironmentBackup[$name], "Process")
-        }
     }
 }
 
@@ -139,7 +149,7 @@ if ($All -or $Frontend) {
     Write-Host "  -> Vite 启动在 http://localhost:5173" -ForegroundColor Gray
 
     # 在新的 PowerShell 窗口启动 vite
-    Start-Process powershell -ArgumentList @"
+    Start-Process powershell -WindowStyle Hidden -ArgumentList @"
 -NoExit -Command `
     Set-Location '$projectRoot\web'; `
     npm run dev

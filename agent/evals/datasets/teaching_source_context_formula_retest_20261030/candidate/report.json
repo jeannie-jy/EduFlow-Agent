@@ -1,0 +1,126 @@
+{
+  "schema_version": "public-teaching-run-v1",
+  "manifest_sha256": "f72e945ad7734a2ba7bf41f40a6b375bd92e6a08b5a173eed1a36febb9aadfc1",
+  "implementation": "G:\\github\\EduFlow-Agent",
+  "business_modified": false,
+  "results": {
+    "dev_bfs_parallel_boundary": {
+      "artifact_sha256": "bda31df809697a2919c2903579c9cd58a67251555a0e2d0afbf34ad853649631",
+      "citation_audit": {
+        "status": "incomplete",
+        "rendered": true,
+        "rejected_frame_ids": [],
+        "missing_goal_ids": [
+          "g3"
+        ],
+        "semantic_entailment_verified": false,
+        "missing_component_ids": [
+          "g3.c2"
+        ],
+        "issue_codes": [
+          "generation_stopped_partial_facts_only"
+        ]
+      },
+      "module_errors": {
+        "frames": "生成预算不足，已保留资料事实供核查；交付未完成，不能导出"
+      },
+      "incomplete": true,
+      "execution_status": "stopped"
+    }
+  },
+  "semantic_review_complete": false,
+  "quality_acceptance_passed": false,
+  "agentic_v3": true,
+  "independent_acceptance": false,
+  "development_retest": true,
+  "retest_mode": "candidate",
+  "budget_policy": "hard-cap-development-retest",
+  "run_complete": false,
+  "expected_cases": 3,
+  "completed_cases": 0,
+  "processed_cases": 1,
+  "failed_cases": 0,
+  "all_cases_processed": false,
+  "pricing_checked": "2026-10-30",
+  "base_revision": "c2cf2e4523609a2d180aa7f9bb1a48df9969595d",
+  "runtime_flags": {
+    "agentic_rag_enabled": true,
+    "agentic_open_rag_enabled": false,
+    "web_search_enabled": false,
+    "teaching_evidence_enabled": true
+  },
+  "implementation_sha256": {
+    "agents/nodes.py": "99336180e359797d105b42ab991258aa5f4c58e5bb7c953c7002fa0b73b2c2e9",
+    "services/knowledge_library.py": "c7d344cbb345bfd2aa92593b8f220756c5b38d48ec333cc3c6ae20a496a4ece9",
+    "services/retrieval.py": "39fb8fbe1bee113a604988ac3ad51f82af034f4ae46a145dd3228a3ac553c593",
+    "services/module_dispatcher.py": "759e92d1e84bb93431286ca8986cd0fb88bf6631507baa42f076c3a7fa4e32a3",
+    "generators/frames_generator.py": "c4ba8da5b08a37f9a701b4c9825d366b231e5e50920aaeb0be074ce5b071b2cc",
+    "generators/video_generator.py": "826ca9c6938f967874e6936b1dbbceb70595fd7c2867b928e7c2568e02931f6d",
+    "services/teaching_evidence.py": "d55336f46433b024444264b467ad6f39b7c5f86ad621dc4659e1a24d7f4fd519",
+    "agents/llm_client.py": "f783a8212fd9d80c36e148725924a6514d8723ee7a1561cae3dd17dd6c6e47b5",
+    "services/task_scope.py": "4d093f94c6424cc348da4753eeeb354e4c041e8b515a1311164c1e05e99c7eca",
+    "services/sentence_selectors.py": "aa29ef173f2eb1865c83f3dc9985384e3c897bfa2b9c8d9b7ba0667638389c5e",
+    "services/material_citations.py": "24ac71a166bd8886bee40714f309af507158208fb9a8172010dd4da8a6ead680",
+    "services/project_persistence.py": "01aa31047c18793bfab7d42a42e80bedf204f073bb0997e594b337e989408a80",
+    "services/task_scope_review.py": "48361ec3acfac8fcdd23320450313259b405deb81b644b77f911ce1f3f2bb35c",
+    "services/scope_planning.py": "7cd5c0e5fb8b884630158a570ce89b3519e1c265896dfecc3c97cb93a2094ef8",
+    "services/question_outline.py": "23b0cb75d6d7b9f9f593c96fb8444995dca123c231c016753ea0eff9d6d82c5e",
+    "services/fact_selectors.py": "8afae0b54b04080d5421597339de2b2c407b1f16b5e24c2f7e58d404af9c4484",
+    "services/source_claim_scope.py": "72be38519c4ebdf1da991223a0fea2d00e360734ba7c7130212aeb194f6bd306",
+    "agents/graph.py": "8ef7e2a9729e47e87f4db7e4b1b95112cacfa56ede8481ec063ea5165ac58168",
+    "agents/state.py": "c13068f322048048fcf5d280cfc36f89a402fad650fc2b87c6a440a9cbbc64a5",
+    "schema/algorithm_trace.py": "150cd39ef9267faf4b396c89ebbecc590c78674e909cbb0e57faf5c0924e83f4",
+    "tools/algorithm_simulator.py": "71f430d933db20338e3cdbe7c4fdb68e6217017677227816fa40ae257f8ef3c2",
+    "tools/algorithm_trace_compiler.py": "79ac8d003af63a9871947919070acfb02f977f0d5fedb8b52ea3951444957dea",
+    "evals/case_execution.py": "4c205a27113432060729337a7d67f901b86079c43d64ceefa79ffd6cdcd9b7fa",
+    "services/query_plan.py": "e1ffaef93f6023a5f217215b83c78cc0114d44fa8c5b26223e5f874b21a0da13",
+    "services/agentic_retrieval.py": "1de2f7ac3f7b44cebf3d3c472f4bf6d1f597d2bae507fd5e5e6fc960fbd6e1a2",
+    "services/local_reranker.py": "7ef04e0ad658086e52a28fe40aee0f95e90643d16c339f398f389208aedda575",
+    "services/web_retrieval.py": "680c70390f1e351547b9fde24bae4ce5a16a341dd08e8d9b0d553ebe3a3cf961",
+    "services/web_body.py": "7cec18e8cbf6a98a05ea9f810b9b8f5686b0931af0ed6cb265f36a0479e7bd8f",
+    "services/gap_retrieval.py": "7fa6ca9959dcc4f8245b7340afc5109f8b74421012ba51556ed929544cb8ceda",
+    "services/structured_material.py": "ddce5ca32e6e821d11eabbfb5fc92bdd50b3b3ee6cc1f99ae3be9043e2375fe2",
+    "services/fact_revision.py": "69a100c8b50e9846fd4982e382bd4e34dc60812ab5c05957c0dad1ad5c73682a",
+    "services/evidence_review.py": "c81c5e60aa60faf615cb2d13ad067e05e7654d27ab8815d1db38aa4b0d772cd5",
+    "services/visual_evidence.py": "d5fe53a274eae982b4b378945eb73911dc7a08b8f778274dcb194e980e844902",
+    "evals/cny_budget.py": "1b5ca3d10d54c4b516b2c91e5a07131595da2fdda2b030bcb3046703d4dcff72",
+    "evals/provider_budget.py": "c4eb12992814ca4db54b4bdca88480112a48a64e485d05c2325c49cdbf228945",
+    "scripts/run_public_teaching_bench.py": "a463073bbfefbde7fc5f64c473c14b1838641b922ee31bee30e7c0a8437f30a1"
+  },
+  "served_model": "deepseek-flash",
+  "served_models": [
+    "deepseek-flash"
+  ],
+  "budget_stopped": true,
+  "database_cleaned": true,
+  "reserved_upper_cny": 0.206926,
+  "estimated_cny": 0.206926,
+  "authorization": {
+    "authorization_cny": 50,
+    "reserved_upper_cny": 30.1555565,
+    "original_reserved_upper_cny": 155.754871,
+    "confirmed_usage_settlement_count": 3015,
+    "stage_reserved_cny": {
+      "baseline": 7.556193,
+      "candidate": 15.936234,
+      "development": 6.603627,
+      "embedding": 0.0595025
+    },
+    "allocation_policy": "visual-evidence-export-development-20261030",
+    "stage_caps_cny": {
+      "baseline": 16.0,
+      "candidate": 20.0,
+      "development": 7.0,
+      "embedding": 3.0,
+      "reserve": 4.0
+    },
+    "stage_remaining_cny": {
+      "baseline": 8.443807,
+      "candidate": 4.063766,
+      "development": 0.396373,
+      "embedding": 2.9404975,
+      "reserve": 4.0
+    },
+    "provider_invoice_checked": false
+  }
+}

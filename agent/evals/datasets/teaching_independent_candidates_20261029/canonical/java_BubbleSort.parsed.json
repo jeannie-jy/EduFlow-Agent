@@ -1,0 +1,42 @@
+{
+  "parser_version": "structured-v3",
+  "source_sha256": "56e9dde566eebd76dff67a3f76625ded3c4918d2d4cf8dc867838ce81feea6da",
+  "sections": [
+    {
+      "section": "正文",
+      "locator": "section:1",
+      "content": "package com.thealgorithms.sorts;\n\n/**\n * @author Varun Upadhyay (https://github.com/varunu28)\n * @author Podshivalov Nikita (https://github.com/nikitap492)\n * @see SortAlgorithm\n */\nclass BubbleSort implements SortAlgorithm {\n\n    /**\n     * Implements generic bubble sort algorithm.\n     *\n     * Time Complexity:\n     * - Best case: O(n) – array is already sorted.\n     * - Average case: O(n^2)\n     * - Worst case: O(n^2)\n     *\n     * Space Complexity: O(1) – in-place sorting.\n     *\n     * @param array the array to be sorted.\n     * @param <T> the type of elements in the array.\n     * @return the sorted array.\n     */\n    @Override\n    public <T extends Comparable<T>> T[] sort(T[] array) {\n        for (int i = 1, size = array.length; i < size; ++i) {\n            boolean swapped = false;\n            for (int j = 0; j < size - i; ++j) {\n                if (SortUtils.greater(array[j], array[j + 1])) {\n                    SortUtils.swap(array, j, j + 1);\n                    swapped = true;\n                }\n            }\n            if (!swapped) {\n                break;\n            }\n        }\n        return array;\n    }\n}\n",
+      "blocks": [
+        {
+          "block_id": "2c208e5478d9c8e636795299f8a978332cd527d07ffec7d081db311d8efba027",
+          "kind": "paragraph",
+          "start": 0,
+          "end": 32,
+          "heading_path": [],
+          "parent_key": "8844f9e0253351507c05ec7d37e10cca57a716706dca881441e6262bb2a6e80c",
+          "indexable": true
+        },
+        {
+          "block_id": "306d2b201c310162108fd2fad6171d97d8560316665dc1feccac1678c5eb2e41",
+          "kind": "paragraph",
+          "start": 34,
+          "end": 225,
+          "heading_path": [],
+          "parent_key": "8844f9e0253351507c05ec7d37e10cca57a716706dca881441e6262bb2a6e80c",
+          "indexable": true
+        },
+        {
+          "block_id": "5c187a48f6cba82b86645fb1ec2fc54df7c4d0b3f4ffc75587c832ab86ea3d6d",
+          "kind": "paragraph",
+          "start": 227,
+          "end": 1138,
+          "heading_path": [],
+          "parent_key": "8844f9e0253351507c05ec7d37e10cca57a716706dca881441e6262bb2a6e80c",
+          "indexable": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "total_chars": 1139
+}

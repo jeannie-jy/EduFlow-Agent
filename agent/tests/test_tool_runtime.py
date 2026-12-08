@@ -210,13 +210,22 @@ def test_default_registry_exposes_only_three_read_only_tools():
     from services.tool_runtime import DEFAULT_TOOL_REGISTRY
 
     names = {item["function"]["name"] for item in DEFAULT_TOOL_REGISTRY.definitions()}
-    assert names == {"knowledge_search", "material_lookup", "get_project_context"}
+    assert names == {"retrieve_evidence", "material_lookup", "get_project_context"}
     schemas = [
         item["function"]["parameters"] for item in DEFAULT_TOOL_REGISTRY.definitions()
     ]
     assert all("project_id" not in schema.get("properties", {}) for schema in schemas)
     assert all("actor_id" not in schema.get("properties", {}) for schema in schemas)
     assert all(DEFAULT_TOOL_REGISTRY.get(name).read_only for name in names)
+
+
+@pytest.mark.asyncio
+async def test_material_lookup_requires_processing_consent_before_database_access():
+    from services.tool_runtime import MaterialLookupArgs, _material_lookup
+
+    with patch("db.database.async_session_factory", side_effect=AssertionError("private data accessed")):
+        with pytest.raises(PermissionError, match="consent_required"):
+            await _material_lookup(MaterialLookupArgs(material_ids=[uuid.uuid4()]), ToolExecutionContext(uuid.uuid4()))
 
 
 @pytest.mark.asyncio
@@ -229,7 +238,7 @@ async def test_knowledge_node_injects_real_tool_evidence_into_final_generation()
         "calls": [
             {
                 "tool_call_id": "call-knowledge",
-                "tool": "knowledge_search",
+                "tool": "retrieve_evidence",
                 "version": "1.0",
                 "status": "ok",
                 "data": {
@@ -256,8 +265,8 @@ async def test_knowledge_node_injects_real_tool_evidence_into_final_generation()
     state["enable_retrieval"] = True
     with (
         patch(
-            "services.tool_runtime.run_tool_calling_loop",
-            new=AsyncMock(return_value=tool_result),
+            "services.evidence_workflow.run_evidence_workflow",
+            new=AsyncMock(return_value=({}, None, {**tool_result["calls"][0]["data"], "status": "not_required"}, tool_result["calls"])),
         ),
         patch(
             "agents.nodes.call_llm_structured", new=AsyncMock(return_value=generated)
@@ -266,5 +275,15 @@ async def test_knowledge_node_injects_real_tool_evidence_into_final_generation()
         result = await knowledge_node(state)
 
     assert result["retrieval"]["sources"][0]["source_id"] == "doc-1"
-    assert result["tool_calls"][0]["tool"] == "knowledge_search"
+    assert result["tool_calls"][0]["tool"] == "retrieve_evidence"
     assert "nonnegative weights" in final_llm.call_args.kwargs["user_message"]
+
+
+@pytest.mark.asyncio
+async def test_removed_knowledge_search_cannot_be_executed():
+    from services.tool_runtime import DEFAULT_TOOL_REGISTRY, ToolExecutionContext, execute_tool_call
+
+    result = await execute_tool_call({"id": "historical-name", "name": "knowledge_search",
+        "arguments": {"query": "BFS"}}, ToolExecutionContext(uuid.uuid4()), registry=DEFAULT_TOOL_REGISTRY)
+    assert result["status"] == "denied"
+    assert result["error_code"] == "TOOL_NOT_ALLOWED"

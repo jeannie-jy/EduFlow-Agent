@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "evaluation_manifest_digest": "f9ab4f7aae2f6e746a19f58c25394fd6d85df9aefc1e7a713cf50463b1f45378",
+  "evaluation_kind": "regression",
+  "development_source_sha256": [
+    "1fa9169d720f3ccc2af4659fbef7a05a30c5a5e5fae0dcb0df00ad2205a5b805",
+    "93c4220f3ee2bceb8c031cb0be427d6dc4ef799b5903dbda608dd684b9ba853d",
+    "875cd3608428e37597b49173c435b872a0372820614cc2c45a63b8a8f6e636b4",
+    "388bc0ec8941887abc42bab04560a117bdeee3285aa682249f04b3ab3a1b5996",
+    "d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+    "3e25c3f3e754ba2184c6a3088c6e07fcc269447f9708e098b6764120cf1e71ec",
+    "34e77104c03111465e48fcf7bb2ea80ddc7f343287dbc654b2b6d78f6a706764",
+    "d185088865284091f3b2a3e56939683ba5a04cc1b6a2ee18303b15167464dd7a"
+  ],
+  "independence_review": {
+    "approved": false,
+    "reviewer": "Codex, source-use review 2026-10-07",
+    "reason": "Same eight sources have been inspected for fixes and post-tuning regressions; the 2026-10-02 frozen purpose is not renewed independence. This partial known-use inventory suffices to reject these eight, not to certify other sources as unused."
+  },
+  "evidence_notes": [
+    "rag_v2_full8_regression_2026-10-06.md records post-tuning full-eight results",
+    "rag_v2_lexical_repair_2026-10-06.md records same-manifest retrieval repairs",
+    "rag_v2_pdf_reading_order_diagnostic_2026-10-07.md and subsequent candidate reports record inspection of all eight sources"
+  ]
+}

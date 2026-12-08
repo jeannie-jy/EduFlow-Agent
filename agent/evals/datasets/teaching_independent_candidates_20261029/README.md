@@ -1,0 +1,13 @@
+# 第三轮独立来源候选：未出题、未运行
+
+从TheAlgorithms/C-Plus-Plus与TheAlgorithms/Java取得10份新源文件，固定上游提交分别为fdcc29b0ac2848e9d1a8d926e171cc5b39f97759与231979449940934d77c34ba8fa2cb7143de71916。acquisition.json记录提交、URL、Git blob校验、原始字节SHA256和长度，原文件不导入业务代码、不执行。
+
+两集合各自原始MIT许可及版权保留于cpp/LICENSE和java/LICENSE。本目录是验收资料准备，不表示已授权新增付费模型执行。
+
+原始文件通道未能及时返回，终止后确认没有文件落盘，再改用同一固定提交的GitHub内容接口；解码后验证Git blob对象摘要。未混入默认分支后续变更。规范解析使用structured-v3文本入口，section:1保留原文件全部UTF-8文本，不改正注释、实现或示例；parsed/document摘要见inventory.json。
+
+与已记录manifest/suite/acquisition及development_source_sha256的历史来源摘要比较无重合。这里只证明字节去重，不代表概念新颖性、完整依赖、事实正确性或独立验收通过。
+
+尚未把这些内容交给项目LLM、embedding或reranker，供应商调用0；不依据试答成绩选源。尚欠逐文件实现/依赖/注释审阅、40道新问题（30正例、10不同边界）、至少100条语义去重且范围明确的原文证据标注、正式冻结及具体预算授权。
+
+初查提醒：Java BFS以值集合判重且保留对象内visited状态，根值比较与后续值比较代码不同；不能泛化为所有BFS实现。Java Dijkstra的邻接矩阵以0表示无边，源码本身不意味着支持0权边或任意负边。这些差异须在源审阅后形成准确证据范围，不能按算法名称套用旧题或旧答案。

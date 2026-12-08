@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from .dsl import (
     AudienceEnum,
@@ -35,7 +35,13 @@ class ProjectCreateRequest(BaseModel):
     input_content: str = Field(default="", max_length=50_000)
     audience: AudienceEnum = AudienceEnum.UNDERGRADUATE_CS
     difficulty: DifficultyEnum = DifficultyEnum.INTERMEDIATE
-    constraints: dict[str, Any] = Field(default_factory=dict)
+    constraints: dict[str, Any] = Field(default_factory=dict, validate_default=True)
+
+    @field_validator("constraints")
+    @classmethod
+    def web_policy(cls, value):
+        from services.web_policy import normalize_web_policy
+        return normalize_web_policy(value, new_project=True)
 
 
 class ProjectCreateResponse(BaseModel):
@@ -72,6 +78,7 @@ class ProjectDetailResponse(BaseModel):
     status: ProjectStatus = ProjectStatus.DRAFT
     audience: str = "undergraduate_cs"
     difficulty: str = "intermediate"
+    plan_approval: dict[str, Any] | None = None
     teaching_plan: dict[str, Any] | None = None
     knowledge_graph: dict[str, Any] | None = None
     dsl: RenderScript | None = None
@@ -166,6 +173,12 @@ class GenerateRequest(BaseModel):
     # forwarded to a model.
     constraints: dict[str, Any] | None = None
 
+    @field_validator("constraints")
+    @classmethod
+    def web_policy(cls, value):
+        from services.web_policy import normalize_web_policy
+        return normalize_web_policy(value) if value is not None else None
+
 
 class GenerateResponse(BaseModel):
     """启动生成响应。"""
@@ -216,11 +229,15 @@ class RegenerateRequest(BaseModel):
 
 class RejectPlanRequest(BaseModel):
     """拒绝教学计划请求（含修改意见）。"""
+    approval_id: str | None = None
+    plan_digest: str | None = None
     feedback: str = Field(default="", max_length=10_000, description="用户修改意见")
 
 
 class ApprovePlanRequest(BaseModel):
     """批准教学计划请求（含最终模块选择 — 支持反悔机制）。"""
+    approval_id: str | None = None
+    plan_digest: str | None = None
     modules: list[str] | None = None
 
 
@@ -235,6 +252,7 @@ class ApprovePlanResponse(BaseModel):
 
 
 class ExportManimRequest(BaseModel):
+    draft: bool = False
     """Manim 导出请求。"""
     quality: Literal["l", "m", "h", "k"] = "h"
     format: str = "mp4"

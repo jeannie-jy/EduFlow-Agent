@@ -21,9 +21,15 @@ _SORT_MARKERS = {
     "merge_sort": ("merge sort", "归并排序"),
     "quick_sort": ("quick sort", "quicksort", "快速排序"),
 }
+COMPILER_VERSION = "sorting-trace-v2"
 
 
 def _algorithm(dsl: dict[str, Any]) -> str | None:
+    topic = str(dsl.get("topic", "")).casefold()
+    topic_matches = [(topic.find(marker), name) for name, markers in _SORT_MARKERS.items()
+                     for marker in markers if marker in topic]
+    if topic_matches:
+        return min(topic_matches)[1]  # A comparison in narration cannot replace the requested subject.
     text = " ".join(
         [str(dsl.get("topic", ""))]
         + [
@@ -103,7 +109,7 @@ def _extract_input(dsl: dict[str, Any], algorithm_input: Any) -> tuple[list[Any]
 
 def _sort_key(value: Any) -> tuple[int, Any]:
     if isinstance(value, Real) and not isinstance(value, bool):
-        return 0, float(value)
+        return 0, value
     return 1, str(value)
 
 
@@ -137,26 +143,32 @@ def _insertion_states(values: list[Any]) -> list[dict[str, Any]]:
     return states
 
 
-def _bubble_states(values: list[Any]) -> list[dict[str, Any]]:
+def _bubble_states(values: list[Any], *, early_stop: bool = True) -> list[dict[str, Any]]:
     work = list(values)
-    states = [_state(work, "bubble_sort", "init", sorted_suffix=0)]
+    states = [_state(work, "bubble_sort", "init", sorted_suffix=0, comparisons=0, swaps=0, passes=0)]
     n = len(work)
+    comparisons, swaps, passes = 0, 0, 0
     for end in range(n - 1, 0, -1):
         swapped = False
         for index in range(end):
+            comparisons += 1
             if _sort_key(work[index]) > _sort_key(work[index + 1]):
                 work[index], work[index + 1] = work[index + 1], work[index]
                 swapped = True
+                swaps += 1
                 states.append(_state(
                     work, "bubble_sort", "swap", i=index, j=index + 1,
-                    sorted_suffix=n - end,
+                    sorted_suffix=n - end - 1, comparisons=comparisons, swaps=swaps, passes=passes,
                 ))
+        passes += 1
         states.append(_state(
             work, "bubble_sort", "pass", pass_end=end,
-            sorted_suffix=n - end + 1,
+            sorted_suffix=n - end, comparisons=comparisons, swaps=swaps, passes=passes,
         ))
-        if not swapped:
+        if early_stop and not swapped:
             break
+    states.append(_state(work, "bubble_sort", "done", sorted_suffix=n,
+                         comparisons=comparisons, swaps=swaps, passes=passes))
     return states
 
 
@@ -276,6 +288,7 @@ def compile_sorting_trace(
         return result
     values, source = _extract_input(result, algorithm_input)
     report: dict[str, Any] = {
+        "compiler_version": COMPILER_VERSION,
         "applied": False,
         "algorithm": algorithm,
         "mode": "deterministic_sort_state_machine",
@@ -288,7 +301,57 @@ def compile_sorting_trace(
         report["status"] = "skipped_input_unavailable"
         result["sorting_trace_compilation"] = report
         return result
-    states = _STATE_BUILDERS[algorithm](values)
+    pack = (result.get("knowledge_graph") or {}).get("teaching_evidence_pack") or result.get("teaching_evidence_pack") or {}
+    goals = pack.get("goals", [])
+    frames = result["frames"]
+    # A material-only comparison diagram is a predicate on the supplied input,
+    # not a request to sample an entire execution from init through done.
+    hints = [frame.get("state_snapshot", {}) for frame in frames if isinstance(frame, dict)]
+    if (algorithm == "bubble_sort" and goals and all(goal.get("kind") == "material" for goal in goals)
+            and len(hints) == len(frames) and hints and all(
+                isinstance(hint, dict) and hint.get("array", hint.get("array_before")) == values
+                and isinstance(hint.get("compare_pair"), list) and len(hint["compare_pair"]) == 2
+                and all(type(index) is int for index in hint["compare_pair"])
+                and 0 <= hint["compare_pair"][0] < hint["compare_pair"][1] < len(values)
+                and hint["compare_pair"][1] == hint["compare_pair"][0] + 1 for hint in hints)):
+        for frame, hint in zip(frames, hints, strict=True):
+            left, right = hint["compare_pair"]
+            unordered = _sort_key(values[left]) > _sort_key(values[right])
+            frame["state_snapshot"] = {"array": deepcopy(values), "compare_pair": [left, right],
+                "adjacent": True, "out_of_order": unordered, "exchange": unordered,
+                "sorting_algorithm": algorithm, "phase": "compare", "illustration_only": True}
+            # The diagram shows the comparison BEFORE any exchange. A swap
+            # animation would mutate the input without a corresponding state.
+            frame["animations"] = [a for a in frame.get("animations", [])
+                                   if not isinstance(a, dict) or a.get("type") != "swap"]
+            for visual in frame.get("visual_objects", []):
+                if isinstance(visual, dict) and visual.get("type") == "array":
+                    _compile_visual_array(visual, {"array": values})
+                    visual["label"] = "比较前的教学构造输入"
+                    for index, cell in enumerate(visual.get("cells", [])):
+                        cell["highlight"] = index in (left, right)
+        report.update(applied=True, mode="deterministic_comparison_illustration",
+                      frames_compiled=len(frames), state_count=0)
+        result["sorting_trace_compilation"] = report
+        return result
+    if goals and all(goal.get("kind") == "material" for goal in goals):
+        # No execution was requested. Incomplete comparison hints must not turn
+        # an explanation into a sampled init-to-done simulation.
+        report.update(status="skipped_material_explanation", mode="material_explanation")
+        result["sorting_trace_compilation"] = report
+        return result
+    if algorithm == "bubble_sort":
+        options = algorithm_input if isinstance(algorithm_input, dict) else result.get("algorithm_input", {})
+        mode = options.get("early_stop", (result.get("constraints") or {}).get("bubble_early_stop", True)) if isinstance(options, dict) else True
+        if type(mode) is not bool:
+            report["issues"].append("bubble early_stop must be an explicit boolean")
+            result["sorting_trace_compilation"] = report
+            return result
+        states = _bubble_states(values, early_stop=mode)
+        report.update({"variant": "bubble_early_stop" if mode else "bubble_fixed_pass",
+                       "comparisons": states[-1]["comparisons"], "swaps": states[-1]["swaps"], "passes": states[-1]["passes"]})
+    else:
+        states = _STATE_BUILDERS[algorithm](values)
     frames = result["frames"]
     if not frames:
         report["issues"].append("sorting artifact contains no frames")
@@ -309,13 +372,20 @@ def compile_sorting_trace(
         for alias in ("values", "items", "sorted_array"):
             if alias in snapshot:
                 snapshot[alias] = deepcopy(expected["array"])
-        for key in ("sorting_algorithm", "phase", "sorted_prefix", "sorted_suffix", "pass_end", "i", "j", "key", "minimum", "left", "middle", "right", "pivot", "pivot_index"):
+        for key in ("sorting_algorithm", "phase", "sorted_prefix", "sorted_suffix", "pass_end", "comparisons", "swaps", "passes", "i", "j", "key", "minimum", "left", "middle", "right", "pivot", "pivot_index"):
+            snapshot.pop(key, None)
             if key in expected:
                 snapshot[key] = deepcopy(expected[key])
         frame["state_snapshot"] = snapshot
         for visual in frame.get("visual_objects", []):
             if isinstance(visual, dict) and visual.get("type") == "array":
                 _compile_visual_array(visual, expected)
+                if frame_index == 0:
+                    input_label = "教学构造输入：" + json.dumps(values, ensure_ascii=False, separators=(",", ":"))
+                    visual["label"] = input_label if len(input_label) <= 20 else "教学构造数组（当前状态）"
+                else:
+                    settled = expected.get("sorted_suffix", expected.get("sorted_prefix"))
+                    visual["label"] = f"已就位：{settled}项（教学构造）" if settled is not None else "教学构造数组（当前状态）"
         report["frames_compiled"] += 1
     report["state_count"] = len(states)
     report["applied"] = report["frames_compiled"] > 0

@@ -1,0 +1,65 @@
+{
+  "schema_version": "web-source-smoke-diagnostic-v1",
+  "automatic_reruns": 0,
+  "database_remaining_count": 0,
+  "raw_artifact_sha256": {
+    "gap-result.json": "4cedde5a1154a31b46fa16a0f26a484f1eb2bff67b558f22e58000608d4817f2",
+    "migration.log": "a297e3b9d352b3f3b29b34a3e8c1bc153601415ef81575c24dc70a28e9b358bc",
+    "model-cost-ledger.json": "41f88fb329a07116e52df2efcbd04736aa5b071ddc397138721269ec1528f22b",
+    "model-response-0002.json": "a6179c5aacd3ddb07119c2af5f0e67d4856b5a542636d8b00234485df708c45c",
+    "model-response-0003.json": "3e7d9dcdf68d113d4bb22c08db097634560de2e61eb04ca5fb1d221e4e65581c",
+    "report.json": "e8e76bbb650a89582d4b654e11d0d39e1edc471e5daed0f4316bc7aae75e5c2c",
+    "tavily-extract.json": "7aa0b4e53cf29ff9b50a0418e323d41a5ed03db4592672e516689cbe1ba7cf97",
+    "tavily-search.json": "5f3399e36216d4d9b5f4098e5e7bc10ffadf9b65b04f157630bc583d68197d2e",
+    "web-cost-ledger.json": "3d2102720dcb6d8e34fb017fbb64cbfac9c23b922d3d1486e0345057f9ea8af7"
+  },
+  "selected_sources": [
+    {
+      "source_url": "https://www.codecademy.com/article/breadth-first-search-bfs-algorithm",
+      "source_id": "web:b6177d81f2a37b7069263b275eb7f19f86872fd09715bfa658043085eac1c509",
+      "version": "e5c86a570677ad5b1611880440f9523204abc202bb1f9e0722f04acd8b2bcd45",
+      "chunk_id": "5fe9063d6b894ddfff458791a77929493d3d9ecace12f661e04cf9ebfe0bcc08",
+      "locator": "section:4;char:3000-4200",
+      "content_chars": 1200
+    },
+    {
+      "source_url": "https://www.codecademy.com/article/breadth-first-search-bfs-algorithm",
+      "source_id": "web:b6177d81f2a37b7069263b275eb7f19f86872fd09715bfa658043085eac1c509",
+      "version": "e5c86a570677ad5b1611880440f9523204abc202bb1f9e0722f04acd8b2bcd45",
+      "chunk_id": "1140acce29951243b5eeee29ac55d6355b2391d1061cfa5a756594584243a270",
+      "locator": "section:9;char:8000-9200",
+      "content_chars": 1200
+    },
+    {
+      "source_url": "https://www.codecademy.com/article/breadth-first-search-bfs-algorithm",
+      "source_id": "web:b6177d81f2a37b7069263b275eb7f19f86872fd09715bfa658043085eac1c509",
+      "version": "e5c86a570677ad5b1611880440f9523204abc202bb1f9e0722f04acd8b2bcd45",
+      "chunk_id": "9e15d9cb8d95bd72ea7fcce298aaf3511392ed87170e02982fabe05434a551d2",
+      "locator": "section:5;char:4000-5200",
+      "content_chars": 1200
+    },
+    {
+      "source_url": "https://www.codecademy.com/article/breadth-first-search-bfs-algorithm",
+      "source_id": "web:b6177d81f2a37b7069263b275eb7f19f86872fd09715bfa658043085eac1c509",
+      "version": "e5c86a570677ad5b1611880440f9523204abc202bb1f9e0722f04acd8b2bcd45",
+      "chunk_id": "5ff956608ddfd7a4bad58b8eb8801b389390bee2f90941d194b8ce378600bb86",
+      "locator": "section:11;char:10000-11200",
+      "content_chars": 1200
+    },
+    {
+      "source_url": "https://www.geeksforgeeks.org/dsa/breadth-first-search-or-bfs-for-a-graph",
+      "source_id": "web:6f6d5d7580ad90db27529e0d4dc9a3196c26dc4690882bd34a5afd945043e479",
+      "version": "14cd47637ba4a7c36a9ded508fa7a0a10708656f1d4fc3e1c341a7033ca8688c",
+      "chunk_id": "9e1ab9dde39f46762c25f3ee59e4ee29117008450776e562d8a99e3bae26c8ac",
+      "locator": "section:2;char:1000-2200",
+      "content_chars": 1200
+    }
+  ],
+  "source_quality_independently_accepted": false,
+  "lesson_citation_delivery_verified": false,
+  "review_notes": [
+    "Selected windows include author biography/related links and conclusion boilerplate; ranking relevance is not support probability.",
+    "Gap assessment is model diagnostic, not independent fact verification.",
+    "No lesson generated and no held-out acceptance data consumed."
+  ]
+}

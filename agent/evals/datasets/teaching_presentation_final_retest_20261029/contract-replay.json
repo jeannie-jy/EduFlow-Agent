@@ -1,0 +1,41 @@
+{
+  "provider_calls": 0,
+  "historical_artifacts_modified": false,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false,
+  "cases": [
+    {
+      "case": "dijkstra_updates",
+      "raw_response_sha256": "af90f83b5d5f4b94797a2862692e166f2ef112950338d14aa9f31616af317455",
+      "replay_sha256": "c4e6f64800b4a6fa237911de959d20a2cf6711729a12e2d88dd4e682b69d0a1a",
+      "frame_count": 5,
+      "original_fact_selections_preserved": true,
+      "all_frames_have_visuals": true,
+      "citation_structure_checked": true,
+      "export_structure_checked": true,
+      "finalization_idempotent": true
+    },
+    {
+      "case": "bfs_discovery",
+      "raw_response_sha256": "875e89a42e9997fa0c221b3a31126e2a79b57bcb8aaafb8b0183f440d504235d",
+      "replay_sha256": "cb797fc2c960c9ed5442a58b84e8c0dd848393343536efa4161d4c84703df382",
+      "frame_count": 2,
+      "original_fact_selections_preserved": true,
+      "all_frames_have_visuals": true,
+      "citation_structure_checked": true,
+      "export_structure_checked": true,
+      "finalization_idempotent": true
+    },
+    {
+      "case": "bubble_scope",
+      "raw_response_sha256": "6ff985d9c49f8e5ecb61a26198513fa1a2f92a7906c05b922c124c07032e1e72",
+      "replay_sha256": "8b57cb959d86a3777f47355deb385b261fd91dfcec7f1d1fdafe7ec2353e041e",
+      "frame_count": 2,
+      "original_fact_selections_preserved": true,
+      "all_frames_have_visuals": true,
+      "citation_structure_checked": true,
+      "export_structure_checked": true,
+      "finalization_idempotent": true
+    }
+  ]
+}

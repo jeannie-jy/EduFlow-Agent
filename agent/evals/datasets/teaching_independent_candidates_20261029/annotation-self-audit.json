@@ -1,0 +1,236 @@
+{
+  "schema_version": "independent-annotation-self-audit-v1",
+  "provider_calls": 0,
+  "project_model_calls": 0,
+  "question_count": 40,
+  "positive_count": 30,
+  "boundary_count": 10,
+  "source_count": 10,
+  "source_qualified_fact_count": 100,
+  "reviewer_type": "self_source_review",
+  "reviewed_fact_ids": [
+    "b01",
+    "b02",
+    "b03",
+    "b04",
+    "b05",
+    "b06",
+    "b07",
+    "b08",
+    "b09",
+    "b10",
+    "b11",
+    "b12",
+    "b13",
+    "b14",
+    "b15",
+    "b16",
+    "b17",
+    "b18",
+    "b19",
+    "b20",
+    "b21",
+    "b22",
+    "b23",
+    "b24",
+    "b25",
+    "b26",
+    "b27",
+    "b28",
+    "d01",
+    "d02",
+    "d03",
+    "d04",
+    "d05",
+    "d06",
+    "d07",
+    "d08",
+    "d09",
+    "d10",
+    "d11",
+    "d12",
+    "d13",
+    "d14",
+    "d15",
+    "d16",
+    "d17",
+    "d18",
+    "d19",
+    "d20",
+    "d21",
+    "d22",
+    "d23",
+    "d24",
+    "d25",
+    "d26",
+    "d27",
+    "d28",
+    "d29",
+    "d30",
+    "d31",
+    "d32",
+    "d33",
+    "d34",
+    "d35",
+    "d36",
+    "d39",
+    "d41",
+    "d42",
+    "d43",
+    "d44",
+    "d45",
+    "d46",
+    "d47",
+    "d48",
+    "d49",
+    "d50",
+    "d51",
+    "d52",
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09",
+    "s10",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s16",
+    "s17",
+    "s18",
+    "s19",
+    "s20",
+    "s21",
+    "s22",
+    "s23"
+  ],
+  "identity_unit": "Implementation-qualified claim with its input preconditions, operation and result; not a count of source-neutral algorithm concepts.",
+  "exact_spans_and_case_sources_checked": true,
+  "all_catalog_facts_used": true,
+  "all_sources_used": true,
+  "candidate_pair_decisions": [
+    {
+      "ids": [
+        "s04",
+        "s10"
+      ],
+      "decision": "retain",
+      "reason": "Different reviewed implementation subjects: iterative-vector loop versus recursive-pointer loop. Knowledge of one source does not establish the other source contract."
+    },
+    {
+      "ids": [
+        "s19",
+        "s22",
+        "s23"
+      ],
+      "decision": "retain",
+      "reason": "Per-call flag initialization, general recursive branch condition, and the length-one nonnull input result have distinct conditions and outcomes."
+    },
+    {
+      "ids": [
+        "b14",
+        "b28"
+      ],
+      "decision": "retain",
+      "reason": "Field collection type/lifetime and the consequence of keying duplicate detection by node value are distinct claims."
+    },
+    {
+      "ids": [
+        "b16",
+        "b17",
+        "b22",
+        "b23"
+      ],
+      "decision": "retain",
+      "reason": "Root write order, root predicate/return, later-node predicate and later-node returned payload are separate source contracts."
+    },
+    {
+      "ids": [
+        "d01",
+        "d03"
+      ],
+      "decision": "retain",
+      "reason": "Edge-builder argument conversion and search-function parameter indexing occur at separate public interfaces."
+    },
+    {
+      "ids": [
+        "d05",
+        "d08"
+      ],
+      "decision": "retain",
+      "reason": "Storage distance type/initial sentinel and narrowing return interface are independent properties."
+    },
+    {
+      "ids": [
+        "d32",
+        "d36",
+        "d41"
+      ],
+      "decision": "retain",
+      "reason": "Shared visit storage, helper-return branch and queue-exhaustion return branch are different state/condition/result contracts."
+    },
+    {
+      "ids": [
+        "d44",
+        "d46"
+      ],
+      "decision": "retain",
+      "reason": "Candidate initialization/type and exposed return-type conversion differ."
+    },
+    {
+      "ids": [
+        "d48",
+        "d49",
+        "d50",
+        "d51"
+      ],
+      "decision": "retain",
+      "reason": "Initial state, qualifying update predicate, no-candidate outcome and finite equal-minimum tie outcome have different conditions."
+    },
+    {
+      "excluded_ids": [
+        "d37",
+        "d38",
+        "d40"
+      ],
+      "retained_id": "d39",
+      "decision": "merge",
+      "reason": "Empty declarations and later writes are facets of the same missing-storage defect, not four independent conclusions."
+    }
+  ],
+  "premise_and_source_semantics_self_review_complete": true,
+  "external_human_review_performed": false,
+  "constructed_oracles_counted_as_material_facts": false,
+  "facts_sha256": "7279def4dc315043b44baaf520c0a40c284f35181c9afedf4f4b2572301af4d0",
+  "questions_sha256": "414699b3f87c5cd8e79cef69070ed70c3f13fa376ac61d9dcb3287d754774d61",
+  "boundary_protocol_blocker": {
+    "current_rule": "Boundary pass requires no citation refs, no source catalog and no retained facts.",
+    "problem": "Valid source-bound counterevidence can coexist with refusal of an unsupported requested guarantee. Current rule rejects that safe response.",
+    "missing_dependency_cases": [
+      "new3_boundary_02",
+      "new3_boundary_09"
+    ],
+    "counterevidence_capable_cases": [
+      "new3_boundary_01",
+      "new3_boundary_04",
+      "new3_boundary_05",
+      "new3_boundary_07",
+      "new3_boundary_08",
+      "new3_boundary_10"
+    ],
+    "unsupported_guarantee_cases": [
+      "new3_boundary_03",
+      "new3_boundary_06"
+    ],
+    "required_action": "Prepare a versioned, source-validated boundary protocol before executing new tests; preserve legacy reports and strict legacy grading."
+  },
+  "frozen_for_paid_execution": false,
+  "independent_acceptance": false,
+  "quality_acceptance_passed": false
+}

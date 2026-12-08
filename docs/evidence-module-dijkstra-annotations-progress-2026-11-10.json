@@ -1,0 +1,25 @@
+{
+  "status": "30_positive_drafts_not_frozen",
+  "provider_calls": 0,
+  "positive_cases": 30,
+  "per_topic": {
+    "bfs": 10,
+    "bubble_sort": 10,
+    "dijkstra": 10
+  },
+  "provisional_gold_ids": 117,
+  "independence_verified": false,
+  "actual_delivery_reviewed": false,
+  "remaining": [
+    "10 boundary cases",
+    "Semantic deduplication and final source review",
+    "Historical access gaps",
+    "Formal freeze and execution authorization"
+  ],
+  "evidence_sha256": {
+    "tmp\\evidence-independent-v2-preparation-20261110\\dijkstra_case_draft.py": "33500e194e1bc93522b8bf81a481c6a1945986fd1b43aaa7cf7139aa1ef04cf3",
+    "tmp\\evidence-independent-v2-preparation-20261110\\dijkstra-case-draft.json": "1e1927e1693dfb813ed99672014555298e258a7d5fa54fb5886f1a2e11f2d384",
+    "tmp\\evidence-independent-v2-preparation-20261110\\bfs-function-range-reviewed.json": "5d4dd2aba4c73eee24a259381e7e568333b1fa7aababff98c6e881fcbd10d230",
+    "tmp\\evidence-independent-v2-preparation-20261110\\sort-case-draft.json": "b0d2a2ef88bc4d45331b160b3faf67dcfab98f337a287373ada3c00b12488358"
+  }
+}

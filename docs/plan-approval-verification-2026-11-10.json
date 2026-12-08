@@ -1,0 +1,63 @@
+{
+  "schema_version": "plan-approval-verification-v1",
+  "date": "2026-11-10",
+  "code_revision": "d33332bd4dfc730dfe3b8c3ba23dc4084afb7712",
+  "commits": [
+    "3957cfb",
+    "7608ac3",
+    "d33332bd4dfc730dfe3b8c3ba23dc4084afb7712"
+  ],
+  "provider_calls": 0,
+  "paid_acceptance_budget_used": false,
+  "deployed": false,
+  "business_services_restarted": false,
+  "tests": {
+    "offline": {
+      "passed": 2424,
+      "skipped": 24,
+      "deselected": 9
+    },
+    "frontend": {
+      "passed": 336,
+      "files": 46,
+      "max_workers": 2,
+      "timeout_threshold_unchanged": true
+    },
+    "postgres": {
+      "passed": 19,
+      "skipped": 1,
+      "cleaned": true,
+      "skip_reason": "Existing optional real candidate envelope fixture was not supplied; approval persistence/race tests ran."
+    },
+    "frontend_typecheck": "passed",
+    "frontend_build_and_bundle_budget": "passed",
+    "lint": "passed"
+  },
+  "verified_behaviors": [
+    "Actual Planner and actual scope review each execute once; approving resumes without additional calls and preserves the displayed plan.",
+    "Real PostgreSQL checkpoint survives graph recreation, including checkpoint-before-approval-event window.",
+    "Duplicate approve requests share one persisted stream; concurrent approve/reject has one winner and one 409.",
+    "Same generation admission reuses thread; distinct admission uses new thread.",
+    "Stale/modified/unknown/legacy/cross-account/unavailable-checkpoint decisions fail before persistence.",
+    "Rejection creates a new identity, requires approval again and stops at existing replan limit.",
+    "Selected module changes propagate through approved decision without changing teaching plan."
+  ],
+  "retained_failed_attempts": [
+    "Initial Docker daemon unavailable: no database created.",
+    "Initial psycopg async test required a Windows Selector event loop; corrected and reverified.",
+    "One frontend test timed out under default parallel load; full 336-test rerun passed with two workers without relaxing timeout."
+  ],
+  "limits": [
+    "No supplier-side exactly-once guarantee before Planner checkpoint commit.",
+    "Downstream retrieval/generation may incur normal model fees.",
+    "No online teaching-quality acceptance claim or production deployment."
+  ],
+  "evidence_sha256": {
+    "tmp/approval-delivery-offline.log": "06e952531b70dd4d5332ecc40688e1767bae772a94a66afbf96ff170fc5b3e9b",
+    "tmp/approval-web-verified.log": "23abc720fb97aac59906f01b6dcc4822daa07ac672023b8a023aba55ea36092e",
+    "tmp/approval-web-build.log": "5490b6c2027ac5f57d0ffae21953d2e9e2356ce80d1d378a3ef4a3e5a28b52ae",
+    "tmp/approval-pg-race/tests.log": "86d7b80dd4d5d1be69427fbdd30c82d9e128e1c306fc48d3bb46e4488297cd49",
+    "tmp/approval-pg-race/receipt.json": "669d1dd1d3edafb523b7127d47288a210ed4c6ee8101e41d9e510924eeda1401",
+    "tmp/approval-web-final.log": "1f363401241fa6d2b29032a946d5b9eb70531ea381f4ed4399ab5bb16a12dd18"
+  }
+}

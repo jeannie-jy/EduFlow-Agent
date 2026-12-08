@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "purpose":"Complete-premise single-case regression, not fresh independent acceptance",
+    "reviewer":"Codex source-aware review; final narration only, no rejected draft credited as delivery"
+  },
+  "cases": {
+    "holdout_graph_bfs_queue": {
+      "source_file":"13.图及其遍历.pdf",
+      "source_sha256":"d4062a4f3b5199fdb0fa87c3e07658240177cdd798cc75426d13954812cc0a11",
+      "artifact_sha256":"2fa1ed9f68cd770ef2bbb524a6a00fed070f86f64756e2cb26b153f0e10962db",
+      "ratings":[[{"verdict":"B","reason":"完整前提已在拒绝稿运行时间帧补齐，但另一帧状态摘录删除夹在原文中的伪代码，最终整题被安全拒绝；不能把草稿算交付。"}]],
+      "fact_evidence":{}
+    }
+  }
+}

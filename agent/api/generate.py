@@ -16,6 +16,7 @@ import json
 import logging
 import statistics
 import uuid
+from contextlib import aclosing, nullcontext
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from urllib.parse import urlencode
@@ -93,6 +94,15 @@ async def _ensure_material_processing_consent(
     session: AsyncSession, current_user, constraints: dict | None
 ) -> None:
     """Require a current explicit consent before sending material to a model."""
+    if (
+        isinstance(constraints, dict)
+        and constraints.get("knowledge_scope") == "selected_materials"
+        and (current_user is None or not constraints.get("allow_material_model_processing", False))
+    ):
+        raise HTTPException(
+            status_code=428,
+            detail="Selected-material grounding requires explicit model-processing consent",
+        )
     if current_user is None or not isinstance(constraints, dict):
         return
     if not constraints.get("allow_material_model_processing", False):
@@ -248,14 +258,11 @@ async def _credentialed_events(source, credentials, llm_limits=None):
     from services.provider_credentials import credential_scope
     from services.quota import user_llm_limits_scope
     try:
-        with credential_scope(*credentials):
-            if llm_limits is None:
+        limits_scope = user_llm_limits_scope(llm_limits) if llm_limits is not None else nullcontext()
+        with credential_scope(*credentials), limits_scope:
+            async with aclosing(source):
                 async for event in source:
                     yield event
-            else:
-                with user_llm_limits_scope(llm_limits):
-                    async for event in source:
-                        yield event
     finally:
         # CredentialContext contains the only plaintext provider references
         # used by a request. Drop the local tuple as soon as streaming ends or
@@ -635,7 +642,7 @@ async def cancel_generation(
         quota_ref=quota_ref if isinstance(quota_ref, dict) else None,
     )
 
-    for key in ("_quota_ref", "_pending_action", "_pending_modules"):
+    for key in ("_quota_ref", "_pending_action", "_pending_modules", "_frame_regeneration_stream", "_module_batch"):
         snapshot.pop(key, None)
     project.dsl_snapshot = snapshot
     if project.status in {"planning", "generating", "reviewing"}:
@@ -668,7 +675,9 @@ async def start_generation(
         raise HTTPException(status_code=404, detail="Project not found")
 
     ensure_project_access(project, current_user)
-    await _ensure_material_processing_consent(session, current_user, body.constraints)
+    persisted_constraints = (project.dsl_snapshot or {}).get("constraints", {})
+    effective_constraints = body.constraints if body.constraints is not None else persisted_constraints
+    await _ensure_material_processing_consent(session, current_user, effective_constraints)
 
     resumable_stream_url = await _recover_or_resume_generation(
         session, current_user, project, project_id=project_id
@@ -685,8 +694,6 @@ async def start_generation(
         # Return the original stream for a client retry instead of re-running
         # admission checks or consuming another unit.  The stream keeps the
         # credential version captured by the first request.
-        from sqlalchemy import select
-
         from db.models import UsageLedger
         existing = await session.scalar(select(UsageLedger).where(
             UsageLedger.user_id == current_user.id,
@@ -763,8 +770,7 @@ async def start_generation(
     project.status = "planning"
     snap = dict(project.dsl_snapshot or {})
     snap["_pending_action"] = body.action
-    if body.modules:
-        snap["_pending_modules"] = body.modules
+    snap["_pending_modules"] = body.modules or ["frames"]
     if body.constraints is not None:
         snap["constraints"] = dict(body.constraints)
     if generation_credentials[0] is not None:
@@ -878,6 +884,7 @@ async def generation_stream(
     async def event_generator():
         source = run_generation_stream(
             project_id=project_id,
+            workflow_run_id=stream_id,
             user_input=input_content,
             action=action,
             constraints=constraints,
@@ -886,8 +893,9 @@ async def generation_stream(
             actor_id=str(current_user.id) if current_user is not None else None,
             actor_role=current_user.role if current_user is not None else None,
         )
-        async for sse_chunk in _credentialed_events(source, credentials, llm_limits):
-            yield sse_chunk
+        async with aclosing(_credentialed_events(source, credentials, llm_limits)) as events:
+            async for sse_chunk in events:
+                yield sse_chunk
 
     return EventSourceResponse(
         _resume_capable_stream(
@@ -931,23 +939,12 @@ async def generation_resume_stream(
 
     ensure_project_access(project, current_user)
 
-    resume_value = (
-        {
-            "action": "reject",
-            # Reject feedback is persisted by the POST endpoint.  Reading it
-            # from the project snapshot keeps the SSE URL free of user text,
-            # which also prevents it from appearing in browser history or
-            # HTTP/OTel request attributes.
-            "feedback": feedback
-            or (
-                project.dsl_snapshot.get("approval_feedback", "")
-                if isinstance(project.dsl_snapshot, dict)
-                else ""
-            ),
-        }
-        if decision == "reject"
-        else {"action": "approve"}
-    )
+    saved = (project.dsl_snapshot or {}).get("approval_decision")
+    if not saved or saved.get("stream_id") != stream_id:
+        if (project.dsl_snapshot or {}).get("teaching_plan") and not (project.dsl_snapshot or {}).get("plan_approval"):
+            raise HTTPException(409, "LEGACY_APPROVAL_REQUIRES_REPLAN")
+        raise HTTPException(409, "APPROVAL_DECISION_REQUIRED")
+    resume_value = {k: saved[k] for k in ("action", "approval_id", "plan_digest", "approval_protocol", "feedback", "modules")}
     credential_ref = await _stream_credential_ref(session, current_user, project, stream_id)
     credentials = await _request_credentials(session, current_user, credential_ref)
     llm_limits = await _request_llm_limits(session, current_user)
@@ -955,8 +952,9 @@ async def generation_resume_stream(
 
     async def event_generator():
         source = resume_generation_stream(project_id, resume_value)
-        async for sse_chunk in _credentialed_events(source, credentials, llm_limits):
-            yield sse_chunk
+        async with aclosing(_credentialed_events(source, credentials, llm_limits)) as events:
+            async for sse_chunk in events:
+                yield sse_chunk
 
     return EventSourceResponse(
         _resume_capable_stream(
@@ -1091,6 +1089,7 @@ async def regenerate_frames(
     # Mark the project while the scoped stream is active so the per-user
     # concurrency gate also covers regenerate requests.
     project.status = "generating"
+    project.dsl_snapshot = {**(project.dsl_snapshot or {}), "_frame_regeneration_stream": stream_id}
 
     logger.info(
         "重生成: project=%s | scope=%s", project_id, scope.get("type", "unknown")
@@ -1118,7 +1117,7 @@ async def regenerate_stream(
     scope_json: Annotated[str | None, Query(alias="scope", max_length=4000)] = None,
     stream_id: str | None = None,
 ):
-    """局部重生成的 SSE 进度流（跳过 Planner+Knowledge，直接到 Coder）。"""
+    """Resume or start a scoped frames task through the module dispatcher."""
     from db.models import Project as ProjectModel
 
     project = await session.get(ProjectModel, parse_project_id(project_id))
@@ -1151,9 +1150,15 @@ async def regenerate_stream(
             scope=scope,
             actor_id=str(current_user.id) if current_user is not None else None,
             actor_role=current_user.role if current_user is not None else None,
+            stream_id=stream_id,
         )
-        async for sse_chunk in _credentialed_events(source, credentials, llm_limits):
-            yield sse_chunk
+        async with aclosing(_credentialed_events(source, credentials, llm_limits)) as events:
+            async for sse_chunk in events:
+                if sse_chunk.get("event") == "error" and stream_id:
+                    from services.generate_service import finish_failed_frame_regeneration
+
+                    await finish_failed_frame_regeneration(project_id, stream_id, sse_chunk)
+                yield sse_chunk
 
     return EventSourceResponse(
         _resume_capable_stream(
@@ -1173,6 +1178,60 @@ async def regenerate_stream(
     )
 
 
+async def _record_plan_decision(project_id, body, action, session, current_user):
+    from db.models import Project
+    from services.generate_service import _extract_interrupt, _get_graph, _project_thread_config
+    from services.plan_approval import validate_identity
+
+    project = await session.get(Project, parse_project_id(project_id), with_for_update=True)
+    if project is None:
+        raise HTTPException(404, "Project not found")
+    ensure_project_access(project, current_user)
+    snap = dict(project.dsl_snapshot or {})
+    identity = snap.get("plan_approval")
+    candidate = {"action": action, "approval_id": body.approval_id, "plan_digest": body.plan_digest,
+                 "approval_protocol": "plan-approval-v1",
+                 "modules": body.modules if action == "approve" else None,
+                 "feedback": body.feedback if action == "reject" else ""}
+    prior = snap.get("approval_decision")
+    if prior:
+        if any(prior.get(k) != v for k, v in candidate.items()):
+            raise HTTPException(409, "APPROVAL_DECISION_CONFLICT")
+        return ApprovePlanResponse(stream_url=prior["stream_url"])
+    try:
+        validate_identity(snap.get("teaching_plan", {}), identity)
+        validate_identity(snap.get("teaching_plan", {}), candidate)
+        if identity["approval_id"] != candidate["approval_id"]:
+            raise ValueError("STALE_PLAN_APPROVAL")
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    if snap.get("approval_pending") is not True:
+        raise HTTPException(409, "NO_PENDING_APPROVAL")
+    try:
+        graph = await _get_graph()
+        checkpoint = await graph.aget_state(await _project_thread_config(project_id))
+        payload = _extract_interrupt(checkpoint)
+    except Exception as exc:
+        raise HTTPException(503, "APPROVAL_CHECKPOINT_UNAVAILABLE") from exc
+    if payload is None:
+        raise HTTPException(409, "NO_PENDING_APPROVAL")
+    try:
+        validate_identity(payload.get("teaching_plan", {}), payload)
+        if any(payload.get(k) != identity.get(k) for k in ("approval_id", "plan_digest", "approval_protocol")):
+            raise ValueError("STALE_PLAN_APPROVAL")
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    stream_id = str(uuid.uuid4())
+    stream_url = f"/api/projects/{project_id}/generate/resume/stream?" + urlencode({"stream_id": stream_id})
+    snap["approval_decision"] = {**candidate, "stream_id": stream_id, "stream_url": stream_url}
+    if action == "approve" and body.modules is not None:
+        snap["_pending_modules"] = body.modules
+    project.dsl_snapshot = snap
+    project.status = "generating" if action == "approve" else "draft"
+    await session.flush()
+    return ApprovePlanResponse(stream_url=stream_url)
+
+
 @router.post("/{project_id}/generate/approve", status_code=200)
 async def approve_plan(
     project_id: str,
@@ -1180,37 +1239,7 @@ async def approve_plan(
     session: AsyncSession = Depends(get_session),
     current_user=Depends(get_current_user),
 ) -> ApprovePlanResponse:
-    """批准教学计划，清除 pending_approval 并继续生成流程。
-
-    前端调用此端点后，应重新连接 SSE stream 继续接收后续进度。
-    """
-    from db.models import Project as ProjectModel
-
-    project = await session.get(ProjectModel, parse_project_id(project_id))
-    if project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
-
-    ensure_project_access(project, current_user)
-
-    # 清除审批标记，更新状态（整体重赋值以触发 JSONB 变更检测）
-    if project.dsl_snapshot:
-        snap = dict(project.dsl_snapshot)
-        snap.pop("pending_approval", None)
-        # 反悔机制：如果用户调整了模块，覆盖此前选择
-        if body.modules is not None:
-            snap["_pending_modules"] = body.modules
-        project.dsl_snapshot = snap
-    project.status = "generating"
-
-    logger.info("教学计划已批准: project=%s modules=%s", project_id, body.modules)
-
-    stream_id = str(uuid.uuid4())
-    return ApprovePlanResponse(
-        stream_url=(
-            f"/api/projects/{project_id}/generate/resume/stream?"
-            + urlencode({"decision": "approve", "stream_id": stream_id})
-        )
-    )
+    return await _record_plan_decision(project_id, body, "approve", session, current_user)
 
 
 @router.post("/{project_id}/generate/reject", status_code=200)
@@ -1220,39 +1249,7 @@ async def reject_plan(
     session: AsyncSession = Depends(get_session),
     current_user=Depends(get_current_user),
 ) -> ApprovePlanResponse:
-    """拒绝教学计划，携带修改意见重新规划。
-
-    将用户反馈写入 project DSL snapshot，前端可重新触发生成流程。
-    """
-    from db.models import Project as ProjectModel
-
-    project = await session.get(ProjectModel, parse_project_id(project_id))
-    if project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
-
-    ensure_project_access(project, current_user)
-
-    # 记录拒绝反馈（整体重赋值以触发 JSONB 变更检测）
-    if project.dsl_snapshot:
-        snap = dict(project.dsl_snapshot)
-        snap["approval_feedback"] = body.feedback
-        snap.pop("pending_approval", None)
-        project.dsl_snapshot = snap
-    project.status = "draft"
-
-    logger.info(
-        "教学计划被拒绝: project=%s | feedback=%s", project_id, body.feedback[:100]
-    )
-
-    # 连接 resume 流注入拒绝决定，让图正常消费中断点后结束。反馈正文
-    # 已写入项目快照，不拼入 URL，避免泄露到历史记录和请求 Trace。
-    stream_id = str(uuid.uuid4())
-    return ApprovePlanResponse(
-        stream_url=(
-            f"/api/projects/{project_id}/generate/resume/stream"
-            f"?decision=reject&stream_id={stream_id}"
-        ),
-    )
+    return await _record_plan_decision(project_id, body, "reject", session, current_user)
 
 
 # ============================================================================
@@ -1440,6 +1437,7 @@ async def start_module_generation(
     # 存储模块选择 + 标记
     snap = dict(project.dsl_snapshot or {})
     snap["_pending_modules"] = body.modules
+    snap["_module_batch"] = {"id": stream_id, "completed": []}
     if credential_ref:
         snap["_credential_ref"] = credential_ref
     if current_user is not None:
@@ -1474,6 +1472,7 @@ async def module_generation_stream(
     """
     from agents.state import AgentState
     from db.models import Project as ProjectModel
+    from services.project_persistence import load_canonical_project_dsl
 
     project = await session.get(ProjectModel, parse_project_id(project_id))
     if project is None:
@@ -1484,7 +1483,7 @@ async def module_generation_stream(
         session, current_user, project_id=project_id, stream_id=stream_id, action="modules"
     )
 
-    snap = project.dsl_snapshot or {}
+    snap = await load_canonical_project_dsl(project, session) or (project.dsl_snapshot or {})
     teaching_plan = snap.get("teaching_plan", {})
     knowledge_graph = snap.get("knowledge_graph", {})
     user_input = snap.get("input_content", snap.get("topic", ""))
@@ -1497,9 +1496,12 @@ async def module_generation_stream(
         persisted_outputs = {}
     # A reconnect must continue the batch from its durable checkpoints instead
     # of regenerating modules that already completed before the SSE dropped.
+    batch = snap.get("_module_batch") or {}
+    batch_id = batch.get("id") if batch.get("id") == stream_id else None
+    completed = set(batch.get("completed", [])) if batch_id else set(persisted_outputs)
     selected_modules = [
         module_id for module_id in requested_modules
-        if isinstance(module_id, str) and module_id not in persisted_outputs
+        if isinstance(module_id, str) and module_id not in completed
     ]
 
     # 构建 AgentState
@@ -1511,6 +1513,9 @@ async def module_generation_stream(
         "constraints": constraints,
         "selected_modules": selected_modules,
         "module_context_outputs": persisted_outputs,
+        "actor_id": str(current_user.id) if current_user is not None else None,
+        "actor_role": current_user.role if current_user is not None else None,
+        **({"module_batch_id": batch_id} if batch_id else {}),
         "ensure_frames": not bool(persisted_outputs),
         "status": "generating",
         "reflection_count": 0,
@@ -1521,9 +1526,25 @@ async def module_generation_stream(
     llm_limits = await _request_llm_limits(session, current_user)
 
     async def event_generator():
+        if batch_id and not selected_modules:
+            from services.generate_service import _persist_module_result
+
+            errors = {key: value for key, value in (snap.get("module_errors") or {}).items() if key in completed}
+            outputs = {key: value for key, value in persisted_outputs.items() if key in completed and key not in errors}
+            if project.status == "generating":
+                await _persist_module_result(
+                    project_id, teaching_plan=teaching_plan, knowledge_graph=knowledge_graph,
+                    selected_modules=requested_modules, module_dependencies=snap.get("module_dependencies", {}),
+                    module_outputs=outputs, module_errors=errors, batch_id=batch_id,
+                    change_summary="恢复模块成果",
+                )
+            yield {"event": "done", "data": json.dumps({"phase": "done", "pct": 100,
+                "module_outputs": outputs, "module_errors": errors})}
+            return
         source = run_modules_stream(project_id, state, selected_modules)
-        async for sse_chunk in _credentialed_events(source, credentials, llm_limits):
-            yield sse_chunk
+        async with aclosing(_credentialed_events(source, credentials, llm_limits)) as events:
+            async for sse_chunk in events:
+                yield sse_chunk
 
     return EventSourceResponse(
         _resume_capable_stream(
@@ -1575,7 +1596,7 @@ async def single_module_stream(
 
     from services.project_persistence import load_canonical_project_dsl
 
-    snap = await load_canonical_project_dsl(project, session) or {}
+    snap = await load_canonical_project_dsl(project, session) or project.dsl_snapshot or {}
     state: AgentState = {
         "user_input": snap.get("input_content", snap.get("topic", "")),
         "project_id": project_id,
@@ -1588,6 +1609,8 @@ async def single_module_stream(
         # without being written as new outputs.
         "ensure_frames": False,
         "module_context_outputs": snap.get("module_outputs", {}),
+        "actor_id": str(current_user.id) if current_user is not None else None,
+        "actor_role": current_user.role if current_user is not None else None,
         "status": "generating",
         "reflection_count": 0,
         "revision_history": [],
@@ -1598,8 +1621,9 @@ async def single_module_stream(
 
     async def event_generator():
         source = run_modules_stream(project_id, state, [module_id])
-        async for chunk in _credentialed_events(source, credentials, llm_limits):
-            yield chunk
+        async with aclosing(_credentialed_events(source, credentials, llm_limits)) as events:
+            async for chunk in events:
+                yield chunk
 
     return EventSourceResponse(
         _resume_capable_stream(

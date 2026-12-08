@@ -670,3 +670,28 @@ class TestGenerateEmbedding:
 
         with pytest.raises(EmbeddingDimensionError, match="dimension mismatch"):
             await generate_embedding("test")
+
+
+@pytest.mark.asyncio
+async def test_single_structured_attempt_does_not_expand_an_invalid_fact_repair(mock_llm_client):
+    response = MagicMock()
+    choice = MagicMock()
+    choice.message.content = '{"items": [1 2]}'
+    choice.message.tool_calls = None
+    choice.finish_reason = "stop"
+    response.choices = [choice]
+    response.usage = None
+    mock_llm_client.chat.completions.create = AsyncMock(return_value=response)
+    with patch("agents.llm_client._log_usage"), pytest.raises(RuntimeError, match="parse"):
+        await call_llm_structured("assistant", "bounded fact repair", output_schema={"type": "object"},
+                                  max_tokens=128, max_attempts=1)
+    assert mock_llm_client.chat.completions.create.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_invalid_structured_retry_budget_is_rejected_before_client_access():
+    with patch("agents.llm_client._get_llm_client", side_effect=AssertionError("I/O before validation")) as client:
+        for attempts in (0, 3, True):
+            with pytest.raises(ValueError):
+                await call_llm_structured("assistant", "user", output_schema={}, max_attempts=attempts)
+    client.assert_not_called()

@@ -33,11 +33,6 @@ on:
         required: true
         default: "2.00"
         type: string
-      case_limit:
-        description: Number of cases to run (use 3 for a smoke run, 8 for release)
-        required: true
-        default: "8"
-        type: string
       smoke_repetitions:
         description: Number of repetitions per smoke case before the formal run
         required: true
@@ -83,13 +78,24 @@ jobs:
           docker compose up -d --build --wait --wait-timeout 180
           postgres redis minio agent-api
 
+      - name: Validate release tool dataset before model calls
+        run: |
+          docker compose exec -T agent-api python -c '
+          from evals.models import load_cases
+          from services.tool_runtime import DEFAULT_TOOL_REGISTRY
+          cases = load_cases("evals/datasets/tool_online_cases.jsonl")
+          assert len(cases) >= 15 and all(case.tools is not None for case in cases)
+          registered = {item["function"]["name"] for item in DEFAULT_TOOL_REGISTRY.definitions()}
+          assert {tool for case in cases for tool in case.tools.expected_tools} == registered
+          '
+
       - name: Seed knowledge embeddings
         run: |
           docker compose exec -T \
             -e EDUFLOW_ALLOW_ONLINE_EVAL=1 \
             -e EDUFLOW_EVAL_LLM_API_KEY="$EDUFLOW_EVAL_LLM_API_KEY" \
             -e EDUFLOW_EVAL_EMBEDDING_API_KEY="$EDUFLOW_EVAL_EMBEDDING_API_KEY" \
-            agent-api python -m scripts.seed_embeddings
+            agent-api python -m scripts.seed_knowledge_v2
 
       - name: Verify retrieval health
         run: |
@@ -97,7 +103,7 @@ jobs:
             -e EDUFLOW_ALLOW_ONLINE_EVAL=1 \
             -e EDUFLOW_EVAL_LLM_API_KEY="$EDUFLOW_EVAL_LLM_API_KEY" \
             -e EDUFLOW_EVAL_EMBEDDING_API_KEY="$EDUFLOW_EVAL_EMBEDDING_API_KEY" \
-            agent-api python -m scripts.retrieval_health
+            agent-api python -m scripts.retrieval_health --unified
 
       - name: Run repeated Tool Calling smoke benchmark
         id: smoke
@@ -117,7 +123,7 @@ jobs:
               --artifacts-dir /tmp/tool-smoke-artifacts \
               --concurrency 1 \
               --model "$LLM_MODEL" \
-              --prompt-version tool-router-v1 \
+              --prompt-version tool-router-v2 \
               --limit 3 \
               --repetitions "${{ inputs.smoke_repetitions }}" \
               --fail-on-flaky \
@@ -142,8 +148,7 @@ jobs:
               --artifacts-dir /tmp/tool-online-artifacts \
               --concurrency 1 \
               --model "$LLM_MODEL" \
-              --prompt-version tool-router-v1 \
-              --limit "${{ inputs.case_limit }}" \
+              --prompt-version tool-router-v2 \
               --budget-usd "${{ inputs.budget_usd }}"
 
       - name: Collect benchmark report and diagnostics

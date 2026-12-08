@@ -66,11 +66,13 @@ export function VideoStudioCard({
   framesValue,
   projectId,
   targetFrameId,
+  draft = false,
 }: {
   videoValue: unknown;
   framesValue: unknown;
   projectId?: string;
   targetFrameId?: string;
+  draft?: boolean;
 }) {
   const video = useMemo(() => normalizeVideoArtifact(videoValue), [videoValue]);
   const sourceFrames = useMemo(() => normalizeFramesArtifact(framesValue), [framesValue]);
@@ -78,7 +80,8 @@ export function VideoStudioCard({
     ...sourceFrames,
     frames: video.storyboard?.length ? video.storyboard : sourceFrames.frames,
   }), [sourceFrames, video.storyboard]);
-  const storedSession = useMemo(() => loadVideoJobSession(projectId), [projectId]);
+  const sessionKey = draft && projectId ? `${projectId}:draft` : projectId;
+  const storedSession = useMemo(() => loadVideoJobSession(sessionKey), [sessionKey]);
   const defaultConfig: ExportManimRequest = {
     quality: productionQuality(video.config?.quality ?? "h"),
     format: String(video.config?.format ?? "mp4"),
@@ -134,7 +137,7 @@ export function VideoStudioCard({
 
   useEffect(() => {
     if (!jobId) return;
-    saveVideoJobSession(projectId, {
+    saveVideoJobSession(sessionKey, {
       jobId,
       status,
       progress,
@@ -143,14 +146,14 @@ export function VideoStudioCard({
       config,
       sourceFramesVersion,
     });
-  }, [artifacts, config, error, jobId, progress, projectId, sourceFramesVersion, status]);
+  }, [artifacts, config, error, jobId, progress, sessionKey, sourceFramesVersion, status]);
 
   const startRender = async () => {
     if (!projectId) return;
     setCreatingJob(true);
     setError(null);
     try {
-      const result = await createExportJob(projectId, config);
+      const result = await createExportJob(projectId, { ...config, draft });
       setJobId(result.job_id);
       setStatus(result.status);
       setProgress(0);
@@ -237,7 +240,7 @@ export function VideoStudioCard({
             {stale ? (
               <Badge variant="destructive"><AlertTriangle />分镜已更新</Badge>
             ) : (
-              <Badge variant="outline"><CheckCircle2 />版本一致</Badge>
+              <Badge variant="outline">{draft ? <AlertTriangle /> : <CheckCircle2 />}{draft ? "草稿 · 待核对" : "版本一致"}</Badge>
             )}
           </div>
           {frames.frames.length > 0 ? (
@@ -246,6 +249,7 @@ export function VideoStudioCard({
                 <div className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-2 text-white/75">
                   <div className="min-w-0">
                     <p className="font-mono text-[10px] text-white/45">
+                      {draft && "草稿 · 待核对 · "}
                       镜头 {String(selectedFrameIndex + 1).padStart(2, "0")} / {String(frames.frames.length).padStart(2, "0")}
                     </p>
                     <p className="truncate text-xs font-semibold">{selectedFrame?.title}</p>
@@ -544,7 +548,7 @@ export function VideoStudioCard({
             >
               {creatingJob && <LoaderCircle className="animate-spin" />}
               {!creatingJob && <MonitorPlay />}
-              按当前设置开始制作
+              {draft ? "制作带标识的草稿视频" : "按当前设置开始制作"}
             </Button>
           </div>
         </section>

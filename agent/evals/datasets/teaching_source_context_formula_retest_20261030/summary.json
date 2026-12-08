@@ -1,0 +1,37 @@
+{
+  "revision": "c2cf2e4523609a2d180aa7f9bb1a48df9969595d",
+  "completed_workflow_returns": 0,
+  "run_complete": false,
+  "estimated_conservative_cny": 0.206926,
+  "provider_invoice_checked": false,
+  "budget_stopped": true,
+  "automatic_reruns": 0,
+  "allocation_changes": false,
+  "request_count": 64,
+  "complete_usage_count": 64,
+  "operations": {
+    "embedding": 56,
+    "generation": 8
+  },
+  "database_cleaned": true,
+  "temporary_database_remaining_count_verified": 0,
+  "original_ledger_unchanged": true,
+  "accounting_after": {
+    "available": true,
+    "policy": "visual-evidence-export-development-20261030",
+    "invoice_verified": false,
+    "occupied_cny": 30.1555565,
+    "remaining_cny": {
+      "baseline": 8.443807,
+      "candidate": 4.063766,
+      "development": 0.396373,
+      "embedding": 2.9404975,
+      "reserve": 4.0
+    }
+  },
+  "actual_visual_outcomes": {},
+  "quality_acceptance_passed": false,
+  "independent_acceptance": false,
+  "default_flags_changed": false,
+  "diagnosis": "BFS stopped because the next request reservation exceeded the 0.60 CNY hard cap; incomplete source fact preview retained. Bubble and Java were not executed. No quality acceptance or new response evidence for those cases. No rerun."
+}

@@ -1,0 +1,20 @@
+{
+  "terminal": true,
+  "exit_code": 2,
+  "ended_at_utc": "2026-10-30T01:41:04.023222+00:00",
+  "original_ledger_unchanged": true,
+  "accounting_after": {
+    "available": true,
+    "policy": "visual-evidence-export-development-20261030",
+    "invoice_verified": false,
+    "occupied_cny": 29.9486305,
+    "remaining_cny": {
+      "baseline": 8.443807,
+      "candidate": 4.063766,
+      "development": 0.601927,
+      "embedding": 2.9418695,
+      "reserve": 4.0
+    }
+  },
+  "automatic_reruns": 0
+}

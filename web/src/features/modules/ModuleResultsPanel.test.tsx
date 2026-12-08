@@ -38,6 +38,28 @@ function projectWith(moduleOutputs: Record<string, unknown>) {
 }
 
 describe("ModuleResultsPanel cross-module navigation", () => {
+  it("counts reviewable drafts separately from failures", () => {
+    const project = projectWith({ quiz: { questions: [] } });
+    project.status = "review_pending";
+    project.dsl = { module_errors: {}, module_drafts: { frames: "待核对", video: "待核对" },
+      module_diagnostics: { frames: { frames: [{ frame_id: "f1", title: "草稿", visual_objects: [] }] } } };
+    render(<ModuleResultsPanel project={project} />);
+    expect(screen.getByText("1 个已生成 · 2 个待核对")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "重新核验草稿（2）" })).toBeInTheDocument();
+    expect(screen.queryByText(/个失败/)).not.toBeInTheDocument();
+  });
+  it("shows actionable quality failures instead of an empty result", () => {
+    const project = projectWith({});
+    project.status = "partial";
+    project.selected_modules = ["mindmap"];
+    project.dsl = {
+      module_errors: { mindmap: "模块生成失败，请稍后重试" },
+      module_quality: { mindmap: { issues: [{ description: "审查字段路径不合法" }] } },
+    };
+    render(<ModuleResultsPanel project={project} />);
+    expect(screen.getByText("审查字段路径不合法")).toBeInTheDocument();
+    expect(screen.queryByText("尚未生成模块产物")).not.toBeInTheDocument();
+  });
   it("exposes every distinct artifact workspace for a non-algorithm user topic", () => {
     const project = projectWith({
       mindmap: { root: { id: "tcp", name: "TCP 三次握手", children: [] } },
@@ -68,7 +90,9 @@ describe("ModuleResultsPanel cross-module navigation", () => {
 
     render(<ModuleResultsPanel project={project} />);
 
-    expect(screen.getByText("1 个已生成 · 1 个失败")).toBeInTheDocument();
+    expect(screen.getByText("1 个已生成 · 2 个失败")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /重试全部失败模块（2）/ })).toBeInTheDocument();
+    expect(screen.getByText(/含推演脚本依赖失败/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /小练习/ }));
     expect(screen.getByText("智能生成额度不足")).toBeInTheDocument();
     expect(screen.queryByText("Insufficient Balance")).not.toBeInTheDocument();
