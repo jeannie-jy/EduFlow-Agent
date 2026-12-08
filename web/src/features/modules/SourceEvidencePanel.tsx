@@ -29,7 +29,7 @@ export function SourceEvidencePanel({ project }: { project: ProjectDetailRespons
   const constraints = evidence?.constraints;
   const selectedOnly = constraints && typeof constraints === "object"
     && (constraints as Record<string, unknown>).knowledge_scope === "selected_materials";
-  const pack = evidence?.teaching_evidence_pack as {
+  const pack = (evidence?.teaching_evidence_pack ?? project?.knowledge_graph?.teaching_evidence_pack) as {
     facts?: { fact_id: string; statement: string; premises?: string[];
       evidence_refs?: { title?: string; locator: string; quote: string; source_url?: string; web_snapshot?: { fetched_at?: string } }[] }[];
     missing_goal_ids?: string[];
@@ -85,7 +85,14 @@ export function SourceEvidencePanel({ project }: { project: ProjectDetailRespons
 
   return (
     <section aria-label="教学来源" className="border-b border-[var(--border)] bg-[var(--card)] px-4 py-3 text-xs">
-      <h3 className="font-semibold">教学来源</h3>
+      <details className="group/sources">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--interactive)] [&::-webkit-details-marker]:hidden">
+          <h3>教学来源</h3>
+          <span className="text-[var(--interactive)]">
+            <span className="group-open/sources:hidden">展开 ↓</span>
+            <span className="hidden group-open/sources:inline">收起 ↑</span>
+          </span>
+        </summary>
       {(citationRejected || generationFailed) && (
         <div className="mt-2 space-y-1">
           <p role="status">生成内容尚未通过引用核验，已阻止作为完整交付或导出。</p>
@@ -152,6 +159,7 @@ export function SourceEvidencePanel({ project }: { project: ProjectDetailRespons
           })}
         </ul>
       )}
+      </details>
     </section>
   );
 }

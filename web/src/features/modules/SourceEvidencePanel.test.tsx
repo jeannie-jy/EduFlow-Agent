@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ProjectDetailResponse } from "@/services/projects";
 import { SourceEvidencePanel } from "./SourceEvidencePanel";
@@ -49,6 +49,8 @@ describe("SourceEvidencePanel", () => {
     render(<SourceEvidencePanel project={value} />);
     expect(screen.getByText(/来源存在冲突/)).toBeInTheDocument();
     expect(screen.getByText(/联网补证服务尚未启用/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText("教学来源"));
+    fireEvent.click(screen.getByText("队列机制待确认"));
     expect(screen.getByRole("link", { name: "网页原文" })).toHaveAttribute("href", "https://example.edu/bfs");
     expect(screen.getByText(/引用按已保存正文快照核验/)).toBeInTheDocument();
   });
