@@ -197,8 +197,14 @@ async def _review_visuals_once(dsl: dict, pack: dict, sources: list[dict], *, ll
         if binding(dsl, pack) != reviewed_binding or digest(_payload(dsl, pack, scope, sources)) != review_input_digest:
             return _unavailable(dsl, pack, sources, "visual_review_input_changed")
     except Exception as error:
-        return _unavailable(dsl, pack, sources,
+        result = _unavailable(dsl, pack, sources,
             "budget_exceeded" if getattr(error, "code", None) == "budget_exceeded" else "visual_review_unavailable")
+        result["visual_evidence_audit"]["failure_type"] = type(error).__name__
+        if isinstance(error, ValueError) and str(error) in {
+            "invalid_visual_review", "incomplete_visual_review", "invalid_visual_review_binding",
+        }:
+            result["visual_evidence_audit"]["response_error"] = str(error)
+        return result
     result = deepcopy(dsl)
     fact_issues = {fact["fact_id"]: issues for fact in pack["facts"] if (issues := code_fact_issues(fact))}
     frame_facts = {frame["frame_id"]: frame["fact_ids"] for frame in payload["frames"]}

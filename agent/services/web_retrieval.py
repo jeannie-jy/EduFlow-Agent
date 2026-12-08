@@ -403,7 +403,13 @@ class WebRetriever:
                     pages.append(page)
                 except (KeyError, ValueError):
                     receipt["rejected"].append({"reason": "unusable_web_body"})
+            usable_bodies = len(pages)
             pages = await screen_pages(pages) if pages else []
+            receipt["extraction"] = {"requested_pages": len(urls), "returned_pages": len(extracted.get("results") or []),
+                "failed_pages": len(extracted.get("failed_results") or []), "usable_bodies": usable_bodies,
+                "accepted_pages": len(pages), "source_screen_rejected_pages": usable_bodies - len(pages)}
+            if not pages:
+                receipt["reason"] = "all_pages_rejected_by_source_screen" if usable_bodies else "no_usable_extracted_body"
             rows = [row for page in pages for row in snapshot_sources(page, datetime.now(UTC).isoformat())]
             # Whole documents are windowed, then a bounded candidate sample is
             # selected across pages, never 40 chunks from only the first page.

@@ -594,6 +594,13 @@ def ensure_exportable(dsl: dict, *, allow_draft: bool = False) -> None:
                 raise ValueError("资料引用无法核验")
 
 
+def is_evidence_refusal(dsl: dict) -> bool:
+    """A refusal remains blocking; do not grade it as a generated lesson."""
+    audit = dsl.get("citation_audit") or {}
+    return (audit.get("status") == "unverified" and "no_accepted_facts" in audit.get("issue_codes", [])
+            and (dsl.get("evidence_gaps") or {}).get("status") == "no_accepted_facts")
+
+
 def partial_pack_dsl(pack: dict, sources: list[dict], *, topic: str, project_id: str, reason: str,
                      constraints: dict | None = None) -> dict:
     """Expose retained facts for review without further model requests or video."""

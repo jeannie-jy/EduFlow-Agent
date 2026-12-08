@@ -231,3 +231,23 @@ def generated_query(monkeypatch):
     async def generate(payload, ids, **kwargs):
         return [{"query": "bubble sort time complexity", "component_ids": ids}]
     monkeypatch.setattr("services.web_query_generation.generate_queries", generate)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("body_returned", [True, False])
+async def test_empty_web_evidence_distinguishes_extraction_from_source_screen(body_returned):
+    retriever = WebRetriever(project_id="project", owner_id="owner", constraints={"allow_web_search": True})
+    async def post(operation, body):
+        if operation == "search":
+            return {"results": [{"url": "https://example.edu/course"}]}
+        return {"results": [{"url": "https://example.edu/course", "raw_content": "Course content. " * 20}] if body_returned else [],
+                "failed_results": [] if body_returned else [{"error": "provider extraction failed"}]}
+    with (patch("services.web_retrieval.get_settings", return_value=SimpleNamespace(web_search_enabled=True, tavily_api_key="test")),
+          patch.object(retriever, "_post", AsyncMock(side_effect=post)),
+          patch("services.web_retrieval.public_url", AsyncMock(side_effect=lambda value: value)),
+          patch("services.web_retrieval.screen_pages", AsyncMock(return_value=[]))):
+        result = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
+    assert result["status"] == "no_evidence" and result["sources"] == []
+    assert result["reason"] == ("all_pages_rejected_by_source_screen" if body_returned else "no_usable_extracted_body")
+    assert result["extraction"]["source_screen_rejected_pages"] == int(body_returned)
+    assert result["extraction"]["failed_pages"] == int(not body_returned)

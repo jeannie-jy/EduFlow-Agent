@@ -99,7 +99,7 @@ async def retrieve_agentic_context(topic: str, query_plan: dict, *, project_id: 
             ranked, rerank_trace = [], {"status": "not_needed", "reason": "empty_pool"}
         else:
             try:
-                ranking_query = goal_ranking_query(goal) if filename else goal["description"]
+                ranking_query = goal_ranking_query(goal)
                 ranked, rerank_trace = await rerank_candidates(ranking_query, pool)
                 rerank_trace["status"] = "ok"
             except Exception as error:

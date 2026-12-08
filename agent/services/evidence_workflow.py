@@ -64,6 +64,16 @@ async def run_evidence_workflow(state, teaching_plan):
         allow_material_model_processing=allowed)
     # Check project access before planning, reading material, or calling models.
     owner_id = await resolve_project_owner(context)
+    if allowed and constraints.get("material_ids"):
+        import uuid
+
+        from db.database import async_session_factory
+        from services.teacher_library import sync_selected_library_materials
+
+        async with async_session_factory() as db_session:
+            await sync_selected_library_materials(db_session, project_id=uuid.UUID(state["project_id"]),
+                owner_id=uuid.UUID(owner_id), material_ids=constraints["material_ids"])
+            await db_session.commit()
     teaching_plan = await prepare_query_plan(topic, teaching_plan)
     required = selected or state.get("enable_retrieval", False)
     session = EvidenceRetrievalSession(topic=topic, plan=teaching_plan["query_plan"],

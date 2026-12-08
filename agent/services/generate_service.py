@@ -902,8 +902,9 @@ def _needs_evidence_refresh(state: AgentState, selected_modules: list[str]) -> b
         return False
     graph = state.get("knowledge_graph") or {}
     pack = graph.get("teaching_evidence_pack") or {}
+    reason = graph.get("generation_stop_reason")
     return bool(pack.get("missing_component_ids") or pack.get("missing_goal_ids")
-                or graph.get("generation_stop_reason"))
+                or (reason and reason != "material_components_present_not_independently_verified"))
 
 
 async def _persist_dsl_result(

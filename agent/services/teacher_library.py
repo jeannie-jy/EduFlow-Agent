@@ -80,6 +80,20 @@ async def attach_material_to_project(
     return link["source_id"]
 
 
+async def sync_selected_library_materials(session: AsyncSession, *, project_id: uuid.UUID,
+                                         owner_id: uuid.UUID, material_ids: list[str]) -> None:
+    """Bind explicitly selected, owned library materials before retrieval."""
+    from db.models import Material
+
+    for material_id in dict.fromkeys(material_ids):
+        mid = uuid.UUID(str(material_id))
+        material = await session.get(Material, mid)
+        if material is None or str(material.owner_id) != str(owner_id):
+            raise PermissionError("selected_material_owner_mismatch")
+        if material.is_library:
+            await attach_material_to_project(session, project_id=project_id, material_id=mid, owner_id=owner_id)
+
+
 async def list_project_materials(
     session: AsyncSession, *, project_id: uuid.UUID, owner_id: uuid.UUID
 ) -> list[dict[str, str]]:

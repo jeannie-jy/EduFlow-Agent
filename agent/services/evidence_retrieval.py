@@ -200,11 +200,12 @@ class EvidenceRetrievalSession:
                 return {**self.result, "sources": []}
             if [g["components"] for g in plan["goals"]] != [g["components"] for g in self.plan["goals"]]:
                 raise ValueError("changed_repair_components")
-            if self.upgraded or self.repair_count >= 2:
+            repair_limit = 0 if self.upgraded and self.selected_only else 1 if self.upgraded else 2
+            if self.repair_count >= repair_limit:
                 return {"status": "ok", "sources": [], "stop_reason": "retrieval_limit"}
             if not set(focus) <= set(self.goal_ids()):
                 raise ValueError("unknown_retrieval_goal")
-            upgrade = not self.direct_enhanced
+            upgrade = not (self.direct_enhanced or self.upgraded)
             if upgrade:
                 # A post-generation component gap is also a basic->enhanced
                 # upgrade, not permission to start two more retrieval rounds.
@@ -218,7 +219,7 @@ class EvidenceRetrievalSession:
             remaining = self.deadline - perf_counter()
             if remaining <= 0:
                 return {"status": "budget_exceeded", "sources": []}
-            if missing is not None and not self.selected_only and not upgrade:
+            if missing is not None and not self.selected_only:
                 from services.gap_retrieval import retrieve_gap_evidence
                 from services.web_retrieval import WebRetriever
 

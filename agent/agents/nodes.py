@@ -1052,7 +1052,7 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
             pack, retrieval = await revise_facts_bounded(user_input, teaching_plan, retrieval, initial_facts,
                 retrieve=focused_retrieval, repair=repair_facts, review=review_facts,
                 **({"preserve_failure_status": True, "retrieval_limit": (
-                    0 if evidence_session.upgraded else 2 if evidence_session.direct_enhanced else 1
+                    (0 if selected_materials_only else 1) if evidence_session.upgraded else 2 if evidence_session.direct_enhanced else 1
                 )}),
                 **({"retrieve_gaps": focused_gaps} if not selected_materials_only else {}))
             if evidence_session is not None:
@@ -2341,6 +2341,19 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
     Layer 3: LLM 六维度评分（正确性/清晰度/连贯性/可交互性/可渲染性/完整性）
     """
     dsl = state.get("dsl", {})
+    from services.teaching_evidence import is_evidence_refusal
+
+    if is_evidence_refusal(dsl):
+        gaps = (dsl.get("evidence_gaps") or {}).get("unresolved_questions", [])
+        issues = [{"type": "incomplete_material_evidence", "severity": "high", "repairable": False,
+                   "description": "检索与事实审查尚未获得可引用证据，请补充资料或检查补证记录"}]
+        issues.extend({"type": "missing_material_component", "severity": "high", "repairable": False,
+                       "component_id": gap.get("component_id"), "description": "缺少资料证据：" + gap["question"]}
+                      for gap in gaps if isinstance(gap, dict) and isinstance(gap.get("question"), str))
+        return {"quality_report": {"is_blocking": True, "issues": issues, "overall_score": 0,
+                    "scores": {"completeness": 0}, "suggestions": [],
+                    "evidence_validation": {"failure_type": "no_accepted_facts", "semantic_entailment_verified": False}},
+                "status": "citation_unverified"}
     frames = dsl.get("frames", [])
     # Evidence review may replace display frames with notices. Validate the
     # original execution independently; notices are never algorithm steps.

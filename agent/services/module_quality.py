@@ -279,7 +279,9 @@ async def review_module(mod_id, gen, output, context, frame_context, *, repair=T
                 depth = max(depth, level)
                 stack.extend((child, level + 1) for child in node.get("children", []) if isinstance(child, dict))
             candidate["metadata"] = {**(candidate.get("metadata") or {}), "total_nodes": count, "max_depth": depth}
-        issues = list(gen.validate(candidate))
+        from services.teaching_evidence import is_evidence_refusal
+
+        issues = [] if mod_id == "frames" and is_evidence_refusal(candidate) else list(gen.validate(candidate))
         schema = getattr(gen, "output_schema", {})
         if isinstance(schema, dict) and mod_id != "frames":
             issues.extend(_schema_issues(candidate, schema))

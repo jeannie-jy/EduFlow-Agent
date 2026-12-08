@@ -75,7 +75,8 @@ def test_two_query_union_is_capped_after_fusion_with_exclusions_preserved():
 
 
 @pytest.mark.asyncio
-async def test_teacher_filename_survives_generated_queries_and_reranker_receives_component():
+@pytest.mark.parametrize("selected_only", [True, False])
+async def test_teacher_filename_survives_generated_queries_and_reranker_receives_component(selected_only):
     topic = "仅依据 src/search.r，解释结果容器"
     task = {**goal("解释初始化", ["result container"]), "requirements": ["结果容器的初始值是什么"]}
     plan = build_query_plan([task], topic)
@@ -90,10 +91,11 @@ async def test_teacher_filename_survives_generated_queries_and_reranker_receives
         patch("services.local_reranker.rerank_candidates", new=AsyncMock(return_value=([row(0)], {}))) as rank,
         patch("services.retrieval._supplement_material_context", new=AsyncMock(return_value=[])),
     ):
-        await retrieve_agentic_context(topic, plan, project_id=str(uuid.uuid4()), owner_id=str(uuid.uuid4()))
+        await retrieve_agentic_context(topic, plan, project_id=str(uuid.uuid4()), owner_id=str(uuid.uuid4()),
+                                       selected_materials_only=selected_only)
     assert search.await_args.args[1] == "result container"
-    assert search.await_args.kwargs["material_filename"] == "search.r"
-    assert search.await_args.kwargs["scope_filter"] == "teacher"
+    assert search.await_args.kwargs.get("material_filename") == ("search.r" if selected_only else None)
+    assert search.await_args.kwargs["scope_filter"] == ("teacher" if selected_only else None)
     assert rank.await_args.args[0] == "解释初始化\n结果容器的初始值是什么"
 
 
@@ -112,7 +114,7 @@ async def test_atomic_goal_ranking_and_parent_expansion_remain_separate_and_boun
         return SearchResults([second if query == "runtime" else first], channels=["keyword"],
                              degradation_reason="embedding_not_configured", candidate_counts={"keyword": 1})
     async def rank(query, pool):
-        return sorted(pool, key=lambda item: item["chunk_id"] == second["chunk_id"] if query == "复杂度" else item["chunk_id"] == first["chunk_id"], reverse=True), {"device": "cpu"}
+        return sorted(pool, key=lambda item: item["chunk_id"] == second["chunk_id"] if query.startswith("复杂度") else item["chunk_id"] == first["chunk_id"], reverse=True), {"device": "cpu"}
     async def expand(_session, rows, **kwargs):
         return [*rows, {**neighbor, "context_supplement": True}]
     with (
