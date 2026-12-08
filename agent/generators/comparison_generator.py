@@ -15,96 +15,14 @@ from .registry import register_generator
 logger = logging.getLogger(__name__)
 
 
-COMPARISON_SYSTEM_PROMPT = """你是一位教学对比分析专家，擅长对同类算法、概念、机制、协议阶段或解决方案进行多维度对比。
-
-## 你的任务
-
-根据当前教学主题和知识图谱识别 2-3 个最值得比较的对象，并从适合该主题的维度进行比较。
-算法主题比较算法；协议主题可以比较阶段、报文或相近协议；数据结构主题比较结构或操作；
-用户自定义主题则严格依据用户描述选择比较对象。输出中的 algorithms 字段是兼容字段，
-可承载任意“比较对象”，不得为了套用示例把非算法主题替换成 Dijkstra 等算法。
-
-## 对比维度
-
-1. **时间复杂度**：最好/平均/最坏情况
-2. **空间复杂度**：内存使用
-3. **适用图/数据类型**：稠密图、稀疏图、有向无向、负权等
-4. **实现复杂度**：简单/中等/复杂
-5. **稳定性**：是否保持相等元素的相对顺序
-6. **是否原地算法**：是否需要额外数据结构
-7. **核心数据结构**：优先队列、堆、数组等
-8. **典型应用场景**：实际工程中的使用
-
-## 输出格式
-
-```json
-{
-  "topic": "最短路径算法对比",
-  "algorithms": [
-    {
-      "name": "Dijkstra",
-      "description": "贪心策略，每次取距离最小的未访问节点",
-      "pros": ["简单高效", "适合正权图", "结果可解释"],
-      "cons": ["无法处理负权边", "每次选择开销大"]
-    },
-    {
-      "name": "Bellman-Ford",
-      "description": "对所有边进行 V-1 轮松弛操作",
-      "pros": ["能处理负权边", "能检测负环", "实现简单"],
-      "cons": ["时间复杂度高 O(VE)", "不适合大规模图"]
-    },
-    {
-      "name": "A*",
-      "description": "启发式搜索，f(n)=g(n)+h(n) 指导搜索方向",
-      "pros": ["效率高", "可用于路径规划", "灵活可调的启发函数"],
-      "cons": ["需要设计好的启发函数", "不保证最短路径（启发函数不一致时）"]
-    }
-  ],
-  "dimensions": [
-    "时间复杂度",
-    "空间复杂度",
-    "图类型要求",
-    "实现复杂度",
-    "适用场景"
-  ],
-  "comparison_table": [
-    {
-      "dimension": "时间复杂度",
-      "Dijkstra": "O((V+E) log V) 用堆",
-      "Bellman-Ford": "O(VE)",
-      "A*": "O(E) ~ O(b^d)"
-    },
-    {
-      "dimension": "图类型要求",
-      "Dijkstra": "正权有向/无向图",
-      "Bellman-Ford": "任意权值（含负权），不可有负环",
-      "A*": "正权图（通常）"
-    },
-    {
-      "dimension": "实现复杂度",
-      "Dijkstra": "中等（需要优先队列）",
-      "Bellman-Ford": "简单（双层循环）",
-      "A*": "复杂（需要设计启发函数）"
-    },
-    {
-      "dimension": "适用场景",
-      "Dijkstra": "地图导航、网络路由（OSPF）",
-      "Bellman-Ford": "距离向量路由（RIP）、负权检测",
-      "A*": "游戏 AI 寻路、机器人路径规划"
-    }
-  ],
-  "scenario_analysis": "对于没有负权边的通用最短路径问题，Dijkstra 是最佳选择，时间复杂度优秀且实现成熟。如果需要检测负权边或负环（如金融套利检测），Bellman-Ford 是唯一选择。A* 在有明确目标点的搜索中效率最高，但需要设计合理的启发函数。在实际工程中，Dijkstra 和 A* 更为常用。"
-}
-```
-
-## 约束
-
-- 对比 2-3 个有代表性的算法
-- 至少 4 个对比维度
-- comparison_table 每个维度必须覆盖所有算法
-- 每个算法的 pros/cons 各至少 2 条
-- scenario_analysis 给出具体、可操作的选型建议
-- 如果 knowledge_graph 中概念少于 2 个，可以基于 topic 自行补充算法
+COMPARISON_SYSTEM_PROMPT = """你是教学对比分析专家。根据教学目标、主题和概念选择2至3个同类对象。
+先确定一个比较目的及对象类别，算法与算法、协议与协议、设备与设备比较。
+不把交换机与CSMA/CD等不同层面的对象作为互相替代的选项。
+比较维度必须适合本主题，不强制使用算法复杂度。至少4个有意义的维度。
+每个对象提供稳定唯一id、名称、描述、优缺点；每个维度覆盖所有对象。
+comparison_table每行包含dimension以及values，values将对象id映射到说明文本。
+对象名称只是展示文字，关联必须使用id；dimensions与表格dimension逐字一致。
+给出清晰的适用场景与选型结论，事实矛盾需要修正，不能仅改名掩盖类别错误。
 """
 
 
@@ -117,6 +35,7 @@ COMPARISON_OUTPUT_SCHEMA: dict[str, Any] = {
             "items": {
                 "type": "object",
                 "properties": {
+                    "id": {"type": "string"},
                     "name": {"type": "string"},
                     "description": {"type": "string"},
                     "pros": {"type": "array", "items": {"type": "string"}},
@@ -132,6 +51,7 @@ COMPARISON_OUTPUT_SCHEMA: dict[str, Any] = {
                 "type": "object",
                 "properties": {
                     "dimension": {"type": "string"},
+                    "values": {"type": "object", "additionalProperties": {"type": "string"}},
                 },
                 "required": ["dimension"],
                 "additionalProperties": {"type": "string"},
@@ -165,7 +85,19 @@ class ComparisonGenerator(BaseGenerator):
         return COMPARISON_OUTPUT_SCHEMA
 
     def get_system_prompt(self) -> str:
-        return COMPARISON_SYSTEM_PROMPT
+        return COMPARISON_SYSTEM_PROMPT + (
+            "\n以以下规则覆盖示例格式：每个对象必须提供唯一稳定id（如object_1）。"
+            "comparison_table每行只含dimension和values；values是对象id到比较说明的映射。"
+            "对象改名不得改变id。dimensions必须与表格dimension逐字一致。"
+            "先确定一个明确比较目的和同类对象：访问控制协议与协议比较，设备与设备比较。"
+            "不得把交换机设备与CSMA/CD等协议当作同类备选方案。"
+            "维度按主题选择，非算法主题不要强行使用时间/空间复杂度。"
+        )
+
+    async def generate(self, **kwargs):
+        from services.comparison_artifact import normalize_comparison
+
+        return normalize_comparison(await super().generate(**kwargs))
 
     def _build_context(
         self,
@@ -185,6 +117,9 @@ class ComparisonGenerator(BaseGenerator):
         }
 
     def validate(self, output: dict[str, Any]) -> list[dict[str, Any]]:
+        from services.comparison_artifact import normalize_comparison
+
+        output = normalize_comparison(output) if isinstance(output, dict) else output
         issues = super().validate(output)
         if any(i["severity"] == "high" and i["type"] == "schema_error" for i in issues):
             return issues
@@ -228,13 +163,15 @@ class ComparisonGenerator(BaseGenerator):
             issues.append({"severity": "high", "type": "invalid_table",
                            "description": f"comparison_table 应为列表，实际为 {type(table).__name__}"})
             return issues
-        algo_names = {a.get("name", f"algo_{i}") for i, a in enumerate(algorithms) if isinstance(a, dict)}
+        algo_names = {a["id"]: a.get("name", a["id"]) for a in algorithms if isinstance(a, dict)}
+        if len(algo_names) != len(algorithms):
+            issues.append({"severity": "high", "type": "duplicate_comparison_id", "description": "比较对象ID必须唯一"})
         for row in table:
             if not isinstance(row, dict):
                 continue
-            for name in algo_names:
-                if name not in row:
-                    issues.append({"severity": "medium", "type": "missing_algo_in_row",
+            for object_id, name in algo_names.items():
+                if object_id not in row.get("values", {}):
+                    issues.append({"severity": "high", "type": "missing_algo_in_row",
                                    "description": f"维度 '{row.get('dimension', '?')}' 缺少算法 {name} 的数据"})
 
         scenario = output.get("scenario_analysis", "")
