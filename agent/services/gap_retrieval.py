@@ -83,5 +83,9 @@ async def retrieve_gap_evidence(plan, focus, missing, existing, *, local, web, m
         }
         assessment = await assess_evidence(plan, assessment_rows, all_components)
         result["gap_assessment"] = assessment
+        # The caller separately preserves accepted old references. Reserve
+        # the additive repair budget for the focused network candidates first.
+        network_ids = {source_identity(row) for row in additions}
+        rows.sort(key=lambda row: source_identity(row) not in network_ids)
     return {**result, "status": "ok" if rows else result.get("status", "no_evidence"), "sources": rows,
             "conflicting_component_ids": assessment["conflicting_component_ids"]}

@@ -29,6 +29,15 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/projects", tags=["projects"])
 
 
+def _display_status(project) -> str:
+    snapshot = project.dsl_snapshot or {}
+    if project.status in {"done", "partial", "failed", "review_pending"} and (snapshot.get("module_errors") or snapshot.get("module_drafts")):
+        from services.project_persistence import module_delivery_status
+
+        return module_delivery_status(snapshot)
+    return project.status
+
+
 @router.post("", status_code=201)
 async def create_project(
     body: ProjectCreateRequest,
@@ -141,7 +150,7 @@ async def list_projects(
                 "title": p.title,
                 "topic": p.topic,
                 "difficulty": p.difficulty,
-                "status": p.status,
+                "status": _display_status(p),
                 "frame_count": frame_counts.get(p.id, 0),
                 "updated_at": p.updated_at.isoformat() if p.updated_at else None,
             }
@@ -177,11 +186,18 @@ async def get_project(
     )
     frame_count = frame_count_result.scalar() or 0
     canonical_dsl = await load_canonical_project_dsl(project, session)
+    # A text-only or partially failed run still has a useful project snapshot.
+    # Keep the frame/export loader strict; only the detail view falls back.
+    canonical_dsl = canonical_dsl or project.dsl_snapshot or {}
+    from services.delivery_presentation import delivery_view
+
+    canonical_dsl = delivery_view(canonical_dsl)
+    status = _display_status(project)
 
     return {
         "id": str(project.id),
         "title": project.title,
-        "status": project.status,
+        "status": status,
         "audience": project.audience,
         "difficulty": project.difficulty,
         "plan_approval": (project.dsl_snapshot or {}).get("plan_approval"),

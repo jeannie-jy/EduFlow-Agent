@@ -12,6 +12,7 @@ import json
 import logging
 import uuid
 from collections.abc import AsyncGenerator, AsyncIterable
+from contextlib import aclosing
 from typing import Any
 
 from agents.state import AgentState
@@ -71,8 +72,9 @@ async def run_generation_stream(
 
     try:
         with _workflow_llm_budget():
-            async for chunk in _drive_graph(graph, graph_input, config, project_id):
-                yield chunk
+            async with aclosing(_drive_graph(graph, graph_input, config, project_id)) as chunks:
+                async for chunk in chunks:
+                    yield chunk
     except Exception:
         logger.exception("生成流程失败")
         yield _sse_event("error", {
@@ -114,8 +116,9 @@ async def resume_generation_stream(
                 raise ValueError("STALE_PLAN_APPROVAL")
 
         if payload is None and "approval" in checkpoint.next:
-            async for chunk in _drive_graph(graph, None, config, project_id):
-                yield chunk
+            async with aclosing(_drive_graph(graph, None, config, project_id)) as chunks:
+                async for chunk in chunks:
+                    yield chunk
             return
         if checkpoint is not None and _extract_interrupt(checkpoint) is None:
             recovery = await _load_pending_module_recovery(project_id)
@@ -129,20 +132,22 @@ async def resume_generation_stream(
                         "module_errors": state.get("module_errors", {}),
                     })
                     return
-                async for chunk in run_modules_stream(project_id, state, pending_modules):
-                    yield chunk
+                async with aclosing(run_modules_stream(project_id, state, pending_modules)) as chunks:
+                    async for chunk in chunks:
+                        yield chunk
                 return
 
         if payload is None:
             raise ValueError("NO_PENDING_APPROVAL")
         with _workflow_llm_budget():
-            async for chunk in _drive_graph(
+            async with aclosing(_drive_graph(
                 graph,
                 Command(resume=resume_value),
                 config,
                 project_id,
-            ):
-                yield chunk
+            )) as chunks:
+                async for chunk in chunks:
+                    yield chunk
     except Exception:
         logger.exception("恢复生成流程失败")
         yield _sse_event("error", {
@@ -344,11 +349,12 @@ async def run_regenerate_stream(
     run_id = f"{project_id}:regenerate:{uuid.uuid4().hex}"
     try:
         with _workflow_llm_budget():
-            async for chunk in _drive_graph(
+            async with aclosing(_drive_graph(
                 graph, state, _thread_config(run_id), project_id,
                 change_summary=f"局部重生成 ({scope.get('type', 'from_frame')})",
-            ):
-                yield chunk
+            )) as chunks:
+                async for chunk in chunks:
+                    yield chunk
     except Exception:
         logger.exception("Regenerate 失败")
         yield _sse_event("error", {
@@ -431,14 +437,14 @@ async def _drive_graph(
         project_id=project_id,
         thread_id=thread_id,
         entrypoint=entrypoint,
-    ):
-        async for chunk in _drive_graph_events(
-            graph,
-            graph_input,
-            config,
-            project_id,
-            change_summary=change_summary,
-        ):
+    ), aclosing(_drive_graph_events(
+        graph,
+        graph_input,
+        config,
+        project_id,
+        change_summary=change_summary,
+    )) as chunks:
+        async for chunk in chunks:
             yield chunk
 
 
@@ -562,10 +568,11 @@ async def _drive_graph_events(
         return
 
     # 未中断 → 正常收尾（可能因拒绝而无 DSL）
-    async for chunk in _finalize_done(
+    async with aclosing(_finalize_done(
         final_state, project_id, change_summary=change_summary
-    ):
-        yield chunk
+    )) as chunks:
+        async for chunk in chunks:
+            yield chunk
 
 
 def _extract_interrupt(final_state) -> dict[str, Any] | None:
@@ -855,9 +862,14 @@ async def run_modules_stream(
     selected_modules: list[str],
 ) -> AsyncGenerator[str, None]:
     """Enter the canonical graph at Modules for initial or retry batches."""
+    refresh_evidence = _needs_evidence_refresh(state, selected_modules)
+    if refresh_evidence and "video" in selected_modules and "frames" not in selected_modules:
+        selected_modules = [*selected_modules, "frames"]
     graph_state: AgentState = {
         **state,
-        "workflow_entry": "modules",
+        "workflow_entry": "knowledge" if refresh_evidence else "modules",
+        "enable_retrieval": True,
+        "enable_tools": True,
         "selected_modules": selected_modules,
         "approval_mode": False,
     }
@@ -865,14 +877,15 @@ async def run_modules_stream(
     run_id = f"{project_id}:modules:{uuid.uuid4().hex}"
     try:
         with _workflow_llm_budget():
-            async for chunk in _drive_graph(
+            async with aclosing(_drive_graph(
                 graph,
                 graph_state,
                 _thread_config(run_id),
                 project_id,
                 change_summary="模块产物生成",
-            ):
-                yield chunk
+            )) as chunks:
+                async for chunk in chunks:
+                    yield chunk
     except Exception:
         logger.exception("模块 Graph 执行失败")
         yield _sse_event("error", {
@@ -882,6 +895,15 @@ async def run_modules_stream(
         })
 
 # ── Helpers ─────────────────────────────────────────────────
+
+
+def _needs_evidence_refresh(state: AgentState, selected_modules: list[str]) -> bool:
+    if not {"frames", "video"}.intersection(selected_modules):
+        return False
+    graph = state.get("knowledge_graph") or {}
+    pack = graph.get("teaching_evidence_pack") or {}
+    return bool(pack.get("missing_component_ids") or pack.get("missing_goal_ids")
+                or graph.get("generation_stop_reason"))
 
 
 async def _persist_dsl_result(
@@ -1013,11 +1035,9 @@ async def _persist_module_result(
                     change_summary,
                     db_session,
                 )
-                project.status = "failed" if (frames_dsl or {}).get("citation_audit", {}).get("status") in {
-                    "unverified", "incomplete", "no_evidence", "stale_after_frame_edit",
-                } else "done"
-            elif module_errors:
-                project.status = "failed"
+            from services.project_persistence import module_delivery_status
+
+            project.status = module_delivery_status(project.dsl_snapshot)
             await db_session.commit()
     except Exception as perr:
         logger.warning("模块产物持久化失败: %s", perr)

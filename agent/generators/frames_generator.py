@@ -321,6 +321,11 @@ class FramesGenerator(BaseGenerator):
                 })
             vos = frame.get("visual_objects", [])
             if len(vos) == 0:
+                from services.teaching_evidence import _canonical_gap_frame
+
+                pack = output.get("teaching_evidence_pack") or {}
+                if _canonical_gap_frame(frame, pack):
+                    continue
                 issues.append({
                     "severity": "low",
                     "type": "empty_visuals",

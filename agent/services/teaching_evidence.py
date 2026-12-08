@@ -44,7 +44,7 @@ def material_only_goals(pack: dict) -> bool:
 def finish_teaching_trace(dsl: dict, pack: dict | None = None) -> dict:
     """A complete lesson ends at the simulator's terminal state, never a model estimate."""
     result = deepcopy(dsl)
-    if pack is not None and not any(goal.get("kind") == "simulation" for goal in pack.get("goals", [])):
+    if pack is not None and not any(goal.get("kind") in {"simulation", "example_provenance"} for goal in pack.get("goals", [])):
         if material_only_goals(pack):
             for frame in result.get("frames", []):
                 if not isinstance(frame, dict):
@@ -190,6 +190,18 @@ def fact_schema(*, components: bool = False) -> dict:
             "type": "array", "minItems": 1, "maxItems": 8, "items": {"type": "string"}}
         schema["items"]["required"].append("component_ids")
     return schema
+
+
+def missing_fact_schema(pack: dict) -> dict:
+    """Constrain additive repair to the missing questions, never the lesson."""
+    facts = fact_schema(components=True)
+    missing = sorted(set(pack.get("missing_component_ids", [])))
+    properties = facts["items"]["properties"]
+    properties["component_ids"]["items"]["enum"] = missing
+    properties["goal_ids"]["items"]["enum"] = sorted({cid.split(".")[0] for cid in missing})
+    properties["goal_ids"]["minItems"] = 1
+    return {"type": "object", "properties": {"teaching_facts": facts},
+            "required": ["teaching_facts"], "additionalProperties": False}
 
 
 def component_coverage(goals: list[dict], facts: list[dict]) -> tuple[list[str], list[str]]:
@@ -486,7 +498,10 @@ def apply_pack(dsl: dict, pack: dict, sources: list[dict], *, render: bool = Fal
         delivered_goals = {goal["goal_id"] for goal in validated["goals"]
                            if goal["kind"] == "material" and goal["goal_id"] not in missing_material_goals}
     compilation = result.get("algorithm_trace_compilation") or result.get("sorting_trace_compilation") or {}
-    snapshot = accepted[-1].get("state_snapshot", {}) if accepted else {}
+    compiled_ids = compilation.get("compiled_frame_ids")
+    execution_frames = ([frame for frame in accepted if frame.get("frame_id") in compiled_ids]
+                        if isinstance(compiled_ids, list) else accepted)
+    snapshot = execution_frames[-1].get("state_snapshot", {}) if execution_frames else {}
     terminal = bool(accepted and compilation.get("applied") and not compilation.get("issues")
                     and (snapshot.get("phase") == "summary" or (
                         compilation.get("algorithm") == "bubble_sort" and isinstance(snapshot.get("array"), list)
@@ -525,8 +540,14 @@ def apply_pack(dsl: dict, pack: dict, sources: list[dict], *, render: bool = Fal
     return result
 
 
-def ensure_exportable(dsl: dict) -> None:
+def ensure_exportable(dsl: dict, *, allow_draft: bool = False) -> None:
     """Reject incomplete/stale strict artifacts at the final dependency boundary."""
+    if dsl.get("delivery_status") == "draft_pending_review":
+        if not allow_draft:
+            raise ValueError("草稿只能通过带标识的草稿导出入口制作")
+        from services.draft_delivery import verify_draft_snapshot
+
+        verify_draft_snapshot(dsl)
     if dsl.get("generation_stop_reason"):
         raise ValueError("生成已停止，保留事实仅供检查，不能作为完整交付导出")
     strict = (dsl.get("constraints") or {}).get("knowledge_scope") == "selected_materials"

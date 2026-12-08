@@ -16,6 +16,7 @@ import json
 import logging
 import statistics
 import uuid
+from contextlib import aclosing, nullcontext
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from urllib.parse import urlencode
@@ -257,14 +258,11 @@ async def _credentialed_events(source, credentials, llm_limits=None):
     from services.provider_credentials import credential_scope
     from services.quota import user_llm_limits_scope
     try:
-        with credential_scope(*credentials):
-            if llm_limits is None:
+        limits_scope = user_llm_limits_scope(llm_limits) if llm_limits is not None else nullcontext()
+        with credential_scope(*credentials), limits_scope:
+            async with aclosing(source):
                 async for event in source:
                     yield event
-            else:
-                with user_llm_limits_scope(llm_limits):
-                    async for event in source:
-                        yield event
     finally:
         # CredentialContext contains the only plaintext provider references
         # used by a request. Drop the local tuple as soon as streaming ends or
@@ -895,8 +893,9 @@ async def generation_stream(
             actor_id=str(current_user.id) if current_user is not None else None,
             actor_role=current_user.role if current_user is not None else None,
         )
-        async for sse_chunk in _credentialed_events(source, credentials, llm_limits):
-            yield sse_chunk
+        async with aclosing(_credentialed_events(source, credentials, llm_limits)) as events:
+            async for sse_chunk in events:
+                yield sse_chunk
 
     return EventSourceResponse(
         _resume_capable_stream(
@@ -953,8 +952,9 @@ async def generation_resume_stream(
 
     async def event_generator():
         source = resume_generation_stream(project_id, resume_value)
-        async for sse_chunk in _credentialed_events(source, credentials, llm_limits):
-            yield sse_chunk
+        async with aclosing(_credentialed_events(source, credentials, llm_limits)) as events:
+            async for sse_chunk in events:
+                yield sse_chunk
 
     return EventSourceResponse(
         _resume_capable_stream(
@@ -1152,12 +1152,13 @@ async def regenerate_stream(
             actor_role=current_user.role if current_user is not None else None,
             stream_id=stream_id,
         )
-        async for sse_chunk in _credentialed_events(source, credentials, llm_limits):
-            if sse_chunk.get("event") == "error" and stream_id:
-                from services.generate_service import finish_failed_frame_regeneration
+        async with aclosing(_credentialed_events(source, credentials, llm_limits)) as events:
+            async for sse_chunk in events:
+                if sse_chunk.get("event") == "error" and stream_id:
+                    from services.generate_service import finish_failed_frame_regeneration
 
-                await finish_failed_frame_regeneration(project_id, stream_id, sse_chunk)
-            yield sse_chunk
+                    await finish_failed_frame_regeneration(project_id, stream_id, sse_chunk)
+                yield sse_chunk
 
     return EventSourceResponse(
         _resume_capable_stream(
@@ -1512,6 +1513,8 @@ async def module_generation_stream(
         "constraints": constraints,
         "selected_modules": selected_modules,
         "module_context_outputs": persisted_outputs,
+        "actor_id": str(current_user.id) if current_user is not None else None,
+        "actor_role": current_user.role if current_user is not None else None,
         **({"module_batch_id": batch_id} if batch_id else {}),
         "ensure_frames": not bool(persisted_outputs),
         "status": "generating",
@@ -1539,8 +1542,9 @@ async def module_generation_stream(
                 "module_outputs": outputs, "module_errors": errors})}
             return
         source = run_modules_stream(project_id, state, selected_modules)
-        async for sse_chunk in _credentialed_events(source, credentials, llm_limits):
-            yield sse_chunk
+        async with aclosing(_credentialed_events(source, credentials, llm_limits)) as events:
+            async for sse_chunk in events:
+                yield sse_chunk
 
     return EventSourceResponse(
         _resume_capable_stream(
@@ -1592,7 +1596,7 @@ async def single_module_stream(
 
     from services.project_persistence import load_canonical_project_dsl
 
-    snap = await load_canonical_project_dsl(project, session) or {}
+    snap = await load_canonical_project_dsl(project, session) or project.dsl_snapshot or {}
     state: AgentState = {
         "user_input": snap.get("input_content", snap.get("topic", "")),
         "project_id": project_id,
@@ -1605,6 +1609,8 @@ async def single_module_stream(
         # without being written as new outputs.
         "ensure_frames": False,
         "module_context_outputs": snap.get("module_outputs", {}),
+        "actor_id": str(current_user.id) if current_user is not None else None,
+        "actor_role": current_user.role if current_user is not None else None,
         "status": "generating",
         "reflection_count": 0,
         "revision_history": [],
@@ -1615,8 +1621,9 @@ async def single_module_stream(
 
     async def event_generator():
         source = run_modules_stream(project_id, state, [module_id])
-        async for chunk in _credentialed_events(source, credentials, llm_limits):
-            yield chunk
+        async with aclosing(_credentialed_events(source, credentials, llm_limits)) as events:
+            async for chunk in events:
+                yield chunk
 
     return EventSourceResponse(
         _resume_capable_stream(

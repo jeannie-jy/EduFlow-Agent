@@ -330,9 +330,9 @@ async def dispatch_modules(
                                 "模块产物生成",
                                 db_session,
                             )
-                            project.status = "done"
-                        elif module_errors:
-                            project.status = "failed"
+                        from services.project_persistence import module_delivery_status
+
+                        project.status = module_delivery_status(project.dsl_snapshot)
                         await db_session.commit()
                         logger.info(
                             "模块产出已持久化: project=%s modules=%s errors=%s",
@@ -473,7 +473,7 @@ async def _generate_and_check(mod_id: str, gen, frame_context, report, **kwargs)
         if report["status"] != "passed":
             from services.redaction import public_failure_message
 
-            return mod_id, None, issues, public_failure_message("module")
+            return mod_id, output, issues, public_failure_message("module")
         return mod_id, output, issues, None
     except Exception as error:
         logger.exception("Module '%s' 生成失败", mod_id)

@@ -49,17 +49,22 @@ async def test_each_module_must_pass_its_quality_gate(module_id, blocked, monkey
             reviewer.return_value, {"patches": [{"path": '["description"]', "replacement_json": '"same error"'}]},
             reviewer.return_value,
         ]
+        if module_id == "comparison":
+            reviewer.side_effect = [reviewer.return_value, reviewer.return_value]
+        if module_id == "misconception":
+            reviewer.side_effect = [reviewer.return_value, {"description": "same error"}, reviewer.return_value]
     gen = SimpleNamespace(generate=AsyncMock(return_value=output), validate=lambda _: [],
                           output_schema={"properties": {key: {} for key in output}})
     reports = {}
     _, produced, _, error = await _run_module(module_id, gen, semaphore=asyncio.Semaphore(1),
         quality_reports=reports, **_context(existing_outputs={"frames": frames}))
     assert bool(error) is blocked
-    assert (produced is None) is blocked
+    # Rejected candidates are retained as diagnostics, never released as outputs.
+    assert produced is not None
     assert reports[module_id]["status"] == ("failed" if blocked else "passed")
     if module_id in TEXT_CRITERIA and blocked:
         assert reports[module_id]["repair_attempts"] == 1
-        assert reviewer.await_count == 3
+        assert reviewer.await_count == (2 if module_id == "comparison" else 3)
 
 
 async def test_text_repair_changes_only_reviewed_path_and_rechecks(monkeypatch):
@@ -96,7 +101,7 @@ async def test_scoped_candidate_cannot_publish_changed_protected_frame(monkeypat
             "locked_frame_ids": ["locked"],
         },
     )
-    assert output is None and error
+    assert output is not None and error
     assert any(issue["type"] == "protected_frames_changed" for issue in issues)
     reflection.assert_not_called()
 
@@ -154,7 +159,7 @@ async def test_missing_code_sandbox_is_retryable_and_never_releases_artifact(mon
     gen = SimpleNamespace(generate=AsyncMock(return_value={"code": "const InteractiveDemo = () => <div/>;"}),
                           validate=lambda _: [])
     _, output, issues, error = await _run_module("interactive_demo", gen, semaphore=asyncio.Semaphore(1), **_context())
-    assert output is None and error
+    assert output is not None and error
     assert issues[0]["type"] == "code_smoke_unavailable" and issues[0]["retryable"]
     gen.generate.assert_awaited_once()
 

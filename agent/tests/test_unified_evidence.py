@@ -31,6 +31,41 @@ def source(n):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("allow_web,owned,matching,expected_seed", [
+    (True, True, True, True), (False, True, True, False),
+    (True, False, True, False), (True, True, False, False)])
+async def test_module_retry_preserves_only_owned_web_facts_for_unchanged_plan(allow_web, owned, matching, expected_seed):
+    from copy import deepcopy
+
+    from services.evidence_workflow import run_evidence_workflow
+    from services.teaching_evidence import build_pack
+    from services.web_retrieval import snapshot_sources
+
+    query = plan(components=2)
+    sources = snapshot_sources({"url": "https://example.edu/dijkstra", "raw_content":
+        "Dijkstra requires non-negative edge weights. " * 5}, "2026-12-08T00:00:00Z")
+    pack = build_pack([{"statement": "Dijkstra 要求非负边权", "premises": [], "goal_ids": ["g1"],
+                       "component_ids": ["g1.c1"], "evidence_refs": [{"tag": "E1", "quote": sources[0]["content"]}]}],
+                      sources, {"query_plan": query})
+    current = deepcopy(query)
+    if not matching:
+        current = plan(components=3)
+    state = {"project_id": "597ee412-23ef-457d-a41c-fb014da664d9", "user_input": "Dijkstra", "workflow_entry": "knowledge",
+             "enable_retrieval": True, "constraints": {"allow_web_search": allow_web},
+             "knowledge_graph": {"teaching_evidence_pack": pack, "sources": sources}}
+    with (patch("services.evidence_workflow.resolve_project_owner", AsyncMock(return_value="owner")),
+          patch("services.web_retrieval.cached_snapshots", AsyncMock(return_value=sources if owned else [])),
+          patch.object(EvidenceRetrievalSession, "retrieve", AsyncMock(return_value={"status": "no_evidence", "sources": []})) as retrieve):
+        _, session, retrieval, _ = await run_evidence_workflow(state, {"query_plan": current})
+    assert bool(retrieval.get("accepted_fact_seed")) is expected_seed
+    if expected_seed:
+        assert retrieval["accepted_fact_seed"]["facts"] == pack["facts"]
+        assert session.direct_enhanced and retrieve.await_count == 0
+    else:
+        assert retrieve.await_count == 1
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("count,components,expected", [(1, 1, "basic"), (2, 1, "agentic"), (1, 2, "agentic")])
 async def test_routing(count, components, expected):
     s = session(count=count, components=components)

@@ -351,8 +351,10 @@ def _state_for_frame(
                     return state
         phase = _phase_hint(frame, snapshot)
         matching = [state for state in states if state.get("phase") == phase]
-        if matching:
-            return matching[-1]
+        if len(matching) == 1:
+            return matching[0]
+        # Unknown event proposals do not identify the final iteration. Let
+        # explicit current/visited/distance hints below select the step.
 
     phase = _phase_hint(frame, snapshot)
     if phase == "init":
@@ -580,6 +582,15 @@ def compile_algorithm_trace(
                 for issue in hard_issues
             )
         frame["state_snapshot"] = _merge_expected(snapshot, expected)
+        report.setdefault("compiled_frame_ids", []).append(frame["frame_id"])
+        if algorithm == "dijkstra":
+            phase = expected.get("phase")
+            if phase == "init":
+                frame["title"] = "初始化距离（教学构造示例）"
+            elif phase == "summary":
+                frame["title"] = "最短路径结果（教学构造示例）"
+            elif expected.get("visited"):
+                frame["title"] = f"处理顶点 {expected['visited'][-1]}（教学构造示例）"
         _bind_state_tables(frame, expected)
         if algorithm == "bfs":
             _bind_bfs_visuals(frame, expected)
@@ -605,15 +616,19 @@ def _bind_state_tables(frame: dict[str, Any], state: dict[str, Any]) -> None:
         if not isinstance(visual, dict) or visual.get("type") != "table":
             continue
         headers = [str(value).casefold() for value in visual.get("headers", [])]
-        if any(value in {"dist", "distance", "距离"} for value in headers):
+        distance_headers = {value for value in headers if value in {"dist", "distance", "距离"}
+                            or "距离" in value or re.fullmatch(r"(?:dis|dist|d)\s*[\[(].+[\])]", value)}
+        if distance_headers:
             rows = []
             for vertex, distance in state.get("dist", {}).items():
                 row = []
                 for index, header in enumerate(headers):
-                    if header in {"dist", "distance", "距离"}:
+                    if header in distance_headers:
                         row.append("∞" if distance is None else distance)
                     elif header in {"parent", "prev", "predecessor", "前驱"}:
                         row.append(state.get("predecessor", {}).get(vertex) or "NIL")
+                    elif header in {"visited", "已确定", "是否确定", "是否已确定", "状态"}:
+                        row.append("已确定" if vertex in state.get("visited", []) else "未确定")
                     elif index == 0:
                         row.append(vertex)
                     else:

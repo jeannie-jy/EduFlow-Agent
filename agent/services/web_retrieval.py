@@ -23,6 +23,24 @@ from services.model_budget import ModelBudgetExceeded
 MAX_RESPONSE_BYTES = 1_000_000
 
 
+def focus_control_flow(rows: list[dict], plan: dict, component_ids: list[str]) -> list[dict]:
+    """Reserve code candidates for focused loop-condition questions, not proof."""
+    targets = [item["description"] for goal in plan.get("goals", []) for item in goal.get("components", [])
+               if item["component_id"] in component_ids]
+    if len(component_ids) > 2 or not any(re.search(
+        r"终止|停止条件|结束条件|termination|stopping condition", target, re.I) for target in targets):
+        return rows
+    # Markdown extraction often drops mathematical loop conditions while
+    # preserving executable while/for predicates in the implementation below.
+    names = set(re.findall(r"[a-zA-Z][a-zA-Z0-9_]{2,}", " ".join(
+        goal.get("description", "") for goal in plan.get("goals", [])
+        if any(item["component_id"] in component_ids for item in goal.get("components", [])))))
+    signature = re.compile(r"(?:void|def|function)\s*(?:" + "|".join(re.escape(name) for name in sorted(names)) + r")\s*\(", re.I) if names else None
+    return sorted(rows, key=lambda row: (
+        not bool(re.search(r"\bwhile\s*[(:\w]|\bfor\s*\(|\bbreak\s*;", row.get("content", ""))),
+        not bool(signature and signature.search(row.get("content", "")))))
+
+
 def web_allowed(constraints: dict) -> bool:
     return constraints.get("knowledge_scope") != "selected_materials" and constraints.get("allow_web_search") is True
 
@@ -162,6 +180,33 @@ async def persist_snapshots(project_id: str, owner_id: str, rows: list[dict]) ->
         await session.commit()
 
 
+async def cached_snapshots(project_id: str, owner_id: str) -> list[dict]:
+    """Read only this owner's project snapshots, preserving original hashes."""
+    from db.database import async_session_factory
+    from db.models import Project, WebEvidenceSnapshot
+
+    try:
+        project_uuid, owner_uuid = uuid.UUID(str(project_id)), uuid.UUID(str(owner_id))
+    except ValueError:
+        return []
+    async with async_session_factory() as session:
+        records = (await session.scalars(select(WebEvidenceSnapshot).join(
+            Project, Project.id == WebEvidenceSnapshot.project_id).where(
+                Project.id == project_uuid, Project.owner_id == str(owner_uuid))
+            .order_by(WebEvidenceSnapshot.created_at.desc()).limit(10))).all()
+        rows, seen = [], set()
+        for record in records:
+            for row in record.payload.get("chunks", []):
+                validate_web_source(row)
+                key = (row["source_id"], row["version"], row["chunk_id"])
+                if key not in seen:
+                    rows.append(deepcopy(row))
+                    seen.add(key)
+                if len(rows) == 400:
+                    return rows
+        return rows
+
+
 class WebRetriever:
     """One workflow invocation, sharing limits and caches across both gap rounds."""
 
@@ -177,6 +222,7 @@ class WebRetriever:
         self.usage = []
         self.terminal_failure = None
         self.query_cache = {}
+        self.snapshot_queries = set()
         self.query_generation_count = 0
         self.query_lock = asyncio.Lock()
         self.deadline = perf_counter() + getattr(get_settings(), "agent_timeout_ms", 120000) / 1000
@@ -288,6 +334,33 @@ class WebRetriever:
         if not queries:
             return {**receipt, "status": "no_evidence", "reason": "no_public_query"}
         try:
+            cached = await cached_snapshots(self.project_id, self.owner_id)
+            cache_key = tuple(sorted(component_ids))
+            if cached and cache_key not in self.snapshot_queries:
+                from services.local_reranker import rerank_candidates
+
+                ranked_cache, ranking_batches = [], []
+                for offset in range(0, len(cached), 40):
+                    ranked, ranking = await rerank_candidates(" ".join(queries)[:1000], cached[offset:offset + 40])
+                    ranked_cache.extend(ranked)
+                    ranking_batches.append(ranking)
+                cached = sorted(ranked_cache, key=lambda row: -row.get("rerank_score", 0))
+                cached = focus_control_flow(cached, plan, component_ids)
+                cache_ranking = {"batches": ranking_batches, "passage_count": len(cached)}
+                cached_context, used = [], 0
+                for row in cached:
+                    if used + len(row["content"]) <= settings.retrieval_context_max_chars:
+                        cached_context.append(row)
+                        used += len(row["content"])
+                if cached_context:
+                    # Retrieval supplies candidates, never semantic approval.
+                    # The fact selector and independent review still decide
+                    # whether these immutable excerpts answer each component.
+                    self.snapshot_queries.add(cache_key)
+                    return {**receipt, "status": "ok", "sources": cached_context,
+                            "snapshot_cache_hit": True,
+                            "reranker": cache_ranking, "search_requests": 0, "extract_requests": 0,
+                            "semantic_coverage_verified": False}
             candidates = []
             for query in queries:
                 if query not in self.search_cache:
@@ -345,6 +418,7 @@ class WebRetriever:
             if selected:
                 from services.local_reranker import rerank_candidates
                 selected, receipt["reranker"] = await rerank_candidates(" ".join(queries)[:1000], selected)
+                selected = focus_control_flow(selected, plan, component_ids)
                 await persist_snapshots(self.project_id, self.owner_id, selected)
             return {**receipt, "status": "ok" if selected else "no_evidence", "sources": selected,
                     "search_requests": self.search_count, "extract_requests": self.extract_count,

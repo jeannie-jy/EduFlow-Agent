@@ -26,6 +26,21 @@ def test_permissions_require_exact_boolean_and_strict_scope_always_wins():
     assert not web_allowed({"allow_web_search": True, "knowledge_scope": "selected_materials"})
 
 
+def test_termination_gap_reserves_executable_predicate_without_accepting_claims():
+    from services.web_retrieval import focus_control_flow
+
+    query = {"goals": [{"description": "Dijkstra 的执行步骤", "components": [
+        {"component_id": "g1.c1", "description": "资料中算法的终止条件是什么"},
+        {"component_id": "g1.c2", "description": "定义是什么"}]}]}
+    rows = [{"content": "Dijkstra 算法终止时距离是正确的"},
+            {"content": "void dijkstra() { while(!q.empty()){ process(); } }"}]
+    assert focus_control_flow(rows, query, ["g1.c1"]) == [rows[1], rows[0]]
+    assert focus_control_flow(rows, query, ["g1.c2"]) == rows
+    assert all("validation_status" not in row for row in rows)
+    other_algorithm = {"content": "void spfa() { while(!q.empty()) process(); }"}
+    assert focus_control_flow([other_algorithm, *rows], query, ["g1.c1"])[0] == rows[1]
+
+
 @pytest.mark.parametrize("url", ["http://example.com", "https://127.0.0.1/", "https://[::1]/", "https://localhost/",
     "https://a.internal/", "https://user:password@example.com/", "https://example.com:8080/", "https://example.com/?token=secret",
     "https://example.com\\@127.0.0.1/", "https://example.com/\nsecret"])
@@ -160,6 +175,7 @@ async def test_uncertain_http_usage_keeps_one_durable_reservation_across_gap_rou
                              transport=httpx.MockTransport(timeout))
     with (patch("services.web_retrieval.get_settings", return_value=SimpleNamespace(web_search_enabled=True, tavily_api_key="test")),
           patch("db.database.async_session_factory", factory),
+          patch("services.web_retrieval.cached_snapshots", new=AsyncMock(return_value=[])),
           patch("services.quota.consume_quota", new=AsyncMock(return_value=True)) as quota):
         first = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
         second = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
@@ -167,6 +183,47 @@ async def test_uncertain_http_usage_keeps_one_durable_reservation_across_gap_rou
     assert len(sent) == quota.await_count == session.commit.await_count == 1
     assert len(second["usage"]) == 1 and second["usage"][0]["status"] == "unknown"
     assert second["usage"][0]["reserved_credits"] == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("chunk_count", [1, 47])
+async def test_existing_snapshot_covers_gap_without_new_provider_request(chunk_count):
+    rows = snapshot_sources({"url": "https://example.edu/algorithm", "raw_content": "Supported algorithm facts. " * 10},
+                            "2026-12-07T00:00:00Z")
+    rows = [{**rows[0], "chunk_id": str(i)} for i in range(chunk_count)]
+    async def rank(query, batch):
+        assert len(batch) <= 40
+        return batch, {}
+    retriever = WebRetriever(project_id="project", owner_id="owner", constraints={"allow_web_search": True})
+    with (patch("services.web_retrieval.get_settings", return_value=SimpleNamespace(
+            web_search_enabled=True, tavily_api_key="test", retrieval_context_max_chars=6000)),
+          patch("services.web_retrieval.cached_snapshots", new=AsyncMock(return_value=rows)),
+          patch("services.local_reranker.rerank_candidates", new=AsyncMock(side_effect=rank)),
+          patch("services.gap_retrieval.assess_evidence", new=AsyncMock(return_value={
+              "missing_component_ids": [], "conflicting_component_ids": []})),
+          patch.object(retriever, "_post", new=AsyncMock(side_effect=AssertionError("new provider I/O"))) as post):
+        result = await retriever.retrieve(plan(), ["g1"], component_ids=["g1.c1"])
+    assert result["snapshot_cache_hit"] and result["sources"] == rows[:6000 // len(rows[0]["content"]) ]
+    assert result["search_requests"] == result["extract_requests"] == post.await_count == 0
+
+
+@pytest.mark.asyncio
+async def test_snapshot_lookup_is_scoped_to_both_project_and_owner():
+    import uuid
+
+    from services.web_retrieval import cached_snapshots
+
+    owner, project = uuid.uuid4(), uuid.uuid4()
+    session = AsyncMock()
+    session.scalars.return_value = SimpleNamespace(all=lambda: [])
+    @asynccontextmanager
+    async def factory():
+        yield session
+    with patch("db.database.async_session_factory", factory):
+        assert await cached_snapshots(str(project), str(owner)) == []
+    statement = session.scalars.await_args.args[0]
+    assert "projects.owner_id" in str(statement) and "projects.id" in str(statement)
+    assert str(owner) in statement.compile().params.values() and project in statement.compile().params.values()
 
 
 @pytest.fixture(autouse=True)

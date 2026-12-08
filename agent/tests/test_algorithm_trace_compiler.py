@@ -181,3 +181,34 @@ def test_compiler_clears_stale_report_after_trace_is_normalized_to_generic():
     result = compile_algorithm_trace(normalize_dsl(dsl))
 
     assert "algorithm_trace_compilation" not in result
+
+
+def test_dijkstra_heading_follows_compiled_state_instead_of_stale_vertex_claim():
+    # The compiler replaces executable hints. Its heading must change with
+    # those values rather than continue asserting a different selected node.
+    dsl = {"topic": "Dijkstra", "frames": [{"frame_id": "f1", "title": "选择 B",
+        "visual_objects": [{"id": "g", "type": "graph", "nodes": [{"id": "A"}, {"id": "B"}],
+                            "edges": [{"source": "A", "target": "B", "weight": 2}], "directed": True}],
+        "state_snapshot": {"algorithm": "dijkstra", "source": "A", "phase": "summary",
+                           "events": [{"operation": "complete"}]}}]}
+    result = compile_algorithm_trace(dsl)
+    assert result["algorithm_trace_compilation"]["applied"]
+    assert result["frames"][0]["title"] == "最短路径结果（教学构造示例）"
+    assert result["frames"][0]["state_snapshot"]["phase"] == "summary"
+
+
+def test_unknown_event_uses_current_vertex_instead_of_last_relaxation():
+    from tools.algorithm_simulator import simulate_dijkstra
+    from tools.algorithm_trace_compiler import _bind_state_tables, _state_for_frame
+
+    graph = {"nodes": [{"id": "A"}, {"id": "B"}, {"id": "C"}], "directed": True,
+             "edges": [{"source": "A", "target": "B", "weight": 1},
+                       {"source": "B", "target": "C", "weight": 2}]}
+    states = simulate_dijkstra(graph, "A")
+    frame = {"title": "选择最小顶点 A", "visual_objects": [{"type": "table", "headers": ["顶点", "暂定距离 dis", "是否已确定"],
+                                                              "rows": [["A", 99, "未确定"]]}]}
+    snapshot = {"phase": "relax", "current": "A", "events": [{"operation": "select_min", "target": "A"}]}
+    expected = _state_for_frame(frame, snapshot, states, algorithm="dijkstra")
+    assert expected["visited"] == ["A"]
+    _bind_state_tables(frame, expected)
+    assert frame["visual_objects"][0]["rows"][:2] == [["A", 0, "已确定"], ["B", 1, "未确定"]]

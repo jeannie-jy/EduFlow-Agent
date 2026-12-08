@@ -69,6 +69,32 @@ async def run_evidence_workflow(state, teaching_plan):
     session = EvidenceRetrievalSession(topic=topic, plan=teaching_plan["query_plan"],
         project_id=state["project_id"], owner_id=owner_id,
         constraints=constraints, required=required)
+    # A module retry must fill the existing lesson's gaps rather than discard
+    # already reviewed facts. Only reuse owner-scoped immutable web snapshots
+    # under exactly the same plan and current web-processing permission.
+    if state.get("workflow_entry") == "knowledge" and not selected and constraints.get("allow_web_search") is True:
+        from copy import deepcopy
+
+        from services.evidence_revision import source_identity
+        from services.teaching_evidence import validate_pack
+        from services.web_retrieval import cached_snapshots
+
+        graph = state.get("knowledge_graph") or {}
+        seed, sources = graph.get("teaching_evidence_pack") or {}, graph.get("sources") or []
+        if seed.get("facts") and seed.get("query_plan") == teaching_plan["query_plan"] and sources:
+            try:
+                validated = validate_pack(seed, sources)
+                owned = {source_identity(row) for row in await cached_snapshots(state["project_id"], owner_id)}
+                reusable = all(row.get("scope") == "web" and source_identity(row) in owned for row in sources)
+            except (ValueError, KeyError, TypeError):
+                reusable = False
+            if reusable:
+                session.sources = {source_identity(row): deepcopy(row) for row in sources}
+                session.direct_enhanced = True
+                session.result = {"status": "ok", "sources": deepcopy(sources), "query": topic,
+                                  "strategy": "agentic", "accepted_fact_seed": validated,
+                                  "retry_mode": "preserve_accepted_facts"}
+                return teaching_plan, session, deepcopy(session.result), []
     context = replace(context, evidence_session=session)
     registry = build_evidence_registry(selected_only=selected, allow_material=allowed)
     loop_error = None

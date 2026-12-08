@@ -264,10 +264,16 @@ async def test_source_view_repair_cannot_replace_missing_facts_or_requested_dyna
         artifact["frames"][0]["visual_objects"] = [{"id": "graph", "type": "graph", "nodes": []}]
     model = AsyncMock(side_effect=lambda **kwargs: response(kwargs, "unsupported"))
     checked = await review_visuals_once(artifact, pack, sources, llm_call=model, allow_source_repair=True)
-    assert model.await_count == 1 and "repair" not in checked["visual_evidence_audit"]
-    assert checked["visual_evidence_audit"]["repair_skip_reason"] == {
-        "missing": "missing_evidence", "simulation": "non_material_or_missing_plan",
-        "interaction": "interactive_content", "graph": "unsupported_visual_type"}[scope]
+    if scope == "missing":
+        assert model.await_count == 2
+        assert checked["teaching_evidence_pack"]["missing_component_ids"]
+        assert checked["visual_evidence_audit"]["status"] == "rejected"
+    else:
+        assert model.await_count == 1 and "repair" not in checked["visual_evidence_audit"]
+    if scope != "missing":
+        assert checked["visual_evidence_audit"]["repair_skip_reason"] == {
+            "simulation": "non_material_or_missing_plan",
+            "interaction": "interactive_content", "graph": "unsupported_visual_type"}[scope]
     with pytest.raises(ValueError):
         ensure_exportable(checked)
 

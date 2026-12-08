@@ -52,17 +52,17 @@ class ExportWorkspaceLimitError(RuntimeError):
     """The renderer exceeded its per-job file-count or byte budget."""
 
 
-def _prepare_dsl_for_export(dsl: dict) -> dict:
+def _prepare_dsl_for_export(dsl: dict, *, draft: bool = False) -> dict:
     """Recompile persisted model output at the final trusted boundary."""
     from services.teaching_evidence import ensure_exportable
     from tools.compile_video_storyboard import compile_video_storyboard
     from tools.finalize_dsl import finalize_dsl
     from tools.validate_dsl import check_visual_completeness
 
-    ensure_exportable(dsl)
+    ensure_exportable(dsl, allow_draft=draft)
     prepared = finalize_dsl(dsl, compile_sorting=True)
     prepared = compile_video_storyboard(prepared)
-    ensure_exportable(prepared)
+    ensure_exportable(prepared, allow_draft=draft)
     visual_result = check_visual_completeness(prepared.get("frames", []))
     if not visual_result["complete"]:
         details = "; ".join(
@@ -281,6 +281,13 @@ async def create_export_job(
 
     # frames 可能在快照顶层（全量流）或 module_outputs.frames（模块流）
     dsl = await load_canonical_project_dsl(project, session)
+    if body.draft:
+        from services.draft_delivery import build_draft_snapshot
+
+        try:
+            dsl = build_draft_snapshot(project.dsl_snapshot or {})
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
     if dsl is None:
         raise HTTPException(status_code=400, detail="Project has no frames to export")
     video = (dsl.get("module_outputs") or {}).get("video")
@@ -292,7 +299,7 @@ async def create_export_job(
     from services.teaching_evidence import ensure_exportable
 
     try:
-        ensure_exportable(dsl)
+        ensure_exportable(dsl, allow_draft=body.draft)
     except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(status_code=409, detail="资料证据不完整或已过期，请重新核验后导出") from exc
 
@@ -304,8 +311,9 @@ async def create_export_job(
     source_version = await save_version(
         project_id,
         dsl,
-        "Manim export source snapshot",
+        "草稿 · 待核对" if body.draft else "Manim export source snapshot",
         session,
+        update_current=not body.draft,
     )
     job_id = uuid.uuid4()
 
@@ -318,6 +326,7 @@ async def create_export_job(
         status="queued",
         idempotency_key=normalized_key,
         config={
+            "draft": body.draft,
             "quality": body.quality,
             "format": body.format,
             "fps": body.fps,
@@ -526,7 +535,7 @@ async def _do_export_async(
         # still contain model-authored intermediate state.  Recompile at the
         # last trustworthy boundary so exports always consume executable,
         # canonical snapshots (sorting arrays, graph traces, aliases, etc.).
-        dsl = _prepare_dsl_for_export(dsl)
+        dsl = _prepare_dsl_for_export(dsl, draft=config.get("draft") is True)
 
         settings = get_settings()
         script_mode = getattr(settings, "manim_script_mode", "deterministic")

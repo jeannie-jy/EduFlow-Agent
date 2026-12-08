@@ -252,6 +252,7 @@ class ApprovePlanResponse(BaseModel):
 
 
 class ExportManimRequest(BaseModel):
+    draft: bool = False
     """Manim 导出请求。"""
     quality: Literal["l", "m", "h", "k"] = "h"
     format: str = "mp4"

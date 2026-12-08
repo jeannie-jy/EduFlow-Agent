@@ -942,16 +942,21 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
             )
     generation_error = None
     try:
-        knowledge_graph = await call_llm_structured(
-            system_prompt=FACT_GENERATION_SYSTEM_PROMPT if component_evidence_required else KNOWLEDGE_SYSTEM_PROMPT,
-            user_message=user_message,
-            output_schema=output_schema,
-            temperature=_llm_temperature(state.get("constraints"), 0.2),
-            max_tokens=6144,  # 概念/关系有硬上限，保留足够空间但避免无效长输出
-            routing_key="knowledge",
-            **({"max_attempts": 1} if component_evidence_required else {}),
-        ) if not component_evidence_required or retrieval.get("sources") else {"teaching_facts": []}
-        if component_evidence_required and retrieval.get("sources"):
+        if retrieval.get("accepted_fact_seed"):
+            from services.evidence_revision import raw_facts_for_catalog
+
+            knowledge_graph = {"teaching_facts": raw_facts_for_catalog(retrieval["accepted_fact_seed"], retrieval["sources"])}
+        else:
+            knowledge_graph = await call_llm_structured(
+                system_prompt=FACT_GENERATION_SYSTEM_PROMPT if component_evidence_required else KNOWLEDGE_SYSTEM_PROMPT,
+                user_message=user_message,
+                output_schema=output_schema,
+                temperature=_llm_temperature(state.get("constraints"), 0.2),
+                max_tokens=6144,  # 概念/关系有硬上限，保留足够空间但避免无效长输出
+                routing_key="knowledge",
+                **({"max_attempts": 1} if component_evidence_required else {}),
+            ) if not component_evidence_required or retrieval.get("sources") else {"teaching_facts": []}
+        if component_evidence_required and retrieval.get("sources") and not retrieval.get("accepted_fact_seed"):
             knowledge_graph = fact_selector.resolve(knowledge_graph, retrieval["sources"])
     except Exception as exc:
         generation_error = exc
@@ -982,16 +987,30 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
 
         async def repair_facts(pack, sources):
             from services.fact_selectors import FACT_GENERATION_SYSTEM_PROMPT, FactSelectorRequest
+            from services.teaching_evidence import missing_fact_schema
+            from services.web_retrieval import focus_control_flow
 
             if not sources:
                 return []
-            selector = FactSelectorRequest(output_schema, sources)
+            selector = FactSelectorRequest(missing_fact_schema(pack), sources)
+            catalog = selector.catalog
+            focused = focus_control_flow(sources, pack.get("query_plan") or {}, pack["missing_component_ids"])
+            if focused is not sources:
+                # Keep the original E tags and exact selector binding while
+                # avoiding unrelated old prose dominating a code-condition gap.
+                tags = [f"E{sources.index(row) + 1}" for row in focused[:3]]
+                catalog = sorted([row for row in catalog if row["tag"] in tags], key=lambda row: tags.index(row["tag"]))
+                selector.schema["properties"]["teaching_facts"]["items"]["properties"]["evidence_refs"]["items"]["properties"]["tag"]["enum"] = tags
             targets = [component for goal in pack["goals"] for component in goal["components"]
                        if component["component_id"] in pack["missing_component_ids"]]
             response = await call_llm_structured(
                 system_prompt=FACT_GENERATION_SYSTEM_PROMPT,
                 user_message=("只补充缺失component对应的teaching_facts，不重写已接受事实，不删掉教学要求。"
                               "evidence_refs只用tag与整数choice，不转抄quote。前提分别选择，缺证不补造。"
+                              "若绑定role=premise的组件，必须在premises填写所选引文直接支持的适用条件；"
+                              "不能只把条件写在statement而将premises留空。"
+                              "若问题是终止条件，直接根据对应实现的while/for谓词及退出语句回答；"
+                              "每轮操作顺序和结束时的结果性质不能替代终止条件。"
                               "每条陈述只回答一个可支持的要点，不将目标的所有前提附到每条事实。"
                               "若缺失要点是完整书写顺序，返回一条明确列出所有操作先后的事实；"
                               "用‘先……，再……，最后……’逐项明示完整顺序，引用应覆盖列出的每一步。"
@@ -1009,9 +1028,9 @@ async def knowledge_node(state: AgentState) -> dict[str, Any]:
                               + _prompt_json({"topic": user_input, "goals": pack["goals"],
                                   "repair_targets": targets,
                                   "repair_feedback": pack.get("repair_feedback", {}),
-                                  "evidence": selector.catalog})),
+                                  "evidence": catalog})),
                 output_schema=selector.schema, temperature=_llm_temperature(state.get("constraints"), 0.2),
-                max_tokens=6144, routing_key="knowledge", max_attempts=1,
+                max_tokens=6144, routing_key="knowledge", max_attempts=2,
             )
             return selector.resolve(response, sources).get("teaching_facts", [])
 
@@ -2323,6 +2342,12 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
     """
     dsl = state.get("dsl", {})
     frames = dsl.get("frames", [])
+    # Evidence review may replace display frames with notices. Validate the
+    # original execution independently; notices are never algorithm steps.
+    if (dsl.get("visual_evidence_audit") or {}).get("status") in {"rejected", "unavailable"}:
+        original_frames = dsl.get("pre_visual_review_frames")
+        if isinstance(original_frames, list) and original_frames:
+            frames = original_frames
     topic = state.get("user_input", dsl.get("topic", ""))
     required_concepts = _required_concepts(state.get("constraints", {}))
     missing_required_concepts = _missing_required_concepts(frames, required_concepts)
@@ -2336,6 +2361,9 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
             ensure_exportable(dsl)
         except (ValueError, KeyError, TypeError) as error:
             evidence_failure = type(error).__name__
+            logger.warning("Evidence gate blocked delivery: type=%s stop_reason=%s",
+                           evidence_failure, dsl.get("generation_stop_reason") or
+                           (state.get("knowledge_graph") or {}).get("generation_stop_reason"))
         else:
             source_explanation = material_only_goals(evidence_pack or {})
     source_grounded = bool(evidence_pack) and evidence_failure is None
@@ -2661,6 +2689,15 @@ async def quality_node(state: AgentState) -> dict[str, Any]:
     if evidence_failure is not None:
         issues.append({"severity": "high", "type": "incomplete_material_evidence",
                        "description": "资料事实或必答目标未完成核验，不能完整交付或导出"})
+        pack = evidence_pack or (state.get("knowledge_graph") or {}).get("teaching_evidence_pack") or {}
+        missing_ids = set(pack.get("missing_component_ids") or [])
+        for goal in pack.get("goals") or []:
+            for component in goal.get("components") or []:
+                if component.get("component_id") in missing_ids:
+                    issues.append({"severity": "high", "type": "missing_material_component",
+                                   "component_id": component["component_id"],
+                                   "repairable": False,
+                                   "description": "缺少资料证据：" + str(component.get("description", ""))})
         scores["completeness"] = 0.0
     quality_report = {
         "scores": scores,

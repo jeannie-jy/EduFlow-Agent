@@ -137,8 +137,17 @@ async def revise_facts_bounded(topic, plan, retrieval, raw_facts, *, retrieve, r
             trace["retrieval_error_type"] = additional.get("error_type")
             return finish("retrieval_unavailable")
         try:
+            # Accepted references are immutable. Give the focused repair its
+            # own bounded context instead of letting protected old excerpts
+            # consume every slot intended for the missing component.
+            context_limit = get_settings().retrieval_context_max_chars
+            protected = {(ref["source_id"], ref["chunk_id"], ref["version"])
+                         for fact in pack["facts"] for ref in fact["evidence_refs"]}
+            protected_chars = sum(len(row["content"]) for row in sources if source_identity(row) in protected)
+            repair_limit = context_limit + protected_chars if protected_chars <= context_limit else context_limit
             merged, merge_trace = merge_evidence_catalog(pack, sources, additional.get("sources", []),
-                                                         max_chars=get_settings().retrieval_context_max_chars)
+                                                         max_chars=repair_limit)
+            merge_trace["repair_context_limit"] = repair_limit
             event["merge"] = merge_trace
             if merge_trace["status"] != "ok":
                 return finish(merge_trace["status"])

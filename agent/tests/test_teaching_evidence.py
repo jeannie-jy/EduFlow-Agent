@@ -87,6 +87,61 @@ def test_gap_report_keeps_material_components_and_unfinished_simulation_goals(so
     assert checked["teaching_plan"]["status"] == "incomplete"
 
 
+def test_source_explanation_after_compiled_summary_does_not_reopen_example_goal(sources):
+    from services.query_plan import build_query_plan
+
+    query = build_query_plan([
+        {"description": "算法条件", "kind": "material", "requirements": ["边权条件"],
+         "premises": [], "queries": ["Dijkstra conditions"]},
+        {"description": "示例", "kind": "simulation", "requirements": ["演示"],
+         "premises": [], "queries": ["Dijkstra trace"]}], "算法条件及示例")
+    pack = build_pack([{"statement": "要求非负边权", "premises": [], "goal_ids": ["g1"],
+                        "component_ids": ["g1.c1"], "evidence_refs": [{"tag": "E1", "quote": sources[0]["content"]}]}],
+                      sources, {"query_plan": query})
+    dsl = artifact(pack, sources)
+    dsl["frames"][0]["state_snapshot"] = {"phase": "summary"}
+    dsl["frames"].append({"frame_id": "source_note", "fact_ids": [pack["facts"][0]["fact_id"]],
+                          "state_snapshot": {"evidence_status": "source_excerpt_view"}})
+    dsl["algorithm_trace_compilation"] = {"applied": True, "issues": [], "algorithm": "dijkstra",
+                                          "compiled_frame_ids": ["f1"]}
+    checked = apply_pack(dsl, pack, sources)
+    assert checked["citation_audit"]["status"] == "structure_checked"
+    assert "evidence_gaps" not in checked
+    dsl["frames"][0]["state_snapshot"] = {"phase": "relax"}
+    assert "g2" in apply_pack(dsl, pack, sources)["evidence_gaps"]["missing_goal_ids"]
+
+
+def test_only_exact_server_gap_frame_avoids_empty_visual_warning(sources):
+    from generators.frames_generator import FramesGenerator
+
+    checked = apply_pack(artifact(make_pack(sources, second_goal=True), sources),
+                         make_pack(sources, second_goal=True), sources)
+    issues = FramesGenerator().validate(checked)
+    assert not any("evidence_gap" in issue.get("description", "") for issue in issues)
+    checked["frames"][-1]["narration"] = "Arbitrary model content"
+    assert any("evidence_gap" in issue.get("description", "") for issue in FramesGenerator().validate(checked))
+
+
+def test_fact_repair_schema_cannot_return_already_covered_components():
+    from services.teaching_evidence import missing_fact_schema
+
+    schema = missing_fact_schema({"missing_component_ids": ["g2.c3"]})
+    fields = schema["properties"]["teaching_facts"]["items"]["properties"]
+    assert fields["component_ids"]["items"]["enum"] == ["g2.c3"]
+    assert fields["goal_ids"]["items"]["enum"] == ["g2"]
+    assert set(schema["properties"]) == {"teaching_facts"}
+
+
+def test_example_provenance_goal_also_requires_terminal_trace():
+    from services.teaching_evidence import finish_teaching_trace
+
+    dsl = {"topic": "Dijkstra", "frames": [{"frame_id": "f1"},
+        {"frame_id": "f2", "state_snapshot": {"phase": "relax"}}]}
+    finished = finish_teaching_trace(dsl, {"goals": [{"kind": "example_provenance"}]})
+    assert finished["frames"][-1]["state_snapshot"]["phase"] == "summary"
+    assert dsl["frames"][-1]["state_snapshot"]["phase"] == "relax"
+
+
 @pytest.mark.parametrize("render", [False, True])
 def test_stopped_preview_cannot_upgrade_audit_when_every_fact_target_is_covered(sources, render):
     from agents.nodes import _apply_material_citation_gate

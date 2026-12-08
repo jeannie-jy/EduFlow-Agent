@@ -25,6 +25,18 @@ from api.deps import parse_project_id
 logger = logging.getLogger(__name__)
 
 
+def module_delivery_status(snapshot: dict) -> str:
+    """Judge delivery across all retained artifacts, including earlier batches."""
+    from services.delivery_presentation import delivery_view
+
+    snapshot = delivery_view(snapshot)
+    if snapshot.get("module_errors"):
+        return "partial" if snapshot.get("module_outputs") else "failed"
+    if snapshot.get("module_drafts"):
+        return "review_pending"
+    return "done" if snapshot.get("module_outputs") else "failed"
+
+
 async def persist_frames_to_table(
     project_id: str,
     frames: list[dict[str, Any]],

@@ -290,6 +290,23 @@ async def test_context_limit_preserves_accepted_fact_and_reports_remaining_targe
 
 
 @pytest.mark.asyncio
+async def test_focused_repair_has_room_when_old_accepted_excerpt_fills_context(fixture):
+    topic, plan, sources, initial = fixture
+    limit = max(len(row["content"]) for row in sources)
+    sources[0]["content"] += " " * (limit - len(sources[0]["content"]))
+    async def repair(pack, catalog):
+        assert all(row in catalog for row in sources)
+        return additions(catalog)
+    with patch("services.fact_revision.get_settings", return_value=SimpleNamespace(retrieval_context_max_chars=limit * 2)):
+        pack, result = await revise_facts_bounded(topic, plan, {"sources": sources[:1]}, initial,
+            retrieve=AsyncMock(return_value={"status": "ok", "sources": sources[1:]}),
+            repair=repair, review=supported)
+    assert not pack["missing_component_ids"]
+    assert len(pack["facts"]) == 3
+    assert sum(len(row["content"]) for row in result["sources"]) <= limit * 4
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("status", ["unavailable", "budget_exceeded"])
 async def test_unified_repair_keeps_failure_status_with_existing_sources(fixture, status):
     topic, plan, sources, initial = fixture
@@ -317,7 +334,7 @@ async def test_main_node_uses_components_and_bounded_review_repair_without_legac
     calls = []
     async def model(**kwargs):
         calls.append(kwargs)
-        assert kwargs["max_attempts"] == 1
+        assert kwargs["max_attempts"] == (2 if len(calls) == 3 else 1)
         if "reviews" in kwargs["output_schema"]["properties"]:
             payload = json.loads(kwargs["user_message"].split("\n", 1)[1])
             return {"reviews": [{"fact_id": fact["fact_id"], "verdict": "supported",
