@@ -151,7 +151,8 @@ export function ProjectWorkspace() {
     // project only persisted its teaching plan). In that case the results
     // panel must explain the empty state instead of silently sending the user
     // back to step one while the header still says “已完成”.
-    if (project.status === "done") {
+    if (project.status === "done" || project.status === "partial" || project.status === "review_pending" ||
+        (project.status === "failed" && Object.keys(project.dsl?.module_errors ?? {}).length > 0)) {
       setCurrentStep("results");
       setCompletedSteps(["select", "plan"]);
     } else {
@@ -193,6 +194,8 @@ export function ProjectWorkspace() {
           {project?.status && (
             <Badge variant="outline" className="shrink-0 text-[10px]">
               {project.status === "done" ? "已完成" :
+               project.status === "partial" ? "部分完成" :
+               project.status === "review_pending" ? "成果待核对" :
                project.status === "failed" ? "生成失败" :
                project.status === "draft" ? "草稿" :
                project.status === "planning" ? "规划中" :

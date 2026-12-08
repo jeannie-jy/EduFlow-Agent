@@ -43,6 +43,7 @@ import { SourceEvidencePanel } from "@/features/modules/SourceEvidencePanel";
 // ============================================================================
 
 const SECTION_CONFIG: Record<string, { title: string; icon: typeof Brain; order: number }> = {
+  frames: { title: "推演脚本", icon: Play, order: 9 },
   mindmap:   { title: "思维导图",   icon: Brain,          order: 1 },
   cards:     { title: "知识卡片",   icon: Layers,         order: 2 },
   quiz:      { title: "小练习",     icon: PenTool,        order: 4 },
@@ -62,7 +63,7 @@ export interface ModuleResultsPanelProps {
 
 export function ModuleResultsPanel({ project, onNavigateTab, onRefreshProject }: ModuleResultsPanelProps) {
   const moduleOutputs = (project?.module_outputs ?? {}) as Record<string, unknown>;
-  const persistedErrors = ((project?.dsl?.module_errors ?? {}) as Record<string, unknown>);
+  const persistedErrors = ({ ...(project?.dsl?.module_errors ?? {}), ...(project?.dsl?.module_drafts ?? {}) } as Record<string, unknown>);
   const [localOutputs, setLocalOutputs] = useState<Record<string, unknown>>(moduleOutputs);
   const [localErrors, setLocalErrors] = useState<Record<string, string>>(() =>
     Object.fromEntries(Object.entries(persistedErrors).map(([key, value]) => [key, String(value)])),
@@ -75,9 +76,9 @@ export function ModuleResultsPanel({ project, onNavigateTab, onRefreshProject }:
 
   useEffect(() => {
     setLocalOutputs((project?.module_outputs ?? {}) as Record<string, unknown>);
-    const errors = ((project?.dsl?.module_errors ?? {}) as Record<string, unknown>);
+    const errors = ({ ...(project?.dsl?.module_errors ?? {}), ...(project?.dsl?.module_drafts ?? {}) } as Record<string, unknown>);
     setLocalErrors(Object.fromEntries(Object.entries(errors).map(([key, value]) => [key, String(value)])));
-  }, [project?.module_outputs, project?.dsl?.module_errors, project?.updated_at]);
+  }, [project?.module_outputs, project?.dsl?.module_errors, project?.dsl?.module_drafts, project?.updated_at]);
 
   const displayedOutputs = { ...moduleOutputs, ...localOutputs };
   const visibleKeys = new Set([
@@ -89,12 +90,14 @@ export function ModuleResultsPanel({ project, onNavigateTab, onRefreshProject }:
   const [activeModule, setActiveModule] = useState<string>(() => entries[0]?.[0] ?? "");
   const sorted = entries
     .map(([key, value]) => ({ key, value, error: localErrors[key], config: SECTION_CONFIG[key] }))
-    .filter((entry) => entry.config)
+    .filter((entry) => entry.config && (entry.key !== "frames" || entry.error))
     .sort((left, right) => left.config.order - right.config.order);
   const selected = sorted.find((entry) => entry.key === activeModule) ?? sorted[0];
   const selectedVideo = selected?.key === "video" ? normalizeVideoArtifact(selected.value) : null;
+  const frameDiagnostic = (project?.dsl?.module_diagnostics as { frames?: { frames?: unknown[] } } | undefined)?.frames;
+  const selectedHasDraft = !!frameDiagnostic?.frames?.length && (selected?.key === "frames" || selected?.key === "video");
   const selectedStatusLabel = selected?.error
-    ? "生成失败"
+    ? selectedHasDraft ? "草稿待核对" : "生成失败"
     : selectedVideo && !selectedVideo.job_id
       ? "分镜已就绪"
       : "已生成";
@@ -238,9 +241,11 @@ export function ModuleResultsPanel({ project, onNavigateTab, onRefreshProject }:
             <h2 className="text-sm font-bold">教学成果</h2>
           </div>
           <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-            {sorted.filter((entry) => entry.value != null).length} 个已生成
-            {sorted.some((entry) => entry.error) && ` · ${sorted.filter((entry) => entry.error).length} 个失败`}
+            {sorted.filter((entry) => entry.value != null && !entry.error).length} 个已生成
+            {failedModuleIds.filter((id) => !(project?.dsl?.module_drafts as Record<string, unknown> | undefined)?.[id]).length > 0 && ` · ${failedModuleIds.filter((id) => !(project?.dsl?.module_drafts as Record<string, unknown> | undefined)?.[id]).length} 个失败`}
+            {Object.keys(project?.dsl?.module_drafts ?? {}).length > 0 && ` · ${Object.keys(project?.dsl?.module_drafts ?? {}).length} 个待核对`}
           </p>
+          {localErrors.frames && !(project?.dsl?.module_drafts as Record<string, unknown> | undefined)?.frames && <p className="mt-1 text-xs">含推演脚本依赖失败，教学视频需先完成推演脚本。</p>}
           {failedModuleIds.length > 0 && (
             <Button
               className="mt-3 w-full"
@@ -250,7 +255,7 @@ export function ModuleResultsPanel({ project, onNavigateTab, onRefreshProject }:
               onClick={() => void prepareRegenerateFailed()}
             >
               <RefreshCw className={isEstimating ? "animate-spin" : ""} />
-              {isEstimating ? "正在估算" : `重试全部失败模块（${failedModuleIds.length}）`}
+              {isEstimating ? "正在估算" : Object.keys(project?.dsl?.module_errors ?? {}).length === 0 && Object.keys(project?.dsl?.module_drafts ?? {}).length > 0 ? `重新核验草稿（${failedModuleIds.length}）` : `重试全部失败模块（${failedModuleIds.length}）`}
             </Button>
           )}
           {retryEstimate && (
@@ -350,17 +355,38 @@ export function ModuleResultsPanel({ project, onNavigateTab, onRefreshProject }:
           <div className="min-w-0">
             {selected.error ? (() => {
               const friendlyError = toUserFacingError(selected.error);
+              const diagnostics = project?.dsl?.module_diagnostics as Record<string, Record<string, unknown>> | undefined;
+              const framesDraft = diagnostics?.frames;
+              const strict = (project?.dsl?.constraints as { knowledge_scope?: string } | undefined)?.knowledge_scope === "selected_materials";
+              const draftFrames = framesDraft && (strict ? framesDraft.frames : framesDraft.visual_draft_frames ?? framesDraft.frames);
+              const previewFrames = (selected.key === "frames" || selected.key === "video") && Array.isArray(draftFrames) && draftFrames.length > 0;
+              const comparisonDraft = selected.key === "comparison" ? diagnostics?.comparison : undefined;
+              const previewComparison = comparisonDraft && Array.isArray(comparisonDraft.algorithms) && Array.isArray(comparisonDraft.comparison_table);
               return (
+              <>
               <div className="m-4 rounded-lg border border-[color-mix(in_oklch,var(--error)_30%,var(--border))] bg-[color-mix(in_oklch,var(--error)_6%,var(--card))] p-6">
                 <div className="flex items-start gap-3">
                   <AlertTriangle className="mt-0.5 shrink-0 text-[var(--error)]" size={20} />
                   <div>
-                    <h3 className="font-semibold">{friendlyError.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-[var(--foreground)]">{friendlyError.message}</p>
-                    <p className="mt-3 text-xs leading-5 text-[var(--muted-foreground)]">{friendlyError.suggestion}</p>
+                    <h3 className="font-semibold">{previewFrames || previewComparison ? "草稿已生成，部分内容待核对" : friendlyError.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-[var(--foreground)]">{previewFrames || previewComparison ? "已保留可预览的草稿，部分内容或资料来源尚待核对。其他成果可正常使用。" : friendlyError.message}</p>
+                    {Array.isArray((project?.dsl?.module_quality as Record<string, { issues?: { description?: string }[] }> | undefined)?.[selected.key]?.issues) && (
+                      <ul className="mt-2 list-disc pl-5 text-sm">
+                        {(project?.dsl?.module_quality as Record<string, { issues?: { description?: string }[] }>)[selected.key].issues?.filter((issue) => issue.description).map((issue, index) => (
+                          <li key={index}>{issue.description}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="mt-3 text-xs leading-5 text-[var(--muted-foreground)]">{selectedHasDraft ? "可直接预览或制作带标识的草稿视频；补充资料或启用联网补证后可重新核验。" : friendlyError.suggestion}</p>
                   </div>
                 </div>
-              </div>);
+              </div>
+              {previewFrames && <div className="border-t border-[var(--border)] p-4">
+                <p className="mb-3 text-sm font-semibold">草稿预览 · 待核对；补充示意不代表资料原文，导出视频会保留草稿标识。</p>
+                <VideoStudioCard draft projectId={project?.id} framesValue={{ ...framesDraft, frames: draftFrames }} videoValue={{ status: "ready", storyboard: draftFrames }} />
+              </div>}
+              {previewComparison && <div className="p-4"><p className="font-semibold">对比分析草稿 · 待核对，不能作为已校验结论</p><ComparisonView data={comparisonDraft as unknown as ComparisonData} /></div>}
+              </>);
             })() : renderModuleContent(
               selected.key,
               selected.value,

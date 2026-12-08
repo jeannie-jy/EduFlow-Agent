@@ -17,6 +17,13 @@ const exportMocks = vi.hoisted(() => ({
 vi.mock("@/services/export", () => exportMocks);
 
 describe("VideoStudioCard", () => {
+  it("uses an explicit draft export and keeps the formal video session separate", async () => {
+    window.localStorage.setItem("eduflow:video-job:project-draft", JSON.stringify({ jobId: "formal-job", status: "completed", artifacts: [] }));
+    render(<VideoStudioCard draft projectId="project-draft" videoValue={{ status: "ready" }} framesValue={{ artifact_version: "draft-v1", frames: [{ frame_id: "f1", title: "草稿镜头", narration: "待核对", visual_objects: [] }] }} />);
+    fireEvent.click(screen.getByRole("button", { name: "制作带标识的草稿视频" }));
+    await waitFor(() => expect(exportMocks.createExportJob).toHaveBeenCalledWith("project-draft", expect.objectContaining({ draft: true })));
+    expect(JSON.parse(window.localStorage.getItem("eduflow:video-job:project-draft") ?? "{}").jobId).toBe("formal-job");
+  });
   beforeEach(() => {
     window.localStorage.clear();
     exportMocks.createExportJob.mockClear();

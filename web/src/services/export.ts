@@ -14,6 +14,7 @@ import { api } from "./api-client";
 // ============================================================================
 
 export interface ExportManimRequest {
+  draft?: boolean;
   quality?: "l" | "m" | "h" | "k"; // 480p / 720p / 1080p / 4K
   format?: string;
   fps?: number;
@@ -55,6 +56,7 @@ export function createExportJob(projectId: string, config: ExportManimRequest = 
     fps: config.fps ?? 30,
     include_subtitles: config.include_subtitles ?? true,
     include_tts: config.include_tts ?? false,
+    draft: config.draft ?? false,
   } as ExportManimRequest);
 }
 

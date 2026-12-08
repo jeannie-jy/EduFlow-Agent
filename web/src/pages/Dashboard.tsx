@@ -37,6 +37,8 @@ const statusLabels: Record<string, string> = {
   generating: "生成中",
   reviewing: "校验中",
   done: "已完成",
+  partial: "部分完成",
+  review_pending: "成果待核对",
   failed: "失败",
 };
 
@@ -46,6 +48,8 @@ const statusVariants: Record<string, "default" | "secondary" | "outline"> = {
   generating: "default",
   reviewing: "default",
   done: "outline",
+  partial: "secondary",
+  review_pending: "secondary",
   failed: "secondary",
 };
 
