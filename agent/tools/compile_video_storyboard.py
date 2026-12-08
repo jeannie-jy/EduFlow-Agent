@@ -138,6 +138,10 @@ def compile_video_storyboard(dsl: dict[str, Any]) -> dict[str, Any]:
     previous_ids: set[str] = set()
 
     for index, frame in enumerate(frames):
+        # Mirror the renderer's subtitle reading allowance in the preview.
+        narration = str(frame.get("narration") or "")
+        duration = frame.get("duration_ms")
+        frame["duration_ms"] = max(duration if type(duration) is int else 5000, 1000 + len(narration.strip()) * 70)
         visuals = [obj for obj in frame.get("visual_objects", []) if isinstance(obj, dict)]
         original_count = len(visuals)
         if index not in kept_code_frames:

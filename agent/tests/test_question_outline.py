@@ -62,6 +62,19 @@ def test_explicit_simulation_keeps_multistep_space_and_all_applicability_questio
     assert result["outline"][0]["key_points"] == ["状态如何变化", "输入满足什么条件"]
 
 
+def test_material_walkthrough_allocates_separate_procedure_and_example_frames():
+    query = build_query_plan([
+        {"description": "贪心策略", "kind": "material", "requirements": ["局部最优是什么", "执行流程是什么"],
+         "premises": [], "queries": ["greedy procedure"]},
+        {"description": "贪心应用", "kind": "material", "requirements": ["给出典型示例"],
+         "premises": [], "queries": ["greedy example"]},
+    ], "贪心策略")
+    plan = project_question_outline({"query_plan": query})
+    assert [step["estimated_frames"] for step in plan["outline"]] == [2, 2]
+    assert plan["estimated_total_frames"] == 4
+    assert plan["query_plan"] == query
+
+
 @pytest.mark.asyncio
 async def test_repair_can_correct_inferred_kind_but_still_needs_fresh_semantic_review():
     topic = "说明前驱更新"
