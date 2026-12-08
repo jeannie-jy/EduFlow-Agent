@@ -116,6 +116,11 @@ if ($All -or $Backend -or $Video) {
     if ($LASTEXITCODE -ne 0) { throw "资料共享卷初始化失败" }
     docker compose up -d --build --no-deps task-worker material-sandbox
     if ($LASTEXITCODE -ne 0) { throw "资料后台服务启动失败" }
+    $smokeDirectory = Join-Path $projectRoot ".cache\module-smoke"
+    New-Item -ItemType Directory -Force -Path $smokeDirectory | Out-Null
+    docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build --no-deps module-smoke
+    if ($LASTEXITCODE -ne 0) { throw "代码隔离检查服务启动失败" }
+    $env:MODULE_SMOKE_DIR = $smokeDirectory
     Write-Host "  -> 资料 Worker + 无网络解析沙箱已启动" -ForegroundColor Gray
 
     # 在新的 PowerShell 窗口启动 uvicorn

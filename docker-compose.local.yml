@@ -1,0 +1,7 @@
+# Shared exchange between a host API and the network-isolated code checker.
+services:
+  module-smoke:
+    volumes:
+      - type: bind
+        source: ./.cache/module-smoke
+        target: /exchange

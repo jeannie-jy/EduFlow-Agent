@@ -8,6 +8,7 @@ __pycache__/
 .ruff_cache/
 .cache/
 .pytest-tmp/
+tmp/
 .coverage
 htmlcov/
 tests/

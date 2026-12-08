@@ -91,6 +91,9 @@ if $START_BACKEND; then
     cd "$PROJECT_ROOT"
     docker compose run --rm --no-deps material-volume-init
     docker compose up -d --build --no-deps task-worker material-sandbox
+    mkdir -p "$PROJECT_ROOT/.cache/module-smoke"
+    docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build --no-deps module-smoke
+    export MODULE_SMOKE_DIR="$PROJECT_ROOT/.cache/module-smoke"
     cd "$PROJECT_ROOT/agent"
 
     # 后台启动

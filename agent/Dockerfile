@@ -51,6 +51,10 @@ RUN python -c "from unstructured.partition.pdf import partition_pdf; from unstru
     && tesseract --list-langs | grep chi_sim \
     && tesseract --list-langs | grep eng
 
+# Unstructured uses spaCy during parsing; the runtime sandbox has no network.
+RUN pip install --no-cache-dir https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl \
+    && python -c "import spacy; spacy.load('en_core_web_sm')"
+
 WORKDIR /app
 
 RUN groupadd --gid 10001 eduflow \
