@@ -1,0 +1,9 @@
+misconfigurations:
+  - id: AVD-DS-0002
+    paths:
+      - agent/Dockerfile.module-smoke
+    statement: >-
+      The smoke worker needs a privileged parent to assign a private temporary
+      directory and run code checks under UID/GID 65534. Compose disables
+      networking, makes the root filesystem read-only, restricts capabilities,
+      and sets no-new-privileges.
