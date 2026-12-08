@@ -193,7 +193,7 @@ def test_dijkstra_heading_follows_compiled_state_instead_of_stale_vertex_claim()
                            "events": [{"operation": "complete"}]}}]}
     result = compile_algorithm_trace(dsl)
     assert result["algorithm_trace_compilation"]["applied"]
-    assert result["frames"][0]["title"] == "最短路径结果（教学构造示例）"
+    assert result["frames"][0]["title"] == "推演完成：最短路径结果（教学构造示例）"
     assert result["frames"][0]["state_snapshot"]["phase"] == "summary"
 
 

@@ -57,7 +57,7 @@ describe("ComparisonView", () => {
 
   it("renders algorithm count summary", () => {
     render(<ComparisonView data={makeData()} />);
-    expect(screen.getByText(/共对比 3 个算法，4 个维度/)).toBeInTheDocument();
+    expect(screen.getByText(/共对比 3 个对象，4 个维度/)).toBeInTheDocument();
   });
 
   it("renders all algorithm names", () => {

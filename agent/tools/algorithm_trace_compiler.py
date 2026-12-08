@@ -588,7 +588,7 @@ def compile_algorithm_trace(
             if phase == "init":
                 frame["title"] = "初始化距离（教学构造示例）"
             elif phase == "summary":
-                frame["title"] = "最短路径结果（教学构造示例）"
+                frame["title"] = "推演完成：最短路径结果（教学构造示例）"
             elif expected.get("visited"):
                 frame["title"] = f"处理顶点 {expected['visited'][-1]}（教学构造示例）"
         _bind_state_tables(frame, expected)
